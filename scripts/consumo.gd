@@ -118,6 +118,7 @@ func _nace() -> void:
 func _coge(q: Dictionary) -> void:
 	var h := herr(g.datos, _de(q["m"]))
 	var k := (1 if q["m"] == "gema" else 2) + (1 if randf() < 0.25 * h else 0) + h / 3
+	if g.noc != null and g.noc.luna == "azul": k *= 2
 	mat(g.datos)[q["m"]] = int(mat(g.datos).get(q["m"], 0)) + k
 	cogido[q["m"]] = int(cogido.get(q["m"], 0)) + k
 	g.cuenta("cosecha", k)

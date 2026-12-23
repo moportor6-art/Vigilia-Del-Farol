@@ -18,8 +18,8 @@ Van alternando los dos juegos. Cada una se publica por el actualizador, sin APK 
 | 5 | Vigilia | 0.75 | Recolectar de noche, consumibles y taller de recetas | ✅ |
 | 6 | Hytale | 2.32 | Eventos de partida: meteoros, mercader, altares, duende ladrón, enjambre | ✅ |
 | 7 | Vigilia | 0.8 | Mascotas que ayudan y suben de nivel, bestiario con modelo | ✅ |
-| 8 | Hytale | 2.33 | Rendimiento, segunda parte: calidad que se ajusta sola | ❌ |
-| 9 | Vigilia | 0.85 | Hora, clima, luna roja y eventos de la noche | ❌ |
+| 8 | Hytale | 2.33 | Rendimiento, segunda parte: calidad que se ajusta sola | ✅ |
+| 9 | Vigilia | 0.85 | Hora, clima, luna roja y eventos de la noche | ✅ |
 | 10 | Hytale | 2.34 | Reliquias: objetos raros que cambian la partida | ❌ |
 | 11 | Vigilia | 0.9 | 4 zonas más (10 en total) con jefes gigantes | ❌ |
 | 12 | Hytale | 2.35 | Relieve en mazmorras y especiales, y antorchas dentro | ❌ |
@@ -188,6 +188,16 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ Fichas de criaturas con modelo giratorio; estudiarlas (100 y 500 vencidas) sube tu daño contra ellas
 - ❌ Crianza con colores raros
 - ❌ Monturas
+
+## 0.85 — Noche viva
+*Hecha · Llega: actualizador*
+
+- ✅ Hora de la noche, de las 20:00 a las 6:00, y cinco lunas: creciente, llena, nueva, azul y dorada
+- ✅ El tiempo cambia en plena partida: lluvia, tormenta con rayos, niebla, vendaval, brasas, nevada y polvo de cristal
+- ✅ Luna roja: un minuto de furia con cofre al final
+- ✅ Diez sucesos: campana, campamento, estrellas, la marcada, altar, buhonera, luces, tótems, cerco y grieta
+- ✅ Flecha y distancia al suceso, con lo que hay que hacer escrito
+- ❌ Aldeanos que se mueven por el mapa
 
 ## 0.9 — Mundo vivo
 *Prioridad: 10, media · Llega: app completa*

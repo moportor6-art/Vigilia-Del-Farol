@@ -105,3 +105,25 @@ func mascotas():
 		var g = juego("vigia", z); g.masc._cuando = 0.0; g.spawn = 999.0; corre(g, 0.2); var s = g.masc.salvaje; g.pos = s["p"] + Vector2(1, 0); g.mover = Vector2.ZERO
 		for i in 120: g.en.clear(); corre(g, 0.034)
 		ok("%s: se viene %s" % [z, d["masc"]["mias"].keys()[-1]], d["masc"]["mias"].size() > 1)
+func eventos():
+	var mej := {"farol": 4, "aceite": 3, "cristal": 2, "mecha": 2}
+	for z in ["bosque", "galerias"]:
+		for k in load("res://scripts/noche.gd").SUCESOS:
+			var g = juego("vigia", z); g.niveles = mej.duplicate(); g._bonos(); g.t = 200.0; g.noc.prox = 1e9; m.datos["cera"] = 500; m.datos["cont"]["sucesos"] = 0; corre(g, 0.5)
+			g.noc.empieza(k); var lim := 0.0
+			while not g.noc.s.is_empty() and lim < 60.0 and not g.acabado:
+				var s = g.noc.s; var a = s["p"]
+				if s["k"] in ["almas", "totems", "estrellas"] and not s["l"].is_empty():
+					var l = s["l"].filter(func(q): return s["k"] != "estrellas" or q["n"].get_child(0).position.y < 3.0); a = l[0]["p"] if not l.is_empty() else g.pos
+				if s["k"] == "fogata": g.inv = 1.0
+				if s["k"] == "caza": g.herir(s["e"], 25.0)
+				g.pos = g.pos.move_toward(a, 0.25); g.hp = g.mhp; g._process(1.0 / 30); lim += 1.0 / 30
+			ok("%s/%s: %s en %.0f s" % [z, k, "hecho" if g.noc.hechos == 1 else "perdido", lim], g.noc.hechos == 1 and g.noc.s.is_empty())
+			corre(g, 1.0)
+	for q in [["bosque", "tormenta"], ["bosque", "lluvia"], ["cumbre", "nevada"], ["galerias", "polvo"], ["dunas", "viento"], ["marjal", "niebla"]]:
+		var g = juego("cazadora", q[0]); g.t = 200.0; g.noc.prox = 1e9; g.noc.pon_tiempo(q[1]); corre(g, 12.0); ok("tiempo %s: %d bajas, niebla %.1f, críticos %.2f" % [q[1], g.bajas, g.nieb, g.bono("crit")], true)
+	var g = juego(); g.t = 300.0; g.noc.prox = 1e9; g.noc.roja_c = 1e9; var n0: int = g.en.size(); corre(g, 8.0); g.noc.sale_roja(); var x0: float = g.bono("xp"); corre(g, 61.0)
+	ok("luna roja: xp %.1f, acaba, cofre y cuenta %d" % [x0, m.datos["cont"].get("roja", 0)], x0 > 0.5 and g.noc.roja <= 0.0 and int(m.datos["cont"].get("roja", 0)) == 1)
+	g.t = 0.0; var h0: String = g.noc.hora(); g.t = 899.0; ok("de %s a %s" % [h0, g.noc.hora()], h0 == "20:00" and g.noc.hora().begins_with("05"))
+	var v = [0, 0, 0]; for mo in ["sinfin", "jefes", "viaje", "calma"]: m.datos["sel"]["modo"] = mo; g = juego(); g.t = 200.0; corre(g, 100.0); printerr("   ", mo, " ", g.noc.hora(), " sucesos ", g.noc.hechos, " bajas ", g.bajas)
+	m.datos["sel"]["modo"] = "noche"

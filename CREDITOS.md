@@ -13,6 +13,7 @@ Vigilia del Farol se publica bajo GPL 3.0 (ver LICENSE), porque incluye obras de
   Modificadas: origen en la empuñadura, escala e iconos de perfil generados desde el modelo.
 - Arsenal 0.65: espadas sabre, katana, zweihander y sawblade, hachas poleaxe, mazas spikedmace, varas pole, cetros ornate, arcos warbow, composite y ornate; únicos caladbolg, bloodmoon_heiress, frost, dullahan, gigas, terracotta, minotaur, parashu, mjolnir, cyclops, yeti, harvester, burnt_drumstick, tidal_spear, mindflayer, cultist, caduceus, root_evil, sagitta. Artefactos: jarra, barril, colmena, cristal, orbe, raíz, frasco, escudo y flores. Modificados: malla e icono propios (tools/iconos.py).
 - Materiales y consumibles 0.75: mineral (deposit y gem), wood, mushrooms, flowers, potion, bomb, fruit, pumpkin, lantern, adlet_trap, herramientas pickaxe y hoe. Icono propio desde la malla.
+- Sucesos 0.85: misc/bell, misc/crystal_ball, misc/scarecrow, misc/street_lamp, camp/camp, furniture/barrel, furniture/carpenter_crate_wood_L, wizard/magical_seal y object/campfire_lit, crux, gnarling_totem_red, gnarling_totem_green, portal_active, terracotta_statue, barrel_organ. Modificados: malla y escala.
 - Mascotas 0.8: las criaturas ya citadas, a otra escala; retratos hechos desde la malla.
 - Música (recomprimida, sin otros cambios): "Into The Dark Forest", "Vast Onslaught", "Mineral Deposits" y "Ruination" (Aeronic), "Travel By Night" (Oolnokk),
   "Desert At Night" (Federico Orfanó), "Winter Falls" (DaforLynx), "Oceania" (Eden), "Thrumming Waters" (Jeremiah Sweeney).

@@ -6,6 +6,7 @@ signal subir_nivel
 signal fin(gano: bool)
 signal aviso(t: String)
 signal botin(it: Dictionary)
+signal suceso(titulo: String, texto: String)
 signal numero(pos: Vector3, txt: String, col: Color)
 
 class E:
@@ -118,6 +119,8 @@ var grid := {}
 var mms := {}
 var mms_l := {}           # versión simple, para multitudes
 var fog_x := 0.0
+var nieb := 0.0
+var rojo := 0.0
 var tri := {}             # triángulos de cada modelo completo
 var r_det := 9.0          # radio con modelo completo; se ajusta solo al presupuesto
 const PRESU := 240000
@@ -197,6 +200,7 @@ func _bonos() -> void:
 	Items.Arsenal.suma(eq, bo)
 	Talentos.suma(datos, cl, bo)
 	Mascotas.suma(datos, bo)
+	if noc != null: noc.suma(bo)
 	maes = Talentos.nivel(datos, cl)[0]
 	pmax = float(Clases.C[cl]["pod"][2]) * maxf(0.4, 1.0 - bono("poder_cd"))
 	var v := (100.0 + 10.0 * int(taller.get("vida", 0)) + hp_eq + 20.0 * lv("abrigo") + bono("hp")) * (0.5 if con == "fragil" else 1.0)
@@ -265,6 +269,8 @@ func _ready() -> void:
 	env.fog_depth_end = 40.0
 	if not demo:
 		con_b = Consumo.new(self)
+		noc = Noche.new(self)
+		_bonos()
 		pel = Peligros.new()
 		pel.g = self
 		add_child(pel)
@@ -588,6 +594,8 @@ const Mascotas := preload("res://scripts/mascotas.gd")
 var masc: RefCounted
 const Consumo := preload("res://scripts/consumo.gd")
 var con_b: RefCounted
+const Noche := preload("res://scripts/noche.gd")
+var noc: RefCounted
 const Talentos := preload("res://scripts/talentos.gd")
 const Oficios := preload("res://scripts/oficios.gd")
 var ofi := Oficios.new(self)
@@ -703,6 +711,7 @@ func _clase(d: float) -> void:
 	ofi.paso(d)
 	if con_b != null and not acabado: con_b.tick(d)
 	if masc != null: masc.tick(d)
+	if noc != null and not acabado: noc.tick(d)
 	var pe := expl
 	expl = []
 	for q: Array in pe.slice(0, 6): _estalla(q[0], q[1], q[2])
@@ -861,6 +870,7 @@ func _oleada(d: float) -> void:
 		return
 	var mi := tt() / 60.0
 	spawn = maxf(0.16 if mi < 16.0 else 0.11, 1.3 - mi * 0.09) * (3.0 if modo == "jefes" else 1.6 if modo == "calma" else 1.0) * (1.8 if jefe != null and jefe.hp > 0.0 else 1.0)
+	if noc != null: spawn *= noc.ritmo()
 	var pesos: Dictionary = Zonas.OLEADAS[0][1]
 	for o: Array in Zonas.OLEADAS:
 		if mi >= o[0]:
@@ -886,7 +896,7 @@ func crear(id: String, p: Vector2, mul: float) -> E:
 	cnts[id] = int(cnts.get(id, 0)) + 1
 	e.id = id; e.p = p; e.hp = b["hp"] * mul; e.vel = b["vel"] * randf_range(0.9, 1.1)
 	e.dmg = b["dmg"] * (1.0 + tt() / 900.0); e.r = b["r"]; e.xp = b["xp"]; e.ph = randf() * TAU; e.cd = randf_range(1, 3)
-	if not b.has("jefe") and b["papel"] != "mole" and tt() > 90.0 and randf() < (0.027 if osc >= 3 else 0.009):   # veterana: grande y con cofre
+	if not b.has("jefe") and b["papel"] != "mole" and tt() > 90.0 and randf() < (0.027 if osc >= 3 else 0.009) * (noc.veteranas() if noc != null else 1.0):   # veterana: grande y con cofre
 		e.esc = 1.6; e.hp *= 7.0; e.r *= 1.5; e.dmg *= 1.4; e.xp *= 8
 	if b.has("jefe"):
 		e.esc = 1.0 + 0.12 * mini(4, jefe_i)
@@ -925,6 +935,7 @@ func mas_cerca(p: Vector2, r: float, no := {}) -> E:
 	return m
 
 func _criaturas(d: float) -> void:
+	var vn: float = noc.vel_en() if noc != null else 1.0
 	grid.clear()
 	for e in en:
 		var k := Vector2i(floori(e.p.x / 3.0), floori(e.p.y / 3.0))
@@ -961,7 +972,7 @@ func _criaturas(d: float) -> void:
 			e.p += e.kb * d
 			e.kb = e.kb.lerp(Vector2.ZERO, minf(1, d * 7))
 			continue
-		var a := (rastro + Vector2.from_angle(e.ph) * 3.0 if oculto > 0.0 else pos) - e.p
+		var a: Vector2 = (rastro + Vector2.from_angle(e.ph) * 3.0 if oculto > 0.0 else b["meta"] if b.has("meta") and e.p.distance_squared_to(pos) > 9.0 else pos) - e.p
 		var dist := a.length()
 		if e.lento > 0.0:
 			e.lento -= d
@@ -1046,6 +1057,8 @@ func _criaturas(d: float) -> void:
 		e.rot += giro * d
 		if e.est == 0 and not b.has("vuela"): v *= clampf(cos(falta), 0.3, 1.0)
 		if e.lento > 0.0: v *= 0.75 if b.has("jefe") else 0.45
+		if not gordo: v *= vn
+		if b.has("huye") and dist < 14.0: v = -dir.rotated(sin(t * 1.3) * 0.7) * e.vel * (0.5 if e.lento > 0.0 else 1.0); e.est = 0; e.g = 0.0
 		if e.rai > 0.0 and e.est not in [2, 3]: v *= 0.4 if gordo else 0.0
 		if (i + par) % 12 == 0 and pel.hay_charco(e.p) and not b.has("vuela"): e.moj = 3.0
 		var embiste: bool = e.est == 2 and gordo or not gordo and (e.est == 3 or e.est == 11)
@@ -1064,6 +1077,7 @@ func _criaturas(d: float) -> void:
 func _alcanza(e: E, k: float) -> void:
 	if inv <= 0.0 and enc("armadura", "puas") > 0: herir(e, 15.0 * enc("armadura", "puas") * m_dmg())
 	if alto > 0.6 and not e.b.has("vuela"): return      # pasas por encima
+	if e.b.has("meta") and e.p.distance_to(pos) > e.r + 2.0 or e.b.has("huye"): return
 	dano(e.dmg * k, e)
 
 ## Se separa de las vecinas; la más pesada mueve a la ligera
@@ -1161,8 +1175,8 @@ func _muere(e: E) -> void:
 		if e.b.has("jefe") or e.b.has("menor"):
 			var un: Dictionary = Items.Arsenal.premio(e.id, roundi(Items.poder(eq) + 1.0 + 0.4 * osc), eq.get("arco") != null, 0.45 if e.b.has("jefe") else 0.12)
 			if not un.is_empty(): soltar_equipo(e.p + Vector2(0, -1.4), true, un)
-	elif drop_cd <= 0.0 and randf() < 0.02:
-		drop_cd = 60.0
+	elif drop_cd <= 0.0 and randf() < (0.05 if noc != null and noc.luna == "dorada" else 0.02):
+		drop_cd = 34.0 if noc != null and noc.luna == "dorada" else 60.0
 		soltar_equipo(e.p, false)
 	elif randf() < 0.006:
 		_extra("frasco", e.p)
@@ -1809,8 +1823,9 @@ func _dibujar(d: float) -> void:
 	if not Data.aj["temblor"]: sac = 0.0
 	fog_x = o.length() - 19.3
 	if pel == null or pel.fuerza <= 0.0:
-		env.fog_depth_begin = 19.0 + fog_x
-		env.fog_depth_end = 40.0 + fog_x
+		nieb = move_toward(nieb, noc.cerrada() if noc != null else 0.0, d * 0.3)
+		env.fog_depth_begin = lerpf(19.0, 13.0, nieb) + fog_x
+		env.fog_depth_end = lerpf(40.0, 29.0, nieb) + fog_x
 	var foco := Vector3(pos.x, 0.6, pos.y)
 	cam.position = cam.position.lerp(foco + o, minf(1, d * 9)) if cam.position.distance_to(foco + o) < 8.0 else foco + o
 	cam.look_at(cam.position - o)
@@ -1825,4 +1840,12 @@ func _dibujar(d: float) -> void:
 	sol.light_color = Color(z["luz"]).lerp(Color("ffc59a"), maxf(alba, 0.35 * (1.0 - noche)))
 	env.ambient_light_energy = lerpf(0.85, 0.5, noche) + alba * 0.4
 	env.background_color = Color(z["cielo"]).lerp(Color("c98a6a"), alba)
+	if noc != null:
+		sol.light_energy *= noc.oscura(); env.ambient_light_energy *= noc.oscura()
+		rojo = move_toward(rojo, 1.0 if noc.roja > 0.0 and not acabado else 0.0, d * 0.5)
+		if rojo > 0.0:
+			sol.light_color = sol.light_color.lerp(Color("ff5a48"), 0.8 * rojo)
+			env.background_color = env.background_color.lerp(Color("3a0d12"), rojo)
+	env.ambient_light_color = Color(z["amb"]).lerp(Color("b05a5a"), 0.6 * rojo)
+	if nieb > 0.0: env.background_color = env.background_color.lerp(Color(z["amb"]) * 0.62, 0.7 * nieb)
 	if pel == null or pel.fuerza <= 0.0: env.fog_light_color = env.background_color

@@ -44,6 +44,8 @@ const L := {
 	"misiones": ["Encargos", "Cumple %d misiones", [3, 25, 100, 300], "De fiar"],
 	"contratos": ["Letra pequeña", "Cumple %d contratos", [1, 10, 40, 120], "Palabra dada"],
 	"retos": ["Marcas en el mapa", "Cumple %d retos de zona", [3, 10, 20, 30], "Conocedor de las seis tierras"],
+	"sucesos": ["La noche habla", "Resuelve %d sucesos", [3, 30, 150, 600], "Oído de la noche"],
+	"roja": ["Bajo la luna roja", "Aguanta %d lunas rojas", [1, 8, 30, 100], "Luna de sangre"],
 	"cera_t": ["Colmena", "Gana %d de cera", [500, 5000, 25000, 100000], "Cerero mayor"]}
 const ROM := ["I", "II", "III", "IV", "V"]
 

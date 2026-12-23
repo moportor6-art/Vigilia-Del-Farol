@@ -24,6 +24,7 @@ var act_k := 0.0
 var act_url := ""
 var act_l: Label
 var botines: Array = []
+var suc := ["", "", 0.0]
 var avisos: Array = []      # logros y misiones [título, texto, tiempo]
 var poder_id := -99
 var guar_id := -99
@@ -319,6 +320,8 @@ func conectar(x: Game) -> void:
 	avisos.clear(); poder_id = -99; guar_id = -99; corre_id = -99
 	g.logro.connect(func(a: String, b: String): avisos.append([a, b, 5.0]); main.sfx.play("campana", 1.0))
 	g.siguiente.connect(main.siguiente)
+	suc = ["", "", 0.0]
+	g.suceso.connect(func(a: String, b: String): suc = [a, b, 4.5])
 	g.botin.connect(func(it: Dictionary): botines.append([it, 4.0]))
 	g.numero.connect(func(p: Vector3, s: String, c: Color):
 		if nums.size() < 60 and Data.aj["numeros"]: nums.append([p + Vector3(randf_range(-0.3, 0.3), 0, 0), s, c, 0.0]))
@@ -531,6 +534,7 @@ func _process(d: float) -> void:
 		for x: Array in nums: x[3] += d
 		nums = nums.filter(func(x): return x[3] < 0.7)
 		banner_t -= d
+		suc[2] -= d
 		for x: Array in botines: x[1] -= d
 		botines = botines.filter(func(x): return x[1] > 0.0)
 		if not avisos.is_empty():
@@ -605,15 +609,20 @@ func _pintar() -> void:
 	if g.osc > 0: pie += ", oscuridad %d" % g.osc
 	_t(Vector2(s.x / 2 - 150, 60), "%d:%02d" % [int(q) / 60, int(q) % 60], 46, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 300, true)
 	_t(Vector2(s.x / 2 - 200, 84), pie, 18, Color("b9c3d6"), HORIZONTAL_ALIGNMENT_CENTER, 400)
+	if g.noc != null:
+		var ho: String = "%s, %s" % [g.noc.hora(), "luna roja" if g.noc.roja > 0.0 else g.noc.LUNAS[g.noc.luna][0].to_lower()]
+		if g.noc.tiempo != "claro": ho += ", " + g.noc.TIEMPOS[g.noc.tiempo][0].to_lower()
+		_t(Vector2(s.x / 2 - 250, 104), ho, 17, Color("ff8a7a") if g.noc.roja > 0.0 else Color("9fb4d8"), HORIZONTAL_ALIGNMENT_CENTER, 500)
 	lienzo.draw_set_transform(Vector2.ZERO)
 	if Data.aj["ver_fps"]: _t(Vector2(s.x - 190, 40), "%d FPS" % Engine.get_frames_per_second(), 20, Color("8df08a"), HORIZONTAL_ALIGNMENT_RIGHT, 100)
-	var yb := 122.0
+	var yb := 142.0
 	for e in [g.jefe, g.menor]:
 		if e != null and e.hp > 0.0:
 			var an: float = 260.0 if e == g.jefe else 190.0
 			_barra(Rect2(s.x / 2 - an, yb, an * 2, 16 if e == g.jefe else 11), e.hp / e.mhp, Color("ff8a3d") if e == g.jefe else Color("c48aff"))
 			_t(Vector2(s.x / 2 - 260, yb - 8), e.titulo, 24 if e == g.jefe else 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
 			yb += 46.0
+	_suceso(s, yb)
 	if banner_t > 0.0:
 		_t(Vector2(0, s.y * 0.34), banner, 72, Color(LLAMA, minf(1, banner_t)), HORIZONTAL_ALIGNMENT_CENTER, s.x, true)
 	for q2 in botines.size():
@@ -666,6 +675,29 @@ func _pintar() -> void:
 		if b[2] == "bolsa": _t(c + Vector2(r * 0.35, r * 0.9), str(int(g.Consumo.bolsa(g.datos).get(g.con_b.elegido(), 0))), 21, PAPEL)
 		if not tactil:
 			_t(c + Vector2(-40, r + 6), {"bolsa": "G", "cambia": "T", "esquiva": "Espacio", "tisana": "E", "fulgor": "Q", "poder": "R", "salto": "F", "guardia": "C", "art1": "1", "art2": "2", "art3": "3"}[b[2]], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
+
+## Suceso en marcha: qué hacer, cuánto queda y hacia dónde
+func _suceso(s: Vector2, y: float) -> void:
+	if g.noc == null: return
+	var q: Dictionary = g.noc.s
+	if suc[2] > 0.0:
+		var al: float = minf(1.0, suc[2])
+		var an := 520.0
+		lienzo.draw_rect(Rect2(s.x / 2 - an / 2, y - 6, an, 62), Color(TINTA, 0.78 * al))
+		_t(Vector2(s.x / 2 - an / 2, y + 20), suc[0], 24, Color(LLAMA, al), HORIZONTAL_ALIGNMENT_CENTER, an, true)
+		_t(Vector2(s.x / 2 - an / 2, y + 45), suc[1], 18, Color(PAPEL, al), HORIZONTAL_ALIGNMENT_CENTER, an)
+	elif not q.is_empty():
+		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.SUCESOS[q["k"]][0], ceili(q["t"])], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
+		_barra(Rect2(s.x / 2 - 110, y + 22, 220, 7), clampf(q["q"], 0.0, 1.0), LLAMA)
+	elif not g.noc.bend.is_empty():
+		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.bend["n"], ceili(g.noc.bend["t"])], 18, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
+	if q.is_empty() or q["k"] in ["cerco", "estrellas"]: return
+	var v: Vector2 = q["p"] - g.pos
+	if v.length() < 6.0: return
+	var c := s / 2 + v.normalized() * minf(s.y * 0.36, 60.0 + v.length() * 16.0)
+	var u := v.normalized()
+	lienzo.draw_colored_polygon(PackedVector2Array([c + u * 22, c + u.orthogonal() * 13 - u * 8, c - u.orthogonal() * 13 - u * 8]), Color(LLAMA, 0.9))
+	_t(c - u * 26 + Vector2(-40, 7), "%d m" % int(v.length()), 17, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
 
 func icono_obj(o: Control, it: Dictionary, q: Rect2) -> void:
 	var tx := Items.icono(it)

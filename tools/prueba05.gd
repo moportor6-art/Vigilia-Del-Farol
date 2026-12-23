@@ -107,7 +107,7 @@ func logica() -> void:
 		corre(g, 1.0); ti += 1.0
 		for e in g.en: if (e.b.has("jefe") or e.b.has("menor")) and e.est != 6: g.herir(e, e.mhp * 0.3)
 	ok("asalto: 6 señores y fin (%d s, con oscuridad 10)" % ti, g.acabado and g.asalto == 6)
-	var c0 := int(m.datos["cera"]); var r = m.guardar_partida(true); ok("contrato cobrado", r["lineas"].any(func(x): return x.begins_with("Contrato")) and int(m.datos["cera"]) > c0)
+	var c0 := int(m.datos["cera"]); var r = m.guardar_partida(true); ok("contrato cobrado %s" % [r["lineas"]], r["lineas"].any(func(x): return x.begins_with("Contrato")) and int(m.datos["cera"]) > c0)
 	m.datos["sel"] = {"modo": "sinfin", "osc": 9, "con": ""}; m.jugar(); g = prepara(); g.t = 985.0; g.jefe_i = 3; g.menor_i = 2; corre(g, 170.0)
 	ok("sin fin: siguen saliendo jefes, %d" % g.jefe_i, g.jefe_i >= 5 and not g.acabado)
 	m.datos["sel"] = {"modo": "viaje", "osc": 2, "con": ""}; m.jugar(); var vis := []
@@ -142,7 +142,7 @@ func seis() -> void:
 		while h.t < fin:
 			h.hp = h.mhp; h.mover = Vector2.from_angle(h.t * 0.5) * 0.5; h._process(1.0 / 30)
 			for q in h.proys: if q.has("arco") or not q.has("ar") and h.lv("ascuas") + h.lv("astas") == 0: fl = true
-		ok("%s: %s, 25 s con %d bajas" % [c, "dispara flechas" if fl else "sin proyectiles", h.bajas], fl == (c == "cazadora") and h.bajas > 2)
+		ok("%s: %s, 25 s con %d bajas" % [c, "dispara flechas" if fl else "sin proyectiles", h.bajas], fl == (c in ["cazadora", "ballestero"]) and h.bajas > 2)
 		for id in Data.MEJORAS: if Data.MEJORAS[id].get("cl", "") == c and Data.MEJORAS[id].has("arma"): h.niveles[id] = 7
 		for id in Data.MEJORAS: if Data.MEJORAS[id].has("evo") and h.lv(Data.MEJORAS[id]["evo"][0]) == 7 and Data.MEJORAS[Data.MEJORAS[id]["evo"][0]].has("cl"): h.niveles[id] = 1
 		bm = h.bajas; h.t = 400.0; h.jefe_i = 3; corre(h, 20.0); ok("%s: armas de clase %s, +%d bajas" % [c, h.niveles.keys(), h.bajas - bm], h.bajas - bm > 10)
