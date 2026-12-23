@@ -1,6 +1,6 @@
 # Vigilia del Farol
 
-Survivor original de cubos: lleva la llama por el bosque y aguanta 15 minutos hasta el alba.
+Survivor original de cubos: lleva la llama por el bosque y aguanta 30 minutos hasta el alba.
 
 - El juego se actualiza solo desde `actualizador/`; no hace falta reinstalar.
 - Plan: [ROADMAP.md](ROADMAP.md) · Créditos y licencias: [CREDITOS.md](CREDITOS.md) · Licencia: GPL 3.0

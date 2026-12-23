@@ -8,21 +8,19 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **0.986**. Ahora toca: **Pulido con los recursos originales**.
+Versión publicada: **0.987**. Ahora toca: **Pulido con los recursos originales**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Estado |
 |---|---|---|---|
-| 1 | 0.9865 | **Partidas de 30 minutos** en vez de 15 | ❌ siguiente |
-| 2 | 0.987 | Poderes y definitivas de las 12 clases: animación, partículas y sonido | ❌ |
-| 3 | 0.988 | Criaturas: ataque según su cuerpo, aturdida, reposo y muerte | ❌ |
-| 4 | 0.989 | Ropa y arma que distinga a cada clase | ❌ |
-| 5 | 0.99 | Ambiente: agua, cielo, viento, lluvia y sonido grabado | ❌ |
-| 6 | 0.991 | Modelos que faltan: faroles, planeadores, especies, trampas | ❌ |
-| 7 | por fijar | Refugio del Alba, vecinos, casa, huerto y pesca | ❌ |
-| 8 | por fijar | Más de 100 recetas y hasta 150 criaturas | ❌ |
-| 9 | 1.0 | Jefe final, equilibrio e inglés | ❌ |
-| 10 | después | Cooperativo, construcción libre y temporadas | ❌ |
+| 1 | 0.988 | Criaturas: ataque según su cuerpo, aturdida, reposo y muerte | ❌ siguiente |
+| 2 | 0.989 | Ropa y arma que distinga a cada clase | ❌ |
+| 3 | 0.99 | Ambiente: agua, cielo, viento, lluvia y sonido grabado | ❌ |
+| 4 | 0.991 | Modelos que faltan: faroles, planeadores, especies, trampas | ❌ |
+| 5 | por fijar | Refugio del Alba, vecinos, casa, huerto y pesca | ❌ |
+| 6 | por fijar | Más de 100 recetas y hasta 150 criaturas | ❌ |
+| 7 | 1.0 | Jefe final, equilibrio e inglés | ❌ |
+| 8 | después | Cooperativo, construcción libre y temporadas | ❌ |
 
 ## ✅ Terminado
 | Versión | Qué |
@@ -41,6 +39,8 @@ Versión publicada: **0.986**. Ahora toca: **Pulido con los recursos originales*
 | ✅ 0.984 | Mina Honda, 50 pisos |
 | ✅ 0.985 | Interfaz con marcos nuevos y 114 iconos de Veloren |
 | ✅ 0.986 | Combos por arma con las animaciones reales de Veloren en las 12 clases |
+| ✅ 0.9865 | Partidas de 30 minutos, con Medianoche a la mitad, y tamaño de las armas a elegir |
+| ✅ 0.987 | Poderes y definitivas con gesto propio y 71 clases de partícula de Veloren |
 
 Si algo falla o aburre en tus partidas, se arregla antes de seguir con la lista.
 
@@ -52,18 +52,18 @@ Los golpes actuales los animé yo y varias clases los comparten. Se sustituyen p
 ## Avance por clase
 | Clase | Arma | Combo (0.986) | Poder (0.987) | Definitiva (0.987) | Ropa y arma (0.989) |
 |---|---|---|---|---|---|
-| Vigía | Espada | ✅ | ❌ | ❌ | ❌ |
-| Leñador | Hacha | ✅ | ❌ | ❌ | ❌ |
-| Cazadora | Arco | ✅ | ❌ | ❌ | ❌ |
-| Farolero | Bastón de fuego | ✅ | ❌ | ❌ | ❌ |
-| Sombra | Dagas | ✅ | ❌ | ❌ | ❌ |
-| Campanera | Mazo | ✅ | ❌ | ❌ | ❌ |
-| Boticaria | Cetro | ✅ | ❌ | ❌ | ❌ |
-| Raizal | Cetro | ✅ | ❌ | ❌ | ❌ |
-| Guardián | Maza | ✅ | ❌ | ❌ | ❌ |
-| Escarcha | Bastón de hielo | ✅ | ❌ | ❌ | ❌ |
-| Lancera | Lanza | ✅ | ❌ | ❌ | ❌ |
-| Ballestero | Ballesta | ✅ | ❌ | ❌ | ❌ |
+| Vigía | Espada | ✅ | ✅ | ✅ | ❌ |
+| Leñador | Hacha | ✅ | ✅ | ✅ | ❌ |
+| Cazadora | Arco | ✅ | ✅ | ✅ | ❌ |
+| Farolero | Bastón de fuego | ✅ | ✅ | ✅ | ❌ |
+| Sombra | Dagas | ✅ | ✅ | ✅ | ❌ |
+| Campanera | Mazo | ✅ | ✅ | ✅ | ❌ |
+| Boticaria | Cetro | ✅ | ✅ | ✅ | ❌ |
+| Raizal | Cetro | ✅ | ✅ | ✅ | ❌ |
+| Guardián | Maza | ✅ | ✅ | ✅ | ❌ |
+| Escarcha | Bastón de hielo | ✅ | ✅ | ✅ | ❌ |
+| Lancera | Lanza | ✅ | ✅ | ✅ | ❌ |
+| Ballestero | Ballesta | ✅ | ✅ | ✅ | ❌ |
 
 Lanza, dagas y ballesta no tienen juego completo de animaciones en Veloren: se adapta lo más parecido.
 
@@ -81,19 +81,20 @@ Las poses no están copiadas a ojo: se ejecutó el código de animación de Velo
 - ✅ Sonido por arma: corte, golpe pesado, fuego, cetro y bloqueo
 - ❌ Escudo visible en el Guardián (pasa a la 0.989)
 
-## 0.9865 — Partidas de 30 minutos
-Pedido del 23 de diciembre. Hoy la noche dura 15.
-- ❌ Noche de 30 minutos hasta el alba, con el reloj de 20:00 a 6:00 repartido en ese tiempo
-- ❌ Jefes, señores menores y luna roja repartidos por toda la partida, sin huecos vacíos
-- ❌ Más escalones de mejora y evolución, para que siga habiendo algo que elegir pasado el minuto 15
-- ❌ Dificultad que suba hasta el final sin volverse imposible a la mitad
-- ❌ Retos, misiones, viaje e historia ajustados a la nueva duración
+## ✅ 0.9865 — Partidas de 30 minutos y tamaño de armas
+- ✅ La noche dura 30 minutos: jefes a los 8, 18 y 28; cuatro señores menores entre medias
+- ✅ Medianoche a los 15: media vida, un cofre, equipo y una mejora
+- ✅ Luna roja, hora, retos e historia ajustados
+- ✅ Rescoldos: cuando ya no queda nada que subir, salen mejoras que no se acaban
+- ✅ La dureza sube hasta el final, con más moles en los últimos minutos
+- ✅ Tamaño de las armas en Ajustes, Gráficos: original, grande (de serie) y enorme. Hojas más gruesas, y en reposo enseñan la cara
 
-## 0.987 — Poderes y definitivas
-- ❌ Animación propia en los 12 poderes y las 12 definitivas
-- ❌ Fuego: llama, humo, ceniza, tornado, pilar y onda
-- ❌ Hielo, rayo, veneno, sangre, tinta, hojas y esporas
-- ❌ Sonido original de cada poder, más voltereta, planeador y subida de nivel
+## ✅ 0.987 — Poderes y definitivas
+- ✅ Gesto propio en los 12 poderes y las 12 definitivas, con las animaciones de Veloren
+- ✅ 71 clases de partícula con sus mismas fórmulas: fuego, humo, ceniza, hielo, rayo, veneno, sangre, hojas, polvo, energía
+- ✅ Estados visibles sobre cada criatura: arde, sangra, se envenena o gotea
+- ✅ Aire propio de cada zona: hojas, luciérnagas, abejas, ceniza, esporas, burbujas y polvo
+- ❌ Sonido original de cada definitiva (pasa a la 0.99, con el resto del sonido)
 
 ## 0.988 — Criaturas
 Hoy cada una tiene un paso según su cuerpo y un solo gesto de ataque.
@@ -104,7 +105,6 @@ Hoy cada una tiene un paso según su cuerpo y un solo gesto de ataque.
 - ❌ Aves y guivernos: planear, batir y posarse. Nadar para las de agua
 - ❌ Muerte con caída del cuerpo
 - ❌ Voces de criaturas que faltan
-- ❌ Iconos de estado encima: veneno, quemadura, hielo y sangre
 
 ## 0.989 — Ropa, armas y gestos
 - ❌ Un conjunto de Veloren por clase, reconocible de un vistazo

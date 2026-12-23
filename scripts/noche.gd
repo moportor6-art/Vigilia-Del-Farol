@@ -54,7 +54,7 @@ var _hora := 0
 func _init(juego) -> void:
 	g = juego
 	luna = ["creciente", "creciente", "llena", "nueva", "azul", "dorada"].pick_random()
-	if g.modo in ["noche", "sinfin"] and (randf() < 0.45 or g.osc >= 6): roja_c = randf_range(320.0, 620.0)
+	if g.modo in ["noche", "sinfin"] and (randf() < 0.6 or g.osc >= 6): roja_c = randf_range(560.0, 1320.0)
 	if g.modo == "jefes": prox = 1e9
 
 func suma(bo: Dictionary) -> void:
@@ -71,7 +71,7 @@ func suma(bo: Dictionary) -> void:
 
 ## La noche va de las ocho de la tarde a las seis de la mañana
 func hora() -> String:
-	var x: float = (g.t / g.dur if g.dur < 1e8 else fmod(g.t / 900.0, 1.0)) * 600.0 + 1200.0
+	var x: float = (g.t / g.dur if g.dur < 1e8 else fmod(g.t / Data.DURACION, 1.0)) * 600.0 + 1200.0
 	if g.modo == "viaje": x = 1200.0 + 600.0 * (float(g.etapa) + minf(1.0, g.t / g.dur)) / maxf(1.0, g.rutas.size())
 	var m := int(x) % 1440
 	return "%02d:%02d" % [m / 60, m % 60]
@@ -123,7 +123,7 @@ func _cae(p: Vector2) -> void:
 		g.fx(0, p, 2.6, 0.35, Color("fff8c0"))
 		var n: MeshInstance3D = g.fx(1, p, 1.2, 0.16, Color("ffffff"), 0.0, 1.0)
 		n.scale.y = 1.0
-		if p.distance_to(g.pos) < 1.8: g.dano(9.0 * (1.0 + g.t / 900.0))
+		if p.distance_to(g.pos) < 1.8: g.dano(9.0 * (1.0 + g.tt() / 900.0))
 		for e in g.cerca(p, 2.4): g._rayo(e, (30.0 + 3.0 * g.niv) * g.m_dmg()))
 
 func pon_tiempo(x: String) -> void:
@@ -163,7 +163,7 @@ func _roja(d: float) -> void:
 			g._bonos(); g.cuenta("roja"); g._extra("cofre", g.world.push_out(g.pos + Vector2(2.0, 0), 1.0))
 			g.suceso.emit("La luna se aclara", "Has aguantado. Hay un cofre a tu lado")
 	elif g.t >= roja_c and (g.jefe == null or g.jefe.hp <= 0.0):
-		roja_c = g.t + 420.0 if g.modo == "sinfin" else 1e9
+		roja_c = g.t + 600.0 if g.modo == "sinfin" else 1e9
 		sale_roja()
 
 func sale_roja() -> void:
@@ -305,7 +305,7 @@ func _suceso(d: float) -> void:
 			s["c"] = float(s.get("c", 2.0)) - d
 			if s["c"] <= 0.0 and not s["l"].is_empty():
 				s["c"] = 2.6
-				for q: Dictionary in s["l"]: g.pel.caer(q["p"], 2.4, 1.1, 12.0 * (1.0 + g.t / 900.0))
+				for q: Dictionary in s["l"]: g.pel.caer(q["p"], 2.4, 1.1, 12.0 * (1.0 + g.tt() / 900.0))
 			if s["l"].is_empty(): _cierra(true); return
 		"caza":
 			var e = s["e"]

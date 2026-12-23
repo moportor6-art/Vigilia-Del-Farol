@@ -2,9 +2,10 @@ class_name Data
 extends RefCounted
 ## Números del juego en un solo sitio
 
-const DURACION := 900.0   # 15 minutos hasta el alba
+const DURACION := 1800.0   # 30 minutos hasta el alba
 
-const JEFES := [[300.0, 1.0], [600.0, 2.6], [840.0, 5.0]]   # segundo, multiplicador
+const JEFES := [[480.0, 1.0], [1080.0, 2.6], [1680.0, 5.0]]
+const MENORES := [240.0, 760.0, 1330.0, 1540.0]   # segundo, multiplicador
 
 const MEJORAS := {
 	"farol":  {"n": "Golpe firme", "max": 7, "arma": true, "d": "Tu arma golpea sola al enemigo más cercano.", "s": "+30 % de daño y más alcance."},
@@ -20,6 +21,11 @@ const MEJORAS := {
 	"abrigo": {"n": "Abrigo de lana", "max": 5, "d": "+20 de vida máxima y cura 20.", "s": "+20 de vida máxima y cura 20."},
 	"iman":   {"n": "Mano de urraca", "max": 5, "d": "Recoges ascuas desde un 35 % más lejos.", "s": "Un 35 % más lejos."},
 	"raicilla":{"n": "Infusión lenta", "max": 5, "d": "Recuperas 0,5 de vida por segundo.", "s": "+0,5 de vida por segundo."},
+	# --- cuando ya no queda qué subir: nunca se acaban ---
+	"s_fuerza": {"n": "Rescoldo de fuerza", "max": 99, "sobra": true, "d": "+4 % de todo el daño.", "s": "+4 % de todo el daño."},
+	"s_vida": {"n": "Rescoldo de vida", "max": 99, "sobra": true, "d": "+18 de vida máxima.", "s": "+18 de vida máxima.", "b": {"hp": 18.0}},
+	"s_prisa": {"n": "Rescoldo de prisa", "max": 12, "sobra": true, "d": "El arma ataca un 3 % antes.", "s": "El arma ataca un 3 % antes.", "b": {"cd_arma": 0.03}},
+	"s_piel": {"n": "Rescoldo de piedra", "max": 10, "sobra": true, "d": "Recibes un 1,5 % menos de daño.", "s": "Recibes un 1,5 % menos de daño.", "b": {"red": 0.015}},
 	# --- de clase: b = lo que suma cada nivel ---
 	"filo_alba": {"n": "Filo del alba", "max": 5, "cl": "vigia", "d": "+15 % de daño con el arma.", "s": "+15 % de daño con el arma.", "b": {"dmg_arma": 0.15}, "i": "farol"},
 	"ronda": {"n": "Paso de ronda", "max": 5, "cl": "vigia", "d": "+10 % de alcance del arma.", "s": "+10 % de alcance del arma.", "b": {"rad": 0.1}, "i": "cristal"},
@@ -127,7 +133,7 @@ const TALLER := {
 }
 
 const AJ_DEF := {"perfil": 1, "fps": 60, "vsync": true, "ver_fps": false, "escala": 1.0, "detalle": 1, "sombras": 2, "msaa": 1, "particulas": 1.0,
-	"resplandor": true, "brillo": 1.0, "pantalla": false, "v_gen": 1.0, "v_mus": 0.8, "v_efe": 1.0, "v_amb": 0.8, "vista": 0, "fov": 0.0, "temblor": true,
+	"resplandor": true, "brillo": 1.0, "pantalla": false, "v_gen": 1.0, "v_mus": 0.8, "v_efe": 1.0, "v_amb": 0.8, "vista": 0, "t_arma": 1, "fov": 0.0, "temblor": true,
 	"zurdo": false, "fijo": false, "palanca": 1.0, "muerta": 0.12, "vibra": true, "ui": 1.0, "numeros": true, "diseno": 0,
 	"texto": 1.0, "dalton": 0, "auto": true, "vib_m": true, "calma_luz": false}
 static var aj := AJ_DEF.duplicate()

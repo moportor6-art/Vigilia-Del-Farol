@@ -101,14 +101,14 @@ func logica() -> void:
 	# modos
 	m.datos["sel"] = {"modo": "calma", "osc": 0, "con": ""}; m.jugar(); g = prepara(); g.t = 400.0
 	for i in 300: g.inv = 0.0; g.dano(50.0)
-	ok("paseo: no mueres", not g.acabado and g.hp >= 1.0); corre(g, 520.0); ok("paseo: acaba al alba sin jefes", g.acabado and g.jefe == null)
+	ok("paseo: no mueres", not g.acabado and g.hp >= 1.0); g.t = 1500.0; corre(g, 320.0); ok("paseo: acaba al alba sin jefes", g.acabado and g.jefe == null)
 	m.datos["sel"] = {"modo": "jefes", "osc": 10, "con": "duras"}; m.jugar(); g = prepara(); var ti := 0.0
-	while not g.acabado and ti < 900.0:
+	while not g.acabado and ti < 1900.0:
 		corre(g, 1.0); ti += 1.0
 		for e in g.en: if (e.b.has("jefe") or e.b.has("menor")) and e.est != 6: g.herir(e, e.mhp * 0.3)
 	ok("asalto: 6 señores y fin (%d s, con oscuridad 10)" % ti, g.acabado and g.asalto == 6)
 	var c0 := int(m.datos["cera"]); var r = m.guardar_partida(true); ok("contrato cobrado %s" % [r["lineas"]], r["lineas"].any(func(x): return x.begins_with("Contrato")) and int(m.datos["cera"]) > c0)
-	m.datos["sel"] = {"modo": "sinfin", "osc": 9, "con": ""}; m.jugar(); g = prepara(); g.t = 985.0; g.jefe_i = 3; g.menor_i = 2; corre(g, 170.0)
+	m.datos["sel"] = {"modo": "sinfin", "osc": 9, "con": ""}; m.jugar(); g = prepara(); g.t = 1855.0; g.jefe_i = 3; g.menor_i = 2; corre(g, 330.0)
 	ok("sin fin: siguen saliendo jefes, %d" % g.jefe_i, g.jefe_i >= 5 and not g.acabado)
 	m.datos["sel"] = {"modo": "viaje", "osc": 2, "con": ""}; m.jugar(); var vis := []
 	for et in 10:
@@ -119,7 +119,7 @@ func logica() -> void:
 			if g.jefe != null and g.jefe.hp > 0.0 and g.jefe.est != 6: g.herir(g.jefe, g.jefe.mhp * 0.4)
 		if et < 9: await_diferido(); 
 	ok("viaje por %s" % [vis], vis == Zonas.ORDEN and m.game.lv("aceite") >= 5)
-	m.datos["sel"] = {"modo": "noche", "osc": 3, "con": ""}; m.jugar(); g = prepara(); g.t = 895.0; g.jefe_i = 3; g.menor_i = 2; g.vencidos = 3; corre(g, 10.0); m.datos["osc"]["bosque"] = 3
+	m.datos["sel"] = {"modo": "noche", "osc": 3, "con": ""}; m.jugar(); g = prepara(); g.t = 1795.0; g.jefe_i = 3; g.menor_i = 2; g.vencidos = 3; corre(g, 10.0); m.datos["osc"]["bosque"] = 3
 	ok("alba", g.acabado); r = m.guardar_partida(true)
 	ok("abre oscuridad 4, retos %s" % [m.datos["retos"]["bosque"]], int(m.datos["osc"]["bosque"]) == 4 and m.datos["retos"]["bosque"].size() == 4); printerr(r)
 	ok("logros %d de %d, títulos %s" % [m.datos["logros"].size(), Logros.todos().size(), m.datos["titulos"]], Logros.todos().size() > 120)

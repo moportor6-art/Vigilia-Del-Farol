@@ -128,7 +128,7 @@ func _lluvia(d: float) -> void:
 		if tic <= 0.0:
 			tic = 0.55 if tipo == "ascuas" else 0.8
 			var roca := tipo == "derrumbe"
-			caer(g.pos + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 6.5), 2.0 if roca else 1.6, 1.15, (17.0 if roca else 13.0) * (1.0 + g.t / 900.0), roca)
+			caer(g.pos + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 6.5), 2.0 if roca else 1.6, 1.15, (17.0 if roca else 13.0) * (1.0 + g.tt() / 900.0), roca)
 		if dura <= 0.0: reloj = randf_range(32.0, 48.0)
 
 ## Reparte charcos u hogueras por el mapa; siempre en los mismos sitios
@@ -253,7 +253,7 @@ func _esporas(d: float) -> void:
 		q["n"].scale = Vector3.ONE * 2.1 * minf(1.0, (6.5 - q["t"]) * 1.2)
 		if q["t"] < 5.6 and q["p"].distance_to(g.pos) < 2.0:
 			g.frenada = maxf(g.frenada, 0.2)
-			if q["c"] <= 0.0: q["c"] = 0.8; g.helada(5.0 * (1.0 + g.t / 900.0))
+			if q["c"] <= 0.0: q["c"] = 0.8; g.helada(5.0 * (1.0 + g.tt() / 900.0))
 		if q["t"] <= 0.0: q["n"].queue_free()
 	nubes = nubes.filter(func(q): return q["t"] > 0.0)
 
@@ -263,7 +263,7 @@ func _lava(d: float) -> void:
 	tic -= d
 	if tic > 0.0: return
 	tic = 0.5
-	if _en_celda(g.pos): g.dano_suelo(9.0 * (1.0 + g.t / 900.0))
+	if _en_celda(g.pos): g.dano_suelo(9.0 * (1.0 + g.tt() / 900.0))
 	for e in g.en:
 		if e.p.distance_squared_to(g.pos) < 200.0 and not e.b.has("vuela") and not e.b.has("ataques") and Bes.factor(e.id, "fuego") >= 1.0 and _en_celda(e.p): g._quema(e, 5.0 + g.niv, 2.5)
 
@@ -322,7 +322,7 @@ func _marea(d: float) -> void:
 		var q: float = (g.pos - p).dot(ola_d)
 		if absf(q) < 0.9 and not ola_golpe and g.esq <= 0.0 and g.alto < 0.7:
 			ola_golpe = true
-			g.dano(16.0 * (1.0 + g.t / 900.0))
+			g.dano(16.0 * (1.0 + g.tt() / 900.0))
 			g.empuje = ola_d * 13.0
 		for e in g.en:
 			if absf((e.p - p).dot(ola_d)) < 0.9 and not (e.b.has("jefe") or e.b.has("vuela")):

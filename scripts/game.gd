@@ -150,7 +150,7 @@ var bo := {}               # bonos sumados: clase + mejoras
 var modo := "noche"
 var osc := 0
 var con := ""              # contrato aceptado
-var dur := 900.0
+var dur := Data.DURACION
 var etapa := 0             # viaje
 var rutas: Array = []
 var previo := {}           # lo que se conserva al pasar de zona
@@ -167,7 +167,7 @@ var suelos: Array = []     # fuego, luz y pinchos: {p, r, t, d, c, cada, n, ef}
 var expl: Array = []       # estallidos en espera
 var asalto := 0
 var asalto_c := 3.0
-var sf_jefe := 990.0
+var sf_jefe := 1860.0
 var rev := 0.0
 var sin_tis := true
 const Bestias := preload("res://scripts/bestias.gd")
@@ -215,7 +215,10 @@ func _bonos() -> void:
 
 ## Tiempo que manda en la dificultad
 func tt() -> float:
-	return t * 0.45 if modo == "calma" else 130.0 + 75.0 * rui.hechas() + t * 0.35 if modo == "ruina" and rui != null else 50.0 + 17.0 * piso if modo == "mina" else t + 105.0 * etapa if modo == "viaje" else 200.0 + 90.0 * asalto if modo == "jefes" else t
+	return noche_t() * 0.45 if modo == "calma" else 130.0 + 75.0 * rui.hechas() + t * 0.35 if modo == "ruina" and rui != null else 50.0 + 17.0 * piso if modo == "mina" else t + 105.0 * etapa if modo == "viaje" else 200.0 + 90.0 * asalto if modo == "jefes" else noche_t()
+
+## La noche dura el doble que antes, pero la dureza no: sube rápido al principio y luego se reparte
+func noche_t() -> float: return 1700.0 * t / Data.DURACION
 
 func _ready() -> void:
 	tis_max = 30.0 - 3.0 * int(taller.get("tisana", 0))
@@ -265,6 +268,7 @@ func _ready() -> void:
 		mms[id] = _mm(me, Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
 		if not demo and FileAccess.file_exists("res://modelos/l_%s.malla.res.bin" % id):
 			mms_l[id] = _mm(Art.archivo("l_" + id), Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
+	ef = Efectos.new(self)
 	if not demo: masc = Mascotas.new(self); mon = Monturas.new(self)
 	mm_orbe = _mm(Art.prop("ascua"), Art.mat(Art.SH_BODY), 400, false)
 	mm_proy = _mm(Art.prop("proy"), Art.mat(Art.SH_BODY), 160, false)
@@ -383,7 +387,7 @@ func fx(modo: int, p: Vector2, rad: float, dur: float, col: Color, rot := 0.0, y
 
 # ---------- Valores ----------
 func lv(id: String) -> int: return int(niveles.get(id, 0))
-func m_dmg() -> float: return (1.4 if cuerno > 0.0 else 1.0) * (1.3 if con_b != null and con_b.furia > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94, "boticaria": 0.82, "raizal": 0.82, "ballestero": 0.5, "lancera": 1.1}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
+func m_dmg() -> float: return (1.4 if cuerno > 0.0 else 1.0) * (1.3 if con_b != null and con_b.furia > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94, "boticaria": 0.82, "raizal": 0.82, "ballestero": 0.5, "lancera": 1.1}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.04 * lv("s_fuerza")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
 func m_area() -> float: return 1.0 + 0.12 * lv("cristal")
 func m_cd() -> float: return pow(0.92, lv("mecha"))
 func m_vel() -> float: return 5.0 * (mon.vel() if mon != null else 1.0) * (0.55 if carga >= 0.0 else 0.4 if guardia else 0.5 if rota > 0.0 else 1.45 if corre and agu > 0.0 else 1.35 if planea else 1.5 if viento > 0.0 else 1.3 if con_b != null and con_b.paso_v > 0.0 else 1.65 if ult_t > 0.0 and cl == "lancera" else 1.2 if ult_t > 0.0 and cl == "lenador" else 1.0) * (1.0 + bono("vel") + 0.07 * lv("botas") + 0.03 * int(taller.get("vel", 0)) + float(Items.BASES[eq["armadura"]["b"]].get("vel", 0.0)))
@@ -516,7 +520,7 @@ func esquivar() -> void:
 	_gasta(30.0); guardia = false
 	esq = 0.32; esq_cd = 0.75 * maxf(0.4, 1.0 - bono("esq_cd")) * (1.0 - 0.12 * enc("armadura", "raudo")); inv = maxf(inv, 0.42)
 	esq_dir = mover.normalized() if mover.length() > 0.15 else mira
-	sfx.play("esquiva")
+	sfx.play("esquiva"); ef.voltereta(pos)
 
 func _gasta(x: float) -> void:
 	if viento > 0.0: return
@@ -548,7 +552,7 @@ func tisana() -> void:
 	tis_cd = tis_max
 	curar(mhp * 0.45)
 	hero.bebe = 0.0
-	sfx.play("tisana")
+	sfx.play("tisana"); ef.cura(pos)
 	fx(0, pos, 2.0, 0.6, Color("ff7f92"))
 
 func curar(x: float) -> void:
@@ -561,8 +565,7 @@ func fulgor() -> void:
 	if ful < 1.0 or acabado or con == "apagado":
 		return
 	ful = 0.0
-	hero.alza = 0.0
-	cuenta("definitivas")
+	cuenta("definitivas"); ef.ulti(cl)
 	sfx.play("fulgor")
 	sac = 0.7
 	espor.clear()
@@ -571,7 +574,7 @@ func fulgor() -> void:
 	var ex := bono("ulti_t") + (2.0 if maes >= 15 else 0.0)      # maestría 15: definitiva mayor
 	if maes >= 15: x *= 1.35
 	ult_c = 0.0; ult_n = 0
-	for i in 2: fx(0, pos, 11.0 - i * 2.5, 0.9 + i * 0.15, Color(Clases.C[cl]["col"]))
+	for i in 2: fx(0, pos, 11.0 - i * 2.5, 0.8 + i * 0.15, Color(Color(Clases.C[cl]["col"]), 0.42))
 	match cl:
 		"vigia":
 			_suelo(pos, 5.5, 7.0 + ex, x * 0.24, "luz", Color("ffd38a"))
@@ -607,6 +610,7 @@ func poder_fin() -> void:
 	cargado = true
 	hero.lanza_clip(Heroe.Golpes.PODER.get(cl, "poderoso1"), dir, 0.8, cl in ["cazadora", "ballestero"], 0.85)
 	sac = maxf(sac, 0.15 + 0.15 * k)
+	ef.poder.call_deferred(cl, dir)
 	match cl:
 		"vigia":
 			sfx.play("tajo")
@@ -680,7 +684,7 @@ func _congela(e: E, x: float) -> void:
 func _rompe(e: E, x: float) -> void:
 	e.fri = [0.0, 0.0]; e.atu = 0.0
 	cuenta("combos")
-	sfx.play("estallido", 0.08); fx(0, e.p, 2.8, 0.35, Color("9fd8ff"))
+	sfx.play("estallido", 0.08); fx(0, e.p, 2.8, 0.35, Color("9fd8ff")); ef.estallido(e.p, 2.4, "hielo")
 	numero.emit(Vector3(e.p.x, e.y + 2.0 * e.esc, e.p.y), "¡Rompe!", Color("9fd8ff"))
 	for o in cerca(e.p, 2.5):
 		if o != e: herir(o, x * 0.8, (o.p - e.p).normalized() * 6.0, "hielo"); _congela(o, 0.25)
@@ -728,9 +732,10 @@ func _suelo(p: Vector2, r: float, seg: float, x: float, ef: String, col: Color) 
 		n.add_child(c)
 	suelos.append({"p": p, "r": r, "t": seg, "d": x, "c": 0.0, "n": n, "ef": ef})
 
-func _estalla(p: Vector2, r: float, x: float, arma := false) -> void:
+func _estalla(p: Vector2, r: float, x: float, arma := false, tipo_e := "") -> void:
 	sfx.play("estallido", 0.08)
-	fx(0, p, r * 1.15, 0.35, Color("ff9a50"))
+	fx(0, p, r * 1.15, 0.35, Color("ff9a50") if tipo_e == "" else {"hielo": Color("9fd8ff"), "veneno": Color("a8e070"), "luz": Color("ffe8b0")}[tipo_e], 0.0, 0.5)
+	ef.estallido(p, r, tipo_e)
 	for e in cerca(p, r):
 		if arma: _toque(e, x, (e.p - p).normalized() * 4.0, "arma")
 		else: herir(e, x, (e.p - p).normalized() * 5.0, "fuego")
@@ -777,6 +782,7 @@ func _clase(d: float) -> void:
 	if not pegas.is_empty(): _pegas(d)
 	if masc != null: masc.tick(d)
 	if mon != null: mon.tick(d)
+	if ef != null: ef.tick(d)
 	if noc != null and not acabado: noc.tick(d)
 	var pe := expl
 	expl = []
@@ -885,7 +891,7 @@ func _aparecer(d: float) -> void:
 	match modo:
 		"noche", "sinfin":
 			if jefe_i < 3 and t >= Data.JEFES[jefe_i][0]: toca = Data.JEFES[jefe_i][1]
-			elif modo == "sinfin" and jefe_i >= 3 and t >= sf_jefe: toca = 5.0 * pow(1.35, jefe_i - 2); sf_jefe += 150.0
+			elif modo == "sinfin" and jefe_i >= 3 and t >= sf_jefe: toca = 5.0 * pow(1.35, jefe_i - 2); sf_jefe += 200.0
 		"viaje":
 			if jefe_i == 0 and t >= 130.0: toca = [0.8, 1.2, 1.7, 2.3, 3.0, 3.8][mini(etapa, 5)] * pow(1.18, maxi(0, etapa - 5))
 		"jefes":
@@ -900,8 +906,22 @@ func _aparecer(d: float) -> void:
 					if asalto in [3, 5, 6]: toca = {3: 1.2, 5: 2.4, 6: 4.2}[asalto]
 					else: _menor(menor_i % 2)
 	if toca > 0.0: crear_jefe(toca)
-	if modo in ["noche", "sinfin"] and menor_i < 2 and t >= [170.0, 450.0][menor_i]: _menor(menor_i)
+	if modo in ["noche", "sinfin"] and menor_i < Data.MENORES.size() and t >= Data.MENORES[menor_i]: _menor(menor_i % 2)
+	if modo in ["noche", "sinfin"] and not media and t >= Data.DURACION / 2.0: _medianoche()
 	_oleada(d)
+
+## Mitad de la noche: un respiro, un cofre y vuelta a empezar más fuerte
+var media := false
+func _medianoche() -> void:
+	media = true
+	curar(mhp * 0.5); tis_cd = 0.0
+	pend += 1
+	_extra("cofre", pos + mira * 3.0)
+	soltar_equipo(pos - mira * 3.0, true)
+	sfx.play("campana")
+	fx(0, pos, 9.0, 0.9, Color("ffd890"))
+	for e in cerca(pos, 9.0): if not e.b.has("jefe"): e.kb = (e.p - pos).normalized() * 16.0
+	suceso.emit("Medianoche", "Media vida, un cofre y una mejora. Queda la otra mitad")
 
 func crear_jefe(toca: float) -> void:
 		jefe_i += 1
@@ -1208,6 +1228,7 @@ func herir(e: E, x: float, kb := Vector2.ZERO, ti := "luz") -> void:
 	x *= randf_range(0.9, 1.1)
 	e.hp -= x
 	e.fl = 1.0
+	if ef != null and (crit or x > e.mhp * 0.12 or randf() < 0.35): ef.golpe(e, ti, crit)
 	if not e.b.has("ataques"):
 		e.kb += kb / (e.esc * (3.0 if e.b["papel"] == "duro" else 8.0 if e.b["papel"] == "mole" else 1.0))
 	numero.emit(Vector3(e.p.x, e.y + 1.5 * e.esc + (2.5 if e.b.has("jefe") else 1.4 if e.b["papel"] == "mole" else 0.0), e.p.y), str(maxi(1, int(x))) + ("!" if fa > 1.0 else ""), Color("ffd36b") if crit else Color("ffb0e0") if fa > 1.0 else Color("8a95a8") if fa < 1.0 else Color.WHITE)
@@ -1238,7 +1259,7 @@ func _muere(e: E) -> void:
 		if e.b["papel"] in ["mole", "jefe"]: lat = e.kb.normalized() if e.kb.length() > 0.1 else (e.p - pos).normalized()
 		var grande: bool = e.b["papel"] in ["mole", "jefe"] or e.esc > 1.3
 		caidos.append({"id": e.id, "p": e.p, "v": e.kb, "rot": e.rot, "esc": e.esc, "ph": e.ph, "t": 0.0, "dur": 0.75 if grande else 0.32, "eje": Vector3(lat.y, 0, -lat.x).normalized(), "r": e.r, "vuela": e.b.has("vuela")})
-	fx(0, e.p, 1.1 * e.esc, 0.3, Color("ffa860"))
+	fx(0, e.p, 1.1 * e.esc, 0.3, Color("ffa860"), 0.0, 0.3); ef.muerte(e)
 	orbes.append([e.p, e.xp, 0.0])
 	if orbes.size() > 390:
 		orbes[randi() % 200][1] += orbes.pop_back()[1]
@@ -1403,6 +1424,8 @@ func _golpe(dir: Vector2, rad: float, n: int) -> void:
 	pegas.append([tarda, dir, rad, n, x, fin, fam])
 	if tarda <= 0.0: _pegas(0.0)
 
+const Efectos := preload("res://scripts/efectos.gd")
+var ef: RefCounted
 var pegas := []
 func _pegas(d: float) -> void:
 	for q: Array in pegas:
@@ -1730,7 +1753,7 @@ func _proyectiles(d: float) -> void:
 					break
 	for q: Dictionary in proys:
 		if q["vida"] <= 0.0 and q.has("bola"):
-			_estalla(q["p"], q["bola"], q["d"], q.has("ar"))
+			_estalla(q["p"], q["bola"], q["d"], q.has("ar"), q["tp"] if q.get("tp", "") in ["hielo", "veneno", "luz"] else "")
 			if q.has("fuego"): _suelo(q["p"], q["bola"] * 0.8, 3.5, q["fuego"], "quema", Color("ff7a4a"))
 	proys = proys.filter(func(q): return q["vida"] > 0.0)
 	for q: Dictionary in espor:
@@ -1785,6 +1808,7 @@ func opciones() -> Array:
 	var evo := []
 	for id: String in Data.MEJORAS:
 		var m: Dictionary = Data.MEJORAS[id]
+		if m.has("sobra"): continue
 		if m.has("evo"):              # arma al máximo + su pasiva
 			if Data.MEJORAS[m["evo"][0]].get("cl", cl) != cl: continue
 			if lv(id) == 0 and lv(m["evo"][0]) >= int(Data.MEJORAS[m["evo"][0]]["max"]) and lv(m["evo"][1]) > 0: evo.append(id)
@@ -1800,6 +1824,10 @@ func opciones() -> Array:
 	for id: String in l:
 		if out.size() >= 3: break
 		if not out.has(id): out.append(id)
+	if out.size() < 3:                # ya no queda qué subir
+		var so := Data.MEJORAS.keys().filter(func(k): return Data.MEJORAS[k].has("sobra") and lv(k) < int(Data.MEJORAS[k]["max"]))
+		so.shuffle()
+		out.append_array(so.slice(0, 3 - out.size()))
 	return out
 
 func elegir(id: String) -> void:
@@ -1932,7 +1960,7 @@ func _dibujar(d: float) -> void:
 	cam.v_offset = randf_range(-1, 1) * sac * 0.4
 	world.focus(Vector3(pos.x, 0, pos.y), cam.position)
 	# La noche se cierra y al final amanece
-	var x := t / dur if modo in ["noche", "calma"] else minf(0.9, t / 900.0) if modo == "sinfin" else 0.45
+	var x := t / dur if modo in ["noche", "calma"] else minf(0.9, t / Data.DURACION) if modo == "sinfin" else 0.45
 	var alba := smoothstep(0.93, 1.0, x)
 	var noche := smoothstep(0.0, 0.5, x) * (1.0 - alba)
 	sol.light_energy = lerpf(0.95, 0.4, noche) + alba * 0.7

@@ -26,9 +26,16 @@ const SON := {"espada": "corte", "sable": "corte", "sierra": "corte", "katana": 
 ## Vóxeles de mango por debajo de la mano (manifiesto de Veloren)
 const MANGO := {"espada": 3.0, "sable": 3.0, "sierra": 3.0, "katana": 4.5, "espadon": 5.0, "hacha": 4.0, "alabarda": 4.0, "mazo": 4.5, "maza": 2.5, "daga": 3.0, "lanza": 8.0, "baston": 4.0, "cetro": 3.0}
 ## Los modelos estaban a 0,05 m por vóxel; el cuerpo va a 0,066
-static func ajuste(b: String, m: Mesh) -> Transform3D:
-	var e := U / 0.05
-	return Transform3D(Basis().scaled(Vector3.ONE * e), Vector3(0, -float(MANGO.get(b, 3.5)) * U - m.get_aabb().position.y * e, 0))
+## k: tamaño elegido en Ajustes. Crece desde la mano, así que el agarre no se mueve. Hoja y cabeza engordan un poco más.
+const HOJA := ["espada", "sable", "sierra", "katana", "espadon", "hacha", "alabarda", "daga"]
+const TAMANO := [1.0, 1.35, 1.7]
+static func ajuste(b: String, m: Mesh, k := 1.0) -> Transform3D:
+	var e := U / 0.05 * k * float(EXTRA.get(b, 1.0))
+	var g := e * (1.0 + 0.25 * (k - 1.0))
+	var fino := e * (1.0 + 1.3 * (k - 1.0)) if m.get_aabb().size.x < 3.1 * 0.066 else g      # las hojas, más gruesas
+	return Transform3D(Basis().scaled(Vector3(fino, e, g)), Vector3(0, -float(MANGO.get(b, 3.5)) * U * k - m.get_aabb().position.y * e, 0))
+## Modelos que en Veloren ya son cortos
+const EXTRA := {"baston": 1.25, "sable": 1.2, "daga": 1.1, "lanza": 1.35, "maza": 1.1}
 
 static var idx := {}
 static var dat: PackedFloat32Array

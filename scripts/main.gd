@@ -216,7 +216,7 @@ func guardar_partida(gano: bool) -> Dictionary:
 	if g.modo in ["noche", "sinfin"]:
 		datos["zonas"][g.zona] = maxi(int(datos["zonas"].get(g.zona, 0)), mini(3, g.vencidos))
 		var re: Array = datos["retos"].get(g.zona, [])
-		for q: Array in [["min8", mi >= 8], ["jefe3", g.vencidos >= 3], ["b1200", g.bajas >= 1200], ["seco", gano and g.sin_tis], ["osc3", gano and g.osc >= 3]]:
+		for q: Array in [["min8", mi >= 15], ["jefe3", g.vencidos >= 3], ["b1200", g.bajas >= 2500], ["seco", gano and g.sin_tis], ["osc3", gano and g.osc >= 3]]:
 			if q[1] and not q[0] in re:
 				re.append(q[0]); Logros.suma(datos, "retos"); Logros.premio(datos, 100, 2)
 				li.append("Reto cumplido: %s. +100 de cera y 2 chispas" % Logros.RETOS.filter(func(x): return x[0] == q[0])[0][1])

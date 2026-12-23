@@ -21,7 +21,7 @@ func corre():
 		for k in ["arma", "arco", "armadura"]: if m.datos["equipo"][k] != null: m.datos["equipo"][k]["p"] = p
 		g.equipar(); g.hp = g.mhp
 		if OS.get_environment("SINP") == "1": g.pel.tipo = ""
-		while g.t < 900.0 and not g.acabado:
+		while g.t < 1800.0 and not g.acabado:
 			var h := Vector2.from_angle(g.t * 0.45) * 0.55
 			for e in g.cerca(g.pos, 3.2): h += (g.pos - e.p).normalized() * 0.5
 			if pi > 0:

@@ -20,6 +20,7 @@ Vigilia del Farol se publica bajo GPL 3.0 (ver LICENSE), porque incluye obras de
 - Monturas 0.982: caballo, cocodrilo, corredor, lobo_hielo, lagarto_sol, foca, tigre, sabueso, guiverno_nube, akhlut y ciervo, a otra escala. Postura de montar propia.
 - Interfaz 0.985: iconos de habilidad y estado (carpetas element/skills, element/de_buffs y element/weapons), ampliados y con esquinas redondeadas (tools/interfaz.py). Los marcos son propios.
 - Golpes 0.986: 138 animaciones de personaje (voxygen/anim/src/character: multi, basic, wield y stand), grabadas ejecutando ese código con tools/graba y tools/golpes.py. Modificadas: reflejadas para llevar el arma en la derecha y con otra duración.
+- Partículas 0.987: assets/voxygen/shaders/particle-vert.glsl, convertido a Godot con tools/particulas.py (71 de 83 clases). Modificado: colores comprimidos y viento fijo.
 - Sonidos de combate 0.986, GPL 3.0: Ellinia (swing_sword, swing, separated_second_swing, separated_third_swing, fire_shot, sword_dash, sceptre_channeling), alfy (block). Recomprimidos.
 - Mascotas 0.8: las criaturas ya citadas, a otra escala; retratos hechos desde la malla.
 - Música (recomprimida, sin otros cambios): "Into The Dark Forest", "Vast Onslaught", "Mineral Deposits" y "Ruination" (Aeronic), "Travel By Night" (Oolnokk),

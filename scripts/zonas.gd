@@ -53,7 +53,8 @@ const OLEADAS := [
 	[0.0, {"andar": 1.0}], [1.0, {"andar": 1.0, "rapido": 0.6}], [2.5, {"andar": 1.0, "rapido": 0.8, "tira": 0.35}],
 	[4.0, {"andar": 0.8, "rapido": 0.8, "tira": 0.35, "duro": 0.25}], [6.0, {"andar": 0.7, "rapido": 0.9, "salta": 0.4, "duro": 0.35, "bum": 0.35}],
 	[8.5, {"andar": 0.5, "rapido": 0.8, "tira": 0.5, "salta": 0.6, "duro": 0.5, "bum": 0.4, "mole": 0.05}],
-	[11.5, {"rapido": 1.0, "tira": 0.5, "salta": 0.8, "duro": 0.9, "bum": 0.6, "mole": 0.1}]]
+	[11.5, {"rapido": 1.0, "tira": 0.5, "salta": 0.8, "duro": 0.9, "bum": 0.6, "mole": 0.1}],
+	[15.0, {"rapido": 0.8, "tira": 0.6, "salta": 0.9, "duro": 1.1, "bum": 0.6, "mole": 0.16}], [18.0, {"rapido": 0.6, "tira": 0.6, "salta": 1.0, "duro": 1.2, "bum": 0.7, "mole": 0.24}]]
 
 const PAPEL := {
 	"andar": {"hp": 14.0, "vel": 2.1, "dmg": 8.0, "xp": 1}, "rapido": {"hp": 9.0, "vel": 3.6, "dmg": 6.0, "xp": 1}, "tira": {"hp": 26.0, "vel": 1.9, "dmg": 9.0, "xp": 2, "tiro": 3.2},

@@ -34,7 +34,7 @@ const L := {
 	"saltos": ["Con la capa abierta", "Salta %d veces", [30, 300, 1500, 5000], "Hoja de otoño"],
 	"evos": ["Algo más", "Consigue %d evoluciones", [1, 10, 40, 120], "El que transforma"],
 	"tocadas": ["Piel dura", "Recibe %d golpes", [50, 500, 2500, 10000], "Cicatrices"],
-	"max_min": ["Aguante", "Aguanta %d minutos en una noche", [5, 10, 15, 20, 30], "Roca en la marea"],
+	"max_min": ["Aguante", "Aguanta %d minutos en una noche", [5, 10, 20, 30, 45], "Roca en la marea"],
 	"max_bajas": ["Noche redonda", "Vence a %d criaturas en una noche", [200, 500, 1500, 3000, 6000], "Segador"],
 	"max_niv": ["Llama alta", "Llega al nivel %d en una noche", [10, 20, 30, 40, 55], "Llama alta"],
 	"osc_max": ["Más oscuro", "Llega al alba con oscuridad %d", [1, 3, 5, 7, 10], "Hijo de la oscuridad"],
@@ -154,10 +154,10 @@ static func contratos_hoy() -> Array:
 	return l
 
 # ---------- Retos por zona ----------
-const RETOS := [["min8", "Aguanta 8 minutos"], ["jefe3", "Vence al tercer jefe"], ["b1200", "1200 bajas en una noche"], ["seco", "Llega al alba sin tisana"], ["osc3", "Llega al alba con oscuridad 3"]]
+const RETOS := [["min8", "Aguanta 15 minutos"], ["jefe3", "Vence al tercer jefe"], ["b1200", "2.500 bajas en una noche"], ["seco", "Llega al alba sin tisana"], ["osc3", "Llega al alba con oscuridad 3"]]
 
 # ---------- Oscuridad: cada nivel añade su regla a las anteriores ----------
 const OSC := ["", "Las criaturas tienen un 20 % más de vida.", "Pegan un 15 % más fuerte.", "Salen tres veces más veteranas.", "Se mueven un 10 % más rápido.", "La tisana tarda un 40 % más.",
 	"Avisan menos antes de golpear.", "Los jefes tienen un 40 % más de vida.", "Subir de nivel cuesta un 15 % más.", "La zona se revuelve mucho más seguido.", "Cada jefe trae a su sombra."]
-const MODOS := {"noche": ["Noche", "15 minutos y tres jefes hasta el alba."], "sinfin": ["Noche sin fin", "Sin alba: aguanta todo lo que puedas."], "jefes": ["Asalto de jefes", "Seis señores seguidos y casi nadie más."],
+const MODOS := {"noche": ["Noche", "30 minutos y tres jefes hasta el alba."], "sinfin": ["Noche sin fin", "Sin alba: aguanta todo lo que puedas."], "jefes": ["Asalto de jefes", "Seis señores seguidos y casi nadie más."],
 	"ruina": ["Ruinas", "Siete salas con trampas, una llave y un jefe que no sale en otra parte."], "mina": ["Mina Honda", "Cincuenta pisos. Cada piso da una mejora; cada cinco, guardián y elevador."], "viaje": ["Viaje", "Las zonas que tengas abiertas, seguidas, con un jefe en cada una."], "calma": ["Paseo tranquilo", "Sin jefes y sin morir. Da poca cera."]}

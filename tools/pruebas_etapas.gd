@@ -127,7 +127,7 @@ func eventos():
 		var g = juego("cazadora", q[0]); g.t = 200.0; g.noc.prox = 1e9; g.noc.pon_tiempo(q[1]); corre(g, 12.0); ok("tiempo %s: %d bajas, niebla %.1f, críticos %.2f" % [q[1], g.bajas, g.nieb, g.bono("crit")], true)
 	var g = juego(); g.t = 300.0; g.noc.prox = 1e9; g.noc.roja_c = 1e9; var n0: int = g.en.size(); corre(g, 8.0); g.noc.sale_roja(); var x0: float = g.bono("xp"); corre(g, 61.0)
 	ok("luna roja: xp %.1f, acaba, cofre y cuenta %d" % [x0, m.datos["cont"].get("roja", 0)], x0 > 0.5 and g.noc.roja <= 0.0 and int(m.datos["cont"].get("roja", 0)) == 1)
-	g.t = 0.0; var h0: String = g.noc.hora(); g.t = 899.0; ok("de %s a %s" % [h0, g.noc.hora()], h0 == "20:00" and g.noc.hora().begins_with("05"))
+	g.t = 0.0; var h0: String = g.noc.hora(); g.t = 1799.0; ok("de %s a %s" % [h0, g.noc.hora()], h0 == "20:00" and g.noc.hora().begins_with("05"))
 	var v = [0, 0, 0]; for mo in ["sinfin", "jefes", "viaje", "calma"]: m.datos["sel"]["modo"] = mo; g = juego(); g.t = 200.0; corre(g, 100.0); printerr("   ", mo, " ", g.noc.hora(), " sucesos ", g.noc.hechos, " bajas ", g.bajas)
 	m.datos["sel"]["modo"] = "noche"
 func zonas():

@@ -53,6 +53,7 @@ var poder_c := ""
 var brilla := Color("fff0c8")
 var est: MeshInstance3D     # estela del filo
 var est_p := []
+var plano := 1.0
 var aj_arma := Transform3D()
 var aj_arco := Transform3D()
 var cap := 0.0
@@ -123,9 +124,9 @@ func vestir(a: Dictionary, m_arma: Mesh, m_arco: Mesh, mt: Material) -> void:
 	f.scale = Vector3.ONE * 0.6
 	f.position = Vector3(0, -0.72, 0.24)     # cuelga del asa
 	arma = _malla(n["manod"], m_arma, mt)
-	aj_arma = Golpes.ajuste(base, m_arma)
+	aj_arma = Golpes.ajuste(base, m_arma, Golpes.TAMANO[int(Data.aj["t_arma"])])
 	var alt := m_arco.get_aabb().size.y
-	aj_arco = Transform3D(Basis().scaled(Vector3.ONE * maxf(1.0, 1.4 / alt)), Vector3.ZERO)
+	aj_arco = Transform3D(Basis().scaled(Vector3.ONE * maxf(1.0, 1.4 / alt) * (1.0 + 0.5 * (Golpes.TAMANO[int(Data.aj["t_arma"])] - 1.0))), Vector3.ZERO)
 	arma.rotation.x = -0.75
 	arma.position = Vector3(0, -0.06, -0.06)
 	frasco = _malla(n["manoi"], Art.prop("frasco"), mt)
@@ -351,7 +352,10 @@ func paso(d: float, vel: float, rumbo: float) -> void:
 	n["manod"].position = md; n["manod"].rotation = rd
 	arma.transform = Transform3D(Basis(Vector3.RIGHT, -0.75), Vector3(0, -0.06, -0.06))
 	_veloren(d, k, c, resp)
-	arma.transform = arma.transform * aj_arma
+	# en reposo la hoja enseña la cara a la cámara; al golpear vuelve a cortar de filo
+	plano = move_toward(plano, 0.0 if clip != "" or carga >= 0.0 or guardia else 1.0, d * 7.0)
+	var pl := plano * (1.15 if base in Golpes.HOJA else 0.0)
+	arma.transform = arma.transform * Transform3D(Basis(Vector3.UP, pl), Vector3.ZERO) * aj_arma
 	if arco.visible: arco.transform = arco.transform * aj_arco
 	_estela(d)
 	# capa y farol: siguen con retraso
