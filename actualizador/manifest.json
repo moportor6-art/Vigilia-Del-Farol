@@ -1,3 +1,3 @@
-{"latest": "0.6", "app_min": "0.55",
+{"latest": "0.65", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Fuera el proyectil raro: solo la Cazadora dispara. Guardia, salto, capa, combos, estados y armas nuevas por clase", "layers": {"0.6": {"android": {"file": "capa-0.6-android.pck", "size": 183348, "md5": "de4c92458bc4e0e32bffb1a48dce5f4c"},"windows": {"file": "capa-0.6-windows.pck", "size": 183348, "md5": "de4c92458bc4e0e32bffb1a48dce5f4c"}}}}
+ "notes": "Arsenal: 24 armas y arcos, 22 objetos únicos, 15 conjuntos, 18 artefactos y 25 encantamientos", "layers": {"0.65": {"android": {"file": "capa-0.65-android.pck", "size": 450236, "md5": "a16f12fad27ba28bb8bc7d4439432123"},"windows": {"file": "capa-0.65-windows.pck", "size": 450236, "md5": "a16f12fad27ba28bb8bc7d4439432123"}}}}

@@ -630,10 +630,10 @@ func _pintar() -> void:
 		var y := 230.0 + q2 * 74
 		var al := minf(1.0, botines[q2][1])
 		lienzo.draw_rect(Rect2(24, y, 330, 64), Color(TINTA, 0.8 * al))
-		lienzo.draw_rect(Rect2(24, y, 6, 64), Color(Items.COLOR[int(it["r"])], al))
+		lienzo.draw_rect(Rect2(24, y, 6, 64), Color(Items.color(it), al))
 		icono_obj(lienzo, it, Rect2(38, y + 6, 52, 52))
-		_t(Vector2(102, y + 28), Items.nombre(it), 23, Color(Items.COLOR[int(it["r"])], al))
-		_t(Vector2(102, y + 53), "%s, poder %d" % [Items.RAREZA[int(it["r"])], int(it["p"])], 18, Color(PAPEL, al))
+		_t(Vector2(102, y + 28), Items.nombre(it), 23, Color(Items.color(it), al))
+		_t(Vector2(102, y + 53), "%s, poder %d" % [Items.rareza(it), int(it["p"])], 18, Color(PAPEL, al))
 	if not avisos.is_empty():
 		var x: Array = avisos[0]
 		var al := minf(1.0, minf(x[2], (5.0 - x[2]) * 4.0 + 0.05))

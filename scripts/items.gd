@@ -17,6 +17,17 @@ const BASES := {
 	"arco_corto": {"n": "Arco corto", "t": "arco", "d": "Una flecha tras otra.", "dmg": 8.0, "cd": 1.0, "num": 1, "pasa": 0},
 	"arco_largo": {"n": "Arco largo", "t": "arco", "d": "Flecha pesada que atraviesa.", "dmg": 21.0, "cd": 1.9, "num": 1, "pasa": 4},
 	"ballesta": {"n": "Arco triple", "t": "arco", "d": "Tres flechas en abanico.", "dmg": 8.0, "cd": 1.5, "num": 3, "pasa": 0},
+	"sable": {"n": "Sable", "t": "arma", "fam": "espada", "d": "Corto y veloz, con más críticos.", "dmg": 14.0, "cd": 0.7, "rad": 2.6, "arc": 0.1, "kb": 4.0, "ras": {"crit": 0.06}, "m": ["x_a_sword_sabre_bronze_1h", "x_a_sword_sabre_steel_1h", "x_a_sword_sabre_cobalt_1h", "x_a_sword_sabre_orichalcum_1h"]},
+	"katana": {"n": "Katana", "t": "arma", "fam": "espada", "d": "Un corte limpio: los críticos pegan más.", "dmg": 17.0, "cd": 0.8, "rad": 2.9, "arc": 0.2, "kb": 4.0, "ras": {"crit": 0.04, "critx": 0.3}, "m": ["x_a_sword_katana_bronze_2h", "x_a_sword_katana_steel_2h", "x_a_sword_katana_cobalt_2h", "x_a_sword_katana_orichalcum_2h"]},
+	"espadon": {"n": "Espadón", "t": "arma", "fam": "espada", "d": "Enorme y lento. Barre medio círculo.", "dmg": 30.0, "cd": 1.4, "rad": 3.4, "arc": -0.35, "kb": 10.0, "ras": {}, "m": ["x_a_sword_zweihander_bronze_2h", "x_a_sword_zweihander_steel_2h", "x_a_sword_zweihander_cobalt_2h", "x_a_sword_zweihander_orichalcum_2h"]},
+	"sierra": {"n": "Sierra", "t": "arma", "fam": "espada", "d": "Dientes que abren heridas.", "dmg": 13.0, "cd": 0.8, "rad": 2.5, "arc": 0.05, "kb": 4.0, "ras": {"sangra": 0.3}, "m": ["x_a_sword_sawblade_bronze_2h", "x_a_sword_sawblade_steel_2h", "x_a_sword_sawblade_cobalt_2h", "x_a_sword_sawblade_orichalcum_2h"]},
+	"alabarda": {"n": "Alabarda", "t": "arma", "fam": "hacha", "d": "Gira como el hacha y llega más lejos.", "dmg": 17.0, "cd": 1.35, "rad": 3.4, "arc": -2.0, "kb": 6.0, "ras": {}, "m": ["x_a_axe_poleaxe_bronze_2h", "x_a_axe_poleaxe_steel_2h", "x_a_axe_poleaxe_cobalt_2h", "x_a_axe_poleaxe_orichalcum_2h"]},
+	"maza": {"n": "Maza de púas", "t": "arma", "fam": "mazo", "d": "Más ligera que el mazo. Hace sangrar.", "dmg": 24.0, "cd": 1.15, "rad": 2.7, "arc": 0.0, "kb": 10.0, "ras": {"sangra": 0.2}, "m": ["x_a_hammer_spikedmace_bronze_2h", "x_a_hammer_spikedmace_steel_2h", "x_a_hammer_spikedmace_cobalt_2h", "x_a_hammer_spikedmace_orichalcum_2h"]},
+	"lanza": {"n": "Lanza", "t": "arma", "fam": "daga", "d": "Alcance largo y estrecho.", "dmg": 19.0, "cd": 0.85, "rad": 4.2, "arc": 0.72, "kb": 5.0, "ras": {"dmg_debil": 0.1}, "m": ["x_a_staff_pole_bamboo", "x_a_staff_pole_hardwood", "x_a_staff_pole_ironwood", "x_a_staff_pole_eldwood"]},
+	"cetro": {"n": "Cetro", "t": "arma", "fam": "baston", "d": "Lanza luz y cada baja te cura un poco.", "dmg": 11.0, "cd": 1.0, "rad": 8.0, "arc": 0.0, "kb": 3.0, "bola": 1.7, "ras": {"sangre": 0.12}, "m": ["x_a_sceptre_ornate_wood", "x_a_sceptre_ornate_bamboo", "x_a_sceptre_ornate_frostwood", "x_a_sceptre_ornate_eldwood"]},
+	"arco_guerra": {"n": "Arco de guerra", "t": "arco", "d": "Una flecha fuerte cada poco.", "dmg": 14.0, "cd": 1.25, "num": 1, "pasa": 1, "m": ["x_a_bow_warbow_wood", "x_a_bow_warbow_bamboo", "x_a_bow_warbow_frostwood", "x_a_bow_warbow_eldwood"]},
+	"arco_compuesto": {"n": "Arco compuesto", "t": "arco", "d": "Dos flechas rápidas.", "dmg": 7.0, "cd": 1.05, "num": 2, "pasa": 0, "m": ["x_a_bow_composite_wood", "x_a_bow_composite_bamboo", "x_a_bow_composite_frostwood", "x_a_bow_composite_eldwood"]},
+	"arco_ornado": {"n": "Arco ornado", "t": "arco", "d": "Rápido, con más críticos.", "dmg": 7.0, "cd": 0.75, "num": 1, "pasa": 0, "ras": {"crit": 0.08}, "m": ["x_a_bow_ornate_wood", "x_a_bow_ornate_bamboo", "x_a_bow_ornate_frostwood", "x_a_bow_ornate_eldwood"]},
 	"capa": {"n": "Capa de senda", "t": "armadura", "d": "Ligera: 8 % más de velocidad.", "hp": 12.0, "red": 0.04, "vel": 0.08},
 	"cota": {"n": "Cota de vigía", "t": "armadura", "d": "Pesada: mucha vida y defensa.", "hp": 38.0, "red": 0.13},
 	"tunica": {"n": "Túnica de cera", "t": "armadura", "d": "Artefactos un 20 % antes.", "hp": 16.0, "red": 0.05, "art": 0.2},
@@ -26,6 +37,18 @@ const BASES := {
 	"espejo": {"n": "Espejo de agua", "t": "art", "d": "3 s sin daño. Devuelve esporas.", "cdr": 22.0, "dmg": 30.0},
 	"arena": {"n": "Reloj de arena", "t": "art", "d": "Frena a todas las criaturas 5 s.", "cdr": 25.0, "dmg": 0.0},
 	"enjambre": {"n": "Enjambre", "t": "art", "d": "Diez chispas buscan enemigos.", "cdr": 15.0, "dmg": 20.0},
+	"cuerno": {"n": "Cuerno de guerra", "t": "art", "d": "8 s golpeando un 40 % más fuerte.", "cdr": 26.0, "dmg": 0.0, "m": ["x_o_furniture_jug_clay_M"]},
+	"escarchero": {"n": "Orbe de escarcha", "t": "art", "d": "Congela todo lo cercano.", "cdr": 24.0, "dmg": 20.0, "m": ["x_o_crystal_glow_ice_crystal_2"]},
+	"tormenta": {"n": "Nube de tormenta", "t": "art", "d": "Moja la zona y caen doce rayos.", "cdr": 22.0, "dmg": 34.0, "m": ["x_o_cave_ceiling_orb_1"]},
+	"tambor": {"n": "Tambor de piel", "t": "art", "d": "Cuatro redobles que aturden.", "cdr": 20.0, "dmg": 16.0, "m": ["x_o_furniture_barrel"]},
+	"raigambre": {"n": "Raigambre", "t": "art", "d": "Raíces que sujetan 3 s y hieren.", "cdr": 17.0, "dmg": 30.0, "m": ["x_o_cave_ceiling_root_2"]},
+	"cienaga": {"n": "Frasco de ciénaga", "t": "art", "d": "Un charco de veneno durante 7 s.", "cdr": 19.0, "dmg": 13.0, "m": ["x_o_potion_potion_empty"]},
+	"roble": {"n": "Escudo de roble", "t": "art", "d": "Para los próximos cinco golpes.", "cdr": 26.0, "dmg": 0.0, "m": ["x_a_shield_wood_0"]},
+	"viento": {"n": "Botas de viento", "t": "art", "d": "6 s corriendo un 50 % más, sin gastar aguante.", "cdr": 18.0, "dmg": 0.0, "m": ["x_o_flowers_snow_crocus_1"]},
+	"vela": {"n": "Hueso negro", "t": "art", "d": "Pagas un 12 % de vida: tres estallidos enormes.", "cdr": 14.0, "dmg": 70.0, "m": ["x_o_bone_bone_4"]},
+	"colmena": {"n": "Colmena", "t": "art", "d": "Dieciséis abejas salen en todas direcciones.", "cdr": 15.0, "dmg": 17.0, "m": ["x_o_beehive_beehive"]},
+	"alborada": {"n": "Campanilla del alba", "t": "art", "d": "Cura un 35 % de la vida.", "cdr": 45.0, "dmg": 0.0, "m": ["x_o_flowers_moonbell"]},
+	"iman_a": {"n": "Imán de ceniza", "t": "art", "d": "Atrae las ascuas y a las criaturas, y las golpea.", "cdr": 21.0, "dmg": 26.0, "m": ["x_o_mineral_gem_ruby_1"]},
 }
 
 ## por = para qué tipos sirve
@@ -40,16 +63,39 @@ const ENC := {
 	"guardia": {"n": "Guardia", "d": "4 % menos de daño", "por": ["armadura"]},
 	"puas": {"n": "Púas", "d": "Quien te toca recibe 15", "por": ["armadura"]},
 	"raudo": {"n": "Raudo", "d": "Esquiva un 12 % antes", "por": ["armadura"]},
+	"sangria": {"n": "Sangría", "d": "+8 % de hacer sangrar", "por": ["arma", "arco"], "b": {"sangra": 0.08}},
+	"ponzona": {"n": "Ponzoña", "d": "Tus golpes envenenan", "por": ["arma", "arco"], "b": {"veneno": 1.6}},
+	"ascua": {"n": "Ascua", "d": "Tus golpes queman", "por": ["arma", "arco"], "b": {"quema": 1.8}},
+	"trueno": {"n": "Trueno", "d": "+5 % de aturdir", "por": ["arma", "arco"], "b": {"aturde": 0.05}},
+	"ojo": {"n": "Ojo fino", "d": "+4 % de críticos", "por": ["arma", "arco"], "b": {"crit": 0.04}},
+	"verdugo": {"n": "Verdugo", "d": "Críticos un 18 % más fuertes", "por": ["arma", "arco"], "b": {"critx": 0.18}},
+	"presteza": {"n": "Presteza", "d": "Atacas un 5 % antes", "por": ["arma"], "b": {"cd_arma": 0.05}},
+	"punta": {"n": "Punta larga", "d": "Atraviesa una criatura más", "por": ["arco"], "b": {"pasa": 1.0}},
+	"vigor": {"n": "Vigor", "d": "+12 de vida", "por": ["armadura"], "b": {"hp": 12.0}},
+	"velo": {"n": "Velo", "d": "4 % de evitar un golpe", "por": ["armadura"], "b": {"evita": 0.04}},
+	"sabio": {"n": "Sabiduría", "d": "+5 % de experiencia", "por": ["armadura"], "b": {"xp": 0.05}},
+	"m_furia": {"n": "Maldición: Furia", "d": "+14 % de daño, −5 % de defensa", "por": ["arma"], "mal": true, "b": {"dmg_arma": 0.14, "red": -0.05}},
+	"m_cristal": {"n": "Maldición: Cristal", "d": "+9 % de críticos, −14 de vida", "por": ["arma", "armadura"], "mal": true, "b": {"crit": 0.09, "hp": -14.0}},
+	"m_plomo": {"n": "Maldición: Plomo", "d": "+6 % de defensa, −4 % de velocidad", "por": ["armadura"], "mal": true, "b": {"red": 0.06, "vel": -0.04}},
 	"suerte": {"n": "Suerte", "d": "Mejor botín", "por": ["armadura"]},
 }
 
 static func tipo(it: Dictionary) -> String: return BASES[it["b"]]["t"]
 static func mult(it: Dictionary) -> float: return MULT[int(it["r"])] * (1.0 + 0.07 * (int(it["p"]) - 1))
-static func nombre(it: Dictionary) -> String: return BASES[it["b"]]["n"]
+const Arsenal := preload("res://scripts/arsenal.gd")
+static func nombre(it: Dictionary) -> String: return Arsenal.UNICOS[it["u"]]["n"] if it.has("u") else BASES[it["b"]]["n"]
+## Familia: decide el gesto, el tercer golpe y el estado del cargado
+static func fam(it: Dictionary) -> String: return BASES[it["b"]].get("fam", it["b"])
+static func color(it: Dictionary) -> Color: return Color("ff6f9c") if it.has("u") else COLOR[int(it["r"])]
+static func rareza(it: Dictionary) -> String: return "Único" if it.has("u") else RAREZA[int(it["r"])]
 static func nivel_enc(it: Dictionary, id: String) -> int: return int(it["e"].get(id, 0))
 static func coste_enc(n: int) -> int: return n + 1
 
 static func malla(it: Dictionary) -> String:
+	if it.has("u"): return Arsenal.UNICOS[it["u"]]["m"]
+	if BASES[it["b"]].has("m"):
+		var l: Array = BASES[it["b"]]["m"]
+		return l[mini(int(it["r"]), l.size() - 1)]
 	for r in range(int(it["r"]), -1, -1):
 		if FileAccess.file_exists("res://modelos/%s%d.malla.res.bin" % [it["b"], r]):
 			return "%s%d" % [it["b"], r]
@@ -67,7 +113,9 @@ static func crear(b: String, r: int, p: int) -> Dictionary:
 	for id: String in ENC:
 		if BASES[b]["t"] in ENC[id]["por"]: l.append(id)
 	l.shuffle()
-	return {"b": b, "r": r, "p": clampi(p, 1, 40), "e": {}, "of": l.slice(0, r + 1 if r > 0 else 1), "id": randi()}
+	var it := {"b": b, "r": r, "p": clampi(p, 1, 40), "e": {}, "of": l.slice(0, r + 1 if r > 0 else 1), "id": randi()}
+	if BASES[b]["t"] != "art" and r >= 1 and randf() < 0.55 or BASES[b]["t"] == "art" and r >= 2 and randf() < 0.4: it["s"] = Arsenal.CONJ.keys().pick_random()
+	return it
 
 static func azar(poder: float, suerte := 0, buena := false, arcos := true) -> Dictionary:
 	var x := randf() - 0.05 * suerte - (0.35 if buena else 0.0)

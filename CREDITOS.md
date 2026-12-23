@@ -11,6 +11,7 @@ Vigilia del Farol se publica bajo GPL 3.0 (ver LICENSE), porque incluye obras de
   colores, escala y animación propias. Conversor: tools/heroe.py
 - Armas: espadas longsword, hachas greataxe y mazos (bronce, acero, cobalto, oricalco), dagas basic, rusty y cult, arcos starter, saurok y velorite.
   Modificadas: origen en la empuñadura, escala e iconos de perfil generados desde el modelo.
+- Arsenal 0.65: espadas sabre, katana, zweihander y sawblade, hachas poleaxe, mazas spikedmace, varas pole, cetros ornate, arcos warbow, composite y ornate; únicos caladbolg, bloodmoon_heiress, frost, dullahan, gigas, terracotta, minotaur, parashu, mjolnir, cyclops, yeti, harvester, burnt_drumstick, tidal_spear, mindflayer, cultist, caduceus, root_evil, sagitta. Artefactos: jarra, barril, colmena, cristal, orbe, raíz, frasco, escudo y flores. Modificados: malla e icono propios (tools/iconos.py).
 - Música (recomprimida, sin otros cambios): "Into The Dark Forest", "Vast Onslaught", "Mineral Deposits" y "Ruination" (Aeronic), "Travel By Night" (Oolnokk),
   "Desert At Night" (Federico Orfanó), "Winter Falls" (DaforLynx), "Oceania" (Eden), "Thrumming Waters" (Jeremiah Sweeney).
 - Sonidos GPL 3.0: Ellinia (tajos, flechas, voltereta, pasos en nieve y agua), Pfau (pasos en tierra), Flashbang (golpes), Eden (explosión), alfy (pasos en piedra, adlet, caimán, antílope), Hannibal (ogro, cabra),

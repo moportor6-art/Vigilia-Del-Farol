@@ -240,10 +240,10 @@ func _clase(id: String) -> void:
 func _arma_de(id: String) -> void:
 	var b: String = Clases.C[id]["arma"]
 	var eq: Dictionary = pj["equipo"]
-	if eq["arma"]["b"] == b: return
+	if Items.fam(eq["arma"]) == b: return
 	var m = null
 	for it: Dictionary in datos["mochila"]:
-		if it["b"] == b and (m == null or Items.mult(it) > Items.mult(m)): m = it
+		if (it["b"] == b or Items.fam(it) == b) and (m == null or Items.mult(it) > Items.mult(m)): m = it
 	if m != null: datos["mochila"].erase(m)
 	elif not id in datos["regalos"]:
 		datos["regalos"].append(id)

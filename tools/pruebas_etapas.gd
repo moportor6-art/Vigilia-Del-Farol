@@ -1,0 +1,55 @@
+extends SceneTree
+# Pruebas de las etapas nuevas. SOLO=arsenal|clases|... (vacío = todas)
+var m; var f := 0
+func ok(n, c): printerr(("BIEN  " if c else "FALLA ") + str(n))
+func _initialize():
+	Data.aj["vibra"] = false; m = load("res://scenes/main.tscn").instantiate(); root.add_child(m)
+func _process(_d):
+	f += 1
+	if f == 4:
+		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
+		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado"]:
+			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
+		quit()
+	return false
+func juego(c := "vigia", z := "bosque"):
+	m.datos["pjs"] = [Clases.nuevo(c)]; Data.usa_pj(m.datos, 0); m.datos["zona"] = z; m.jugar(); var g = m.game; g.set_process(false)
+	for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+	g.menor_i = 2; g.jefe_i = 3; return g
+func corre(g, seg, dios := true):
+	for i in int(seg * 30):
+		if dios: g.hp = g.mhp
+		if g.acabado: return
+		g._process(1.0 / 30)
+func arsenal():
+	var A = Items.Arsenal
+	var mal := []
+	for b in Items.BASES: for r in 4:
+		var it := {"b": b, "r": r, "p": 1, "e": {}}
+		if Items.malla(it) == "" and b not in ["fuelle", "semilla", "brasero", "espejo", "arena", "enjambre", "capa", "cota", "tunica"]: mal.append(b)
+		elif Items.icono(it) == null and Items.malla(it) != "": mal.append(b + " icono")
+	for u in A.UNICOS: var it = A.unico(u, 5); if Items.icono(it) == null or not FileAccess.file_exists("res://modelos/%s.malla.res.bin" % Items.malla(it)): mal.append(u)
+	ok("%d bases, %d únicos, %d conjuntos, %d encantamientos; sin modelo o icono: %s" % [Items.BASES.size(), A.UNICOS.size(), A.CONJ.size(), Items.ENC.size(), mal], mal.is_empty())
+	var ropa = A.CONJ.keys().filter(func(s): return not A.CONJ[s]["ropa"] in Pjs.LISTA["pecho"]); ok("ropa de conjuntos ausente: %s" % [ropa], ropa.is_empty())
+	var res := []
+	for b in Items.BASES:
+		var t: String = Items.BASES[b]["t"]
+		if t != "arma" and t != "arco": continue
+		var g = juego("cazadora" if t == "arco" else "vigia"); m.datos["equipo"][t] = Items.crear(b, 1, 5); if t == "arco": m.datos["equipo"]["arma"] = Items.crear("daga", 0, 1)
+		g.equipar(); g.t = 240.0; for i in 200: g.mover = Vector2.from_angle(g.t) * 0.4; corre(g, 0.2)
+		res.append("%s %d" % [b, g.bajas])
+	ok("bajas en 40 s: " + ", ".join(res), true)
+	for a in Items.BASES:
+		if Items.BASES[a]["t"] != "art": continue
+		var g = juego(); g.t = 240.0; corre(g, 14.0); m.datos["equipo"]["art1"] = Items.crear(a, 1, 8); g.equipar(); g.hp = g.mhp * 0.5; var b0: int = g.bajas; var h0 := 0.0
+		for e in g.en: h0 += e.hp
+		g.acd[0] = 0.0; g.artefacto(0); ok("artefacto %s en recarga" % a, g.acd[0] > 5.0); corre(g, 3.0, false)
+	var g = juego(); var eq = m.datos["equipo"]
+	for k in ["arma", "armadura", "art1"]: eq[k]["s"] = "acero"
+	g.equipar(); ok("conjunto de 3: vida %.0f, defensa %.2f" % [g.bono("hp"), g.bono("red")], g.bono("hp") == 15.0 and g.bono("red") > 0.07)
+	eq["arma"] = A.unico("tormenta", 6); g.equipar(); ok("único: %s, aturde %.2f, gesto %s" % [Items.nombre(eq["arma"]), g.bono("aturde"), g.hero.fam], g.bono("aturde") > 0.3 and g.hero.fam == "mazo")
+	eq["arma"]["e"] = {"m_furia": 3}; g.equipar(); ok("maldición: daño %+.2f, defensa %+.2f" % [g.bono("dmg_arma"), g.bono("red")], g.bono("dmg_arma") > 0.4 and g.bono("red") < 0.0)
+	g.roble = 2; g.inv = 0.0; g.hp = 50.0; g.dano(30.0); ok("roble para el golpe", g.hp == 50.0 and g.roble == 1)
+	var n := 0; for i in 300: if not A.premio("guardafaro", 5, false, 0.45).is_empty(): n += 1
+	ok("únicos de jefe: %d de 300" % n, n > 100 and n < 170)
+	var j = JSON.parse_string(JSON.stringify(eq)); ok("se guarda y vuelve igual", Items.nombre(j["arma"]) == Items.nombre(eq["arma"]) and Items.malla(j["arma"]) == Items.malla(eq["arma"]))

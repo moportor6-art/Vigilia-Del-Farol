@@ -6,6 +6,29 @@ Survivor original de cubos. Godot 4.7, Android y Windows. ✅ hecho · ❌ falta
 De Veloren (GPL 3.0) salen piezas sueltas: modelos, música y sonidos, con créditos. No se copian sus misiones,
 su mapa, sus mazmorras ni su historia.
 
+## Plan de las 15 etapas (23 dic 2026)
+Van alternando los dos juegos. Cada una se publica por el actualizador, sin APK nuevo.
+
+| Etapa | Juego | Versión | Qué trae | |
+|---|---|---|---|---|
+| 1 | Vigilia | 0.65 | Arsenal: 24 armas y arcos, 22 únicos, 15 conjuntos, 18 artefactos, 25 encantamientos | ✅ |
+| 2 | Hytale | 2.30 | Dificultad a elegir y enemigos que crecen con el tiempo | ❌ |
+| 3 | Vigilia | 0.7 | 6 clases más (12 en total), maestría y talentos | ❌ |
+| 4 | Hytale | 2.31 | Ruinas explorables con guardianes y tesoro | ❌ |
+| 5 | Vigilia | 0.75 | Recolectar de noche, consumibles y taller de recetas | ❌ |
+| 6 | Hytale | 2.32 | Eventos de partida: meteoros, mercader, altares, duende ladrón, enjambre | ❌ |
+| 7 | Vigilia | 0.8 | Mascotas que ayudan y suben de nivel, bestiario con modelo | ❌ |
+| 8 | Hytale | 2.33 | Rendimiento, segunda parte: calidad que se ajusta sola | ❌ |
+| 9 | Vigilia | 0.85 | Hora, clima, luna roja y eventos de la noche | ❌ |
+| 10 | Hytale | 2.34 | Reliquias: objetos raros que cambian la partida | ❌ |
+| 11 | Vigilia | 0.9 | 4 zonas más (10 en total) con jefes gigantes | ❌ |
+| 12 | Hytale | 2.35 | Relieve en mazmorras y especiales, y antorchas dentro | ❌ |
+| 13 | Vigilia | 0.95 | Ruinas por salas e historia por capítulos | ❌ |
+| 14 | Hytale | 2.36 | Bestias legendarias y contratos de caza | ❌ |
+| 15 | Vigilia | 0.98 | Cámaras, texto, daltonismo, mando y acabado | ❌ |
+
+Recursos externos: Vigilia usa piezas de Veloren (GPL 3.0), con su crédito en CREDITOS.md. Hytale usa los del propio cliente.
+
 ## Orden de trabajo
 | # | Versión | Qué cambia para ti | Por qué ahí |
 |---|---|---|---|
@@ -14,7 +37,7 @@ su mapa, sus mazmorras ni su historia.
 | ✅ | 0.5 | Tu personaje y 6 clases | Lo que más motiva a jugar otra vez |
 | ✅ | 0.55 | Dificultades, modo sin fin, misiones, logros, evoluciones | Mucha duración con poco trabajo |
 | ✅ | 0.6 | Guardia, golpes cargados, estados | Hace que cada clase se sienta distinta |
-| 5 | 0.65 | 14 familias de arma, conjuntos, únicos | Necesita el combate nuevo |
+| ✅ | 0.65 | 14 familias de arma, conjuntos, únicos | Necesita el combate nuevo |
 | 6 | 0.7 | 6 clases más, talentos y maestría | Necesita combate y arsenal |
 | 7 | 0.75 | Recolectar y fabricar | Da uso a todo lo que recoges |
 | 8 | 0.8 | Refugio y vecinos | Necesita materiales |
@@ -112,14 +135,15 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ Pestaña Criaturas en el registro con puntos débiles
 
 ## 0.65 — Arsenal
-*Prioridad: 5, alta · Llega: actualizador*
+*Hecha · Llega: actualizador*
 
-- ❌ 14 familias de arma: espada, sable, katana, espadón, sierra, hacha, alabarda, mazo, maza de púas, lanza, dagas, arco, ballesta, bastón y cetro
-- ❌ 6 metales y 6 maderas: cambian aspecto, daño y poder
-- ❌ 15 conjuntos de armadura visibles, con premio por 2, 4 y 6 piezas
-- ❌ 12 artefactos más (18 en total) y mejora de artefactos
-- ❌ 40 objetos únicos con efecto propio: uno por jefe y por jefe menor
-- ❌ 25 encantamientos (hoy 11) y encantamientos malditos: mucho a cambio de algo
+- ✅ 14 familias de arma y 6 arcos: sable, katana, espadón, sierra, alabarda, maza de púas, lanza, cetro, arco de guerra, compuesto y ornado, entre otras
+- ✅ 4 metales y 4 maderas según la rareza: cambian el aspecto y la fuerza
+- ✅ 15 conjuntos con premio por 2, 3 y 5 piezas; la ropa del conjunto se ve si enseñas la armadura
+- ✅ 12 artefactos más (18 en total)
+- ✅ 22 objetos únicos con efecto propio que sueltan los jefes
+- ✅ 25 encantamientos, 3 de ellos malditos
+- ❌ Mejorar artefactos (pasa a la 0.75, con el taller)
 
 ## 0.7 — Clases, segunda tanda
 *Prioridad: 6, alta · Llega: actualizador*

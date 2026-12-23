@@ -21,7 +21,7 @@ func _tarjeta(it, titulo: String, elegido: bool, fn: Callable, tam := Vector2(92
 	b.pressed.connect(func(): hud.main.sfx.play("boton"); fn.call())
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color("212937")
-	st.border_color = Color("f1e3c6") if elegido else (Items.COLOR[int(it["r"])] if it != null else Color("3b465a"))
+	st.border_color = Color("f1e3c6") if elegido else (Items.color(it) if it != null else Color("3b465a"))
 	st.set_border_width_all(5 if elegido else 3)
 	st.corner_radius_top_left = 12; st.corner_radius_bottom_right = 12
 	for k: String in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(k, st)
@@ -116,10 +116,10 @@ func _ranura() -> String:
 	return destino if t == "art" else t
 
 func _detalle(de: VBoxContainer) -> void:
-	var c: Color = Items.COLOR[int(sel["r"])]
+	var c: Color = Items.color(sel)
 	de.add_child(hud._txt(Items.nombre(sel), 40, c, true))
-	de.add_child(hud._txt("%s, poder %d" % [Items.RAREZA[int(sel["r"])], int(sel["p"])], 21, c))
-	var ds := hud._txt(Items.BASES[sel["b"]]["d"], 21)
+	de.add_child(hud._txt("%s, poder %d" % [Items.rareza(sel), int(sel["p"])], 21, c))
+	var ds := hud._txt(Items.Arsenal.UNICOS[sel["u"]]["d"] if sel.has("u") else Items.BASES[sel["b"]]["d"], 21)
 	ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ds.custom_minimum_size.x = 390
 	de.add_child(ds)
@@ -135,6 +135,11 @@ func _detalle(de: VBoxContainer) -> void:
 			col = Color("8df08a") if mejor else Color("ff8f8f")
 			t += "  (%s, puesto %s)" % ["mejor" if mejor else "peor", otras[f[0]][2]]
 		de.add_child(hud._txt(t, 21, col))
+	if sel.has("s"):
+		var cj: Dictionary = Items.Arsenal.CONJ[sel["s"]]
+		var pu2 := int(Items.Arsenal.cuenta(datos["equipo"]).get(sel["s"], 0))
+		de.add_child(hud._txt("Conjunto %s (%d puestas)" % [cj["n"], pu2], 21, Hud.LLAMA))
+		for k: int in [2, 3, 5]: de.add_child(hud._txt("%d: %s" % [k, Items.Arsenal.texto(cj[k])], 17, Color("8df08a") if pu2 >= k else Color("8a95a8")))
 	if Items.tipo(sel) != "art":
 		de.add_child(hud._txt("Encantamientos", 24, Hud.LLAMA))
 		for id: String in sel["of"]:
@@ -166,8 +171,8 @@ func _detalle(de: VBoxContainer) -> void:
 			sel_ran = r
 			_hecho(), 390))
 		var va := Items.fundir(sel)
-		Logros.suma(datos, "fundidas")
 		de.add_child(hud._bot("Fundir: %d de cera%s" % [va[0], ", %d chispas" % va[1] if va[1] > 0 else ""], func():
+			Logros.suma(datos, "fundidas")
 			datos["mochila"].erase(sel)
 			datos["cera"] = int(datos["cera"]) + va[0]
 			datos["chispas"] = int(datos["chispas"]) + va[1]
