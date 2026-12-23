@@ -7,9 +7,10 @@ func _process(_d):
 	if f == 3: corre()
 	return false
 func corre():
-	var zona := OS.get_environment("ZONA"); var tot := 0.0; var tk := 0; var ps := 0; var l := []; var peor := 0
+	var zona := OS.get_environment("ZONA"); var tot := 0.0; var tk := 0; var ps := 0; var l := []; var peor := 0; var baj := 0
 	for q in Zonas.ORDEN: m.datos["zonas"][q] = 3
 	m.datos["zona"] = zona; Data.aj["vibra"] = false
+	var HASTA := float(OS.get_environment("HASTA")) if OS.get_environment("HASTA") != "" else 1800.0
 	var pi := int(OS.get_environment("PISO")); var pil := []
 	if pi > 0: m.datos["mina"] = {"abre": 49, "va": 0}; m.datos["sel"] = {"modo": "mina", "osc": 0, "con": "", "piso": pi}
 	if OS.get_environment("FINAL") == "1": m.datos["sel"] = {"modo": "final", "osc": 0, "con": ""}; m.datos["cap"] = 10
@@ -19,10 +20,13 @@ func corre():
 	for s in int(OS.get_environment("N")):
 		seed(100 + s); m.jugar(); var g = m.game; g.set_process(false); g.subir_nivel.disconnect(m.hud.ver_nivel)
 		g.subir_nivel.connect(func(): var o = g.opciones(); if o.size(): g.elegir(o[randi() % o.size()]))
+		var AUT := OS.get_environment("AUTO") == "1"; Data.aj["au_on"] = OS.get_environment("AUTO") in ["1", "2"]
+		for k in ["au_tis", "au_bolsa", "au_def", "au_art"]: Data.aj[k] = AUT
+		Data.aj["au_eq"] = false; Data.aj["au_est"] = int(OS.get_environment("EST"))
 		for k in ["arma", "arco", "armadura"]: if m.datos["equipo"][k] != null: m.datos["equipo"][k]["p"] = p
 		g.equipar(); g.hp = g.mhp
 		if OS.get_environment("SINP") == "1": g.pel.tipo = ""
-		while g.t < 1800.0 and not g.acabado:
+		while g.t < HASTA and not g.acabado:
 			var h := Vector2.from_angle(g.t * 0.45) * 0.55
 			for e in g.cerca(g.pos, 3.2): h += (g.pos - e.p).normalized() * 0.5
 			if pi > 0:
@@ -32,19 +36,19 @@ func corre():
 				var u2: Vector2 = R.guia(gp, (a - gp).normalized()); R.campo = ca; h = u2 * (0.9 if gp.distance_to(a) > 0.6 else 0.2) + (h - Vector2.from_angle(g.t * 0.45) * 0.55) * 0.5
 			for o in g.orbes: if o[0].distance_to(g.pos) < 7.0: h += (o[0] - g.pos).normalized() * 0.12
 			g.mover = h.limit_length(1.0)
-			if g.hp < g.mhp * 0.55: g.tisana()
+			if g.hp < g.mhp * 0.55 and not AUT: g.tisana()
 			if g.hp < g.mhp * 0.7 and g.carga < 0.0: g.esquivar()
-			g.fulgor()
+			if not AUT: g.fulgor()
 			if g.carga >= 0.8: g.poder_fin()
 			elif g.carga < 0.0 and g.pcd <= 0.0 and g.cerca(g.pos, 4.5).size() >= 2: g.poder_ini()
-			if g.cerca(g.pos, 5.0).size() > 5: for i in 3: g.artefacto(i)
+			if not AUT and g.cerca(g.pos, 5.0).size() > 5: for i in 3: g.artefacto(i)
 			var t0 := Time.get_ticks_usec(); g._process(1.0 / 30); var u := Time.get_ticks_usec() - t0
 			tk += u; ps += 1
 			if ps % 200 == 0: await process_frame
 			if g.en.size() > 150: peor = maxi(peor, u)
-		pil.append(g.piso); l.append(snappedf(g.t / 60.0, 0.1)); tot += g.t
+		baj += g.bajas; pil.append(g.piso); l.append(snappedf(g.t / 60.0, 0.1)); tot += g.t
 		if OS.get_environment("FINAL") == "1": printerr("forma ", g.rui.va, " ganada ", g.hp > 0.0)
-	l.sort()
+	l.sort(); printerr({"1": "AUTO ", "2": "solo mejoras "}.get(OS.get_environment("AUTO"), "azar "), "bajas media %d" % (baj / l.size()))
 	if pi > 0: printerr("desde piso %d llega a %s" % [pi, pil])
 	printerr("%s %s poder %d: media %.1f min, mediana %.1f %s ms/paso %.2f peor(>150) %.1f" % [cla, zona, p, tot / 60.0 / l.size(), l[l.size() / 2], l, tk / 1000.0 / ps, peor / 1000.0])
 	quit()

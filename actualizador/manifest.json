@@ -1,3 +1,3 @@
-{"latest": "1.4", "app_min": "0.55",
+{"latest": "1.5", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Guardar y salir a mitad de noche, barajar, saltar y desterrar mejoras, minimapa, de dónde sale tu daño y arreglo automático si una versión falla", "layers": {"1.4": {"android": {"file": "capa-1.4-android.pck", "size": 18846712, "md5": "af625f7edb5d3fd318c8de7fe05ab22f"},"windows": {"file": "capa-1.4-windows.pck", "size": 18846712, "md5": "af625f7edb5d3fd318c8de7fe05ab22f"}}}}
+ "notes": "Botón AUTO: mejoras, tisana, bolsa, definitiva y equipo solos; equipar lo mejor y fundir sobras de un toque", "layers": {"1.5": {"android": {"file": "capa-1.5-android.pck", "size": 18860944, "md5": "27d3c512bb86de7e728ba99df8f7c19a"},"windows": {"file": "capa-1.5-windows.pck", "size": 18860944, "md5": "27d3c512bb86de7e728ba99df8f7c19a"}}}}

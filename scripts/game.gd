@@ -198,6 +198,8 @@ signal siguiente
 # --- 1.4: noche a medias, mejoras a la carta y daño por fuente ---
 const Pausada := preload("res://scripts/pausada.gd")
 const Cifras := preload("res://scripts/cifras.gd")
+const Auto := preload("res://scripts/auto.gd")
+var au := Auto.new(self)
 var vuelve := {}           # noche guardada que hay que poner al empezar
 var eligiendo := false     # hay una mejora sin elegir en pantalla
 var barajas := 2
@@ -452,9 +454,11 @@ func _process(d: float) -> void:
 	pel.efectos(d)
 	_recoger(d)
 	_dibujar(d)
+	if not demo: au.tick(d)
 	if pend > 0 and not acabado:
 		pend -= 1
-		subir_nivel.emit()
+		if au.activo("au_mej"): au.elige()
+		else: subir_nivel.emit()
 	rev -= d
 	if rev <= 0.0:
 		rev = 2.0
@@ -1382,8 +1386,10 @@ func _guardar_botin(it: Dictionary) -> void:
 	if int(it["r"]) == 3: cuenta("del_alba")
 	if datos["mochila"].size() >= Items.TOPE:      # sin sitio: se funde lo más flojo
 		var peor: Dictionary = it
-		for x: Dictionary in datos["mochila"]:
-			if Items.mult(x) < Items.mult(peor): peor = x
+		for x: Dictionary in datos["mochila"]:      # primero lo corriente; lo único, encantado o marcado solo si no hay otra cosa
+			if x.get("fav", false): continue
+			var ix := Auto.intocable(x); var ip := Auto.intocable(peor)
+			if ip and not ix or ix == ip and Items.mult(x) < Items.mult(peor): peor = x
 		var va := Items.fundir(peor)
 		datos["cera"] = int(datos["cera"]) + va[0]; datos["chispas"] = int(datos["chispas"]) + va[1]
 		if not is_same(peor, it):
@@ -1393,6 +1399,9 @@ func _guardar_botin(it: Dictionary) -> void:
 		datos["mochila"].append(it)
 	Data.save_store(datos)
 	botin.emit(it)
+	if au.activo("au_eq"):
+		var q: Array = Auto.equipa(datos)
+		if not q.is_empty(): equipar(); au.di("Equipada: " + ", ".join(q))
 
 func _extra(tipo: String, p: Vector2) -> void:
 	var n := _mi(Art.archivo("d_cofre_oro") if tipo == "cofre" else Art.prop(tipo), Art.mat(Art.SH_BODY))

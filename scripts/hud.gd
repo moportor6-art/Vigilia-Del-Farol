@@ -681,10 +681,10 @@ func pieza(id: String) -> Dictionary:
 	var s := lienzo.size
 	var q: Array = {"esquiva": [s - Vector2(120, 120), 66.0], "tisana": [s - Vector2(275, 95), 52.0], "fulgor": [s - Vector2(100, 275), 52.0],
 		"poder": [s - Vector2(388, 204), 52.0], "salto": [s - Vector2(92, 402), 48.0], "guardia": [s - Vector2(512, 128), 50.0], "bolsa": [s - Vector2(516, 246), 42.0], "cambia": [s - Vector2(590, 205), 27.0], "monta": [s - Vector2(306, 330), 42.0], "camara": [Vector2(s.x - 122, 51), 26.0], "art1": [s - Vector2(392, 80), 44.0], "art2": [s - Vector2(262, 226), 44.0], "art3": [s - Vector2(196, 366), 44.0], "pausa": [Vector2(s.x - 51, 51), 30.0],
-		"mapa": [Vector2(s.x - 150, 190), 72.0], "vida": [Vector2(180, 85), 70.0], "reloj": [Vector2(s.x / 2, 52), 46.0], "palanca": [Vector2(170, s.y - 170), 82.0]}[id]
+		"mapa": [Vector2(s.x - 150, 190), 72.0], "auto": [Vector2(s.x - 262, 128), 32.0], "vida": [Vector2(180, 85), 70.0], "reloj": [Vector2(s.x / 2, 52), 46.0], "palanca": [Vector2(170, s.y - 170), 82.0]}[id]
 	var d: Dictionary = Data.diseno().get(id, {"x": 0.0, "y": 0.0, "s": 1.0, "a": 1.0, "o": false})
 	var p: Vector2 = q[0] + Vector2(d["x"], d["y"])
-	if Data.aj["zurdo"] and id not in ["vida", "reloj", "pausa", "camara", "mapa"]: p.x = s.x - p.x
+	if Data.aj["zurdo"] and id not in ["vida", "reloj", "pausa", "camara", "mapa", "auto"]: p.x = s.x - p.x
 	return {"p": p, "r": q[1] * float(d["s"]), "s": float(d["s"]), "a": float(d["a"]), "o": bool(d["o"]), "d": Vector2(d["x"], d["y"])}
 
 func botones() -> Array:
@@ -701,6 +701,12 @@ func otra_vista() -> void:
 	Data.aj["vista"] = (int(Data.aj["vista"]) + 1) % VISTAS.size()
 	Data.save_store(main.datos)
 	g.aviso.emit("Cámara: " + VISTAS[Data.aj["vista"]])
+
+func otro_auto() -> void:
+	Data.aj["au_on"] = not Data.aj["au_on"]
+	Data.save_store(main.datos)
+	main.sfx.play("boton")
+	g.au.di("AUTO encendido" if Data.aj["au_on"] else "AUTO apagado")
 
 func _usar(id: String) -> void:
 	match id:
@@ -728,6 +734,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			pz = pieza("camara")
 			if not pz["o"] and p.distance_to(pz["p"]) < pz["r"] * 1.3:
 				otra_vista()
+				return
+			pz = pieza("auto")
+			if not pz["o"] and g.modo != "refugio" and p.distance_to(pz["p"]) < pz["r"] * 1.25:
+				otro_auto()
 				return
 			for b: Array in botones():
 				if p.distance_to(b[0]) < b[1] * 1.2:
@@ -778,6 +788,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_F: g.saltar()
 			KEY_G: g.con_b.usa()
 			KEY_V: otra_vista()
+			KEY_B: otro_auto()
 			KEY_H: if g.mon != null: g.mon.usa()
 			KEY_T: g.con_b.cambia()
 			KEY_Q: g.fulgor()
@@ -794,6 +805,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			JOY_BUTTON_Y: g.fulgor()
 			JOY_BUTTON_DPAD_RIGHT: g.con_b.usa()
 			JOY_BUTTON_BACK: otra_vista()
+			JOY_BUTTON_LEFT_STICK: otro_auto()
 			JOY_BUTTON_DPAD_DOWN: if g.mon != null: g.mon.usa()
 			JOY_BUTTON_DPAD_LEFT: g.con_b.cambia()
 			JOY_BUTTON_LEFT_SHOULDER: g.artefacto(0)
@@ -949,6 +961,15 @@ func _pintar() -> void:
 			if not (banner_t > 0.0 and banner == e.titulo): _t(Vector2(s.x / 2 - 260, yb - 8), e.titulo, 24 if e == g.jefe else 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
 			yb += 46.0
 	_mapa()
+	if g.modo != "refugio":
+		var pa := pieza("auto")
+		if not pa["o"]:
+			var on: bool = Data.aj["au_on"]
+			lienzo.draw_circle(pa["p"], pa["r"], Color(LLAMA if on else TINTA, (0.92 if on else 0.62) * pa["a"]))
+			lienzo.draw_arc(pa["p"], pa["r"] - 3, 0, TAU, 40, Color(TINTA if on else PAPEL, 0.6 * pa["a"]), 2.5, true)
+			lienzo.draw_string(f_txt, pa["p"] + Vector2(-pa["r"], 6.0 * pa["s"]), "AUTO", HORIZONTAL_ALIGNMENT_CENTER, pa["r"] * 2.0, roundi(17 * pa["s"]), Color(TINTA if on else PAPEL, pa["a"]))
+			if not tactil: _t(pa["p"] + Vector2(-60, pa["r"] + 16), "L3" if mando else "B", 17, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 120)
+		if g.au.dice_t > 0.0: _t(Vector2(0, s.y - 34), g.au.dice, 22, Color(PAPEL, minf(1.0, g.au.dice_t)), HORIZONTAL_ALIGNMENT_CENTER, s.x)
 	_suceso(s, yb)
 	if banner_t > 0.0 and not get_tree().paused and not g.acabado:
 		var yt := maxf(s.y * 0.34, yb + 105.0)
@@ -966,10 +987,10 @@ func _pintar() -> void:
 	if not avisos.is_empty():
 		var x: Array = avisos[0]
 		var al := minf(1.0, minf(x[2], (5.0 - x[2]) * 4.0 + 0.05))
-		var ax := s.x - 110.0 - 440.0
-		_marco(Rect2(ax, 14, 440, 66), al)
-		_t(Vector2(ax + 18, 42), x[0], 20, Color(LLAMA, al), HORIZONTAL_ALIGNMENT_LEFT, 415)
-		_t(Vector2(ax + 18, 67), x[1], 16, Color(PAPEL, al), HORIZONTAL_ALIGNMENT_LEFT, 415)
+		var ax := s.x - 160.0 - 350.0
+		_marco(Rect2(ax, 12, 350, 66), al)
+		_t(Vector2(ax + 18, 42), x[0], 20, Color(LLAMA, al), HORIZONTAL_ALIGNMENT_LEFT, 318)
+		_t(Vector2(ax + 18, 67), x[1], 16, Color(PAPEL, al), HORIZONTAL_ALIGNMENT_LEFT, 318)
 	if tactil:
 		var pz := pieza("pausa")
 		lienzo.draw_circle(pz["p"], pz["r"], Color(TINTA, 0.6 * pz["a"]))

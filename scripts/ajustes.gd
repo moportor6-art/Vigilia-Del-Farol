@@ -2,9 +2,9 @@ extends Control
 ## Ajustes por secciones: menú a la izquierda, solo la sección elegida a la derecha.
 ## (Sin class_name: llega por el actualizador.)
 
-const SEC := [["rend", "Rendimiento y FPS"], ["graf", "Gráficos"], ["audio", "Audio"], ["cam", "Cámara"], ["ctrl", "Controles"], ["ui", "Interfaz"], ["datos", "Datos y versión"]]
+const SEC := [["rend", "Rendimiento y FPS"], ["graf", "Gráficos"], ["audio", "Audio"], ["cam", "Cámara"], ["ctrl", "Controles"], ["piloto", "AUTO"], ["ui", "Interfaz"], ["datos", "Datos y versión"]]
 const CLAVES := {"rend": ["perfil", "fps", "vsync", "ver_fps", "escala", "detalle", "auto"], "graf": ["sombras", "msaa", "particulas", "t_arma", "halo", "resplandor", "brillo", "pantalla"],
-	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "ui": ["ui", "texto", "dalton", "calma_luz", "numeros", "mapa", "confirma"]}
+	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "piloto": ["au_on", "au_mej", "au_est", "au_tis", "au_bolsa", "au_def", "au_art", "au_eq"], "ui": ["ui", "texto", "dalton", "calma_luz", "numeros", "mapa", "confirma"]}
 static var sec := "rend"
 var hud
 var volver: Callable
@@ -155,6 +155,19 @@ func _s_ctrl() -> void:
 	_si("Vibración del mando", "vib_m")
 	_nota("Mando: palanca izquierda mover, A esquivar (mantener: correr), arriba saltar, LT guardia, RT golpe cargado, X tisana, Y definitiva, LB, RB y B artefactos, izquierda y derecha la bolsa, Start pausa.")
 	_nota("PC: WASD mover, Espacio esquivar (mantener: correr), F saltar (otra vez: abrir la capa), C guardia, G usar la bolsa, T cambiarla, E tisana, Q definitiva, R o clic derecho (mantener) golpe cargado, 1 a 3 artefactos, Esc pausa.")
+
+func _s_piloto() -> void:
+	_nota("El botón AUTO de la noche enciende y apaga todo esto a la vez (B en PC, pulsar la palanca izquierda en mando). Moverte, esquivar y cubrirte sigue siendo cosa tuya.")
+	_si("AUTO encendido", "au_on")
+	_si("Elegir mejoras sin parar la partida", "au_mej")
+	_elige("Qué prefiere", "au_est", ["Se adapta", "Ataque", "Defensa"], [0, 1, 2])
+	_nota("Se adapta: tira a defensa si vas justa de vida y a ataque con un jefe delante. Siempre busca evoluciones.")
+	_si("Beber la tisana", "au_tis")
+	_si("Usar la bolsa", "au_bolsa")
+	_si("Soltar la definitiva", "au_def")
+	_si("Usar los artefactos", "au_art")
+	_si("Ponerte lo mejor que recojas", "au_eq")
+	_nota("El reto de llegar al alba sin tisana no se cumple si AUTO la bebe: apágala aquí antes.")
 
 func _s_ui() -> void:
 	_elige("Tamaño de la interfaz", "ui", ["80 %", "90 %", "100 %", "110 %", "125 %"], [0.8, 0.9, 1.0, 1.1, 1.25])

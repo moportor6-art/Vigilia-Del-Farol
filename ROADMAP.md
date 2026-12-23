@@ -8,19 +8,18 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.4**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.5**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.5 | ❌ **Botón AUTO:** mejoras, tisana y equipo solos, según tu clase | Magicraft, Wizards and Guns, Ragnarok |
-| 3 | 1.6 | ❌ **Más reto:** criaturas con atributo, amuletos, maldiciones, bestias legendarias, jefes que no caen en segundos. Aquí se afinan las zonas 3 a 10 | Hytale, Brechas, Magicraft |
-| 4 | 1.7 | ❌ **Mundo vivo:** objetos que se rompen, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Magicraft, Brechas, Hytale |
-| 5 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
-| 6 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
-| 7 | 2.0 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
-| 8 | 2.1 | ❌ Inglés, construcción libre y temporadas | — |
+| 2 | 1.6 | ❌ **Más reto:** criaturas con atributo, amuletos, maldiciones, bestias legendarias, jefes que no caen en segundos. Aquí se afinan las zonas 3 a 10 | Hytale, Brechas, Magicraft |
+| 3 | 1.7 | ❌ **Mundo vivo:** objetos que se rompen, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Magicraft, Brechas, Hytale |
+| 4 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
+| 5 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
+| 6 | 2.0 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
+| 7 | 2.1 | ❌ Inglés, construcción libre y temporadas | — |
 
 El detalle de cada una está en «Ideas de los otros juegos».
 
@@ -34,6 +33,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.5 | Botón AUTO, equipar lo mejor, fundir sobras y marcar piezas |
 | ✅ 1.4 | Guardar y salir, barajar, saltar y desterrar, minimapa, daño por fuente y actualizador que se repara solo |
 | ✅ 1.3 | Estocadas propias de la lanza y esencias casi solo de jefes |
 | ✅ 1.2 | Encantar puede fallar: a más nivel, menos éxito. Esencias de alba para subir la suerte |
@@ -177,11 +177,17 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Actualizador que se repara:** si una versión no llega al menú dos veces, vuelve sola a la anterior *(Pathogenic)*
 - En la ruina, la sala a medias empieza de nuevo; en el Taller de Vidrio, la forma del jefe. El suceso en marcha no se guarda
 
-## 1.5 — Botón AUTO
-- ❌ Botón flotante AUTO: elige mejoras según tu clase, sin pausar *(Magicraft, Wizards and Guns, One Piece)*
-- ❌ Tisana y consumibles solos según la situación *(Magicraft)*
-- ❌ **Equipar lo mejor** y **fundir lo que sobra** de un toque, sin tocar únicos ni lo encantado *(Ragnarok)*
-- ❌ Estilo que se adapta: defensa con poca vida, ataque con jefe *(Wizards and Guns)*
+## ✅ 1.5 — Botón AUTO
+- ✅ Botón flotante **AUTO** (B en PC, pulsar la palanca izquierda en mando): elige mejoras sin pausar *(Magicraft, Wizards and Guns, One Piece)*
+- ✅ Decide con el daño medido de las 20 armas por nivel, lo que aguantas y los caminos de evolución
+- ✅ Tisana, bolsa, definitiva y artefactos solos, según vida, multitud y jefe *(Magicraft)*
+- ✅ **Se adapta:** a defensa si vas justa, a ataque con un jefe. También fijo en ataque o defensa *(Wizards and Guns)*
+- ✅ Cada parte se apaga por separado en Ajustes, AUTO
+- ✅ **Equipar lo mejor** para tu clase y **fundir sobras**: nunca lo único, del Alba, encantado o marcado, ni lo que mejora a otro personaje *(Ragnarok)*
+- ✅ Marcar piezas para no fundirlas. Con la mochila llena ya no se pierde un único por tener poco poder
+- ✅ Corregido: el aviso de logro tapaba el botón de cámara
+- ✅ Corregido: en Equipo, una pieza con mucho texto sacaba los botones de la pantalla
+- Medido con un bot, 10 a 14 noches por clase: iguala o supera a elegir al azar
 
 ## 1.6 — Más reto
 - ❌ **Jefes con duración mínima:** un tope de daño por segundo para que enseñen sus ataques *(Magicraft, Animon)*
@@ -192,6 +198,7 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ❌ **Oleadas por curva:** que el ritmo suba y respire *(Magicraft, Ragnarok)*
 - ❌ **La que no se cansa:** perseguidora que aparece si te pasas de la hora en noche sin fin *(Ragnarok, Magicraft)*
 - ❌ Dureza de las zonas 3 a 10 medida con partidas reales
+- ❌ Repaso de armas flojas, según lo medido: Astas de luz casi no hace daño; Cepos, Raíces y Temblor van muy por detrás. La Leñadora sufre en la Cumbre
 
 ## 1.7 — Mundo vivo
 - ❌ **Objetos que se rompen** con premio: barriles, cajas, vasijas, cristales *(Magicraft)*

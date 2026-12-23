@@ -9,6 +9,8 @@ var sel := {}
 var sel_ran := ""      # ranura si lo elegido está puesto
 var destino := "art1"
 
+const Auto := preload("res://scripts/auto.gd")
+var nota := ""
 const Encantos := preload("res://scripts/encantos.gd")
 const NOM := {"arma": "Arma", "arco": "Arco", "armadura": "Armadura", "art1": "Artefacto 1", "art2": "Artefacto 2", "art3": "Artefacto 3"}
 
@@ -29,6 +31,7 @@ func _tarjeta(it, titulo: String, elegido: bool, fn: Callable, tam := Vector2(92
 		else:
 			var l := minf(s.x, s.y) - 26
 			hud.icono_obj(b, it, Rect2((s.x - l) / 2, 6, l, l))
+			if it.get("fav", false): b.draw_colored_polygon(PackedVector2Array([Vector2(s.x - 24, 8), Vector2(s.x - 10, 8), Vector2(s.x - 10, 26), Vector2(s.x - 17, 20), Vector2(s.x - 24, 26)]), Hud.LLAMA)
 			b.draw_string(hud.f_txt, Vector2(12, s.y - 13), str(int(it["p"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f1e3c6"))
 		if titulo != "":
 			b.draw_string(hud.f_txt, Vector2(28, s.y - 13), titulo, HORIZONTAL_ALIGNMENT_RIGHT, s.x - 41, 15, Color("b9c3d6")))
@@ -77,6 +80,32 @@ func pintar() -> void:
 	h.add_child(ce)
 	var mo: Array = datos["mochila"]
 	ce.add_child(hud._txt("Mochila %d/%d" % [mo.size(), Items.TOPE], 26))
+	var ab := HBoxContainer.new()
+	ab.add_theme_constant_override("separation", 8)
+	ce.add_child(ab)
+	var be: Button = hud._bot("Equipar lo mejor", func():
+		var q: Array = Auto.equipa(datos)
+		nota = "Ya llevas lo mejor para tu clase." if q.is_empty() else "Puesto: " + ", ".join(q)
+		sel = {}; sel_ran = ""
+		_hecho(), 170, 17)
+	ab.add_child(be)
+	var so: Array = Auto.sobra(datos)
+	var ce_t := 0
+	for it: Dictionary in so: ce_t += Items.fundir(it)[0]
+	var bf: Button = hud._bot("Fundir sobras (%d)" % so.size(), func(): pass, 190, 17)
+	bf.disabled = so.is_empty()
+	bf.pressed.connect(func():
+		if not bf.text.begins_with("¿"): bf.text = "¿%d por %d de cera? Sí" % [so.size(), ce_t]; return
+		var va: Array = Auto.funde(datos, so)
+		nota = "Fundidas %d piezas: %d de cera%s" % [so.size(), va[0], " y %d chispas" % va[1] if va[1] > 0 else ""]
+		sel = {}; sel_ran = ""
+		_hecho())
+	ab.add_child(bf)
+	for b: Button in [be, bf]: b.custom_minimum_size.y = 46
+	var ln: Label = hud._txt(nota if nota != "" else "No funde lo único, del Alba, encantado o marcado, ni lo que mejora a otro personaje.", 16, Color("8df08a") if nota != "" else Color("8a95a8"))
+	ln.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ce.add_child(ln)
+	nota = ""
 	if mo.is_empty():
 		var v := hud._txt("Las veteranas, los jefes y algún enemigo suelto dejan equipo. Recógelo y aparecerá aquí.", 21, Color("b9c3d6"))
 		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -112,13 +141,22 @@ func _ranura() -> String:
 	var t := Items.tipo(sel)
 	return destino if t == "art" else t
 
-func _detalle(de: VBoxContainer) -> void:
+func _detalle(col_d: VBoxContainer) -> void:
+	# los datos se desplazan; los botones quedan siempre a la vista
+	var sd := ScrollContainer.new()
+	sd.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sd.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col_d.add_child(sd)
+	var de := VBoxContainer.new()
+	de.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	de.add_theme_constant_override("separation", 7)
+	sd.add_child(de)
 	var c: Color = Items.color(sel)
 	de.add_child(hud._txt(Items.nombre(sel), 40, c, true))
 	de.add_child(hud._txt("%s, poder %d" % [Items.rareza(sel), int(sel["p"])], 21, c))
 	var ds := hud._txt(Items.Arsenal.UNICOS[sel["u"]]["d"] if sel.has("u") else Items.BASES[sel["b"]]["d"], 21)
 	ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ds.custom_minimum_size.x = 390
+	ds.custom_minimum_size.x = 370
 	de.add_child(ds)
 	var pu = datos["equipo"].get(_ranura())
 	var otras := {}
@@ -148,6 +186,8 @@ func _detalle(de: VBoxContainer) -> void:
 			var fila := HBoxContainer.new()
 			var l := hud._txt("%s %d\n%s" % [Items.ENC[id]["n"], n, tr if tr != "" else Items.ENC[id]["d"] + ("" if n >= 3 else ". Éxito %d %%" % Encantos.base_ex(sel, id))], 19)
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # si no, un texto largo saca los botones de la pantalla
+			l.custom_minimum_size.x = 240
 			fila.add_child(l)
 			var b := hud._bot("Máximo" if n >= 5 else "En la mesa" if n >= 3 else "%d chispa%s" % [cu, "" if cu == 1 else "s"], func():
 				datos["chispas"] = int(datos["chispas"]) - cu
@@ -159,9 +199,7 @@ func _detalle(de: VBoxContainer) -> void:
 			b.disabled = n >= 3 or int(datos["chispas"]) < cu or Encantos.traba(sel, id) != ""
 			fila.add_child(b)
 			de.add_child(fila)
-	var sp := Control.new()
-	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	de.add_child(sp)
+	de = col_d
 	if sel_ran == "":
 		var donde: String = "" if Items.tipo(sel) != "art" else " en %s" % NOM[destino].to_lower()
 		de.add_child(hud._bot("Equipar" + donde, func():
@@ -172,14 +210,19 @@ func _detalle(de: VBoxContainer) -> void:
 			datos["equipo"][r] = sel
 			sel_ran = r
 			_hecho(), 390))
+		var fi := HBoxContainer.new()
+		de.add_child(fi)
+		fi.add_child(hud._bot("Quitar la marca" if sel.get("fav", false) else "No fundir", func():
+			sel["fav"] = not sel.get("fav", false)
+			_hecho(), 390 if sel.get("fav", false) else 138, 19))
 		var va := Items.fundir(sel)
-		de.add_child(hud._bot("Fundir: %d de cera%s" % [va[0], ", %d chispas" % va[1] if va[1] > 0 else ""], func():
+		if not sel.get("fav", false): fi.add_child(hud._bot("Fundir: %d de cera%s" % [va[0], ", %d chispas" % va[1] if va[1] > 0 else ""], func():
 			Logros.suma(datos, "fundidas")
 			datos["mochila"].erase(sel)
 			datos["cera"] = int(datos["cera"]) + va[0]
 			datos["chispas"] = int(datos["chispas"]) + va[1]
 			sel = {}
-			_hecho(), 390, 22))
+			_hecho(), 246, 18))
 
 func _hecho() -> void:
 	Data.save_store(datos)

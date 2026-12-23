@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda"]:
+		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -535,3 +535,37 @@ func comoda():
 	m.datos["cera"] = 777; Data.save_store(m.datos); for c in Data.copias(): DirAccess.remove_absolute(Data.COPIAS + c)
 	Data.save_store(m.datos); f = FileAccess.open("user://vigilia.json", FileAccess.WRITE); f.store_string("{\"cera\": 7"); f.close()
 	var dd = Data.save_load(); ok("progreso dañado: vuelve de la copia, cera %d" % dd["cera"], int(dd["cera"]) == 777)
+func piloto():
+	var A = load("res://scripts/auto.gd"); load("res://scripts/pausada.gd").borra(); var d = m.datos
+	var g = juego("cazadora", "bosque"); Data.aj["au_on"] = true; Data.aj["au_eq"] = true
+	g.niveles = {"farol": 7, "ascuas": 3}; g._bonos(); ok("busca evolucionar: %s" % g.au.mejor(["aceite", "botas", "iman"]), g.au.mejor(["aceite", "botas", "iman"]) == "aceite")
+	ok("evolución primero", g.au.mejor(["aceite", "e_farol", "halo"]) == "e_farol")
+	g.au.apuro = 1.0; var x = g.au.mejor(["raicilla", "cristal"]); g.au.apuro = 0.0; var y = g.au.mejor(["raicilla", "cristal"]); ok("se adapta: justa %s, sobrada %s" % [x, y], x == "raicilla" and y == "cristal")
+	for est in [1, 2]: Data.aj["au_est"] = est; ok("estilo %d: %s" % [est, g.au.mejor(["raicilla", "cristal"])], g.au.mejor(["raicilla", "cristal"]) == ("cristal" if est == 1 else "raicilla"))
+	Data.aj["au_est"] = 0
+	var ev := 0; var tr := ""; for c in Clases.ORDEN:       # 30 mejoras seguidas por clase: tiene que evolucionar varias armas
+		g = juego(c, "bosque"); for k in 34: g.niv += 1; g.au.elige()
+		var e = g.niveles.keys().filter(func(q): return Data.MEJORAS[q].has("evo")).size(); ev += e; tr += "%s %d, " % [c, e]
+	ok("evoluciones en 34 mejoras: %s" % tr, ev >= 12)
+	g = juego("vigia", "bosque"); g.pend = 3; g._process(0.03); g._process(0.03); g._process(0.03); ok("elige sin pausa: %s" % g.niveles, not paused and g.pend == 0 and g.niveles.size() + 0 >= 2)
+	g.hp = g.mhp * 0.3; g.tis_cd = 0.0; for i in 10: g.au.tick(0.05)
+	ok("bebe: %.0f de %.0f" % [g.hp, g.mhp], g.hp > g.mhp * 0.6 and g.tis_cd > 0.0)
+	g.Consumo.bolsa(d).clear(); g.Consumo.bolsa(d)["vida"] = 1; g.Consumo.bolsa(d)["furia"] = 2; g.hp = g.mhp * 0.2; g.au._bol = 0.0; g.con_b.sel = "furia"; g.au.tick(0.3)
+	ok("sin tisana, poción: %.0f, sigue elegida %s" % [g.hp, g.con_b.sel], g.hp > g.mhp * 0.5 and g.con_b.sel == "furia" and int(g.Consumo.bolsa(d)["furia"]) == 2)
+	g.ful = 1.0; g.crear_jefe(1.0); g.jefe.p = g.pos + Vector2(4, 0); g.au._bol = 0.0; g.au.tick(0.3); g.au.tick(0.3); ok("con jefe: definitiva y furia", g.ful < 1.0 and g.con_b.furia > 0.0)
+	Data.aj["au_on"] = false; g.hp = 5.0; g.tis_cd = 0.0; g.au.tick(1.0); ok("apagado no toca nada", g.hp == 5.0); Data.aj["au_on"] = true
+	# equipo
+	var I = Items; d["mochila"] = []; var es = I.crear("espada", 1, 9); var ma = I.crear("mazo", 3, 30); var co = I.crear("cota", 1, 9); d["mochila"] = [es, ma, co, I.crear("semilla", 1, 5), I.crear("semilla", 0, 2), I.crear("enjambre", 1, 5), I.crear("arena", 0, 1)]
+	d["equipo"]["arma"] = I.crear("espada", 0, 1); d["equipo"]["armadura"] = I.crear("capa", 0, 1); d["equipo"]["art1"] = I.crear("fuelle", 0, 1); d["equipo"]["art2"] = null; d["equipo"]["art3"] = null
+	var n0 = d["mochila"].size() + d["equipo"].values().filter(func(q): return q != null).size(); var q = A.equipa(d); var ars = ["art1", "art2", "art3"].map(func(r): return d["equipo"][r]["b"] if d["equipo"][r] != null else "")
+	ok("equipa %s, artefactos %s" % [q, ars], is_same(d["equipo"]["arma"], es) and is_same(d["equipo"]["armadura"], co) and not "" in ars and ars[0] != ars[1] and ars[1] != ars[2] and ars[0] != ars[2] and d["mochila"].size() + d["equipo"].values().filter(func(z): return z != null).size() == n0)
+	ok("a la segunda no cambia nada", A.equipa(d).is_empty())
+	var fl = I.crear("espada", 0, 1); fl["e"] = {}; var en = I.crear("espada", 0, 1); en["e"] = {"filo": 1}; var fv = I.crear("espada", 0, 1); fv["e"] = {}; fv["fav"] = true; d["mochila"].append_array([fl, en, fv, I.Arsenal.unico(I.Arsenal.UNICOS.keys()[0], 1)])
+	d["pjs"].append(Clases.nuevo("campanera")); var bu = I.crear("mazo", 1, 12); bu["e"] = {}; d["mochila"].append(bu); var so = A.sobra(d)
+	ok("sobra %s; se queda encantada, marcada, única y el mazo de la otra" % [so.map(func(z): return I.nombre(z))], so.any(func(z): return is_same(z, fl)) and not so.any(func(z): return is_same(z, en) or is_same(z, fv) or is_same(z, bu) or is_same(z, ma) or z.has("u")))
+	var ce: int = d["cera"]; var nm: int = d["mochila"].size(); A.funde(d, so); ok("fundidas: +%d cera, quedan %d" % [d["cera"] - ce, d["mochila"].size()], d["mochila"].size() == nm - so.size() and d["cera"] > ce)
+	for r in g.fin.get_connections(): g.fin.disconnect(r["callable"])
+	d["mochila"] = []; var un = I.Arsenal.unico(I.Arsenal.UNICOS.keys()[0], 1); d["mochila"].append(un); for k in I.TOPE - 1: var z = I.crear("fuelle", 0, 5); z["e"] = {}; d["mochila"].append(z)
+	Data.aj["au_on"] = false; g._guardar_botin(I.crear("fuelle", 1, 9)); ok("mochila llena: no funde el único flojo", d["mochila"].any(func(z): return is_same(z, un)) and d["mochila"].size() == I.TOPE)
+	d["pjs"] = [Clases.nuevo("vigia")]; Data.usa_pj(d, 0); d["mochila"] = []
+	Data.aj["au_on"] = true; g = juego("vigia", "costa"); corre(g, 60, false); ok("un minuto en automático: vida %.0f, nivel %d, %s" % [g.hp, g.niv, g.niveles.keys()], true); Data.aj["au_on"] = false

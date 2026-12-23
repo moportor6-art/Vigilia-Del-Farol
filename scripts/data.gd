@@ -135,7 +135,8 @@ const TALLER := {
 const AJ_DEF := {"perfil": 1, "fps": 60, "vsync": true, "ver_fps": false, "escala": 1.0, "detalle": 1, "sombras": 2, "msaa": 1, "particulas": 1.0,
 	"resplandor": true, "brillo": 1.0, "pantalla": false, "v_gen": 1.0, "v_mus": 0.8, "v_efe": 1.0, "v_amb": 0.8, "vista": 0, "t_arma": 1, "halo": 2, "fov": 0.0, "temblor": true,
 	"zurdo": false, "fijo": false, "palanca": 1.0, "muerta": 0.12, "vibra": true, "ui": 1.0, "numeros": true, "diseno": 0,
-	"texto": 1.0, "dalton": 0, "auto": true, "vib_m": true, "calma_luz": false, "confirma": false, "mapa": true}
+	"texto": 1.0, "dalton": 0, "auto": true, "vib_m": true, "calma_luz": false, "confirma": false, "mapa": true,
+	"au_on": false, "au_mej": true, "au_tis": true, "au_bolsa": true, "au_def": true, "au_art": true, "au_eq": true, "au_est": 0}
 static var aj := AJ_DEF.duplicate()
 
 static func perfil(i: int) -> void:
