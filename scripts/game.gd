@@ -265,7 +265,7 @@ func _ready() -> void:
 		mms[id] = _mm(me, Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
 		if not demo and FileAccess.file_exists("res://modelos/l_%s.malla.res.bin" % id):
 			mms_l[id] = _mm(Art.archivo("l_" + id), Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
-	if not demo: masc = Mascotas.new(self)
+	if not demo: masc = Mascotas.new(self); mon = Monturas.new(self)
 	mm_orbe = _mm(Art.prop("ascua"), Art.mat(Art.SH_BODY), 400, false)
 	mm_proy = _mm(Art.prop("proy"), Art.mat(Art.SH_BODY), 160, false)
 	mm_fle = _mm(Art.archivo("x_a_projectile_simple_arrow"), Art.mat(Art.SH_BODY), 90, false)
@@ -380,7 +380,7 @@ func lv(id: String) -> int: return int(niveles.get(id, 0))
 func m_dmg() -> float: return (1.4 if cuerno > 0.0 else 1.0) * (1.3 if con_b != null and con_b.furia > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94, "boticaria": 0.82, "raizal": 0.82, "ballestero": 0.5, "lancera": 1.1}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
 func m_area() -> float: return 1.0 + 0.12 * lv("cristal")
 func m_cd() -> float: return pow(0.92, lv("mecha"))
-func m_vel() -> float: return 5.0 * (0.55 if carga >= 0.0 else 0.4 if guardia else 0.5 if rota > 0.0 else 1.45 if corre and agu > 0.0 else 1.35 if planea else 1.5 if viento > 0.0 else 1.3 if con_b != null and con_b.paso_v > 0.0 else 1.65 if ult_t > 0.0 and cl == "lancera" else 1.2 if ult_t > 0.0 and cl == "lenador" else 1.0) * (1.0 + bono("vel") + 0.07 * lv("botas") + 0.03 * int(taller.get("vel", 0)) + float(Items.BASES[eq["armadura"]["b"]].get("vel", 0.0)))
+func m_vel() -> float: return 5.0 * (mon.vel() if mon != null else 1.0) * (0.55 if carga >= 0.0 else 0.4 if guardia else 0.5 if rota > 0.0 else 1.45 if corre and agu > 0.0 else 1.35 if planea else 1.5 if viento > 0.0 else 1.3 if con_b != null and con_b.paso_v > 0.0 else 1.65 if ult_t > 0.0 and cl == "lancera" else 1.2 if ult_t > 0.0 and cl == "lenador" else 1.0) * (1.0 + bono("vel") + 0.07 * lv("botas") + 0.03 * int(taller.get("vel", 0)) + float(Items.BASES[eq["armadura"]["b"]].get("vel", 0.0)))
 func iman() -> float: return 2.4 * (1.0 + 0.35 * lv("iman"))
 func xp_sig() -> int: return int((1 + niv * 4 + int(niv * niv * 0.42)) * (1.15 if osc >= 8 else 1.0))
 
@@ -456,18 +456,24 @@ func _heroe(d: float) -> void:
 		if alto <= 0.0:
 			alto = 0.0; vy = 0.0; planea = false
 			sfx.play("tierra", 0.1); fx(0, pos, 1.3, 0.25, Color("d8c8a0"))
-	var v := mover.limit_length(1.0) * m_vel() * (1.12 if world.hielo(pos) and alto <= 0.0 else 1.0)
+	var rod: bool = mon != null and not mon.rodeo.is_empty()
+	var mt: bool = mon != null and mon.va
+	if rod: carga = -1.0; guardia = false; corre = false
+	if mt: corre = false; guardia = false
+	var v := (Vector2.ZERO if rod else mover.limit_length(1.0)) * m_vel() * (1.12 if world.hielo(pos) and alto <= 0.0 else 1.0)
 	if esq > 0.0:
 		esq -= d
 		v = esq_dir * 15.0
 	elif mover.length() > 0.15:
 		mira = mover.normalized()
 	frenada = maxf(0.0, frenada - d)
-	if esq <= 0.0 and alto <= 0.3: v *= pel.freno() * (0.5 if frenada > 0.0 else 1.0) * (0.6 if world.agua(pos) else 1.0)
+	if esq <= 0.0 and alto <= 0.3: v *= pel.freno() * (0.5 if frenada > 0.0 else 1.0) * (1.0 if not world.agua(pos) or mt and (mon.rasgo("nada") or mon.rasgo("vuela")) else 0.6)
 	empuje = empuje.lerp(Vector2.ZERO, minf(1, d * 5))
-	var np: Vector2 = world.push_out(pos + (v + empuje + pel.viento) * d, 0.4)
+	var vue: bool = mt and mon.rasgo("vuela")
+	var np: Vector2 = pos + (v + empuje + pel.viento) * d
+	if not vue: np = world.push_out(np, 0.4)
 	var y0: float = maxf(0.0, world.y(pos)); var y1: float = maxf(0.0, world.y(np))
-	if y1 > y0 + alto + 0.35:                       # un escalón: se salta, o se sube empujando un momento
+	if not vue and not (mt and mon.rasgo("trepa")) and y1 > y0 + alto + 0.35:                       # un escalón: se salta, o se sube empujando un momento
 		trepa += d
 		if trepa > 0.18 * (y1 - y0) + 0.06 and v.length() > 1.0: trepa = 0.0; alto = 0.0; vy = 0.0; sfx.play("tierra", 0.2)
 		else:
@@ -483,7 +489,9 @@ func _heroe(d: float) -> void:
 		pie = 0.0
 		sfx.play("agua" if pel.hay_charco(pos) or world.agua(pos) else {"cumbre": "nieve", "galerias": "piedra", "quemada": "piedra", "fondo": "agua"}.get(zona, "tierra"), 0.1)
 	mat_h.set_shader_parameter("flash", hfl)
-	hero.position = Vector3(pos.x, base_y + alto, pos.y)
+	var si: float = mon.silla() if mon != null else 0.0
+	hero.montada = si > 0.0
+	hero.position = Vector3(pos.x, base_y + alto + si, pos.y)
 	hero.aire = alto; hero.sube = vy; hero.planea = planea; hero.guardia = guardia; hero.rota = rota > 0.0
 	hero.rueda = clampf(esq / 0.32, 0.0, 1.0)
 	hero.paso(d, v.length() if esq <= 0.0 else 0.0, atan2(-mira.x, -mira.y))
@@ -510,7 +518,7 @@ func _gasta(x: float) -> void:
 
 ## Salto; en el aire abre o cierra la capa
 func saltar() -> void:
-	if acabado or esq > 0.0: return
+	if acabado or esq > 0.0 or mon != null and not mon.rodeo.is_empty(): return
 	if alto > 0.0:
 		planea = not planea and agu > 5.0
 		if planea: sfx.play("esquiva"); vy = minf(vy, 1.0)
@@ -633,6 +641,8 @@ func poder_fin() -> void:
 # ---------- Estados y suelos ----------
 const Mascotas := preload("res://scripts/mascotas.gd")
 var masc: RefCounted
+const Monturas := preload("res://scripts/monturas.gd")
+var mon: RefCounted
 const Consumo := preload("res://scripts/consumo.gd")
 var con_b: RefCounted
 const Noche := preload("res://scripts/noche.gd")
@@ -758,6 +768,7 @@ func _clase(d: float) -> void:
 	ofi.paso(d)
 	if con_b != null and not acabado: con_b.tick(d)
 	if masc != null: masc.tick(d)
+	if mon != null: mon.tick(d)
 	if noc != null and not acabado: noc.tick(d)
 	var pe := expl
 	expl = []
@@ -840,6 +851,7 @@ func dano(x: float, de: E = null) -> void:
 			numero.emit(hero.position + Vector3(0, 2.3, 0), "Guardia rota", Color("ff9a6a"))
 	if inv > 0.0 or acabado or oculto > 0.0:
 		return
+	if mon != null and mon.va: mon.recibe(x * (1.0 - minf(0.7, red + bono("red")))); return
 	if con_b != null and con_b.piel > 0.0: x *= 0.7
 	x *= 1.0 - minf(0.7, red + bono("red") + (0.3 if ult_t > 0.0 and cl == "lenador" else 0.0))
 	if modo == "calma": x = clampf(x * 0.5, 0.0, hp - 1.0)

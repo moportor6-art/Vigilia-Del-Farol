@@ -78,6 +78,14 @@ const Mascotas := preload("res://scripts/mascotas.gd")
 func _mas(l: Control) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var d := Mascotas.de(datos)
+	var hs := HBoxContainer.new(); hs.add_theme_constant_override("separation", 10); l.add_child(hs)
+	for q: Array in [["mis", "Mascotas"], ["nido", "Nido"], ["mon", "Monturas"]]:
+		var bs := hud._bot(q[1], func(): sub = q[0]; pintar(), 180, 19)
+		bs.custom_minimum_size.y = 44
+		if sub == q[0]: hud.encendido(bs)
+		hs.add_child(bs)
+	if sub == "nido": _nido(l); return
+	if sub == "mon": _mon(l); return
 	l.add_child(hud._txt("Una vez por noche asoma una criatura mansa: quédate a su lado y se viene contigo. La que te sigue sube de nivel.", 19, Color("b9c3d6")))
 	var g := GridContainer.new()
 	g.columns = 2
@@ -92,8 +100,8 @@ func _mas(l: Control) -> void:
 		b.disabled = not ten
 		if d["va"] == id: hud.encendido(b)
 		b.draw.connect(func():
-			b.draw_texture_rect(Items.dibujo("m_" + id), Rect2(12, 8, 76, 76), false, Color.WHITE if ten else Color(0, 0, 0, 0.6))
-			b.draw_string(hud.f_txt, Vector2(104, 32), "%s, nivel %d" % [q[0], n[0]] if ten else "???", HORIZONTAL_ALIGNMENT_LEFT, 440, 21, Hud.LLAMA if ten else Color("6b7484"))
+			b.draw_texture_rect(Items.dibujo("m_" + id), Rect2(12, 8, 76, 76), false, Color.WHITE.lerp(Color(Mascotas.COL[int(Mascotas.lin(datos, id)["col"])][1]), Mascotas.COL[int(Mascotas.lin(datos, id)["col"])][2]) if ten else Color(0, 0, 0, 0.6))
+			b.draw_string(hud.f_txt, Vector2(104, 32), "%s, nivel %d%s" % [q[0], n[0], ", gen. %d" % Mascotas.lin(datos, id)["g"] if int(Mascotas.lin(datos, id)["g"]) > 0 else ""] if ten else "???", HORIZONTAL_ALIGNMENT_LEFT, 440, 21, Hud.LLAMA if ten else Color("6b7484"))
 			b.draw_string(hud.f_txt, Vector2(104, 56), q[2] if ten else "Aparece en %s" % ("cualquier zona" if q[1] == "" else "cualquier zona tras tres albas" if q[1] == "alba" else Zonas.Z[q[1]]["n"]), HORIZONTAL_ALIGNMENT_LEFT, 446, 16, Hud.PAPEL if ten else Color("8a95a8"))
 			if ten: b.draw_rect(Rect2(104, 72, 430.0 * n[1] / n[2], 5), Color("8df08a")))
 		g.add_child(b)
@@ -228,3 +236,58 @@ func _his(l: Control) -> void:
 	l.add_child(hud._txt("Notas encontradas: %d de %d" % [no.size(), Historia.NOTAS.size()], 24, Hud.LLAMA, true))
 	if no.is_empty(): hud._parrafo(l, "Cada ruina vencida guarda una.", 18, Color("b9c3d6"))
 	for i in no: hud._parrafo(l, Historia.NOTAS[int(i)], 18, Hud.PAPEL)
+
+const Monturas := preload("res://scripts/monturas.gd")
+static var sub := "mis"
+var pa := ["", ""]
+func _nido(l: Control) -> void:
+	hud._parrafo(l, "Dos mascotas de nivel 5 hacen un huevo por 80 de cera. Nace tras dos noches de tres minutos: la primera sube una generación, hereda parte de la virtud de la segunda y puede salir de un color raro.", 19, Color("b9c3d6"))
+	var d := Mascotas.de(datos)
+	if d.get("huevo") is Dictionary:
+		l.add_child(hud._txt("Hay un huevo de %s y %s. Nace %s." % [Mascotas.M[d["huevo"]["a"]][0], Mascotas.M[d["huevo"]["b"]][0], "en dos noches" if int(d["huevo"]["n"]) > 1 else "la próxima noche"], 24, Hud.LLAMA))
+	var ok: Array = d["mias"].keys().filter(func(k): return Mascotas.nivel(datos, k)[0] >= 5)
+	if ok.size() < 2: hud._parrafo(l, "Tienes %d de nivel 5. La que te sigue de noche es la que sube." % ok.size(), 20, Hud.PAPEL)
+	for i in 2:
+		if ok.size() < 2: break
+		l.add_child(hud._txt(["La que cría (sube de generación)", "La que aporta su virtud"][i], 21, Hud.LLAMA))
+		var f := HFlowContainer.new(); f.add_theme_constant_override("h_separation", 8); f.add_theme_constant_override("v_separation", 8); l.add_child(f)
+		for id: String in ok:
+			var b := hud._bot(Mascotas.M[id][0], func(): pa[i] = id; pintar(), 150, 18)
+			b.custom_minimum_size.y = 44
+			if pa[i] == id: hud.encendido(b)
+			f.add_child(b)
+	if ok.size() >= 2:
+		var no := Mascotas.puede_criar(datos, pa[0], pa[1])
+		var b := hud._bot("Poner el huevo: 80 de cera" if no == "" else no, func(): Mascotas.cria(datos, pa[0], pa[1]); Data.save_store(datos); pintar(), 420, 21)
+		b.disabled = no != ""; b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		l.add_child(b)
+	l.add_child(hud._txt("Colores", 26, Hud.LLAMA, true))
+	for id: String in d["mias"]:
+		var li := Mascotas.lin(datos, id)
+		if int(li["g"]) == 0: continue
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); l.add_child(h)
+		var t := hud._txt("%s, gen. %d" % [Mascotas.M[id][0], int(li["g"])], 20); t.custom_minimum_size.x = 210; h.add_child(t)
+		for c in li["cols"]:
+			var b := hud._bot(Mascotas.COL[int(c)][0], func(): li["col"] = int(c); Data.save_store(datos); pintar(), 110, 17)
+			b.custom_minimum_size.y = 42
+			if int(li["col"]) == int(c): hud.encendido(b)
+			h.add_child(b)
+
+func _mon(l: Control) -> void:
+	hud._parrafo(l, "Una vez por noche puede asomar la montura salvaje de la zona. Acércate y aguanta encima llevando la palanca hacia la flecha. Montada vas más rápido, atropellas, y los golpes se los lleva ella.", 19, Color("b9c3d6"))
+	var d := Monturas.de(datos)
+	var g := GridContainer.new(); g.columns = 2
+	g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 10)
+	l.add_child(g)
+	for id: String in Monturas.M:
+		var q: Array = Monturas.M[id]
+		var ten: bool = id in d["mias"]
+		var b := hud._bot("", func(): d["va"] = "" if d["va"] == id else id; Data.save_store(datos); pintar(), 560)
+		b.custom_minimum_size = Vector2(560, 92); b.disabled = not ten
+		if d["va"] == id: hud.encendido(b)
+		b.draw.connect(func():
+			b.draw_texture_rect(Items.dibujo("m_" + id), Rect2(12, 8, 76, 76), false, Color.WHITE if ten else Color(0, 0, 0, 0.6))
+			b.draw_string(hud.f_txt, Vector2(104, 32), q[0] if ten else "???", HORIZONTAL_ALIGNMENT_LEFT, 440, 21, Hud.LLAMA if ten else Color("6b7484"))
+			b.draw_string(hud.f_txt, Vector2(104, 56), q[2] if ten else "Anda por %s" % ("cualquier zona, tras tres albas" if q[1] == "alba" else Zonas.Z[q[1]]["n"]), HORIZONTAL_ALIGNMENT_LEFT, 446, 16, Hud.PAPEL if ten else Color("8a95a8"))
+			if ten: b.draw_string(hud.f_txt, Vector2(104, 78), "Velocidad +%d %%, aguante %d" % [roundi((q[4] - 1.0) * 100), int(q[5])], HORIZONTAL_ALIGNMENT_LEFT, 440, 16, Color("8df08a")))
+		g.add_child(b)

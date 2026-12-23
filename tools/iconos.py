@@ -29,7 +29,7 @@ if __name__=='__main__':
     for f in sorted(l):
         if not os.path.exists(f'{R}/modelos/{f}.malla.res.bin'): print('FALTA',f); continue
         if not os.path.exists(f'{R}/iconos/{f}.png') or '-f' in sys.argv: icono(f,f.startswith('x_a_') and 'shield' not in f and 'trap' not in f)
-    MASC=re.findall(r'^\t"(\w+)": \[',open(f'{R}/scripts/mascotas.gd').read(),re.M)
+    MASC=re.findall(r'^\t"(\w+)": \[',open(f'{R}/scripts/mascotas.gd').read()+open(f'{R}/scripts/monturas.gd').read(),re.M)
     for f in MASC:
         if not os.path.exists(f'{R}/iconos/m_{f}.png'):
             icono(f,False); os.rename(f'{R}/iconos/{f}.png',f'{R}/iconos/m_{f}.png')

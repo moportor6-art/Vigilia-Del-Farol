@@ -1,3 +1,3 @@
-{"latest": "0.981", "app_min": "0.55",
+{"latest": "0.982", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Ríos, puentes de tablas y mesetas que se saltan o se trepan. Las zonas altas aflojan un poco", "layers": {"0.981": {"android": {"file": "capa-0.981-android.pck", "size": 5216160, "md5": "c3b14fe03aa64824ba2fa6e09b476b28"},"windows": {"file": "capa-0.981-windows.pck", "size": 5216160, "md5": "c3b14fe03aa64824ba2fa6e09b476b28"}}}}
+ "notes": "Monturas: once, una por zona. Se doman aguantando encima y se llaman con su botón. Crianza de mascotas con generaciones y colores raros.", "layers": {"0.982": {"android": {"file": "capa-0.982-android.pck", "size": 5345112, "md5": "ca5a754c42b84510b531cfb61e8b97a0"},"windows": {"file": "capa-0.982-windows.pck", "size": 5345112, "md5": "ca5a754c42b84510b531cfb61e8b97a0"}}}}

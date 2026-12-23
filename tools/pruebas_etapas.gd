@@ -249,3 +249,28 @@ func rios():
 			pu = W.puentes.size(); var q = W.puentes.values()[0] if pu > 0 else null
 			ok("%s: %d puentes; encima se va seco" % [z, pu], pu > 0 and not W.agua(q[0]) and W.y(q[0]) > 0.0)
 		g.pos = Vector2.ZERO; corre(g, 20.0); ok("%s: sigue 20 s, %d bajas" % [z, g.bajas], true)
+func monturas():
+	var MO = load("res://scripts/monturas.gd"); m.datos["mont"] = {"mias": [], "va": ""}; m.datos["cont"]["alba"] = 3
+	for id in MO.M:
+		var z: String = MO.M[id][1] if MO.M[id][1] != "alba" else "bosque"; var g = juego("vigia", z); g.t = 200.0; g.noc.prox = 1e9; var N = g.mon
+		N.sale(id); for i in 90: g.hp = g.mhp; g.mover = (N.salv["p"] - g.pos).limit_length(1.0) if N.salv.has("p") else Vector2.ZERO; g._process(1.0 / 30); if not N.rodeo.is_empty(): break
+		var en_rod: bool = not N.rodeo.is_empty(); var tr := 0.0
+		while not N.rodeo.is_empty() and tr < 30.0: g.mover = N.rodeo["d"]; g.hp = g.mhp; g._process(1.0 / 30); tr += 1.0 / 30
+		var domada: bool = id in m.datos["mont"]["mias"]
+		N.usa(); var x0: Vector2 = g.pos; g.mover = Vector2.RIGHT; var h0: float = g.hp; var ba: int = g.bajas
+		for i in 60: g._process(1.0 / 30)
+		var dist: float = g.pos.distance_to(x0); var y: float = g.hero.position.y - g.base_y
+		g.inv = 0.0; g.dano(10.0); var ab: bool = N.hp < float(MO.M[id][5]) * 1.05 and g.hp >= h0 - 0.1
+		for i in 900: g.mover = Vector2.from_angle(g.t); g.hp = g.mhp; g._process(1.0 / 30)
+		ok("%s: rodeo %s, domada en %.0f s, 2 s = %.1f m, silla %.2f, ella recibe %s, baja sola %s" % [id, en_rod, tr, dist, y, ab, not N.va], en_rod and domada and y > 0.25 and not N.va and N.cd > 0.0)
+	var g = juego(); g.mon.sale("caballo"); m.datos["mont"]["mias"].erase("caballo"); for i in 90: g.hp = g.mhp; g.mover = (g.mon.salv["p"] - g.pos).limit_length(1.0); g._process(1.0 / 30); if not g.mon.rodeo.is_empty(): break
+	for i in 200: g.hp = g.mhp; g.mover = Vector2.ZERO; g._process(1.0 / 30)
+	ok("quieta te tira", not "caballo" in m.datos["mont"]["mias"] and g.mon.rodeo.is_empty())
+	# crianza
+	var MA = load("res://scripts/mascotas.gd"); m.datos["cera"] = 1000; m.datos["masc"] = {"mias": {"gato": 2000, "zorro": 2000, "rana": 0}, "va": "gato"}
+	ok("sin nivel no cría: " + MA.puede_criar(m.datos, "gato", "rana"), MA.puede_criar(m.datos, "gato", "rana") != "")
+	var vis := {}
+	for k in 5: MA.cria(m.datos, "gato", "zorro"); var t1 = MA.noche(m.datos); var t2 = MA.noche(m.datos); vis[MA.lin(m.datos, "gato")["col"]] = 1; if k == 0: printerr("   ", t1, " / ", t2)
+	ok("quinta generación %s, tope: %s" % [MA.lin(m.datos, "gato"), MA.puede_criar(m.datos, "gato", "zorro")], int(MA.lin(m.datos, "gato")["g"]) == 5 and MA.puede_criar(m.datos, "gato", "zorro") != "" and int(m.datos["cera"]) == 600)
+	var J = JSON.parse_string(JSON.stringify(m.datos)); ok("sobrevive al guardado", int(MA.lin(J, "gato")["g"]) == 5 and MA.tinte(J, "gato") is Dictionary)
+	m.datos["masc"]["lin"]["gato"]["col"] = 6; g = juego(); corre(g, 3.0); ok("cría de color en partida", true)

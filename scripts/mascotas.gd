@@ -28,6 +28,53 @@ const M := {
 }
 const TOPE := 20
 
+## Colores de las crías: nombre, tinte, fuerza, peso
+const COL := [["Natural", "ffffff", 0.0, 34.0], ["Crema", "f0dcb8", 0.7, 20.0], ["Ceniza", "8a90a0", 0.75, 16.0], ["Jade", "4fc48a", 0.7, 10.0], ["Azul", "4f8af0", 0.7, 8.0], ["Escarlata", "e0403a", 0.7, 6.0], ["Dorado", "ffc23a", 0.8, 4.0], ["Lunar", "c8b0ff", 0.85, 2.0]]
+static func lin(d: Dictionary, id: String) -> Dictionary:
+	var m := de(d)
+	if not m.get("lin") is Dictionary: m["lin"] = {}
+	return m["lin"].get(id, {"g": 0, "col": 0, "cols": [0], "bo": {}})
+## Dos de nivel 5 hacen un huevo; nace tras dos noches de tres minutos o más
+static func puede_criar(d: Dictionary, a: String, b: String) -> String:
+	var m := de(d)
+	if m.get("huevo") is Dictionary: return "Ya hay un huevo en el nido"
+	if a == "" or b == "" or a == b: return "Elige dos mascotas distintas"
+	if nivel(d, a)[0] < 5 or nivel(d, b)[0] < 5: return "Las dos necesitan nivel 5"
+	if int(lin(d, a)["g"]) >= 5: return "%s ya es de quinta generación" % M[a][0]
+	if int(d["cera"]) < 80: return "Hacen falta 80 de cera"
+	return ""
+static func cria(d: Dictionary, a: String, b: String) -> void:
+	d["cera"] = int(d["cera"]) - 80
+	de(d)["huevo"] = {"a": a, "b": b, "n": 2}
+static func noche(d: Dictionary) -> String:
+	var m := de(d)
+	if not m.get("huevo") is Dictionary: return ""
+	var h: Dictionary = m["huevo"]
+	h["n"] = int(h["n"]) - 1
+	if int(h["n"]) > 0: return "El huevo se mueve: nace la próxima noche"
+	m.erase("huevo")
+	return nace(d, h["a"], h["b"])
+static func nace(d: Dictionary, a: String, b: String) -> String:
+	var l: Dictionary = lin(d, a).duplicate(true)
+	l["g"] = int(l["g"]) + 1
+	var x := randf() * 100.0; var c := 0
+	for i in COL.size():
+		x -= COL[i][3]
+		if x <= 0.0: c = i; break
+	l["col"] = c
+	var cs: Array = l["cols"].map(func(q): return int(q))
+	if not c in cs: cs.append(c)
+	l["cols"] = cs
+	var k: String = M[b][3].keys().pick_random()
+	l["bo"][k] = maxf(float(l["bo"].get(k, 0.0)), 0.0) + float(M[b][3][k]) * 0.4
+	de(d)["lin"][a] = l
+	Logros.suma(d, "crias")
+	return "Nace la cría de %s: color %s, generación %d" % [M[a][0], COL[c][0].to_lower(), l["g"]]
+static func tinte(d: Dictionary, id: String) -> Dictionary:
+	var c := int(lin(d, id)["col"])
+	var q := Art.rgb(COL[c][1])
+	return {"tinte": Vector3(q.r, q.g, q.b), "tine": COL[c][2]} if c > 0 else {}
+
 static func de(d: Dictionary) -> Dictionary:
 	if not d.get("masc") is Dictionary: d["masc"] = {"mias": {"gato": 0}, "va": "gato"}
 	return d["masc"]
@@ -40,7 +87,9 @@ static func nivel(d: Dictionary, id: String) -> Array:
 static func suma(d: Dictionary, bo: Dictionary) -> void:
 	var id: String = de(d)["va"]
 	if not M.has(id): return
-	var k: float = 1.0 + 0.07 * (nivel(d, id)[0] - 1)
+	var li := lin(d, id)
+	var k: float = 1.0 + 0.07 * (nivel(d, id)[0] - 1) + 0.12 * int(li["g"])
+	for b: String in li["bo"]: bo[b] = float(bo.get(b, 0.0)) + float(li["bo"][b])
 	for b: String in M[id][3]: bo[b] = float(bo.get(b, 0.0)) + float(M[id][3][b]) * k
 
 # ---------- En la noche ----------
@@ -67,7 +116,9 @@ func _init(juego) -> void:
 
 func _hace(cual: String) -> Array:
 	var me: ArrayMesh = Art.archivo(cual)
-	var m: MultiMesh = g._mm(me, Art.mat(Art.SH_BODY, preload("res://scripts/marcha.gd").de(cual)), 1, true)
+	var pa: Dictionary = preload("res://scripts/marcha.gd").de(cual)
+	pa.merge(tinte(g.datos, cual), true)
+	var m: MultiMesh = g._mm(me, Art.mat(Art.SH_BODY, pa), 1, true)
 	m.visible_instance_count = 1
 	return [m, preload("res://scripts/marcha.gd").zancada(me)]
 
@@ -108,7 +159,7 @@ func tick(d: float) -> void:
 		_ras = p
 		g._suelo(p, 1.1, 3.0, (2.0 + 0.6 * niv) * g.m_dmg(), "humo", Color("8fd060"))
 	if cd > 0.0 or g.acabado: return
-	var x: float = (9.0 + 2.2 * niv + 0.9 * g.niv) * g.m_dmg()
+	var x: float = (9.0 + 2.2 * niv + 0.9 * g.niv) * g.m_dmg() * (1.0 + 0.12 * int(lin(g.datos, id)["g"]))
 	match hab:
 		"muerde", "muerde2", "sangra", "sujeta", "chupa":
 			if o == null or o.p.distance_to(p) > o.r + 1.1: cd = 0.1; return

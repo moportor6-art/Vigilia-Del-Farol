@@ -358,6 +358,8 @@ uniform float brinco = 0.0;
 uniform float alza = 1.0;
 uniform float lado = 0.0;
 uniform float velo = 0.0;
+uniform vec3 tinte = vec3(1.0);
+uniform float tine = 0.0;     // crías de color raro
 varying float fl;
 void vertex(){
 	fl = inst ? INSTANCE_CUSTOM.y : flash;
@@ -398,7 +400,7 @@ void vertex(){
 	}
 }
 void fragment(){
-	ALBEDO = COLOR.rgb;
+	ALBEDO = mix(COLOR.rgb, tinte * (0.12 + 1.5 * dot(COLOR.rgb, vec3(0.35, 0.5, 0.15))), tine);
 	ROUGHNESS = 1.0;
 	if (velo > 0.0) { if (mod(floor(FRAGCOORD.x) + floor(FRAGCOORD.y), 2.0) < 1.0) discard; ALBEDO = mix(ALBEDO, vec3(0.12, 0.08, 0.3), 0.75); }
 	EMISSION = COLOR.rgb * COLOR.a + vec3(1.0, 0.6, 0.35) * min(fl, 1.0) * 0.32;

@@ -49,6 +49,9 @@ const L := {
 	"ruinas": ["Bajo la losa", "Vence %d ruinas", [1, 5, 20, 60], "Dueña de las llaves"],
 	"tesoros": ["Cerraduras", "Abre %d cámaras del tesoro", [1, 5, 20, 60], "Ganzúa"],
 	"capitulos": ["Cien noches", "Completa %d capítulos", [1, 3, 6, 10], "Quien soltó el sol"],
+	"monturas": ["A lomos", "Doma %d monturas", [1, 4, 8, 11], "Jinete del alba"],
+	"atropelladas": ["Paso, por favor", "Atropella a %d criaturas", [50, 500, 3000, 15000], "Sin frenos"],
+	"crias": ["Nido lleno", "Cría %d mascotas", [1, 5, 15, 40], "Madre de colores"],
 	"cera_t": ["Colmena", "Gana %d de cera", [500, 5000, 25000, 100000], "Cerero mayor"]}
 const ROM := ["I", "II", "III", "IV", "V"]
 

@@ -186,8 +186,8 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ 18 mascotas con ayuda distinta y 20 niveles: muerden, curan, marcan, congelan el golpe, traen ascuas o buscan materiales
 - ✅ Una vez por noche asoma una criatura mansa: quédate a su lado y se viene contigo. Cada zona tiene las suyas
 - ✅ Fichas de criaturas con modelo giratorio; estudiarlas (100 y 500 vencidas) sube tu daño contra ellas
-- ❌ Crianza con colores raros
-- ❌ Monturas
+- ✅ Crianza: nido, generaciones, virtud heredada y ocho colores (0.982)
+- ✅ Once monturas, una por zona, que se doman en rodeo (0.982)
 
 ## 0.85 — Noche viva
 *Hecha · Llega: actualizador*

@@ -32,6 +32,7 @@ var sube := 0.0
 var planea := false
 var guardia := false
 var rota := false
+var montada := false
 var cub := 0.0
 var cadena := 1
 var carga := -1.0          # golpe cargado, 0 a 1
@@ -217,6 +218,12 @@ func paso(d: float, vel: float, rumbo: float) -> void:
 		tor.x -= 0.1 * cub; tor.y = lerpf(tor.y, 0.25, cub); cabeza.x += 0.1 * cub
 		ca.position.y -= 0.05 * cub
 	if rota: cabeza.z += sin(t * 11.0) * 0.25; tor.z += sin(t * 9.0) * 0.12; tor.x += 0.2
+	# a lomos: piernas abiertas y quietas, manos a las riendas
+	if montada:
+		for q: Array in [["piei", -1.0], ["pied", 1.0]]:
+			n[q[0]].position = Vector3(5.2 * U * float(q[1]), 1.2 * U, -1.4 * U); n[q[0]].rotation = Vector3(0.25, 0, 0.35 * float(q[1]))
+		ca.position.y = 2.6 * U; ca.rotation.x = -0.06; tor.y *= 0.4
+		if golpe >= 1.0 and tiro >= 1.0: md = Vector3(0.14, 3.4 * U, -0.36); mi = Vector3(-0.14, 3.4 * U, -0.36); rd = Vector3(0.9, 0, 0)
 	# en el aire: encoge al subir, estira al caer; con la capa abierta, brazos en alto
 	if aire > 0.02:
 		var w := smoothstep(0.0, 0.3, aire)
