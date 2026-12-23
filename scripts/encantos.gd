@@ -35,6 +35,34 @@ static func coste(id: String, n: int) -> Dictionary:       # subir de n a n + 1
 static func coste_hueco(it: Dictionary) -> Dictionary:
 	var n := huecos(it)
 	return {"gema": 2 * n, "hierro": 4 * n, "cobalto": n}
+## 1.2: cuanto más alto, más falla. Cada esencia suma un 10 %; cada fallo seguido, un 5 %. Nunca pasa de 95 (el nivel I no falla)
+const EXITO := [100, 80, 55, 30, 15]
+const POR_ES := 10
+const POR_FALLO := 5
+static var mas := 0          # esencias que quieres gastar por intento
+static var dice := ["", true]
+static func fallos(it: Dictionary, id: String) -> int: return int(it["fs"].get(id, 0)) if it.get("fs") is Dictionary else 0
+static func base_ex(it: Dictionary, id: String) -> int:
+	var n := int(it["e"].get(id, 0))
+	return 100 if n <= 0 else mini(95, int(EXITO[mini(4, n)]) + POR_FALLO * fallos(it, id))
+static func usa_es(d: Dictionary, it: Dictionary, id: String) -> int:       # no gasta de más
+	return 0 if base_ex(it, id) >= 95 else mini(mini(mas, int(Consumo.mat(d).get("esencia", 0))), ceili((95.0 - base_ex(it, id)) / POR_ES))
+static func exito(d: Dictionary, it: Dictionary, id: String) -> int:
+	var b := base_ex(it, id)
+	return b if b >= 95 else mini(95, b + POR_ES * usa_es(d, it, id))
+## 0 no se pudo, 1 salió, 2 falló (se pierden los materiales, nunca el nivel ni el arma)
+static func intenta(d: Dictionary, it: Dictionary, id: String) -> int:
+	var n := int(it["e"].get(id, 0))
+	if n >= TOPE or traba(it, id) != "" or not Consumo.puede(d, coste(id, n)): return 0
+	var ex := exito(d, it, id); var es := usa_es(d, it, id)
+	if es > 0: Consumo.mat(d)["esencia"] = int(Consumo.mat(d)["esencia"]) - es
+	if not it.get("fs") is Dictionary: it["fs"] = {}
+	if randi() % 100 < ex:
+		sube(d, it, id); it["fs"].erase(id); dice = ["%s sube a %s" % [Items.ENC[id]["n"], ROM[n + 1]], true]; return 1
+	Consumo.paga(d, coste(id, n)); it["fs"][id] = fallos(it, id) + 1
+	dice = ["Falló %s %s. El próximo intento tiene un %d %% más" % [Items.ENC[id]["n"], ROM[n + 1], POR_FALLO], false]
+	return 2
+
 static func sube(d: Dictionary, it: Dictionary, id: String) -> bool:
 	var n := int(it["e"].get(id, 0))
 	var c := coste(id, n)
@@ -64,6 +92,7 @@ static func quita(d: Dictionary, it: Dictionary, id: String) -> void:
 	for m: String in o: Consumo.mat(d)[m] = int(Consumo.mat(d).get(m, 0)) + int(o[m])
 	d["chispas"] = int(d["chispas"]) + chispas(it, id)
 	it["e"].erase(id)
+	if it.get("fs") is Dictionary: it["fs"].erase(id)
 	if it.get("fo") is Dictionary: it["fo"].erase(id)
 
 # ---------- Halo ----------
@@ -144,21 +173,24 @@ static func pinta(l: Control, hud, d: Dictionary, rehace: Callable) -> void:
 	var t: String = "%d de %d huecos. Lo que lees es por cada nivel." % [mio.size(), huecos(it)]
 	if not ha.is_empty(): t += "  Halo %s, nivel %s." % [NOMC[DE[mio.filter(func(x): return DE.has(x) and int(it["e"][x]) == ha[2])[0]]], ROM[clampi(ha[2], 0, 5)]]
 	l.add_child(hud._txt(t, 22, Hud.PAPEL))
+	if dice[0] != "": l.add_child(hud._txt(dice[0], 24, Color("8df08a") if dice[1] else Color("ff8f8f"))); dice = ["", true]
+	var tengo := int(Consumo.mat(d).get("esencia", 0)); mas = clampi(mas, 0, mini(9, tengo))
+	_fila(l, hud, "Esencias de alba por intento: %d" % mas, "Tienes %d. Cada una sube el éxito un %d %%, hasta 95. Las sueltan jefes, veteranas y moles." % [tengo, POR_ES], Color("ffd9f5"), [["−", mas > 0, func(): mas -= 1; rehace.call()], ["+", mas < mini(9, tengo), func(): mas += 1; rehace.call()]])
 	if huecos(it) < TOPE:
 		var ch := coste_hueco(it)
-		_fila(l, hud, "Abrir otro hueco", "Hasta %d por pieza. Pide %s" % [TOPE, Consumo.pide(ch)], Hud.PAPEL, [["Abrir", Consumo.puede(d, ch), func(): Consumo.paga(d, ch); it["hu"] = int(it.get("hu", 0)) + 1; rehace.call(true)]])
+		_fila(l, hud, "Abrir otro hueco", "Hasta %d por pieza. Pide %s" % [TOPE, Consumo.pide(ch)], Hud.PAPEL, [["Abrir", Consumo.puede(d, ch), func(): Consumo.paga(d, ch); it["hu"] = int(it.get("hu", 0)) + 1; rehace.call(1)]])
 	for id: String in mio:
 		var n := int(it["e"][id]); var c := coste(id, n); var de := devuelve(it, id); var cs := chispas(it, id)
 		var vu := ([Consumo.pide(de)] if not de.is_empty() else []) + (["%d chispa%s" % [cs, "" if cs == 1 else "s"]] if cs > 0 else [])
-		_fila(l, hud, "%s %s" % [Items.ENC[id]["n"], ROM[clampi(n, 0, 5)]], "%s. %s%s" % [Items.ENC[id]["d"], "Al máximo. " if n >= TOPE else "Subir pide %s. " % Consumo.pide(c), "Quitar devuelve %s" % ", ".join(vu) if not vu.is_empty() else ""], _col(id),
-			[["Subir a %s" % ROM[mini(5, n + 1)] if n < TOPE else "Máximo", n < TOPE and Consumo.puede(d, c), func(): sube(d, it, id); rehace.call(true)], ["Quitar", true, func(): quita(d, it, id); rehace.call(true)]])
+		_fila(l, hud, "%s %s" % [Items.ENC[id]["n"], ROM[clampi(n, 0, 5)]], "%s. %s%s" % [Items.ENC[id]["d"], "Al máximo. " if n >= TOPE else "Éxito %d %%. Subir pide %s. " % [exito(d, it, id), Consumo.pide(c) + (" y %d de esencia" % usa_es(d, it, id) if usa_es(d, it, id) > 0 else "")], "Quitar devuelve %s" % ", ".join(vu) if not vu.is_empty() else ""], _col(id),
+			[["Subir a %s" % ROM[mini(5, n + 1)] if n < TOPE else "Máximo", n < TOPE and Consumo.puede(d, c), func(): rehace.call(intenta(d, it, id))], ["Quitar", true, func(): quita(d, it, id); rehace.call(1)]])
 	l.add_child(hud._txt("Disponibles", 26, Hud.LLAMA, true))
 	var li := Items.ENC.keys().filter(func(x): return Items.tipo(it) in Items.ENC[x]["por"] and not x in mio)
 	var orden := func(x: String) -> int: return 0 if traba(it, x) == "" and Consumo.puede(d, coste(x, 0)) else 1 if traba(it, x) == "" else 2
 	li.sort_custom(func(a, b): return orden.call(a) < orden.call(b) if orden.call(a) != orden.call(b) else Items.ENC[a]["n"] < Items.ENC[b]["n"])
 	for id: String in li:
 		var tr := traba(it, id); var c := coste(id, 0)
-		_fila(l, hud, Items.ENC[id]["n"], "%s. %s" % [Items.ENC[id]["d"], tr if tr != "" else "Pide %s" % Consumo.pide(c)], _col(id), [["Poner", tr == "" and Consumo.puede(d, c), func(): sube(d, it, id); rehace.call(true)]])
+		_fila(l, hud, Items.ENC[id]["n"], "%s. %s" % [Items.ENC[id]["d"], tr if tr != "" else "Pide %s" % Consumo.pide(c)], _col(id), [["Poner", tr == "" and Consumo.puede(d, c), func(): rehace.call(intenta(d, it, id))]])
 static func _col(id: String) -> Color: return Color(COL[DE[id]]) if DE.has(id) else Color("cfd6e2")
 static func _fila(l: Control, hud, t: String, sub: String, col: Color, bs: Array) -> void:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); l.add_child(h)

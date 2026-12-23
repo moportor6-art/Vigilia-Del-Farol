@@ -446,3 +446,17 @@ func encantos():
 	for q in [["nada", {}], ["filo V", {"filo": 5}], ["eco V", {"eco": 5}], ["presteza V", {"presteza": 5}], ["ojo+verdugo V", {"ojo": 5, "verdugo": 5}], ["ascua V", {"ascua": 5}], ["ponzona V", {"ponzona": 5}], ["chispa V", {"chispa": 5}], ["brecha V", {"brecha": 5}], ["furia V", {"m_furia": 5}]]:
 		m.datos["equipo"]["arma"]["e"] = q[1]; m.refugio(); g = m.game; g.set_process(false); g.pos = Vector2(8.6, 9.9); seed(5); corre(g, 14); D[q[0]] = g.rui._txt3.text.to_int()
 	ok("daño por segundo en muñecos: %s" % [D], D["filo V"] > D["nada"])
+	var it2: Dictionary = {"b": "espada", "r": 3, "p": 5, "e": {}, "of": [], "id": 3}; var re := {}; CO.mat(m.datos)["esencia"] = 0; E.mas = 0
+	for n in 5:
+		var sale := 0; var ex := 0
+		for k in 400:
+			it2["e"] = {"ascua": n}; it2["fs"] = {}; for x in CO.MAT: if x != "esencia": CO.mat(m.datos)[x] = 99
+			ex = E.exito(m.datos, it2, "ascua"); if E.intenta(m.datos, it2, "ascua") == 1: sale += 1
+		re["a %s" % E.ROM[n + 1]] = "%d %% (sale %d)" % [ex, sale / 4]
+		if absf(sale / 4.0 - ex) > 8.0: mal.append(n)
+	ok("éxito por nivel: %s" % [re], mal.is_empty())
+	CO.mat(m.datos)["esencia"] = 20; E.mas = 9; it2["e"] = {"ascua": 4}; it2["fs"] = {}; var e0 = E.exito(m.datos, it2, "ascua"); E.intenta(m.datos, it2, "ascua")
+	ok("con esencias %d %%, gastadas %d" % [e0, 20 - CO.mat(m.datos)["esencia"]], e0 == 95 and CO.mat(m.datos)["esencia"] == 12)
+	it2["e"] = {"ascua": 4}; it2["fs"] = {"ascua": 3}; E.mas = 0; ok("tres fallos seguidos: %d %%" % E.exito(m.datos, it2, "ascua"), E.exito(m.datos, it2, "ascua") == 30)
+	var ga := 0; g = juego("vigia"); g.con_b.cogido = {}; for k in 200: g.herir(g.crear("lobo" if g.fichas.has("lobo") else g.z["esp"]["andar"][0], g.pos + Vector2(3, 0), 0.1), 1e6, Vector2.ZERO)
+	g.crear_jefe(1.0); g.herir(g.jefe, 1e7, Vector2.ZERO); corre(g, 1); ok("esencias de 200 bajas y un jefe: %s" % [g.con_b.cogido], int(g.con_b.cogido.get("esencia", 0)) >= 3)

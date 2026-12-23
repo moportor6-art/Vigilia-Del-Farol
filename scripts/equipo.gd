@@ -146,12 +146,14 @@ func _detalle(de: VBoxContainer) -> void:
 			var tr := Encantos.traba(sel, id)
 			var cu := Items.coste_enc(n)
 			var fila := HBoxContainer.new()
-			var l := hud._txt("%s %d\n%s" % [Items.ENC[id]["n"], n, tr if tr != "" else Items.ENC[id]["d"]], 19)
+			var l := hud._txt("%s %d\n%s" % [Items.ENC[id]["n"], n, tr if tr != "" else Items.ENC[id]["d"] + ("" if n >= 3 else ". Éxito %d %%" % Encantos.base_ex(sel, id))], 19)
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			fila.add_child(l)
 			var b := hud._bot("Máximo" if n >= 5 else "En la mesa" if n >= 3 else "%d chispa%s" % [cu, "" if cu == 1 else "s"], func():
 				datos["chispas"] = int(datos["chispas"]) - cu
-				sel["e"][id] = n + 1
+				if not sel.get("fs") is Dictionary: sel["fs"] = {}
+				if randi() % 100 < Encantos.base_ex(sel, id): sel["e"][id] = n + 1; sel["fs"].erase(id); hud.main.sfx.play("nivel")
+				else: sel["fs"][id] = Encantos.fallos(sel, id) + 1; hud.main.sfx.play("bloqueo")
 				_hecho(), 130, 19)
 			b.custom_minimum_size.y = 48
 			b.disabled = n >= 3 or int(datos["chispas"]) < cu or Encantos.traba(sel, id) != ""

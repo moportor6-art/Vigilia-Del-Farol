@@ -307,9 +307,9 @@ func _cocina() -> void:
 
 const Encantos := preload("res://scripts/encantos.gd")
 func _encanta() -> void:
-	_abre("Mesa de encantar", "Hasta cinco por pieza y cinco niveles. Los del mismo grupo chocan: hay que elegir. Quitar devuelve la mitad.")
-	Encantos.pinta(_lista, hud, d, func(hecho := false):
-		if hecho: g.sfx.play("nivel"); g.equipar(); _guarda()
+	_abre("Mesa de encantar", "Hasta cinco por pieza y cinco niveles. Los del mismo grupo chocan: hay que elegir. Quitar devuelve la mitad. Si falla pierdes los materiales, nunca el nivel.")
+	Encantos.pinta(_lista, hud, d, func(hecho := 0):
+		if hecho > 0: g.sfx.play("nivel" if hecho == 1 else "bloqueo"); g.equipar(); _guarda()
 		_encanta())
 func _forja() -> void:
 	_abre("Forja de Bruno", "Sale con el poder que llevas puesto. La rareza la decide el fuego.")
