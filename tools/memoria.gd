@@ -3,7 +3,7 @@ extends SceneTree
 var m; var f := 0; var k := 0
 func _process(_d):
 	f += 1
-	if f == 3: m = load("res://scenes/main.tscn").instantiate(); root.add_child(m); m.datos["creado"] = true
+	if f == 3: m = load("res://scenes/juego.tscn").instantiate(); root.add_child(m); m.datos["creado"] = true
 	if f > 10 and f % 40 == 0:
 		if k % 2 == 0: m.datos["zona"] = ["bosque", "bosque", "bosque", "bosque", "dunas", "selva", "bosque", "bosque"][k / 2 % 8]; m.datos["zonas"] = {"bosque": 3, "marjal": 3, "dunas": 3, "cumbre": 3, "galerias": 3, "costa": 3, "selva": 3, "quemada": 3, "cielo": 3, "fondo": 3}; m.jugar()
 		else: m.menu()

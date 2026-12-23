@@ -12,7 +12,7 @@ func bot(t):
 	printerr("FALTA BOTON ", t); return Vector2.ZERO
 func ok(n, c): printerr(("BIEN  " if c else "FALLA ") + n)
 func _initialize():
-	m = load("res://scenes/main.tscn").instantiate(); root.add_child(m)
+	m = load("res://scenes/juego.tscn").instantiate(); root.add_child(m)
 func _process(_d):
 	f += 1
 	match f:

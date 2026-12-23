@@ -34,6 +34,8 @@ var poder_id := -99
 var guar_id := -99
 var corre_id := -99
 const Bestias := preload("res://scripts/bestias.gd")
+const Pausada := preload("res://scripts/pausada.gd")
+const Cifras := preload("res://scripts/cifras.gd")
 
 const Marco := preload("res://scripts/marco.gd")
 func _ready() -> void:
@@ -204,6 +206,18 @@ func ver_menu() -> void:
 		bs.push_front(_bot("Actualizar a la %s" % Updater.pending, Updater.restart, 330))
 	elif act_url.begins_with("https://"):
 		bs.append(_bot("Hay versión nueva: bajarla", func(): OS.shell_open(act_url), 330, 22))
+	var me: Dictionary = Pausada.lee()
+	if not me.is_empty():                # noche a medias: lo primero que se ve
+		var fi := HBoxContainer.new()
+		fi.add_theme_constant_override("separation", 12)
+		var co := _bot("Continuar: " + Pausada.resumen(me), main.continuar, 330, 24)
+		co.custom_minimum_size.y = 52
+		encendido(co)
+		fi.add_child(co)
+		v.add_child(fi)
+		bs.erase(j)
+		j.custom_minimum_size.y = 52
+		fi.add_child(j)
 	for b: Button in bs:
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.custom_minimum_size.y = 52
@@ -211,6 +225,34 @@ func ver_menu() -> void:
 	var m: float = main.datos["mejor"]
 	v.add_child(_txt("Mejor vigilia %d:%02d    Cera %d" % [int(m) / 60, int(m) % 60, main.datos["cera"]], 20, Color("b9c3d6")))
 	j.grab_focus()
+
+## Aviso suelto, por encima de cualquier pantalla
+func avisa(t: String) -> void:
+	var c := PanelContainer.new()
+	c.add_theme_stylebox_override("panel", Marco.caja("panel"))
+	c.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	c.grow_horizontal = Control.GROW_DIRECTION_BOTH; c.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	c.offset_bottom = -26; c.offset_top = -26
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.z_index = 50
+	c.add_child(_txt(t, 21))
+	raiz.add_child(c)
+	var tw := c.create_tween()
+	tw.tween_interval(6.0); tw.tween_property(c, "modulate:a", 0.0, 0.6); tw.tween_callback(c.queue_free)
+
+## Salir de nuevo con una noche a medias la pierde: se pregunta antes
+func _seguro(fn: Callable) -> void:
+	var d: Dictionary = Pausada.lee()
+	if d.is_empty(): fn.call(); return
+	var v := _caja(_panel(0.86), true, 16)
+	v.add_child(_txt("Tienes una noche a medias", 46, LLAMA, true))
+	v.add_child(_txt(Pausada.resumen(d), 24))
+	v.add_child(_txt("Si sales a otra, esa se pierde. El equipo que ya cogiste es tuyo.", 21, Color("b9c3d6")))
+	var b := _bot("Continuar esa noche", main.continuar, 420)
+	encendido(b); v.add_child(b)
+	v.add_child(_bot("Dejarla y salir a otra", func(): Pausada.borra(); fn.call(), 420))
+	v.add_child(_bot("Volver", ver_mapa, 420))
+	b.grab_focus.call_deferred()
 
 func ver_personajes(estreno := false) -> void:
 	var p := _panel()
@@ -265,7 +307,7 @@ func ver_mapa() -> void:
 	var ca: int = Game.Historia.cap(da)
 	if ca < Game.Historia.CAPS.size():
 		var qc: Array = Game.Historia.CAPS[ca]
-		var bh := _bot("Historia, capítulo %d\n%s\n%s" % [ca + 1, qc[0], qc[5]], main.jugar_cap.bind(ca), 188, 16)
+		var bh := _bot("Historia, capítulo %d\n%s\n%s" % [ca + 1, qc[0], qc[5]], _seguro.bind(main.jugar_cap.bind(ca)), 188, 16)
 		bh.custom_minimum_size = Vector2(188, 132)
 		bh.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		bh.add_theme_color_override("font_color", LLAMA)
@@ -335,7 +377,7 @@ func ver_mapa() -> void:
 	f.add_theme_constant_override("separation", 10)
 	d.add_child(f)
 	f.add_child(_bot("Volver", ver_menu, 120, 22))
-	var ir := _bot("Salir a la noche", func(): Data.save_store(da); main.jugar(), 270, 26)
+	var ir := _bot("Salir a la noche", func(): Data.save_store(da); _seguro(main.jugar), 270, 26)
 	encendido(ir)
 	f.add_child(ir)
 	ir.grab_focus.call_deferred()
@@ -437,58 +479,163 @@ func conectar(x: Game) -> void:
 
 func ver_nivel() -> void:
 	var ops := g.opciones()
-	if ops.is_empty(): 
+	if ops.is_empty():
 		g.curar(20.0)
 		return
 	get_tree().paused = true
 	soltar()
 	main.sfx.play("nivel")
-	var v := _caja(_panel(0.62), true, 22)
-	var tt := _txt("Nivel %d" % g.niv, 64, LLAMA, true)
+	_cartas(ops)
+
+func _elegida() -> void:
+	g.eligiendo = false
+	panel.queue_free()
+	get_tree().paused = false
+
+## Tres mejoras. Abajo: barajar, saltar y desterrar
+func _cartas(ops: Array) -> void:
+	g.eligiendo = true
+	var listo := Time.get_ticks_msec() + 350        # el dedo que venía jugando no elige sin querer
+	var est := {"quita": false, "va": null}
+	var v := _caja(_panel(0.62), true, 16)
+	var tt := _txt("Nivel %d" % g.niv, 56, LLAMA, true)
 	tt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(tt)
 	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 22)
 	v.add_child(h)
 	for id: String in ops:
 		var m: Dictionary = Data.MEJORAS[id]
 		var n := g.lv(id)
-		var b := _bot("", func():
+		var b := _bot("", func(): pass, 320)
+		b.pressed.connect(func():
+			if Time.get_ticks_msec() < listo: return
+			if est["quita"]:
+				if m.has("sobra"): tt.text = "Esa no se puede desterrar"; return
+				g.destierra(id)
+				_cartas(_unicas(ops.filter(func(x): return x != id) + g.opciones(ops)))
+				return
+			if Data.aj["confirma"] and tactil and est["va"] != id:
+				est["va"] = id
+				tt.text = "Toca otra vez para elegirla"
+				for c in h.get_children(): c.modulate = Color.WHITE if c == b else Color(0.6, 0.6, 0.65)
+				return
 			g.elegir(id)
-			panel.queue_free()
-			get_tree().paused = false, 320)
-		b.custom_minimum_size = Vector2(320, 330)
+			_elegida())
+		b.custom_minimum_size = Vector2(320, 372)
 		if m.has("evo"): encendido(b)
 		var c := VBoxContainer.new()
 		c.set_anchors_preset(Control.PRESET_FULL_RECT)
-		c.offset_left = 22; c.offset_right = -22; c.offset_top = 20; c.offset_bottom = -18
+		c.offset_left = 22; c.offset_right = -22; c.offset_top = 16; c.offset_bottom = -16
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var ic := Control.new()
-		ic.custom_minimum_size = Vector2(0, 96)
+		ic.custom_minimum_size = Vector2(0, 88)
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ic.draw.connect(func(): icono(ic, id, Vector2(ic.size.x / 2, 48), 40.0))
+		ic.draw.connect(func(): icono(ic, id, Vector2(ic.size.x / 2, 44), 38.0))
 		c.add_child(ic)
 		var nm := _txt(m["n"], 28, LLAMA)
 		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		c.add_child(nm)
 		c.add_child(_txt("Evolución" if m.has("evo") else "Nueva, de %s" % Clases.C[m["cl"]]["n"] if m.has("cl") and n == 0 else "Nueva" if n == 0 else "Nivel %d → %d" % [n, n + 1], 20, Color("8fe6ff")))
-		var de := _txt(m["d"] if n == 0 else m["s"], 22)
+		var de := _txt(m["d"] if n == 0 else m["s"], 21)
 		de.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		c.add_child(de)
+		var hu := Control.new()
+		hu.size_flags_vertical = Control.SIZE_EXPAND_FILL; hu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(hu)
+		for q: Array in Cifras.lineas(g, id):
+			var fi := HBoxContainer.new()
+			fi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var l1 := _txt(q[0], 18, Color("b9c3d6"))
+			l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL; l1.clip_text = true
+			fi.add_child(l1)
+			fi.add_child(_txt(q[1] + " → " + q[2] if q[1] != "" else q[2], 19, Color("8df08a")))
+			c.add_child(fi)
 		b.add_child(c)
 		h.add_child(b)
+	var ab := HBoxContainer.new()
+	ab.alignment = BoxContainer.ALIGNMENT_CENTER
+	ab.add_theme_constant_override("separation", 14)
+	v.add_child(ab)
+	var ba := _bot("Barajar (%d)" % g.barajas, func(): if Time.get_ticks_msec() >= listo: _cartas(g.baraja(ops)), 230, 21)
+	ba.disabled = g.barajas <= 0
+	var sa := _bot("Saltar y curarte (%d)" % g.saltos, func(): if Time.get_ticks_msec() >= listo: g.salta_mejora(); _elegida(), 300, 21)
+	sa.disabled = g.saltos <= 0
+	var qu := _bot("Desterrar (%d)" % g.destierros, func(): pass, 230, 21)
+	qu.disabled = g.destierros <= 0
+	qu.pressed.connect(func():
+		est["quita"] = not est["quita"]; est["va"] = null
+		tt.text = "¿Cuál no quieres ver más esta noche?" if est["quita"] else "Nivel %d" % g.niv
+		qu.text = "No, dejarlo" if est["quita"] else "Desterrar (%d)" % g.destierros
+		for c in h.get_children(): c.modulate = Color(1.0, 0.72, 0.68) if est["quita"] else Color.WHITE)
+	for b: Button in [ba, sa, qu]:
+		b.custom_minimum_size.y = 52
+		ab.add_child(b)
 	(h.get_child(0) as Button).grab_focus.call_deferred()
+
+func _unicas(l: Array) -> Array:
+	var o := []
+	for x: String in l: if not x in o and o.size() < 3: o.append(x)
+	return o
+
+## De dónde sale tu daño: barras de mayor a menor
+func _reparto(tope: int) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 7)
+	v.custom_minimum_size.x = 470
+	var l := Cifras.reparto(g)
+	var tot := 0.0
+	for q: Array in l: tot += q[2]
+	v.add_child(_txt("Tu daño esta noche", 28, LLAMA, true))
+	if l.is_empty():
+		v.add_child(_txt("Todavía no has golpeado nada.", 20, Color("b9c3d6")))
+		return v
+	v.add_child(_txt("%s en total, %s por segundo, %d %% de críticos" % [Cifras.corto(tot), Cifras.corto(tot / maxf(1.0, g.t + g.t_ant)), roundi(100.0 * g.criticos / maxf(1.0, g.golpes))], 19, Color("b9c3d6")))
+	if l.size() > tope:
+		var re := ["Lo demás", "", 0.0, 0.0]
+		for q: Array in l.slice(tope - 1): re[2] += q[2]; re[3] += q[3]
+		l = l.slice(0, tope - 1); l.append(re)
+	for q: Array in l:
+		var f := Control.new()
+		f.custom_minimum_size = Vector2(470, 36)
+		f.draw.connect(func():
+			f.draw_rect(Rect2(40, 27, 430, 6), Color("1d2430"))
+			f.draw_rect(Rect2(40, 27, 430.0 * q[3] / maxf(0.001, l[0][3]), 6), LLAMA)
+			if q[1] != "": icono(f, q[1], Vector2(17, 18), 13.0)
+			f.draw_string(f_txt, Vector2(40, 21), q[0], HORIZONTAL_ALIGNMENT_LEFT, 260, 19, PAPEL)
+			f.draw_string(f_txt, Vector2(290, 21), "%s   %d %%" % [Cifras.corto(q[2]), roundi(q[3] * 100.0)], HORIZONTAL_ALIGNMENT_RIGHT, 180, 19, PAPEL))
+		v.add_child(f)
+	return v
 
 func ver_pausa() -> void:
 	if g == null or g.acabado or get_tree().paused: return
 	get_tree().paused = true
 	soltar()
-	var v := _caja(_panel(0.72), true)
+	var no: bool = g.modo == "refugio"
+	var gu: bool = main.guarda_noche()
+	var fuera := _caja(_panel(0.8), true)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 60)
+	fuera.add_child(h)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	h.add_child(v)
 	v.add_child(_txt("En pausa", 60, LLAMA, true))
 	v.add_child(_bot("Seguir", func(): panel.queue_free(); get_tree().paused = false))
 	v.add_child(_bot("Equipo", ver_equipo))
 	v.add_child(_bot("Ajustes", ver_ajustes))
-	v.add_child(_bot("Abandonar", func(): main.guardar_partida(false); main.menu()))
+	if no: v.add_child(_bot("Volver al menú", func(): main.guardar_partida(false); main.menu()))
+	else:
+		var gs := _bot("Guardar y salir", func(): if main.guarda_noche(): main.menu())
+		gs.disabled = not gu
+		v.add_child(gs)
+		var ab := _bot("Abandonar", func(): pass)
+		ab.pressed.connect(func():
+			if ab.text == "Abandonar": ab.text = "¿Terminar la noche? Sí"; return
+			main.guardar_partida(false); main.menu())
+		v.add_child(ab)
+		h.add_child(_reparto(9))
 
 func ver_fin(gano: bool) -> void:
 	soltar()
@@ -507,7 +654,14 @@ func ver_fin(gano: bool) -> void:
 	_fin(gano, q)
 
 func _fin(gano: bool, q: Dictionary) -> void:
-	var v := _caja(_panel(0.6), true)
+	var fuera := _caja(_panel(0.78), true)
+	var hh := HBoxContainer.new()
+	hh.add_theme_constant_override("separation", 60)
+	fuera.add_child(hh)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	hh.add_child(v)
+	hh.add_child(_reparto(10))
 	v.add_child(_txt({"jefes": "Seis señores caídos", "viaje": "Fin del viaje", "ruina": "Ruina vencida", "mina": "De vuelta arriba", "final": "Es de día"}.get(g.modo, "Llegó el alba") if gano else "La llama se apagó", 70, LLAMA, true))
 	var tt := int(g.t + g.t_ant)
 	v.add_child(_txt("Aguantaste %d:%02d y venciste a %d criaturas." % [tt / 60, tt % 60, g.bajas], 24))
@@ -527,10 +681,10 @@ func pieza(id: String) -> Dictionary:
 	var s := lienzo.size
 	var q: Array = {"esquiva": [s - Vector2(120, 120), 66.0], "tisana": [s - Vector2(275, 95), 52.0], "fulgor": [s - Vector2(100, 275), 52.0],
 		"poder": [s - Vector2(388, 204), 52.0], "salto": [s - Vector2(92, 402), 48.0], "guardia": [s - Vector2(512, 128), 50.0], "bolsa": [s - Vector2(516, 246), 42.0], "cambia": [s - Vector2(590, 205), 27.0], "monta": [s - Vector2(306, 330), 42.0], "camara": [Vector2(s.x - 122, 51), 26.0], "art1": [s - Vector2(392, 80), 44.0], "art2": [s - Vector2(262, 226), 44.0], "art3": [s - Vector2(196, 366), 44.0], "pausa": [Vector2(s.x - 51, 51), 30.0],
-		"vida": [Vector2(180, 85), 70.0], "reloj": [Vector2(s.x / 2, 52), 46.0], "palanca": [Vector2(170, s.y - 170), 82.0]}[id]
+		"mapa": [Vector2(s.x - 150, 190), 72.0], "vida": [Vector2(180, 85), 70.0], "reloj": [Vector2(s.x / 2, 52), 46.0], "palanca": [Vector2(170, s.y - 170), 82.0]}[id]
 	var d: Dictionary = Data.diseno().get(id, {"x": 0.0, "y": 0.0, "s": 1.0, "a": 1.0, "o": false})
 	var p: Vector2 = q[0] + Vector2(d["x"], d["y"])
-	if Data.aj["zurdo"] and id not in ["vida", "reloj", "pausa", "camara"]: p.x = s.x - p.x
+	if Data.aj["zurdo"] and id not in ["vida", "reloj", "pausa", "camara", "mapa"]: p.x = s.x - p.x
 	return {"p": p, "r": q[1] * float(d["s"]), "s": float(d["s"]), "a": float(d["a"]), "o": bool(d["o"]), "d": Vector2(d["x"], d["y"])}
 
 func botones() -> Array:
@@ -755,6 +909,7 @@ func _pintar() -> void:
 	if g == null: return
 	var s := lienzo.size
 	for x: Array in nums:
+		if get_tree().paused: break
 		if g.cam.is_position_behind(x[0]): continue
 		var p := g.cam.unproject_position(x[0] + Vector3(0, x[3] * 1.4, 0))
 		_t(p - Vector2(40, 0), x[1], 24 if x[2] == Color.WHITE else 32, Color(x[2], 1.0 - x[3] / 0.7), HORIZONTAL_ALIGNMENT_CENTER, 80)
@@ -793,8 +948,9 @@ func _pintar() -> void:
 			_barra(Rect2(s.x / 2 - an, yb, an * 2, 16 if e == g.jefe else 11), e.hp / e.mhp, Color("ff8a3d") if e == g.jefe else Color("c48aff"))
 			if not (banner_t > 0.0 and banner == e.titulo): _t(Vector2(s.x / 2 - 260, yb - 8), e.titulo, 24 if e == g.jefe else 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
 			yb += 46.0
+	_mapa()
 	_suceso(s, yb)
-	if banner_t > 0.0:
+	if banner_t > 0.0 and not get_tree().paused and not g.acabado:
 		var yt := maxf(s.y * 0.34, yb + 105.0)
 		_t(Vector2(0, yt), banner, 72, Color(LLAMA, minf(1, banner_t)), HORIZONTAL_ALIGNMENT_CENTER, s.x, true)
 		if banner_s != "": _t(Vector2(0, yt + 38), banner_s, 24, Color(PAPEL, minf(1, banner_t)), HORIZONTAL_ALIGNMENT_CENTER, s.x)
@@ -881,6 +1037,46 @@ func _suceso(s: Vector2, y: float) -> void:
 		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.bend["n"], ceili(g.noc.bend["t"])], 18, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
 	if q.is_empty() or q["k"] in ["cerco", "estrellas"]: return
 	_flecha(s, q["p"])
+
+## Minimapa: tú en el centro; señores, cofres, sucesos y piedras. Lo que cae fuera se queda en el borde
+const ALC := 34.0
+func _mapa() -> void:
+	if not Data.aj["mapa"] or g.modo in ["ruina", "refugio"]: return
+	var e := pieza("mapa")
+	if e["o"]: return
+	var c: Vector2 = e["p"]; var r: float = e["r"]; var a: float = e["a"]
+	lienzo.draw_circle(c, r, Color(TINTA, 0.62 * a))
+	lienzo.draw_arc(c, r, 0, TAU, 48, Color(PAPEL, 0.45 * a), 2.0, true)
+	var k := r / ALC
+	var n := 0
+	for x in g.en:
+		if n >= 150: break
+		if x.hp <= 0.0 or x == g.jefe or x == g.menor: continue
+		var v: Vector2 = (x.p - g.pos).rotated(g.giro_c)
+		if v.length_squared() > ALC * ALC * 0.9: continue
+		var gr: float = 2.6 if x.esc > 1.3 or x.b["papel"] == "mole" else 1.3
+		lienzo.draw_rect(Rect2(c + v * k - Vector2(gr, gr), Vector2(gr, gr) * 2.0), Color("ffd76a" if x.esc > 1.3 else "e0606a", 0.85 * a))
+		n += 1
+	if g.con_b != null:
+		for q: Dictionary in g.con_b.vetas:
+			var v: Vector2 = (q["p"] - g.pos).rotated(g.giro_c)
+			if v.length() < ALC * 0.93: lienzo.draw_rect(Rect2(c + v * k - Vector2(1.5, 1.5), Vector2(3, 3)), Color("7fd0a0", 0.8 * a))
+	for x: Array in g.extras: _marca(c, r, k, x[1], Color(Items.color(x[3]) if x[2] == "equipo" else Color("ffb0b0") if x[2] == "frasco" else Color("ffd76a"), a), 4.0, x[2] != "frasco")
+	if g.masc != null and g.masc.salvaje.has("mm"): _marca(c, r, k, g.masc.salvaje["p"], Color("8df08a", a), 4.0, true)
+	if g.noc != null and not g.noc.s.is_empty() and g.noc.s["k"] not in ["cerco", "estrellas"]: _marca(c, r, k, g.noc.s["p"], Color("8fe6ff", a), 5.0, true)
+	if g.modo == "mina" and g.rui != null and g.rui.meta() != Vector2.INF: _marca(c, r, k, g.rui.meta(), Color("8fe6ff", a), 5.0, true)
+	if g.menor != null and g.menor.hp > 0.0: _marca(c, r, k, g.menor.p, Color("c48aff", a), 5.5, true)
+	if g.jefe != null and g.jefe.hp > 0.0: _marca(c, r, k, g.jefe.p, Color("ff8a3d", a), 7.0, true)
+	var u: Vector2 = g.mira.rotated(g.giro_c).normalized()
+	lienzo.draw_colored_polygon(PackedVector2Array([c + u * 7.0, c - u * 4.0 + u.orthogonal() * 4.5, c - u * 4.0 - u.orthogonal() * 4.5]), Color(PAPEL, a))
+
+func _marca(c: Vector2, r: float, k: float, p: Vector2, col: Color, t: float, borde: bool) -> void:
+	var v: Vector2 = (p - g.pos).rotated(g.giro_c) * k
+	if v.length() > r - t:
+		if not borde or v.length() > r * 3.0: return
+		v = v.limit_length(r - 1.0); t *= 0.8
+	lienzo.draw_circle(c + v, t + 1.5, Color(TINTA, col.a))
+	lienzo.draw_circle(c + v, t, col)
 
 func _flecha(s: Vector2, me: Vector2) -> void:
 	var v: Vector2 = (me - g.pos).rotated(g.giro_c)

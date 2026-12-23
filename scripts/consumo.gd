@@ -143,7 +143,7 @@ func usa() -> void:
 	if c == "" or g.acabado or g.con == "seco" and c == "vida": return
 	bolsa(g.datos)[c] = int(bolsa(g.datos)[c]) - 1
 	g.cuenta("consumidos")
-	g.hero.bebe = 0.0
+	g.hero.bebe = 0.0; g.fte = "bolsa"
 	var x: float = (40.0 + 6.0 * g.niv) * g.m_dmg()
 	g.aviso.emit(CONS[c][0])
 	match c:
@@ -153,7 +153,7 @@ func usa() -> void:
 		"paso": g.sfx.play("esquiva"); paso_v = 15.0; g.fx(0, g.pos, 2.4, 0.5, Color("d8f3ff"))
 		"bomba":
 			g.sfx.play("disparo")
-			g.expl.append([g.pos + g.mira * 3.0, 5.0 * g.m_area(), x * 1.8])
+			g.expl.append([g.pos + g.mira * 3.0, 5.0 * g.m_area(), x * 1.8, "bolsa"])
 			g.fx(3, g.pos + g.mira * 3.0, 5.0, 0.5, Color("ffb050")); g.sac = 0.6
 		"trampa":
 			g.sfx.play("golpe")

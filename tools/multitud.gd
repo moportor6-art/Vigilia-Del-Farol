@@ -2,7 +2,7 @@ extends SceneTree
 # Triángulos dibujados con 300 criaturas: Completo, Automático y Simple. Uso: VIG_ZONA=bosque godot -s tools/multitud.gd
 var m; var f := 0; var i := 0
 const N := ["Simple", "Automático", "Completo"]
-func _initialize(): m = load("res://scenes/main.tscn").instantiate(); root.add_child(m)
+func _initialize(): m = load("res://scenes/juego.tscn").instantiate(); root.add_child(m)
 func _process(_d):
 	f += 1
 	if f == 3:

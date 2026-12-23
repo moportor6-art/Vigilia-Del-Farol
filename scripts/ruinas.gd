@@ -35,15 +35,19 @@ var _va := 0
 var _mue := 0.0
 var nat := false            # suelo de roca en vez de losas
 var _sol := []              # círculos macizos
+var semilla := 0
 
 static func datos_de(d: Dictionary) -> Dictionary:
 	if not d.get("ruinas") is Dictionary: d["ruinas"] = {}
 	return d["ruinas"]
 
 func _ready() -> void:
+	semilla = int(g.vuelve["ruina"]["semilla"]) if g.vuelve.has("ruina") else randi()
+	seed(semilla)
 	_traza()
 	_construye()
 	for i in salas.size(): _amuebla(i)
+	randomize()
 	g.pos = salas[0]["c"]
 	salas[0]["est"] = 2
 	g.suceso.emit(R[g.zona][0], "Siete salas. La llave la tiene un guardián")

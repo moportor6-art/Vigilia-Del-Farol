@@ -3,7 +3,7 @@ extends SceneTree
 var m: Node
 var fr := 0
 func _initialize():
-	m = load("res://scenes/main.tscn").instantiate()
+	m = load("res://scenes/juego.tscn").instantiate()
 	root.add_child(m)
 func _process(_d):
 	fr += 1

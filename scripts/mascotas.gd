@@ -173,7 +173,7 @@ func tick(d: float) -> void:
 			var e = g.mas_cerca(p, 8.0)
 			if e == null: cd = 0.3; return
 			cd = 1.1; gesto = 1.0
-			g.proys.append({"p": p, "v": (e.p - p).normalized() * 12.0, "d": x, "vida": 0.9, "bus": e if hab == "luz" else null, "pasa": 1, "hit": {}, "tp": "veneno" if hab == "veneno" else "luz", "ti": hab, "g": 0.9, "ar": true})
+			g.proys.append({"f": g.fte, "p": p, "v": (e.p - p).normalized() * 12.0, "d": x, "vida": 0.9, "bus": e if hab == "luz" else null, "pasa": 1, "hit": {}, "tp": "veneno" if hab == "veneno" else "luz", "ti": hab, "g": 0.9, "ar": true})
 			if hab == "veneno": g._envenena(e, 3.0 + 0.6 * niv, 3.0)
 		"cura":
 			cd = maxf(4.0, 9.0 - 0.2 * niv); gesto = 1.0

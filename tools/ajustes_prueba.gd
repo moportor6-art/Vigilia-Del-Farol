@@ -5,7 +5,7 @@ func ok(n, c): printerr(("BIEN  " if c else "FALLA ") + n)
 func foto(n): root.get_texture().get_image().save_png("/tmp/s/v_%s.png" % n)
 func bots(p): return p.find_children("*", "Button", true, false)
 func _initialize():
-	m = load("res://scenes/main.tscn").instantiate(); root.add_child(m)
+	m = load("res://scenes/juego.tscn").instantiate(); root.add_child(m)
 func _process(_d):
 	f += 1
 	var A = load("res://scripts/ajustes.gd")

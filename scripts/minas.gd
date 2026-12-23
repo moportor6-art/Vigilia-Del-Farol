@@ -36,11 +36,19 @@ var _amb := Color.WHITE
 
 func _ready() -> void:
 	_amb = g.env.ambient_light_color; nat = true
+	if g.vuelve.has("mina"): semilla = int(g.vuelve["mina"]["semilla"])
 	_piso()
 
 func fondo() -> bool: return g.piso % 5 == 0
 
+## La semilla se guarda: al retomar una noche, el piso sale igual
 func _piso() -> void:
+	if semilla == 0: semilla = randi()
+	seed(semilla)
+	_piso_b()
+	randomize()
+
+func _piso_b() -> void:
 	for n in get_children(): n.queue_free()
 	_sol.clear(); F.clear(); cen.clear(); campo.clear()
 	vista_t = false; tramp = Vector2.INF; elev = Vector2.INF; guar = null; _nt = null
@@ -229,7 +237,7 @@ func paso(d: float) -> void:
 	if _cam <= 0.0: _cam = 0.4; _inunda()
 	if fondo():
 		if elev == Vector2.INF:
-			if guar.hp <= 0.0: _libre()
+			if guar == null or guar.hp <= 0.0: _libre()
 	else:
 		_gota -= d
 		if _gota <= 0.0 and raro != "nido":
@@ -247,8 +255,13 @@ func paso(d: float) -> void:
 		if _baja > 0.5: _desciende()
 	else: _baja = 0.0
 
-func _libre() -> void:
+func _libre(premio := true) -> void:
 	var c: Vector2 = cen[0]
+	if premio: _premio(c)
+	if g.piso >= HONDO: fin = 9.0; return
+	_salidas(c)
+
+func _premio(c: Vector2) -> void:
 	for e in g.en: e.hp = 0.0; e.fuera = true
 	de(g.datos)["abre"] = maxi(int(de(g.datos)["abre"]), g.piso)
 	Data.save_store(g.datos)
@@ -259,9 +272,9 @@ func _libre() -> void:
 		for k in 3: g.soltar_equipo(c + Vector2.from_angle(TAU * k / 3.0) * 3.0, true)
 		g.datos["chispas"] = int(g.datos["chispas"]) + 15
 		g.cuenta("minas")
-		fin = 9.0
 		g.suceso.emit("El Corazón se apaga", "Has tocado el fondo. 15 chispas"); g.sfx.play("nivel")
-		return
+
+func _salidas(c: Vector2) -> void:
 	elev = c + Vector2(-4.5, 0); tramp = c + Vector2(4.5, 0)
 	_descubre()
 	_pon("portal", elev, 0.8)
@@ -290,5 +303,6 @@ func _desciende() -> void:
 		g.acabado = true
 		g.siguiente.emit()
 		return
+	semilla = 0
 	_piso()
 	_inunda()

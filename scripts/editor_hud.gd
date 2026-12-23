@@ -1,7 +1,7 @@
 extends Control
 ## Editor del HUD: arrastra cada pieza, cambia tamaño y opacidad, ocúltala. Tres diseños guardados.
 
-const NOM := {"esquiva": "Esquivar", "tisana": "Tisana", "fulgor": "Definitiva", "poder": "Golpe cargado", "salto": "Saltar", "guardia": "Guardia", "bolsa": "Bolsa", "cambia": "Cambiar de bolsa", "monta": "Montura", "art1": "Artefacto 1", "art2": "Artefacto 2", "art3": "Artefacto 3", "pausa": "Pausa", "camara": "Cámara", "vida": "Vida y mejoras", "reloj": "Reloj", "palanca": "Palanca fija"}
+const NOM := {"esquiva": "Esquivar", "tisana": "Tisana", "fulgor": "Definitiva", "poder": "Golpe cargado", "salto": "Saltar", "guardia": "Guardia", "bolsa": "Bolsa", "cambia": "Cambiar de bolsa", "monta": "Montura", "art1": "Artefacto 1", "art2": "Artefacto 2", "art3": "Artefacto 3", "pausa": "Pausa", "camara": "Cámara", "vida": "Vida y mejoras", "reloj": "Reloj", "mapa": "Minimapa", "palanca": "Palanca fija"}
 var hud
 var volver: Callable
 var sel := "esquiva"
@@ -59,7 +59,7 @@ func _gui_input(ev: InputEvent) -> void:
 			queue_redraw()
 	elif ev is InputEventMouseMotion and arrastra:
 		var pi := _pieza()
-		var m: float = -1.0 if Data.aj["zurdo"] and sel not in ["vida", "reloj"] else 1.0
+		var m: float = -1.0 if Data.aj["zurdo"] and sel not in ["vida", "reloj", "pausa", "camara", "mapa"] else 1.0
 		pi["x"] += ev.relative.x * m; pi["y"] += ev.relative.y
 		# que nunca quede fuera de la pantalla
 		var e: Dictionary = hud.pieza(sel)

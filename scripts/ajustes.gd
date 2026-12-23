@@ -4,7 +4,7 @@ extends Control
 
 const SEC := [["rend", "Rendimiento y FPS"], ["graf", "Gráficos"], ["audio", "Audio"], ["cam", "Cámara"], ["ctrl", "Controles"], ["ui", "Interfaz"], ["datos", "Datos y versión"]]
 const CLAVES := {"rend": ["perfil", "fps", "vsync", "ver_fps", "escala", "detalle", "auto"], "graf": ["sombras", "msaa", "particulas", "t_arma", "halo", "resplandor", "brillo", "pantalla"],
-	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "ui": ["ui", "texto", "dalton", "calma_luz", "numeros"]}
+	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "ui": ["ui", "texto", "dalton", "calma_luz", "numeros", "mapa", "confirma"]}
 static var sec := "rend"
 var hud
 var volver: Callable
@@ -163,6 +163,8 @@ func _s_ui() -> void:
 	_nota("Rojo: protanopia. Verde: deuteranopia. Azul: tritanopia. Cambia toda la imagen para separar los colores que se confunden.")
 	_si("Menos destellos y temblor", "calma_luz")
 	_si("Números de daño", "numeros")
+	_si("Minimapa", "mapa")
+	_si("Confirmar cada mejora con un segundo toque", "confirma")
 	var b: Button = hud._bot("Mover y ajustar los botones", hud.ver_editor, 420, 23)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	filas.add_child(b)
@@ -197,9 +199,31 @@ func _s_datos() -> void:
 			r.text = "¿Reemplazar todo? Sí"
 			msj.text = "Tu progreso actual se cambia por el del respaldo. No se puede deshacer."
 		else:
-			Data.save_store(d)
+			Data.save_store(d); hud.main.Pausada.borra()
 			get_tree().paused = false
 			get_tree().reload_current_scene())
 	h.add_child(r)
+	var co: Array = Data.copias()
+	if not co.is_empty():
+		_nota("Copia automática de cada día (las últimas siete):")
+		var hc := HFlowContainer.new()
+		hc.add_theme_constant_override("h_separation", 8); hc.add_theme_constant_override("v_separation", 8)
+		filas.add_child(hc)
+		for c: String in co:
+			var fe := c.trim_suffix(".json").split("-")
+			var t0 := "%s/%s" % [fe[2], fe[1]] if fe.size() == 3 else c
+			var bc: Button = hud._bot(t0, func(): pass, 120, 20)
+			bc.disabled = hud.g != null
+			bc.pressed.connect(func():
+				if bc.text == t0:
+					bc.text = "¿Volver al %s?" % t0
+					msj.text = "Tu progreso vuelve a como estaba al empezar ese día. No se puede deshacer."
+					return
+				var dd = Data._lee(Data.COPIAS + c)
+				if dd == null: msj.text = "Esa copia está dañada."; return
+				Data.save_store(dd); hud.main.Pausada.borra()
+				get_tree().paused = false
+				get_tree().reload_current_scene())
+			hc.add_child(bc)
 	msj = _nota("Restaura desde el menú principal, no a mitad de una salida." if hud.g != null else "")
 	_nota("Con modelos y música de Veloren (veloren.net), licencia GPL 3.0.")

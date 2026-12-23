@@ -69,7 +69,7 @@ func cargado(x: float, dir: Vector2) -> void:
 					g._toque(e, x * (1.1 if lan else 0.75), dir * (3.0 if lan else 13.0), "arma")
 		"escarcha":
 			g.sfx.play("fulgor")
-			for i in 5: g.proys.append({"p": g.pos, "v": dir.rotated((i - 2) * 0.16) * 18.0, "d": x * 0.6, "vida": 0.7, "bus": null, "pasa": 9, "hit": {}, "ar": true, "tp": "hielo", "hie": 0.6, "ti": "hielo", "g": 1.3})
+			for i in 5: g.proys.append({"f": g.fte, "p": g.pos, "v": dir.rotated((i - 2) * 0.16) * 18.0, "d": x * 0.6, "vida": 0.7, "bus": null, "pasa": 9, "hit": {}, "ar": true, "tp": "hielo", "hie": 0.6, "ti": "hielo", "g": 1.3})
 		"ballestero":
 			g.sfx.play("piedra")
 			torre("torreta", g.pos + dir * 1.4, 12.0, x * 0.32)
@@ -77,6 +77,7 @@ func cargado(x: float, dir: Vector2) -> void:
 func armas(d: float, ar: float, dm: float) -> void:
 	var pos: Vector2 = g.pos
 	var n: int = g.lv("frascos")
+	g.fte = "frascos"
 	if n > 0 and g._listo("frascos", d, 3.0):
 		var ya := {}
 		for i in 3 if g.lv("e_frascos") > 0 else 1:
@@ -87,10 +88,12 @@ func armas(d: float, ar: float, dm: float) -> void:
 			g.herir(ob, (6.0 + 3.0 * n) * dm, Vector2.ZERO, "veneno")
 	if g.cl == "raizal":
 		n = g.lv("brotes_a")
+		g.fte = "brotes_a"
 		if g._listo("brotes_a", d, 5.0 - 0.25 * n):
 			var ev: bool = g.lv("e_brotes_a") > 0
 			for i in 1 + n / 3: torre("brote", g.world.push_out(pos + Vector2.from_angle(randf() * TAU) * randf_range(1.5, 3.0), 0.4), 14.0 if ev else 7.0, (8.0 + 3.5 * n) * dm * (1.0 + g.bono("dmg_arma")), ev)
 	n = g.lv("puas_e")
+	g.fte = "puas_e"
 	if n > 0 and g._listo("puas_e", d, 1.3):
 		var r := (1.9 + 0.12 * n) * ar
 		var l: Array = g.cerca(pos, r)
@@ -99,6 +102,7 @@ func armas(d: float, ar: float, dm: float) -> void:
 			if g.lv("e_puas_e") > 0: g._aturde(e, 0.4); g._sangra(e, 6.0, 2.0)
 			g.herir(e, (8.0 + 4.0 * n) * dm, (e.p - pos).normalized() * 3.0, "punta")
 	n = g.lv("carambanos")
+	g.fte = "carambanos"
 	if n > 0 and g._listo("carambanos", d, 0.35 if g.lv("e_carambanos") > 0 else 1.5):
 		var l: Array = g.cerca(pos, 9.0)
 		l.shuffle()
@@ -106,16 +110,18 @@ func armas(d: float, ar: float, dm: float) -> void:
 			g.fx(0, e.p, 1.3, 0.3, Color("9fd8ff")); g._brota("hielo", e.p, 0.8, 0.35)
 			for o in g.cerca(e.p, 1.3 * ar): g._congela(o, 0.3); g.herir(o, (9.0 + 4.0 * n) * dm, Vector2.ZERO, "hielo")
 	n = g.lv("jabalinas")
+	g.fte = "jabalinas"
 	if n > 0 and g.mas_cerca(pos, 9.0) != null and g._listo("jabalinas", d, 2.0):
 		var di: Vector2 = (g.mas_cerca(pos, 9.0).p - pos).normalized()
 		var k := 1 + n / 3
 		for v: Vector2 in ([di, -di, di.orthogonal(), -di.orthogonal()] if g.lv("e_jabalinas") > 0 else [di]):
-			for i in k: g.proys.append({"p": pos, "v": v.rotated((i - (k - 1) / 2.0) * 0.15) * 17.0, "d": (13.0 + 5.5 * n) * dm, "vida": 0.75, "bus": null, "pasa": 8, "hit": {}, "tp": "asta", "ti": "punta", "g": 1.0, "ar": true})
+			for i in k: g.proys.append({"f": g.fte, "p": pos, "v": v.rotated((i - (k - 1) / 2.0) * 0.15) * 17.0, "d": (13.0 + 5.5 * n) * dm, "vida": 0.75, "bus": null, "pasa": 8, "hit": {}, "tp": "asta", "ti": "punta", "g": 1.0, "ar": true})
 	n = g.lv("petardos")
+	g.fte = "petardos"
 	if n > 0 and g.mas_cerca(pos, 10.0) != null and g._listo("petardos", d, 2.6):
 		var di: Vector2 = (g.mas_cerca(pos, 10.0).p - pos).normalized()
 		var k := 1 + n / 4
-		for i in k: g.proys.append({"p": pos, "v": di.rotated((i - (k - 1) / 2.0) * 0.3) * 15.0, "d": (15.0 + 6.0 * n) * dm, "vida": 0.7, "bus": null, "pasa": 0, "hit": {}, "bola": (1.6 + 0.08 * n) * ar, "g": 0.8, "fue": true, "ar": true, "fuego": 5.0 * dm if g.lv("e_petardos") > 0 else 0.0})
+		for i in k: g.proys.append({"f": g.fte, "p": pos, "v": di.rotated((i - (k - 1) / 2.0) * 0.3) * 15.0, "d": (15.0 + 6.0 * n) * dm, "vida": 0.7, "bus": null, "pasa": 0, "hit": {}, "bola": (1.6 + 0.08 * n) * ar, "g": 0.8, "fue": true, "ar": true, "fuego": 5.0 * dm if g.lv("e_petardos") > 0 else 0.0})
 
 ## Torretas y brotes: aliados fijos que atacan solos
 func torre(que: String, p: Vector2, dura: float, x: float, fuerte := false) -> void:
@@ -131,7 +137,7 @@ func torre(que: String, p: Vector2, dura: float, x: float, fuerte := false) -> v
 		n.add_child(b)
 	g.add_child(n)
 	g.fx(0, p, 1.4, 0.35, Color("e0b070") if tor else Color("a8d070"))
-	torres.append({"q": que, "n": n, "p": p, "t": dura * (1.25 if g.cl == "ballestero" else 1.0), "c": randf() * 0.4, "d": x, "f": fuerte, "y": n.position.y})
+	torres.append({"q": que, "n": n, "p": p, "t": dura * (1.25 if g.cl == "ballestero" else 1.0), "c": randf() * 0.4, "d": x, "f": fuerte, "y": n.position.y, "o": g.fte if g.fte in ["ulti", "brotes_a"] else "torres"})
 
 func paso(d: float) -> void:
 	if torres.is_empty(): return
@@ -140,6 +146,7 @@ func paso(d: float) -> void:
 		q["n"].position.y = q["y"] - 1.5 * clampf(1.0 - q["t"] * 3.0, 0.0, 1.0)
 		if q["t"] <= 0.0: q["n"].queue_free(); continue
 		if q["c"] > 0.0: continue
+		g.fte = q["o"]
 		var tor: bool = q["q"] == "torreta"
 		var o = g.mas_cerca(q["p"], 9.0 if tor else 2.7)
 		if o == null: q["c"] = 0.2; continue
@@ -148,7 +155,7 @@ func paso(d: float) -> void:
 		if tor:
 			q["c"] = 0.8
 			g.sfx.play("disparo", 0.1)
-			g.proys.append({"p": q["p"], "v": di * 20.0, "d": q["d"] * (1.0 + g.bono("dmg_arco")), "vida": 0.6, "bus": null, "pasa": 1 + int(g.bono("pasa")), "hit": {}, "arco": true})
+			g.proys.append({"f": g.fte, "p": q["p"], "v": di * 20.0, "d": q["d"] * (1.0 + g.bono("dmg_arco")), "vida": 0.6, "bus": null, "pasa": 1 + int(g.bono("pasa")), "hit": {}, "arco": true})
 		else:
 			q["c"] = 1.0
 			g.fx(0, q["p"], 2.7, 0.25, Color("a8d070"), 0.0, 0.5)

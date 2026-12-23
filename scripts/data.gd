@@ -135,7 +135,7 @@ const TALLER := {
 const AJ_DEF := {"perfil": 1, "fps": 60, "vsync": true, "ver_fps": false, "escala": 1.0, "detalle": 1, "sombras": 2, "msaa": 1, "particulas": 1.0,
 	"resplandor": true, "brillo": 1.0, "pantalla": false, "v_gen": 1.0, "v_mus": 0.8, "v_efe": 1.0, "v_amb": 0.8, "vista": 0, "t_arma": 1, "halo": 2, "fov": 0.0, "temblor": true,
 	"zurdo": false, "fijo": false, "palanca": 1.0, "muerta": 0.12, "vibra": true, "ui": 1.0, "numeros": true, "diseno": 0,
-	"texto": 1.0, "dalton": 0, "auto": true, "vib_m": true, "calma_luz": false}
+	"texto": 1.0, "dalton": 0, "auto": true, "vib_m": true, "calma_luz": false, "confirma": false, "mapa": true}
 static var aj := AJ_DEF.duplicate()
 
 static func perfil(i: int) -> void:
@@ -170,7 +170,11 @@ static func coste(id: String, niv: int) -> int:
 	return int(TALLER[id]["base"] * pow(1.55, niv))
 
 static func save_load() -> Dictionary:
-	var d = JSON.parse_string(FileAccess.get_file_as_string("user://vigilia.json")) if FileAccess.file_exists("user://vigilia.json") else null
+	var d = _lee("user://vigilia.json")
+	if d == null:                # dañada o a medio escribir: la última copia buena
+		for c: String in copias():
+			d = _lee(COPIAS + c)
+			if d != null: break
 	var out := {"cera": 0, "mejor": 0.0, "bajas": 0, "victorias": 0, "taller": {}, "mochila": [], "chispas": 0, "zonas": {}, "zona": "bosque", "musica": true, "sonido": true}
 	if d is Dictionary:
 		out.merge(d, true)
@@ -220,7 +224,33 @@ static func ajusta_arco(d: Dictionary) -> void:
 
 static func pj(d: Dictionary) -> Dictionary: return d["pjs"][int(d["pj"])]
 
+const COPIAS := "user://copias/"
+static func _lee(r: String):
+	if not FileAccess.file_exists(r): return null
+	var js := JSON.new()                 # así un archivo roto no llena el registro de errores
+	if js.parse(FileAccess.get_file_as_string(r)) != OK: return null
+	return js.data if js.data is Dictionary and not js.data.is_empty() else null
+
+## Copias de cada día, de la más nueva a la más vieja
+static func copias() -> Array:
+	var d := DirAccess.open(COPIAS)
+	if d == null: return []
+	var l := Array(d.get_files()).filter(func(x): return x.ends_with(".json"))
+	l.sort(); l.reverse()
+	return l
+
+## Se escribe aparte y se cambia de golpe: si se corta la luz, queda la anterior entera
 static func save_store(d: Dictionary) -> void:
-	var f := FileAccess.open("user://vigilia.json", FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(d))
+	var t := JSON.stringify(d)
+	var f := FileAccess.open("user://vigilia.tmp", FileAccess.WRITE)
+	if f == null: return
+	var ok := f.store_string(t)
+	f.close()
+	if not ok: return
+	DirAccess.rename_absolute("user://vigilia.tmp", "user://vigilia.json")
+	var hoy := COPIAS + Time.get_date_string_from_system() + ".json"
+	if FileAccess.file_exists(hoy): return
+	DirAccess.make_dir_recursive_absolute(COPIAS)
+	var c := FileAccess.open(hoy, FileAccess.WRITE)
+	if c: c.store_string(t); c.close()
+	for x: String in copias().slice(7): DirAccess.remove_absolute(COPIAS + x)

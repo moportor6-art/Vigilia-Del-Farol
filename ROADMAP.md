@@ -8,20 +8,19 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.3**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.4**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.4 | ❌ **Partida cómoda:** guardar y salir, barajar y descartar mejoras, minimapa, daño por fuente, actualizador que se repara | One Piece, Brechas, Hytale, Pathogenic |
-| 3 | 1.5 | ❌ **Botón AUTO:** mejoras, tisana y equipo solos, según tu clase | Magicraft, Wizards and Guns, Ragnarok |
-| 4 | 1.6 | ❌ **Más reto:** criaturas con atributo, amuletos, maldiciones, bestias legendarias, jefes que no caen en segundos. Aquí se afinan las zonas 3 a 10 | Hytale, Brechas, Magicraft |
-| 5 | 1.7 | ❌ **Mundo vivo:** objetos que se rompen, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Magicraft, Brechas, Hytale |
-| 6 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
-| 7 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
-| 8 | 2.0 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
-| 9 | 2.1 | ❌ Inglés, construcción libre y temporadas | — |
+| 2 | 1.5 | ❌ **Botón AUTO:** mejoras, tisana y equipo solos, según tu clase | Magicraft, Wizards and Guns, Ragnarok |
+| 3 | 1.6 | ❌ **Más reto:** criaturas con atributo, amuletos, maldiciones, bestias legendarias, jefes que no caen en segundos. Aquí se afinan las zonas 3 a 10 | Hytale, Brechas, Magicraft |
+| 4 | 1.7 | ❌ **Mundo vivo:** objetos que se rompen, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Magicraft, Brechas, Hytale |
+| 5 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
+| 6 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
+| 7 | 2.0 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
+| 8 | 2.1 | ❌ Inglés, construcción libre y temporadas | — |
 
 El detalle de cada una está en «Ideas de los otros juegos».
 
@@ -35,6 +34,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.4 | Guardar y salir, barajar, saltar y desterrar, minimapa, daño por fuente y actualizador que se repara solo |
 | ✅ 1.3 | Estocadas propias de la lanza y esencias casi solo de jefes |
 | ✅ 1.2 | Encantar puede fallar: a más nivel, menos éxito. Esencias de alba para subir la suerte |
 | ✅ 1.1 | Mesa de encantar: 44 encantamientos, cinco por pieza, niveles I a V, quitar y halos de color. Lanzas con punta de metal |
@@ -166,15 +166,16 @@ Las poses no están copiadas a ojo: se ejecutó el código de animación de Velo
 Revisados 20 repositorios el 23 de diciembre de 2026. Solo se toma la **mecánica**, hecha de nuevo aquí. Ni su arte, ni sus nombres, ni su música:
 Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que Vigilia ya tiene.
 
-## 1.4 — Partida cómoda
-- ❌ **Guardar y salir** a mitad de noche y **Continuar** en el menú. También al cerrar la app de golpe. Con 30 minutos por partida, es lo más urgente *(Hytale, One Piece, Ragnarok, Brechas)*
-- ❌ **Barajar, saltar y desterrar** al subir de nivel: dos barajadas, dos saltos que curan y un destierro por noche *(Brechas)*
-- ❌ **Antes → después** en cada mejora, con sus números *(Magicraft)*
-- ❌ **Confirmar la mejora** en táctil, para no elegir sin querer. Se puede apagar *(Pathogenic)*
-- ❌ **Daño por fuente** en la pausa y al terminar: arma, arco, mejoras, mascota y estados *(One Piece, Brechas)*
-- ❌ **Minimapa** con jefes, cofres, vetas y sucesos; se mueve en el editor del HUD *(One Piece, Brechas)*
-- ❌ **Exportar e importar** la partida guardada, con copia automática *(Ragnarok, Magicraft)*
-- ❌ **Actualizador que se repara:** si una versión no arranca dos veces, vuelve sola a la anterior *(Pathogenic)*
+## ✅ 1.4 — Partida cómoda
+- ✅ **Guardar y salir** a mitad de noche y **Continuar** en el menú, en todos los modos. Se guarda sola cada 20 segundos, al pausar y al minimizar *(Hytale, One Piece, Ragnarok, Brechas)*
+- ✅ **Barajar, saltar y desterrar** al subir de nivel: dos barajadas, dos saltos que curan un 15 % y un destierro por noche *(Brechas)*
+- ✅ **Antes → después** en cada mejora, con tus números de ese momento *(Magicraft)*
+- ✅ **Confirmar la mejora** con un segundo toque; apagado de serie, en Ajustes, Interfaz *(Pathogenic)*
+- ✅ **Daño por fuente** en la pausa y al terminar: 17 fuentes y cada mejora por separado *(One Piece, Brechas)*
+- ✅ **Minimapa** con jefes, cofres, equipo, piedras y sucesos; se mueve en el editor del HUD *(One Piece, Brechas)*
+- ✅ **Copia automática** de cada día, las últimas siete. Copiar y restaurar tu progreso ya estaba *(Ragnarok, Magicraft)*
+- ✅ **Actualizador que se repara:** si una versión no llega al menú dos veces, vuelve sola a la anterior *(Pathogenic)*
+- En la ruina, la sala a medias empieza de nuevo; en el Taller de Vidrio, la forma del jefe. El suceso en marcha no se guarda
 
 ## 1.5 — Botón AUTO
 - ❌ Botón flotante AUTO: elige mejoras según tu clase, sin pausar *(Magicraft, Wizards and Guns, One Piece)*

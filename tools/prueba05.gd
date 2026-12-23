@@ -18,7 +18,7 @@ func _initialize():
 		var v := {"cera": 321, "mejor": 640.0, "bajas": 2500, "victorias": 2, "taller": {"dano": 2}, "mochila": [], "chispas": 4, "zonas": {"bosque": 2}, "zona": "bosque", "equipo": Items.inicial()}
 		v["equipo"]["arma"] = Items.crear("mazo", 2, 7)
 		var a := FileAccess.open("user://vigilia.json", FileAccess.WRITE); a.store_string(JSON.stringify(v)); a.close()
-	m = load("res://scenes/main.tscn").instantiate(); root.add_child(m)
+	m = load("res://scenes/juego.tscn").instantiate(); root.add_child(m)
 func _process(_d):
 	f += 1
 	if OS.get_environment("SOLO") == "logica":
@@ -52,12 +52,12 @@ func _process(_d):
 		120: pulsa("Noche sin fin"); m.datos["osc"]["bosque"] = 3; m.hud.ver_mapa()
 		122: bot("+", true).pressed.emit()
 		124: ok("oscuridad 1", int(m.datos["sel"]["osc"]) == 1); foto("mapa2"); m.hud.ver_mapa(); 
-		126: bot("Salir a la noche").pressed.emit()
+		126: load("res://scripts/pausada.gd").borra(); bot("Salir a la noche").pressed.emit()
 		130: ok("arranca sin fin con oscuridad", m.game.modo == "sinfin" and m.game.osc == 1 and m.game.t < 1.0)
 		140:
 			m.game.niveles["halo"] = 7; m.game.niveles["abrigo"] = 1; m.game.niveles["farol"] = 3
 			var o = m.game.opciones(); ok("ofrece evolución", "e_halo" in o); m.hud.ver_nivel()
-		143: foto("nivel"); m.hud.panel.find_children("*", "Button", true, false)[0].pressed.emit()
+		143: foto("nivel"); OS.delay_msec(400); m.hud.panel.find_children("*", "Button", true, false)[0].pressed.emit()
 		146: ok("evolucionó", m.game.lv("e_halo") == 1); m.hud.tactil = true; m.game.poder_ini()
 		156: foto("partida"); m.game.poder_fin(); ok("golpe cargado en recarga", m.game.pcd > 0.0)
 		160: m.game.hp = 0.0; m.game._acabar(false)

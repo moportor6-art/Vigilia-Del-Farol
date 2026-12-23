@@ -2,7 +2,7 @@ extends SceneTree
 # Fotos de la 0.6: una clase con sus armas. CLASE, SAL
 var m; var f := 0
 func _initialize():
-	m = load("res://scenes/main.tscn").instantiate(); root.add_child(m)
+	m = load("res://scenes/juego.tscn").instantiate(); root.add_child(m)
 func _process(_d):
 	f += 1
 	var g = m.game

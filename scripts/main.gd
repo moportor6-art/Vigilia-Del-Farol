@@ -15,6 +15,11 @@ var vista_pj := 0
 var nota := 0.0
 var _zc := ""
 var _plato := {}
+var semilla := -1           # mundo de una noche guardada
+var _aut := 0.0
+var _sana := 0.0
+const Pausada := preload("res://scripts/pausada.gd")
+const Arranque := preload("res://scripts/arranque.gd")
 var vis_a := Transform3D.IDENTITY
 
 func _ready() -> void:
@@ -117,7 +122,7 @@ func _limpiar(zona := "") -> void:
 	if za != _zc or Art._cache.size() > 900: Art._cache.clear(); _zc = za       # al cambiar de zona se sueltan las mallas de la otra
 	world = World.new()
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
-	world.seed_ = randi() % 100000
+	world.seed_ = semilla if semilla >= 0 else randi() % 100000
 	world.zona = zona if zona != "" else datos["zona"] if Zonas.abierta(datos, datos["zona"]) else "bosque"
 	add_child(world)
 	game = Game.new()
@@ -182,7 +187,7 @@ func _empieza() -> void:
 ## Viaje: a la zona siguiente con todo lo que llevas
 func siguiente() -> void:
 	var v := game
-	var p := {"niveles": v.niveles.duplicate(), "niv": v.niv, "pend": v.pend, "xp": v.xp, "bajas": v.bajas, "ful": v.ful, "etapa": v.etapa + 1, "rutas": v.rutas, "t_ant": v.t_ant + v.t, "sin_tis": v.sin_tis, "vencidos": v.vencidos, "hp": v.hp}
+	var p := {"niveles": v.niveles.duplicate(), "niv": v.niv, "pend": v.pend, "xp": v.xp, "bajas": v.bajas, "ful": v.ful, "etapa": v.etapa + 1, "rutas": v.rutas, "t_ant": v.t_ant + v.t, "sin_tis": v.sin_tis, "vencidos": v.vencidos, "hp": v.hp, "barajas": v.barajas, "saltos": v.saltos, "destierros": v.destierros, "vetadas": v.vetadas, "hecho": v.hecho, "golpes": v.golpes, "criticos": v.criticos}
 	var osc := v.osc; var con := v.con; var mo := v.modo; var pi := v.piso; var co: Dictionary = v.con_b.cogido if v.con_b != null else {}
 	(func():
 		_limpiar(p["rutas"][p["etapa"]])
@@ -208,6 +213,7 @@ func muestra_pose() -> void:
 func guardar_partida(gano: bool) -> Dictionary:
 	var g := game
 	if g.modo == "refugio": Data.save_store(datos); return {"cera": 0, "lineas": []}
+	Pausada.borra()
 	Game.Refugio.crece(datos, 2 if gano else 1 if g.t + g.t_ant > 90.0 else 0, g.bajas)
 	var mi := int((g.t + g.t_ant) / 60.0)
 	var li := []
@@ -287,8 +293,32 @@ func guardar_partida(gano: bool) -> Dictionary:
 	Data.save_store(datos)
 	return {"cera": int(cera), "lineas": li.slice(0, 5)}
 
+## Guarda la noche en marcha y el progreso. La llaman la pausa, el autoguardado y el sistema al minimizar
+func guarda_noche() -> bool:
+	if not Pausada.se_puede(game): return false
+	Data.save_store(datos)
+	return Pausada.guarda(self)
+
+func continuar() -> void:
+	var q: String = Pausada.retoma(self)
+	if q != "": menu(); hud.avisa(q)
+	else: game.aviso.emit("La noche sigue")
+
+func _notification(q: int) -> void:
+	if q in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_GO_BACK_REQUEST]:
+		if is_instance_valid(game): guarda_noche()
+		if _sana < 1.5 and is_inside_tree(): _sana = 9.0; Arranque.sana()
+
 func _process(d: float) -> void:
 	_calidad(d)
+	if _sana < 1.5:                    # el menú funciona: esta versión es buena
+		_sana += d
+		if _sana >= 1.5:
+			var mala: String = Arranque.sana()
+			if mala != "": hud.avisa("La versión %s no arrancaba y se ha quitado. Tu progreso está intacto." % mala)
+	if game != null and not game.demo and not get_tree().paused:
+		_aut += d
+		if _aut > 20.0: _aut = 0.0; guarda_noche()
 	if game and game.demo:
 		giro += d * 0.12
 		game.quieta = 0.0 if vista_pj > 0 else game.quieta + d      # en la portada se entretiene

@@ -3,12 +3,12 @@ extends SceneTree
 var m; var f := 0
 func ok(n, c): printerr(("BIEN  " if c else "FALLA ") + str(n))
 func _initialize():
-	Data.aj["vibra"] = false; m = load("res://scenes/main.tscn").instantiate(); root.add_child(m)
+	Data.aj["vibra"] = false; m = load("res://scenes/juego.tscn").instantiate(); root.add_child(m)
 func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos"]:
+		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -460,3 +460,78 @@ func encantos():
 	it2["e"] = {"ascua": 4}; it2["fs"] = {"ascua": 3}; E.mas = 0; ok("tres fallos seguidos: %d %%" % E.exito(m.datos, it2, "ascua"), E.exito(m.datos, it2, "ascua") == 30)
 	var ga := 0; g = juego("vigia"); g.con_b.cogido = {}; for k in 200: g.herir(g.crear("lobo" if g.fichas.has("lobo") else g.z["esp"]["andar"][0], g.pos + Vector2(3, 0), 0.1), 1e6, Vector2.ZERO)
 	g.crear_jefe(1.0); g.herir(g.jefe, 1e7, Vector2.ZERO); corre(g, 1); ok("esencias de 200 bajas y un jefe: %s" % [g.con_b.cogido], int(g.con_b.cogido.get("esencia", 0)) >= 3)
+func fuentes(g) -> Dictionary: return g.hecho
+func comoda():
+	var PA = load("res://scripts/pausada.gd"); var CI = load("res://scripts/cifras.gd"); PA.borra()
+	# noche normal: se guarda, se destroza y se retoma igual
+	var g = juego("cazadora", "costa"); g.jefe_i = 0; g.menor_i = 0
+	for x in ["ascuas", "astas", "carcaj", "abrigo"]: if Data.MEJORAS.has(x): g.elegir(x)
+	corre(g, 60); g.t = 1100.0; g.jefe_i = 1; g.crear_jefe(1.5); g.jefe.hp *= 0.4; corre(g, 1); g.barajas = 1; g.vetadas = ["botas"]; g.hp = g.mhp * 0.5; g.pend = 2; g.eligiendo = true
+	g.soltar_equipo(g.pos + Vector2(6, 0), true); g._extra("cofre", g.pos + Vector2(-9, 2)); g.noc.pon_tiempo("tormenta")
+	var a = {"t": g.t, "niv": g.niv, "xp": g.xp, "hp": g.hp, "n": g.en.filter(func(e): return e.hp > 0.0 and not e.fuera).size(), "jefe": g.jefe.hp, "ji": g.jefe_i, "ex": g.extras.size(), "pos": g.pos, "niveles": g.niveles.duplicate(), "seed": m.world.seed_, "alt": m.world.y(Vector2(33, 21)), "ti": g.noc.tiempo, "luna": g.noc.luna, "da": g.hecho.duplicate(), "mhp": g.mhp}
+	var us = Time.get_ticks_usec(); var si = m.guarda_noche(); us = Time.get_ticks_usec() - us
+	ok("guarda en %.1f ms, %d KB" % [us / 1000.0, FileAccess.open(PA.RUTA, FileAccess.READ).get_length() / 1024], si and us < 60000)
+	m.menu(); ok("resumen: %s" % PA.resumen(PA.lee()), PA.hay())
+	m.continuar(); g = m.game; g.set_process(false)
+	ok("retoma t %.1f niv %d criaturas %d/%d jefe %.0f/%.0f extras %d/%d" % [g.t, g.niv, g.en.size(), a["n"], g.jefe.hp, a["jefe"], g.extras.size(), a["ex"]], absf(g.t - a["t"]) < 0.01 and g.niv == a["niv"] and g.xp == a["xp"] and g.en.size() == a["n"] and absf(g.jefe.hp - a["jefe"]) < 0.5 and g.extras.size() == a["ex"] and g.jefe_i == a["ji"])
+	ok("vida %.1f/%.1f de %.0f/%.0f, mejoras %s, barajas %d, pendientes %d, clima %s luna %s" % [g.hp, a["hp"], g.mhp, a["mhp"], g.niveles == a["niveles"], g.barajas, g.pend, g.noc.tiempo, g.noc.luna], absf(g.hp - a["hp"]) < 0.6 and g.mhp == a["mhp"] and g.niveles == a["niveles"] and g.barajas == 1 and g.pend == 3 and g.vetadas == ["botas"] and g.noc.tiempo == a["ti"] and g.noc.luna == a["luna"])
+	ok("mismo mundo y sitio", m.world.seed_ == a["seed"] and m.world.y(Vector2(33, 21)) == a["alt"] and g.pos.distance_to(a["pos"]) < 1.0 and g.hecho == a["da"])
+	for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+	corre(g, 30); g.jefe.hp = 1.0; g.herir(g.jefe, 99.0); corre(g, 2); ok("sigue tras retomar: vencidos %d, criaturas %d" % [g.vencidos, g.en.size()], g.vencidos >= 1 and g.en.size() > 5)
+	m.guarda_noche(); m.guardar_partida(false); ok("al acabar se borra", not PA.hay())
+	# reparto del daño: lo apuntado = la vida quitada
+	for c in Clases.ORDEN:
+		g = juego(c, "bosque"); for id in Data.MEJORAS: if Data.MEJORAS[id].has("arma") and Data.MEJORAS[id].get("cl", c) == c and c in Data.MEJORAS[id].get("para", [c]): g.niveles[id] = 5
+		g._bonos(); g.t = 300.0; g.hecho = {}
+		for k in 14: var e = g.crear(g.z["esp"]["andar"][0], g.pos + Vector2.from_angle(k) * 3.0, 1.0); e.hp = 1e7; e.mhp = 1e7
+		var gru = g.en.duplicate(); var v0 := 0.0; for e in gru: v0 += e.hp
+		for q in 8:
+			corre(g, 1.5)
+			if q == 2: g.ful = 1.0; g.fulgor()
+			if q == 6: g.mover = Vector2(1, 0); corre(g, 1.0); g.mover = Vector2.ZERO
+			if q == 4: g.poder_ini(); corre(g, 0.9); g.poder_fin()
+		var v1 := 0.0; for e in gru: v1 += e.hp
+		var l = CI.reparto(g); var sum := 0.0; for q in l: sum += q[2]
+		var falta = g.niveles.keys().filter(func(k): return Data.MEJORAS[k].has("arma") and k != "farol" and not g.hecho.has(k))
+		ok("%s: quitado %d, apuntado %d, sin apuntar %s | %s" % [c, v0 - v1, sum, falta, " ".join(l.slice(0, 7).map(func(q): return "%s %d%%" % [q[0], roundi(q[3] * 100)]))], sum >= (v0 - v1) * 0.99 and falta.is_empty() and (g.hecho.has("arma") or g.hecho.has("arco")) and g.hecho.has("ulti") == true or c in ["raizal", "ballestero"] and g.hecho.has("ulti"))
+	# mejoras: cifras, barajar, desterrar, saltar
+	var mal := []
+	for c in Clases.ORDEN:
+		g = juego(c, "bosque")
+		for id in Data.MEJORAS:
+			var me = Data.MEJORAS[id]
+			if me.has("evo") or me.get("cl", c) != c: continue
+			for n in [0, 2]:
+				if n == 0: g.niveles.erase(id)
+				else: g.niveles[id] = n
+				g._bonos(); var li = CI.lineas(g, id)
+				if li.is_empty(): mal.append("%s %s %d" % [c, id, n])
+	ok("mejoras sin cifras: %s" % [mal], mal.is_empty())
+	g = juego("vigia", "bosque"); ok("ejemplos: %s | %s | %s" % [CI.lineas(g, "farol"), CI.lineas(g, "ascuas"), CI.lineas(g, "abrigo")], true)
+	var o = g.opciones(); var o2 = g.baraja(o); ok("barajar %s → %s, quedan %d" % [o, o2, g.barajas], g.barajas == 1 and o2.all(func(x): return not x in o) and o2.size() == 3)
+	g.destierra("halo"); var sale := false; for k in 300: if "halo" in g.opciones(): sale = true
+	ok("desterrada no vuelve", not sale and g.destierros == 0)
+	g.hp = 10.0; g.salta_mejora(); ok("saltar cura: %.0f" % g.hp, g.hp > 10.0 and g.saltos == 1)
+	# mina, ruina y final
+	m.datos["sel"] = {"modo": "mina", "osc": 0, "con": "", "piso": 1}; m.jugar(); g = m.game; g.set_process(false); g.piso = 7; g.rui.semilla = 0; g.rui._piso(); corre(g, 4)
+	g.con_b.vetas[0]["v"] = 0.0; corre(g, 0.1); var F0 = g.rui.F.duplicate(); var nv = g.con_b.vetas.size(); var tr = g.rui.tramp; var ra = g.rui.raro
+	m.guarda_noche(); m.menu(); m.continuar(); g = m.game; g.set_process(false)
+	ok("mina: mismo piso %d, rocas %d/%d, trampilla %s, raro %s" % [g.piso, g.con_b.vetas.size(), nv, g.rui.tramp == tr, g.rui.raro == ra], g.piso == 7 and g.rui.F == F0 and g.con_b.vetas.size() == nv and g.rui.tramp == tr and g.rui.raro == ra)
+	corre(g, 5); g.piso = 9; g.rui._desciende(); corre(g, 2); var gh = g.rui.guar.hp * 0.5; g.rui.guar.hp = gh; m.guarda_noche(); m.menu(); m.continuar(); g = m.game; g.set_process(false)
+	ok("mina, guardián a medias: %.0f/%.0f" % [g.rui.guar.hp, gh], g.piso == 10 and g.rui.guar != null and absf(g.rui.guar.hp - gh) < 1.0 and is_same(g.rui.guar, g.jefe))
+	g.rui.guar.hp = 0.0; corre(g, 1); var ch = m.datos["chispas"]; m.guarda_noche(); m.menu(); m.continuar(); g = m.game; g.set_process(false); corre(g, 1)
+	ok("guardián vencido: sin premio doble (%d chispas), elevador %s" % [m.datos["chispas"] - ch, g.rui.elev], m.datos["chispas"] == ch and g.rui.elev != Vector2.INF and g.rui.vista_t)
+	g.pos = g.rui.tramp; corre(g, 1.0); ok("y se puede bajar: piso %d" % g.piso, g.piso == 11 or m.game.piso == 11)
+	m.datos["sel"]["modo"] = "ruina"; m.jugar(); g = m.game; g.set_process(false); var R = g.rui; R._entra(1); for e in g.en: e.hp = 0.0
+	g.en.clear(); R._ola = 0; corre(g, 0.2); var ks = R.salas.map(func(s): return s["k"]); R._entra(2); corre(g, 1); m.guarda_noche(); m.menu(); m.continuar(); g = m.game; g.set_process(false)
+	ok("ruina: mismo plano, salas %s, estás en %d" % [g.rui.salas.map(func(s): return s["est"]), g.rui.act], g.rui.salas.map(func(s): return s["k"]) == ks and g.rui.salas[1]["est"] == 2 and g.rui.salas[2]["est"] == 0 and g.rui.act == 1)
+	corre(g, 2)
+	m.datos["cap"] = 10; m.datos["sel"]["modo"] = "final"; m.jugar(); g = m.game; g.set_process(false); g.rui.va = 1; g.rui.est = 0; corre(g, 5); m.guarda_noche(); m.menu(); m.continuar(); g = m.game; g.set_process(false); corre(g, 5)
+	ok("final: forma %d, jefe %s" % [g.rui.va + 1, g.jefe.titulo if g.jefe != null else "?"], g.rui.va == 1 and g.jefe != null)
+	m.datos["sel"]["modo"] = "viaje"; m.jugar(); g = m.game; g.set_process(false); g.etapa = 0; corre(g, 20); m.guarda_noche(); m.menu(); m.continuar(); g = m.game; g.set_process(false); ok("viaje: %s zona %d, dura %d" % [g.modo, g.etapa, g.dur], g.modo == "viaje" and g.dur == 200.0 and g.rutas.size() == 10)
+	m.refugio(); ok("en el refugio no se guarda", not m.guarda_noche())
+	# archivos rotos
+	var f = FileAccess.open(PA.RUTA, FileAccess.WRITE); f.store_string("basura basura basura"); f.close(); ok("noche dañada: no rompe", not PA.hay()); PA.borra()
+	m.datos["cera"] = 777; Data.save_store(m.datos); for c in Data.copias(): DirAccess.remove_absolute(Data.COPIAS + c)
+	Data.save_store(m.datos); f = FileAccess.open("user://vigilia.json", FileAccess.WRITE); f.store_string("{\"cera\": 7"); f.close()
+	var dd = Data.save_load(); ok("progreso dañado: vuelve de la copia, cera %d" % dd["cera"], int(dd["cera"]) == 777)

@@ -1,7 +1,7 @@
 extends SceneTree
 # ms de lógica con 300 criaturas vivas, por función
 var f := 0; var m
-func _initialize(): m = load("res://scenes/main.tscn").instantiate(); root.add_child(m)
+func _initialize(): m = load("res://scenes/juego.tscn").instantiate(); root.add_child(m)
 func _process(_d):
 	f += 1
 	if f != 3: return false

@@ -2,7 +2,7 @@ extends SceneTree
 var m; var f := 0
 func _process(_d):
 	f += 1
-	if f == 3: m = load("res://scenes/main.tscn").instantiate(); root.add_child(m)
+	if f == 3: m = load("res://scenes/juego.tscn").instantiate(); root.add_child(m)
 	if f == 8:
 		var d = m.datos; var u = root.get_node("Updater")
 		printerr("ENSAYO version=", u.current_version(), " url=", u.base_url, " equipo=", d["equipo"], " mochila=", d["mochila"].size())
