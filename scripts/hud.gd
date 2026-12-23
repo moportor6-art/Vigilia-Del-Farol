@@ -212,6 +212,14 @@ func ver_mapa() -> void:
 			var pie: String = "Jefe %d de 3, retos %d de 5" % [ve, da["retos"].get(id, []).size()] if ab else "Vence 2 jefes de la anterior"
 			b.draw_string(f_txt, Vector2(9, 122), pie, HORIZONTAL_ALIGNMENT_LEFT, 174, 13, PAPEL if ab else Color("8a95a8")))
 		gr.add_child(b)
+	var ca: int = Game.Historia.cap(da)
+	if ca < Game.Historia.CAPS.size():
+		var qc: Array = Game.Historia.CAPS[ca]
+		var bh := _bot("Historia, capítulo %d\n%s\n%s" % [ca + 1, qc[0], qc[5]], main.jugar_cap.bind(ca), 188, 16)
+		bh.custom_minimum_size = Vector2(188, 132)
+		bh.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bh.add_theme_color_override("font_color", LLAMA)
+		gr.add_child(bh)
 	v.add_child(_txt("Retos de %s" % Zonas.Z[da["zona"]]["n"], 21, LLAMA))
 	var re: Array = da["retos"].get(da["zona"], [])
 	var gg := GridContainer.new()
@@ -387,8 +395,16 @@ func ver_fin(gano: bool) -> void:
 	main.sfx.play("nivel" if gano else "campana")
 	await get_tree().create_timer(2.2).timeout
 	if g == null or not g.acabado: return
+	if g.cap_ok:
+		var ca: Array = g.Historia.CAPS[g.cap]
+		g.cap_ok = false
+		ver_escena(ca[0], ca[7], func(): _fin(gano, q))
+		return
+	_fin(gano, q)
+
+func _fin(gano: bool, q: Dictionary) -> void:
 	var v := _caja(_panel(0.6), true)
-	v.add_child(_txt({"jefes": "Seis señores caídos", "viaje": "Fin del viaje"}.get(g.modo, "Llegó el alba") if gano else "La llama se apagó", 70, LLAMA, true))
+	v.add_child(_txt({"jefes": "Seis señores caídos", "viaje": "Fin del viaje", "ruina": "Ruina vencida"}.get(g.modo, "Llegó el alba") if gano else "La llama se apagó", 70, LLAMA, true))
 	var tt := int(g.t + g.t_ant)
 	v.add_child(_txt("Aguantaste %d:%02d y venciste a %d criaturas." % [tt / 60, tt % 60, g.bajas], 24))
 	v.add_child(_txt("Cera ganada: %d" % q["cera"], 24))
@@ -606,6 +622,8 @@ func _pintar() -> void:
 		"jefes": pie = "señor %d de 6" % clampi(g.asalto, 1, 6)
 		"viaje": pie = "%s, zona %d de %d" % [g.z["n"], g.etapa + 1, g.rutas.size()] if q > 0.0 else "vence al jefe para seguir"
 		"calma": pie = "paseo tranquilo"
+		"ruina": pie = "%s, sala %d de 7" % [g.Ruinas.R[g.zona][0], mini(7, g.rui.act + 1)] if g.rui != null and g.rui.act < 7 else "Cámara del tesoro"
+	if g.cap >= 0 and not g.cap_ok: pie = "%s  %d %%" % [g.Historia.CAPS[g.cap][5], int(100.0 * minf(1.0, g.Historia.lleva(g)))]
 	if g.osc > 0: pie += ", oscuridad %d" % g.osc
 	_t(Vector2(s.x / 2 - 150, 60), "%d:%02d" % [int(q) / 60, int(q) % 60], 46, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 300, true)
 	_t(Vector2(s.x / 2 - 200, 84), pie, 18, Color("b9c3d6"), HORIZONTAL_ALIGNMENT_CENTER, 400)
@@ -678,8 +696,8 @@ func _pintar() -> void:
 
 ## Suceso en marcha: qué hacer, cuánto queda y hacia dónde
 func _suceso(s: Vector2, y: float) -> void:
-	if g.noc == null: return
-	var q: Dictionary = g.noc.s
+	if g.rui != null: _plano_ruina(s)
+	var q: Dictionary = g.noc.s if g.noc != null else {}
 	if suc[2] > 0.0:
 		var al: float = minf(1.0, suc[2])
 		var an := 520.0
@@ -689,7 +707,7 @@ func _suceso(s: Vector2, y: float) -> void:
 	elif not q.is_empty():
 		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.SUCESOS[q["k"]][0], ceili(q["t"])], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
 		_barra(Rect2(s.x / 2 - 110, y + 22, 220, 7), clampf(q["q"], 0.0, 1.0), LLAMA)
-	elif not g.noc.bend.is_empty():
+	elif g.noc != null and not g.noc.bend.is_empty():
 		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.bend["n"], ceili(g.noc.bend["t"])], 18, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
 	if q.is_empty() or q["k"] in ["cerco", "estrellas"]: return
 	var v: Vector2 = q["p"] - g.pos
@@ -698,6 +716,38 @@ func _suceso(s: Vector2, y: float) -> void:
 	var u := v.normalized()
 	lienzo.draw_colored_polygon(PackedVector2Array([c + u * 22, c + u.orthogonal() * 13 - u * 8, c - u.orthogonal() * 13 - u * 8]), Color(LLAMA, 0.9))
 	_t(c - u * 26 + Vector2(-40, 7), "%d m" % int(v.length()), 17, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
+
+## Plano de la ruina: salas vistas, la tuya y las que quedan
+func _plano_ruina(s: Vector2) -> void:
+	var r = g.rui
+	var o := Vector2(s.x - 150, 190)
+	var ce := Vector2.ZERO
+	for q: Dictionary in r.salas: ce += Vector2(q["k"]) / r.salas.size()
+	for p: Dictionary in r.pasos:
+		if r.salas[p["a"]]["vista"]: lienzo.draw_line(o + (Vector2(r.salas[p["a"]]["k"]) - ce) * 26, o + (Vector2(r.salas[p["b"]]["k"]) - ce) * 26, Color("ff9a6a") if p["llave"] else Color(PAPEL, 0.6), 4)
+	for i in r.salas.size():
+		var q: Dictionary = r.salas[i]
+		var junto: bool = r.pasos.any(func(p): return p["b"] == i and r.salas[p["a"]]["vista"])
+		if not q["vista"] and not junto: continue
+		var c := o + (Vector2(q["k"]) - ce) * 26
+		lienzo.draw_rect(Rect2(c - Vector2(10, 10), Vector2(20, 20)), Color(TINTA, 0.9))
+		lienzo.draw_rect(Rect2(c - Vector2(8, 8), Vector2(16, 16)), LLAMA if i == r.act else Color("8df08a") if q["est"] == 2 else Color("ffd76a") if q["tipo"] == "tesoro" else Color("d8475a") if q["tipo"] == "jefe" else Color("8a95a8"))
+
+## Texto de la historia: se pasa tocando
+func ver_escena(titulo: String, lineas: Array, luego: Callable) -> void:
+	soltar()
+	var p := _panel(0.96)
+	var v := _caja(p, true, 22)
+	v.add_child(_txt(titulo, 46, LLAMA, true))
+	for i in lineas.size():
+		var l := _txt(lineas[i], 25)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 820; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.modulate.a = 0.0
+		v.add_child(l)
+		l.create_tween().tween_property(l, "modulate:a", 1.0, 0.8).set_delay(0.3 + i * 1.1)
+	var b := _bot("Seguir", luego, 260)
+	v.add_child(b)
+	b.grab_focus.call_deferred()
 
 func icono_obj(o: Control, it: Dictionary, q: Rect2) -> void:
 	var tx := Items.icono(it)

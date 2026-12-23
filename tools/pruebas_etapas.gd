@@ -155,3 +155,57 @@ func zonas():
 		for c in 2: g._menor(c); var me = g.menor; me.titulo; for i in 500: g.hp = g.mhp; g._process(1.0 / 30)
 		ok("%s: señores menores" % z, g.menor.titulo == Peli.MENORES[z][1][1])
 const Peli := preload("res://scripts/peligros.gd")
+func ruinas():
+	for q in Zonas.ORDEN: m.datos["zonas"][q] = 3
+	m.datos["sel"] = {"modo": "ruina", "osc": 0, "con": ""}; m.datos["ruinas"] = {}; m.datos["notas"] = []
+	for z in Zonas.ORDEN:
+		m.datos["pjs"] = [Clases.nuevo("vigia")]; Data.usa_pj(m.datos, 0); m.datos["zona"] = z; m.jugar(); var g = m.game; g.set_process(false); for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+		g.niveles = {"farol": 5, "aceite": 5, "cristal": 3, "mecha": 3}; g._bonos()
+		var R = g.rui; var ti := 0.0; var tip := {}; var fuera_ := 0; var ruta := [0, 1, 2, 3, 4, 5]; var sig := 1; var h := 0.0
+		while not g.acabado and ti < 400.0:
+			g.hp = g.mhp; var s = R.salas[R.act]; tip[s["tipo"]] = 1; var a: Vector2
+			if s["est"] == 1:
+				if s["tipo"] == "acertijo" and g.en.is_empty(): a = R._bra[R._orden[R._va]]["p"]
+				elif not g.en.is_empty(): a = g.en[0].p; for e in g.cerca(g.pos, 3.0): if e.est != 6: g.herir(e, 6.0 + e.mhp * 0.012)
+				else: a = s["c"]
+			else:
+				var de := 7 if R.llave and R.salas.size() > 7 and R.salas[7]["est"] == 0 else -1
+				if de == 7:
+					var pa = R.pasos.filter(func(p): return p["b"] == 7)[0]["a"]
+					if R.act != pa and R.salas[pa]["est"] != 2: de = -1
+				var o: int = 7 if de == 7 else R.salas.find(R.salas.filter(func(x): return x["est"] == 0 and x["tipo"] != "tesoro")[0]) if R.salas.any(func(x): return x["est"] == 0 and x["tipo"] != "tesoro") else R.act
+				a = camino(R, g.pos, o)
+			g.mover = (a - g.pos).limit_length(1.0); g._process(1.0 / 30); ti += 1.0 / 30; h += g.mhp - g.hp
+			for e in g.en: if s["est"] == 1 and not e.b.has("vuela") and not R._sala(R.act).grow(2.5).has_point(e.p) and e.est != 6: fuera_ += 1
+			if not R.pasos.any(func(p): return p["r"].grow(0.1).has_point(g.pos)) and not range(R.salas.size()).any(func(i): return R._sala(i).grow(0.1).has_point(g.pos)): fuera_ += 100
+
+		ok("%s: %s en %.0f s, salas %s, jefe %s fase %d, daño %d, fuera %d" % [z, R.R[z][0], ti, tip.keys(), g.jefe.id if g.jefe else "-", g.jefe.fase + 1 if g.jefe else 0, h, fuera_], g.acabado and ti < 400.0 and tip.size() >= 7 and fuera_ < 30 and int(m.datos["ruinas"].get(z, 0)) == 1)
+	ok("notas %d, contador %d" % [m.datos["notas"].size(), m.datos["cont"].get("ruinas", 0)], m.datos["notas"].size() == 10)
+	# historia
+	m.datos["cap"] = 0; var H = load("res://scripts/historia.gd")
+	for i in H.CAPS.size():
+		var q = H.CAPS[i]; m.jugar_cap(i); m.hud.panel.find_children("*", "Button", true, false)[0].pressed.emit(); var g = m.game; g.set_process(false); for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+		var a0: float = H.lleva(g); g.vencidos = q[4]; g.t = 60.0 * q[4] if q[3] == "min" else 10.0
+		if q[3] == "sucesos": g.noc.hechos = q[4]
+		if q[3] == "ruina": for s in g.rui.salas: s["est"] = 2
+		if q[3] == "ruina": g.rui.fin = 5.0
+		g.jefe_i = 3; g.menor_i = 2; corre(g, 12.0)
+		ok("capítulo %d %s: de %.1f a cumplido %s" % [i + 1, q[0], a0, g.cap_ok], a0 < 0.2 and g.cap_ok and g.acabado and g.zona == q[1])
+	ok("historia completa: cap %d, contador %d" % [m.datos["cap"], m.datos["cont"].get("capitulos", 0)], m.datos["cap"] == 10); m.datos["sel"]["modo"] = "noche"
+func camino(R, p: Vector2, o: int) -> Vector2:
+	# por el grafo de salas: la siguiente hacia "o"
+	var de := 0; var md := 1e9
+	for i in R.salas.size(): var q: float = R.salas[i]["c"].distance_to(p); if q < md: md = q; de = i
+	var prev := {de: -1}; var cola := [de]
+	while not cola.is_empty():
+		var x = cola.pop_front()
+		for s in R.pasos:
+			if s["llave"]: continue
+			var y = s["b"] if s["a"] == x else s["a"] if s["b"] == x else -1
+			if y >= 0 and not prev.has(y): prev[y] = x; cola.append(y)
+	if not prev.has(o): return R.salas[de]["c"]
+	var k = o
+	while prev[k] != -1 and prev[k] != de: k = prev[k]
+	if k == de: return R.salas[o]["c"]
+	var c0: Vector2 = R.salas[de]["c"]; var c1: Vector2 = R.salas[k]["c"]; var u := (c1 - c0).normalized()
+	return c1 if absf((p - c0).cross(u)) < 1.2 else c0

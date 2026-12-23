@@ -22,8 +22,8 @@ Van alternando los dos juegos. Cada una se publica por el actualizador, sin APK 
 | 9 | Vigilia | 0.85 | Hora, clima, luna roja y eventos de la noche | ✅ |
 | 10 | Hytale | 2.34 | Amuletos: objetos raros que cambian la partida | ✅ |
 | 11 | Vigilia | 0.9 | 4 zonas más (10 en total) con jefes gigantes | ✅ |
-| 12 | Hytale | 2.35 | Relieve en mazmorras y especiales, y antorchas dentro | ❌ |
-| 13 | Vigilia | 0.95 | Ruinas por salas e historia por capítulos | ❌ |
+| 12 | Hytale | 2.35 | Relieve en mazmorras y especiales, y antorchas dentro | ✅ |
+| 13 | Vigilia | 0.95 | Ruinas por salas e historia por capítulos | ✅ |
 | 14 | Hytale | 2.36 | Bestias legendarias y contratos de caza | ❌ |
 | 15 | Vigilia | 0.98 | Cámaras, texto, daltonismo, mando y acabado | ❌ |
 
@@ -214,12 +214,15 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ❌ Hasta 150 criaturas
 
 ## 0.95 — Ruinas e historia
-*Prioridad: 11, media · Llega: actualizador*
+*Hecha · Llega: actualizador*
 
-- ❌ Mazmorras con salas al azar: llaves, trampas, acertijos y sala del tesoro
-- ❌ 6 ruinas, una por zona, con jefe exclusivo
+- ✅ Modo Ruinas: siete salas al azar con combate, pinchos por turnos, acertijo de braseros, guardián con llave y cámara del tesoro
+- ✅ Diez ruinas, una por zona, cada una con un jefe que no sale en otra parte
+- ✅ Plano de la ruina en pantalla y rejas que se cierran al pelear
+- ✅ Historia propia en diez capítulos, con escenas y meta en cada uno (casilla Historia del mapa)
+- ✅ 20 notas que aparecen en las ruinas; se releen en Misiones y logros, Historia
 - ❌ Minas profundas de 50 niveles
-- ❌ Historia propia: por qué se apagó el sol. Notas, murales, escenas y 5 capítulos
+- ❌ Murales y escenas animadas
 
 ## 0.98 — Acabado
 *Prioridad: 12, antes de la 1.0 · Llega: actualizador*

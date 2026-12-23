@@ -116,6 +116,15 @@ func jugar() -> void:
 	game.rutas = ru
 	_empieza()
 
+## Un capítulo de la historia: su zona, su modo y su meta
+func jugar_cap(i: int) -> void:
+	var q: Array = Game.Historia.CAPS[i]
+	hud.ver_escena("Capítulo %d. %s" % [i + 1, q[0]], q[6], func():
+		_limpiar(q[1])
+		game.modo = q[2]; game.cap = i
+		_empieza()
+		game.suceso.emit("Capítulo %d" % (i + 1), q[5]))
+
 func _empieza() -> void:
 	vista_pj = 0
 	add_child(game)
@@ -145,7 +154,7 @@ func guardar_partida(gano: bool) -> Dictionary:
 	var g := game
 	var mi := int((g.t + g.t_ant) / 60.0)
 	var li := []
-	var cera := g.bajas * 0.25 + (g.t + g.t_ant) / 10.0 + (150.0 if gano else 0.0) + (60.0 * g.vencidos if g.modo in ["jefes", "viaje"] else 0.0)
+	var cera := g.bajas * 0.25 + (g.t + g.t_ant) / 10.0 + (150.0 if gano else 0.0) + (90.0 if gano and g.modo == "ruina" else 0.0) + (60.0 * g.vencidos if g.modo in ["jefes", "viaje"] else 0.0)
 	cera *= (1.0 + 0.2 * g.osc) * (0.35 if g.modo == "calma" else 1.0)
 	datos["bajas"] = int(datos["bajas"]) + g.bajas
 	Logros.suma(datos, "minutos", mi)
@@ -170,7 +179,18 @@ func guardar_partida(gano: bool) -> Dictionary:
 				re.append(q[0]); Logros.suma(datos, "retos"); Logros.premio(datos, 100, 2)
 				li.append("Reto cumplido: %s. +100 de cera y 2 chispas" % Logros.RETOS.filter(func(x): return x[0] == q[0])[0][1])
 		datos["retos"][g.zona] = re
-	if gano and g.modo == "noche":
+	if gano and g.modo == "ruina":
+		var ru := g.Ruinas.datos_de(datos)
+		ru[g.zona] = int(ru.get(g.zona, 0)) + 1
+		Logros.suma(datos, "ruinas")
+		var no: int = g.Historia.nota(datos)
+		if no >= 0: li.append("Nota encontrada: " + g.Historia.NOTAS[no])
+	if g.cap_ok and g.cap == g.Historia.cap(datos):
+		datos["cap"] = g.cap + 1
+		Logros.suma(datos, "capitulos"); Logros.premio(datos, 120 + 40 * g.cap, 4)
+		datos["zonas"][g.zona] = maxi(int(datos["zonas"].get(g.zona, 0)), 2)
+		li.push_front("Capítulo %d cumplido. +%d de cera y 4 chispas" % [g.cap + 1, 120 + 40 * g.cap])
+	if gano and g.modo == "noche" and g.cap < 0:
 		datos["victorias"] = int(datos["victorias"]) + 1
 		for k: String in ["alba", "alba_" + g.zona, "alba_" + g.cl]: Logros.suma(datos, k)
 		Logros.maximo(datos, "osc_max", g.osc)

@@ -20,8 +20,8 @@ func pintar() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
-	for q: Array in [["mis", "Misiones"], ["log", "Logros %d de %d" % [datos["logros"].size(), Logros.todos().size()]], ["est", "Estadísticas"], ["cri", "Criaturas"], ["mae", "Maestría"], ["mas", "Mascotas"]]:
-		var b := hud._bot(q[1], func(): tab = q[0]; pintar(), 152, 18)
+	for q: Array in [["mis", "Misiones"], ["log", "Logros %d de %d" % [datos["logros"].size(), Logros.todos().size()]], ["est", "Estadísticas"], ["cri", "Criaturas"], ["mae", "Maestría"], ["mas", "Mascotas"], ["his", "Historia"]]:
+		var b := hud._bot(q[1], func(): tab = q[0]; pintar(), 134, 17)
 		if tab == q[0]: hud.encendido(b)
 		h.add_child(b)
 	var s := Control.new(); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -213,3 +213,18 @@ func _est(l: Control) -> void:
 	l.add_child(hud._txt("Por clase", 28, Hud.LLAMA, true))
 	for id: String in Clases.ORDEN:
 		l.add_child(hud._txt("%s: %d criaturas, %d amaneceres" % [Clases.C[id]["n"], int(c.get("bajas_" + id, 0)), int(c.get("alba_" + id, 0))], 20, Color(Clases.C[id]["col"])))
+
+const Historia := preload("res://scripts/historia.gd")
+func _his(l: Control) -> void:
+	var n: int = Historia.cap(datos)
+	for i in Historia.CAPS.size():
+		var q: Array = Historia.CAPS[i]
+		if i > n: break
+		l.add_child(hud._txt("Capítulo %d. %s" % [i + 1, q[0]], 24, Hud.LLAMA if i < n else Color("b9c3d6"), true))
+		if i < n:
+			for x: String in q[6] + q[7]: hud._parrafo(l, x, 18, Hud.PAPEL)
+		else: hud._parrafo(l, "Pendiente: %s (%s). Se juega desde el mapa." % [q[5], Zonas.Z[q[1]]["n"]], 18, Color("b9c3d6"))
+	var no := Historia.notas(datos)
+	l.add_child(hud._txt("Notas encontradas: %d de %d" % [no.size(), Historia.NOTAS.size()], 24, Hud.LLAMA, true))
+	if no.is_empty(): hud._parrafo(l, "Cada ruina vencida guarda una.", 18, Color("b9c3d6"))
+	for i in no: hud._parrafo(l, Historia.NOTAS[int(i)], 18, Hud.PAPEL)

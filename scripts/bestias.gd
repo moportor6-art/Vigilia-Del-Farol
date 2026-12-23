@@ -8,6 +8,7 @@ const DURA := 0.65
 
 ## criatura -> [débil a, resiste a]
 const F := {
+	"segador": ["fuego", "veneno"], "strigoi": ["luz", "veneno"], "general_barro": ["impacto", "punta"], "gigante_hielo": ["fuego", "hielo"], "desuellamentes": ["punta", "luz"], "obispo_mar": ["rayo", "hielo"], "guardatumbas": ["impacto", "veneno"], "maestra_forja": ["hielo", "fuego"], "sin_cabeza": ["luz", "corte"], "caudillo": ["corte", "rayo"],
 	"gecko": ["hielo", "veneno"], "gorgojo": ["impacto", "corte"], "loro": ["punta", ""], "raptor_selva": ["corte", "veneno"], "lengua": ["rayo", "hielo"], "mordisco_raiz": ["fuego", "impacto"], "escarabajo_hoja": ["fuego", "corte"], "tigre": ["punta", ""], "golem_madera": ["fuego", "punta"], "hidra": ["fuego", "veneno"],
 	"salamandra": ["hielo", "fuego"], "cornudo": ["impacto", "fuego"], "murcielago_rojo": ["luz", "veneno"], "driggle": ["hielo", "fuego"], "dracolava": ["hielo", "fuego"], "sabueso": ["luz", "fuego"], "minotauro": ["punta", "impacto"], "gigante_fuego": ["hielo", "fuego"], "dragon": ["hielo", "fuego"],
 	"cabra": ["corte", "hielo"], "alpaca": ["fuego", "hielo"], "aguila": ["rayo", ""], "cuervo": ["luz", ""], "pavo": ["fuego", "luz"], "alce": ["punta", "hielo"], "leopardo": ["fuego", "hielo"], "ciclope": ["punta", "impacto"], "guiverno_nube": ["punta", "rayo"], "roc": ["rayo", "hielo"],

@@ -211,7 +211,7 @@ func _bonos() -> void:
 
 ## Tiempo que manda en la dificultad
 func tt() -> float:
-	return t * 0.45 if modo == "calma" else t + 105.0 * etapa if modo == "viaje" else 200.0 + 90.0 * asalto if modo == "jefes" else t
+	return t * 0.45 if modo == "calma" else 130.0 + 75.0 * rui.hechas() + t * 0.35 if modo == "ruina" and rui != null else t + 105.0 * etapa if modo == "viaje" else 200.0 + 90.0 * asalto if modo == "jefes" else t
 
 func _ready() -> void:
 	tis_max = 30.0 - 3.0 * int(taller.get("tisana", 0))
@@ -222,7 +222,7 @@ func _ready() -> void:
 	add_child(hero)
 	if modo == "viaje" and not demo:
 		dur = 200.0
-	elif modo in ["sinfin", "jefes"]: dur = 1e9
+	elif modo in ["sinfin", "jefes", "ruina"]: dur = 1e9
 	if osc >= 5: tis_max *= 1.4
 	equipar()
 	env.ambient_light_color = Color(Zonas.Z[zona]["amb"])
@@ -240,13 +240,17 @@ func _ready() -> void:
 	luz_h.position.z = 1.2
 	hero.add_child(luz_h)
 	z = Zonas.Z[zona]
+	if modo == "ruina" and not demo:
+		z = z.duplicate()
+		var qr: Array = Ruinas.R[zona]
+		z["jefe"] = qr[1]; z["jefes"] = [qr[2], qr[2], qr[2]]
 	for pap: String in z["esp"]:
 		for id: String in z["esp"][pap]: if not fichas.has(id): fichas[id] = Zonas.ficha(id, pap)
 	for q: Array in Peligros.MENORES[zona]:
 		if not fichas.has(q[0]): fichas[q[0]] = Zonas.ficha(q[0], "salta")
 		if "picado" in q[3]: fichas[q[0]]["vuelo"] = true
 	fichas[z["jefe"]] = Zonas.ficha(z["jefe"], "jefe")
-	fichas[z["jefe"]]["ataques"] = Peligros.ATAQUES[z["jefe"]]
+	fichas[z["jefe"]]["ataques"] = Peligros.ATAQUES[z["jefe"]] if Peligros.ATAQUES.has(z["jefe"]) else Ruinas.R[zona][3]
 	if z["jefe"] in ["dragon", "guiverno_nube"]: fichas[z["jefe"]]["vuelo"] = true
 	for id: String in fichas:
 		var me := Art.creature(id) if id in ["bufido", "vejiga"] else Art.archivo(id)
@@ -274,12 +278,18 @@ func _ready() -> void:
 	env.fog_depth_end = 40.0
 	if not demo:
 		con_b = Consumo.new(self)
-		noc = Noche.new(self)
+		noc = Noche.new(self) if modo != "ruina" else null
 		_bonos()
 		pel = Peligros.new()
 		pel.g = self
 		add_child(pel)
 		sfx.ambiente(zona)
+	if modo == "ruina" and not demo:
+		pel.tipo = ""; pel.nube.emitting = false; pel.nube.visible = false
+		masc.salvaje = {"fin": true}
+		rui = Ruinas.new(); rui.g = self
+		add_child(rui)
+		world.rui = rui
 	halo = _disco(2, Color("ffb050"), 1.0)
 	halo.visible = false
 	add_child(halo)
@@ -397,6 +407,16 @@ func _process(d: float) -> void:
 		rev = 2.0
 		Logros.maximo(datos, "max_bajas", bajas); Logros.maximo(datos, "max_niv", niv); Logros.maximo(datos, "max_min", int((t + t_ant) / 60.0))
 		_logros()
+	if cap >= 0 and not cap_ok:
+		_cap_t -= d
+		if _cap_t <= 0.0:
+			_cap_t = 0.5
+			if Historia.lleva(self) >= 1.0:
+				cap_ok = true; _cap_t = 3.0
+				aviso.emit("Capítulo cumplido"); sfx.play("nivel")
+	elif cap_ok and modo != "ruina":
+		_cap_t -= d; inv = 1.0
+		if _cap_t <= 0.0 and not acabado: _acabar(true)
 	if t >= dur and (jefe == null or jefe.hp <= 0.0):
 		if modo == "viaje" and etapa < rutas.size() - 1:
 			acabado = true
@@ -601,6 +621,12 @@ const Consumo := preload("res://scripts/consumo.gd")
 var con_b: RefCounted
 const Noche := preload("res://scripts/noche.gd")
 var noc: RefCounted
+const Ruinas := preload("res://scripts/ruinas.gd")
+const Historia := preload("res://scripts/historia.gd")
+var rui: Node3D
+var cap := -1              # capítulo en marcha
+var cap_ok := false
+var _cap_t := 0.0
 const Talentos := preload("res://scripts/talentos.gd")
 const Oficios := preload("res://scripts/oficios.gd")
 var ofi := Oficios.new(self)
@@ -816,6 +842,9 @@ func dano(x: float, de: E = null) -> void:
 # ---------- Criaturas ----------
 func _aparecer(d: float) -> void:
 	var toca := -1.0            # multiplicador del jefe que toca ahora
+	if modo == "ruina":
+		if rui != null: rui.paso(d)
+		return
 	match modo:
 		"noche", "sinfin":
 			if jefe_i < 3 and t >= Data.JEFES[jefe_i][0]: toca = Data.JEFES[jefe_i][1]
@@ -833,7 +862,11 @@ func _aparecer(d: float) -> void:
 					asalto += 1
 					if asalto in [3, 5, 6]: toca = {3: 1.2, 5: 2.4, 6: 4.2}[asalto]
 					else: _menor(menor_i % 2)
-	if toca > 0.0:
+	if toca > 0.0: crear_jefe(toca)
+	if modo in ["noche", "sinfin"] and menor_i < 2 and t >= [170.0, 450.0][menor_i]: _menor(menor_i)
+	_oleada(d)
+
+func crear_jefe(toca: float) -> void:
 		jefe_i += 1
 		jefe = crear(z["jefe"], pos + Vector2.from_angle(randf() * TAU) * 15.0, toca)
 		jefe.titulo = z["jefes"][mini(jefe_i, 3) - 1 if modo != "viaje" else mini(2, etapa / 2)]
@@ -845,9 +878,7 @@ func _aparecer(d: float) -> void:
 		aviso.emit(jefe.titulo)
 		sfx.play("jefe")
 		sfx.voz(jefe.b["voz"], true)
-		sfx.pista("m_jefe2" if jefe_i >= 3 or etapa > 3 else "m_jefe")
-	if modo in ["noche", "sinfin"] and menor_i < 2 and t >= [170.0, 450.0][menor_i]: _menor(menor_i)
-	_oleada(d)
+		sfx.pista("m_jefe2" if jefe_i >= 3 or etapa > 3 or modo == "ruina" else "m_jefe")
 
 func _menor(cual: int) -> void:
 		var q: Array = Peligros.MENORES[zona][cual]

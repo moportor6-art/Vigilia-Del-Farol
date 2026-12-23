@@ -142,7 +142,7 @@ def criatura(id_,tipo,esp,alto,vuelo=0.0,simple=False):
                 x,y,z=q[j]; VV.append((x,z+vuelo,-y)); N.append((n2[0],n2[2],-n2[1])); C.append((*col,0.)); U.append((st,sw,al*abs(x),max(H,.05)+vuelo))
     escribe(('l_' if simple else '')+id_,VV,N,C,U); W=np.array(VV)
     return dict(tri=len(VV)//3,min=W.min(0).round(2).tolist(),max=W.max(0).round(2).tolist(),piezas=len(Q))
-SOLO='hidra guiverno_nube dagon gato zorro perro ajolote conejo ardilla quokka tortuga caballo oso corredor guiverno_hielo guiverno_fuego fenix dragon'.split()   # no salen en multitud
+SOLO='segador strigoi general_barro gigante_hielo desuellamentes obispo_mar guardatumbas maestra_forja sin_cabeza caudillo hidra guiverno_nube dagon gato zorro perro ajolote conejo ardilla quokka tortuga caballo oso corredor guiverno_hielo guiverno_fuego fenix dragon'.split()   # no salen en multitud
 LISTA=json.load(open(os.path.join(AQ,'criaturas.json')))
 if __name__=='__main__':
     info={}

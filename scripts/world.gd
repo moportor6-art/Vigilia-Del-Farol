@@ -15,6 +15,7 @@ var cs: Array[Color] = []
 var n1 := FastNoiseLite.new()
 var n2 := FastNoiseLite.new()
 var mat_s: ShaderMaterial
+var rui = null       # ruina por salas en vez de campo abierto
 var solids := {}      # celda -> [[Vector2, radio]]
 
 func _ready() -> void:
@@ -38,6 +39,7 @@ func _ready() -> void:
 		meshes[id].surface_set_material(0, m)
 
 func focus(hero: Vector3, cam: Vector3) -> void:
+	if rui != null: return
 	ground.position = Vector3(snappedf(hero.x, 4), 0, snappedf(hero.z, 4))
 	for m in mats:
 		m.set_shader_parameter("hero", hero)
@@ -97,6 +99,7 @@ func _make(k: Vector2i) -> void:
 
 ## Saca un círculo de los troncos y rocas
 func push_out(p: Vector2, rad: float) -> Vector2:
+	if rui != null: return rui.fuera(p, rad)
 	var c := Vector2i(floori(p.x / SZ), floori(p.y / SZ))
 	for x in range(c.x - 1, c.x + 2):
 		for y in range(c.y - 1, c.y + 2):

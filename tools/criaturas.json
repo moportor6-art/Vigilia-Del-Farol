@@ -98,5 +98,15 @@
 "akhlut": ["quadruped_medium", "Akhlut", 1.5],
 "guerrero_marea": ["biped_large", "Tidalwarrior", 2.7],
 "tortugon": ["quadruped_low", "Tortoise", 1.0],
-"dagon": ["quadruped_low", "Dagon", 3.0]
+"dagon": ["quadruped_low", "Dagon", 3.0],
+"segador": ["biped_large", "Harvester", 3.0],
+"strigoi": ["biped_large", "Strigoi", 2.8],
+"general_barro": ["biped_large", "HaniwaGeneral", 2.8],
+"gigante_hielo": ["biped_large", "Gigasfrost", 3.2],
+"desuellamentes": ["biped_large", "Mindflayer", 2.8],
+"obispo_mar": ["biped_large", "SeaBishop", 2.6],
+"guardatumbas": ["golem", "Gravewarden", 3.0],
+"maestra_forja": ["biped_large", "Forgemaster", 3.0],
+"sin_cabeza": ["biped_large", "Dullahan", 2.9],
+"caudillo": ["biped_large", "Cultistwarlord", 2.8]
 }

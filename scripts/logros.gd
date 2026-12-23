@@ -46,6 +46,9 @@ const L := {
 	"retos": ["Marcas en el mapa", "Cumple %d retos de zona", [3, 10, 20, 30, 50], "Conocedor de las diez tierras"],
 	"sucesos": ["La noche habla", "Resuelve %d sucesos", [3, 30, 150, 600], "Oído de la noche"],
 	"roja": ["Bajo la luna roja", "Aguanta %d lunas rojas", [1, 8, 30, 100], "Luna de sangre"],
+	"ruinas": ["Bajo la losa", "Vence %d ruinas", [1, 5, 20, 60], "Dueña de las llaves"],
+	"tesoros": ["Cerraduras", "Abre %d cámaras del tesoro", [1, 5, 20, 60], "Ganzúa"],
+	"capitulos": ["Cien noches", "Completa %d capítulos", [1, 3, 6, 10], "Quien soltó el sol"],
 	"cera_t": ["Colmena", "Gana %d de cera", [500, 5000, 25000, 100000], "Cerero mayor"]}
 const ROM := ["I", "II", "III", "IV", "V"]
 
@@ -152,4 +155,4 @@ const RETOS := [["min8", "Aguanta 8 minutos"], ["jefe3", "Vence al tercer jefe"]
 const OSC := ["", "Las criaturas tienen un 20 % más de vida.", "Pegan un 15 % más fuerte.", "Salen tres veces más veteranas.", "Se mueven un 10 % más rápido.", "La tisana tarda un 40 % más.",
 	"Avisan menos antes de golpear.", "Los jefes tienen un 40 % más de vida.", "Subir de nivel cuesta un 15 % más.", "La zona se revuelve mucho más seguido.", "Cada jefe trae a su sombra."]
 const MODOS := {"noche": ["Noche", "15 minutos y tres jefes hasta el alba."], "sinfin": ["Noche sin fin", "Sin alba: aguanta todo lo que puedas."], "jefes": ["Asalto de jefes", "Seis señores seguidos y casi nadie más."],
-	"viaje": ["Viaje", "Las zonas que tengas abiertas, seguidas, con un jefe en cada una."], "calma": ["Paseo tranquilo", "Sin jefes y sin morir. Da poca cera."]}
+	"ruina": ["Ruinas", "Siete salas con trampas, una llave y un jefe que no sale en otra parte."], "viaje": ["Viaje", "Las zonas que tengas abiertas, seguidas, con un jefe en cada una."], "calma": ["Paseo tranquilo", "Sin jefes y sin morir. Da poca cera."]}
