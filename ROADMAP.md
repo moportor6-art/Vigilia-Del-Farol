@@ -16,8 +16,8 @@ Van alternando los dos juegos. Cada una se publica por el actualizador, sin APK 
 | 3 | Vigilia | 0.7 | 6 clases más (12 en total), maestría y talentos | ✅ |
 | 4 | Hytale | 2.31 | Ruinas explorables con guardianes y tesoro | ✅ |
 | 5 | Vigilia | 0.75 | Recolectar de noche, consumibles y taller de recetas | ✅ |
-| 6 | Hytale | 2.32 | Eventos de partida: meteoros, mercader, altares, duende ladrón, enjambre | ❌ |
-| 7 | Vigilia | 0.8 | Mascotas que ayudan y suben de nivel, bestiario con modelo | ❌ |
+| 6 | Hytale | 2.32 | Eventos de partida: meteoros, mercader, altares, duende ladrón, enjambre | ✅ |
+| 7 | Vigilia | 0.8 | Mascotas que ayudan y suben de nivel, bestiario con modelo | ✅ |
 | 8 | Hytale | 2.33 | Rendimiento, segunda parte: calidad que se ajusta sola | ❌ |
 | 9 | Vigilia | 0.85 | Hora, clima, luna roja y eventos de la noche | ❌ |
 | 10 | Hytale | 2.34 | Reliquias: objetos raros que cambian la partida | ❌ |
@@ -40,8 +40,8 @@ Recursos externos: Vigilia usa piezas de Veloren (GPL 3.0), con su crédito en C
 | ✅ | 0.65 | 14 familias de arma, conjuntos, únicos | Necesita el combate nuevo |
 | ✅ | 0.7 | 6 clases más, talentos y maestría | Necesita combate y arsenal |
 | ✅ | 0.75 | Recolectar y fabricar | Da uso a todo lo que recoges |
-| 8 | 0.8 | Refugio y vecinos | Necesita materiales |
-| 9 | 0.85 | Mascotas y monturas | Viven en el refugio |
+| después | — | Refugio y vecinos | Necesita materiales |
+| ✅ | 0.8 | Mascotas y monturas | Viven en el refugio |
 | 10 | 0.9 | 4 zonas más y jefes gigantes | Multiplica lo ya hecho |
 | 11 | 0.95 | Ruinas e historia | Une las zonas |
 | 12 | 0.98 | Acabado | Al final, para no repetirlo |
@@ -170,7 +170,7 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ❌ Explosiones que rompen el decorado
 - ❌ Elegir mejoras solas según tu plan
 
-## 0.8 — Refugio del Alba
+## Más adelante — Refugio del Alba
 *Prioridad: 8, media · Llega: actualizador*
 
 - ❌ Refugio recorrible que crece en 10 niveles
@@ -180,13 +180,14 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ❌ Muñeco de entrenamiento con medidor de daño
 - ❌ Expediciones: mandas vecinos por materiales mientras no juegas
 
-## 0.85 — Compañía
-*Prioridad: 9, media · Llega: actualizador*
+## 0.8 — Compañía
+*Hecha · Llega: actualizador*
 
-- ❌ 25 mascotas con ayuda distinta y 20 niveles: gato, zorro, perro, rana, búho, ajolote, tortuga…
-- ❌ Captura y crianza con colores raros
-- ❌ 10 monturas: caballo, oso, yak, corredor, ciervo…
-- ❌ Bestiario con modelo giratorio, bajas, botín y premios por completarlo
+- ✅ 18 mascotas con ayuda distinta y 20 niveles: muerden, curan, marcan, congelan el golpe, traen ascuas o buscan materiales
+- ✅ Una vez por noche asoma una criatura mansa: quédate a su lado y se viene contigo. Cada zona tiene las suyas
+- ✅ Fichas de criaturas con modelo giratorio; estudiarlas (100 y 500 vencidas) sube tu daño contra ellas
+- ❌ Crianza con colores raros
+- ❌ Monturas
 
 ## 0.9 — Mundo vivo
 *Prioridad: 10, media · Llega: app completa*

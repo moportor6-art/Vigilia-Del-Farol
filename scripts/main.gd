@@ -149,6 +149,10 @@ func guardar_partida(gano: bool) -> Dictionary:
 	cera *= (1.0 + 0.2 * g.osc) * (0.35 if g.modo == "calma" else 1.0)
 	datos["bajas"] = int(datos["bajas"]) + g.bajas
 	Logros.suma(datos, "minutos", mi)
+	var ma: Dictionary = g.Mascotas.de(datos)
+	if g.masc != null and g.masc.id != "" and g.modo != "calma":
+		ma["mias"][g.masc.id] = int(ma["mias"].get(g.masc.id, 0)) + roundi((g.t + g.t_ant) / 60.0 * 5.0 + g.bajas * 0.03)
+		if g.Mascotas.nivel(datos, g.masc.id)[0] > g.masc.niv: li.append("%s sube a nivel %d" % [g.Mascotas.M[g.masc.id][0], g.Mascotas.nivel(datos, g.masc.id)[0]])
 	if g.con_b != null and not g.con_b.cogido.is_empty():
 		li.append("Recogido: " + ", ".join(g.con_b.cogido.keys().map(func(k): return "%d %s" % [g.con_b.cogido[k], g.Consumo.MAT[k][0].to_lower()])))
 	if g.modo != "calma":

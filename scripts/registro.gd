@@ -20,8 +20,8 @@ func pintar() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
-	for q: Array in [["mis", "Misiones"], ["log", "Logros %d de %d" % [datos["logros"].size(), Logros.todos().size()]], ["est", "Estadísticas"], ["cri", "Criaturas"], ["mae", "Maestría"]]:
-		var b := hud._bot(q[1], func(): tab = q[0]; pintar(), 180, 20)
+	for q: Array in [["mis", "Misiones"], ["log", "Logros %d de %d" % [datos["logros"].size(), Logros.todos().size()]], ["est", "Estadísticas"], ["cri", "Criaturas"], ["mae", "Maestría"], ["mas", "Mascotas"]]:
+		var b := hud._bot(q[1], func(): tab = q[0]; pintar(), 152, 18)
 		if tab == q[0]: hud.encendido(b)
 		h.add_child(b)
 	var s := Control.new(); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -74,6 +74,74 @@ func _log(l: Control) -> void:
 	hechos.reverse()
 	for q: Dictionary in hechos: _barra(l, q["n"], q["d"], 1.0, q["titulo"], true)
 
+const Mascotas := preload("res://scripts/mascotas.gd")
+func _mas(l: Control) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var d := Mascotas.de(datos)
+	l.add_child(hud._txt("Una vez por noche asoma una criatura mansa: quédate a su lado y se viene contigo. La que te sigue sube de nivel.", 19, Color("b9c3d6")))
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 10)
+	l.add_child(g)
+	for id: String in Mascotas.M:
+		var q: Array = Mascotas.M[id]
+		var ten: bool = d["mias"].has(id)
+		var n := Mascotas.nivel(datos, id)
+		var b := hud._bot("", func(): d["va"] = "" if d["va"] == id else id; Data.save_store(datos); pintar(), 560)
+		b.custom_minimum_size = Vector2(560, 92)
+		b.disabled = not ten
+		if d["va"] == id: hud.encendido(b)
+		b.draw.connect(func():
+			b.draw_texture_rect(Items.dibujo("m_" + id), Rect2(12, 8, 76, 76), false, Color.WHITE if ten else Color(0, 0, 0, 0.6))
+			b.draw_string(hud.f_txt, Vector2(104, 32), "%s, nivel %d" % [q[0], n[0]] if ten else "???", HORIZONTAL_ALIGNMENT_LEFT, 440, 21, Hud.LLAMA if ten else Color("6b7484"))
+			b.draw_string(hud.f_txt, Vector2(104, 56), q[2] if ten else "Aparece en %s" % ("cualquier zona" if q[1] == "" else "cualquier zona tras tres albas" if q[1] == "alba" else Zonas.Z[q[1]]["n"]), HORIZONTAL_ALIGNMENT_LEFT, 446, 16, Hud.PAPEL if ten else Color("8a95a8"))
+			if ten: b.draw_rect(Rect2(104, 72, 430.0 * n[1] / n[2], 5), Color("8df08a")))
+		g.add_child(b)
+
+var ver_c := ""
+var giro: Node3D
+func _process(d: float) -> void: if is_instance_valid(giro): giro.rotation.y += d * 0.8
+## Ficha con el modelo dando vueltas
+func _modelo(l: Control) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 20)
+	l.add_child(h)
+	var c := SubViewportContainer.new()
+	c.custom_minimum_size = Vector2(380, 230); c.stretch = true
+	h.add_child(c)
+	var sv := SubViewport.new()
+	sv.own_world_3d = true; sv.transparent_bg = true
+	c.add_child(sv)
+	giro = Node3D.new()
+	sv.add_child(giro)
+	var me: Mesh = Art.creature(ver_c) if ver_c in ["bufido", "vejiga"] else Art.archivo(ver_c)
+	var mi := MeshInstance3D.new()
+	mi.mesh = me; mi.material_override = Art.mat(Art.SH_BODY)
+	giro.add_child(mi)
+	var a := me.get_aabb()
+	mi.position = -a.get_center()
+	var ca := Camera3D.new()
+	var t := maxf(a.size.y, maxf(a.size.x, a.size.z) * 0.7)
+	ca.position = Vector3(0, t * 0.45, t * 1.9); ca.fov = 40
+	sv.add_child(ca)
+	ca.look_at_from_position(ca.position, Vector3.ZERO)
+	var li := DirectionalLight3D.new()
+	li.rotation = Vector3(-0.8, 0.6, 0); li.light_energy = 1.3
+	sv.add_child(li)
+	var we := WorldEnvironment.new()
+	we.environment = Environment.new()
+	we.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	we.environment.ambient_light_color = Color.WHITE; we.environment.ambient_light_energy = 0.55
+	sv.add_child(we)
+	var v := VBoxContainer.new()
+	h.add_child(v)
+	var e: Array = Zonas.ESP[ver_c]
+	var f: Array = Bestias.F[ver_c]
+	var n := int(datos["cont"].get("m_" + ver_c, 0))
+	v.add_child(hud._txt(e[0], 36, Hud.LLAMA, true))
+	v.add_child(hud._txt("Débil a %s%s" % [Bestias.TIPO[f[0]][0], ". Resiste %s" % Bestias.TIPO[f[1]][0] if f[1] != "" else ""], 21))
+	v.add_child(hud._txt("%d vencidas. Con 100 le haces un 5 %% más de daño; con 500, un 10 %%." % n, 19, Color("8df08a") if n >= 100 else Color("b9c3d6")))
+
 const Bestias := preload("res://scripts/bestias.gd")
 const Talentos := preload("res://scripts/talentos.gd")
 func _mae(l: Control) -> void:
@@ -108,20 +176,26 @@ func _mae(l: Control) -> void:
 			v.add_child(b)
 
 func _cri(l: Control) -> void:
-	l.add_child(hud._txt("Combinaciones", 28, Hud.LLAMA, true))
-	for t: String in Bestias.COMBOS: l.add_child(hud._txt(t, 20))
-	l.add_child(hud._txt("Estados", 28, Hud.LLAMA, true))
-	for q: Array in Bestias.TEXTO: l.add_child(hud._txt("%s: %s" % [q[0], q[2]], 20, Color(q[1])))
+	if ver_c != "": _modelo(l)
 	for z: String in Zonas.ORDEN:
 		l.add_child(hud._txt(Zonas.Z[z]["n"], 28, Hud.LLAMA, true))
 		var ids := []
 		for p: String in Zonas.Z[z]["esp"]: for id: String in Zonas.Z[z]["esp"][p]: if not id in ids: ids.append(id)
 		ids.append(Zonas.Z[z]["jefe"])
+		var fl := HFlowContainer.new()
+		fl.add_theme_constant_override("h_separation", 8); fl.add_theme_constant_override("v_separation", 8)
+		l.add_child(fl)
 		for id: String in ids:
 			var n := int(datos["cont"].get("m_" + id, 0))
-			var f: Array = Bestias.F[id]
-			var t := "Débil a %s%s" % [Bestias.TIPO[f[0]][0], ". Resiste %s" % Bestias.TIPO[f[1]][0] if f[1] != "" else ""]
-			_barra(l, Zonas.ESP[id][0] if n > 0 else "???", t if n > 0 else "Vence a una para conocer su punto débil.", minf(1.0, n / 100.0), "%d vencidas" % n if n > 0 else "", n >= 100)
+			var b := hud._bot("%s\n%d" % [Zonas.ESP[id][0], n] if n > 0 else "???", func(): ver_c = id; pintar(), 216, 18)
+			b.custom_minimum_size.y = 62
+			b.disabled = n <= 0
+			if ver_c == id: hud.encendido(b)
+			fl.add_child(b)
+	l.add_child(hud._txt("Combinaciones", 28, Hud.LLAMA, true))
+	for t: String in Bestias.COMBOS: l.add_child(hud._txt(t, 20))
+	l.add_child(hud._txt("Estados", 28, Hud.LLAMA, true))
+	for q: Array in Bestias.TEXTO: l.add_child(hud._txt("%s: %s" % [q[0], q[2]], 20, Color(q[1])))
 
 func _est(l: Control) -> void:
 	var g := GridContainer.new()

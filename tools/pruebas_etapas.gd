@@ -93,3 +93,15 @@ func fabrica():
 	g.cuerno = 0.0; var a: float = g.m_dmg(); g.con_b.furia = 0.0; ok("furia sube el daño", a > g.m_dmg() * 1.2)
 	g.inv = 0.0; g.hp = 1.0; g.guardia = false; g.roble = 0; g.dano(9999.0); ok("rescoldo: vuelve con %.0f de vida" % g.hp, not g.acabado and g.hp > 20.0); g.inv = 0.0; g.hp = 1.0; g.dano(9999.0); ok("la segunda vez cae", g.acabado)
 	d["mat"] = {"hierro": 99, "madera": 99, "gema": 99, "seta": 99}; var it = d["equipo"]["arma"]; var p0 := int(it["p"]); C.paga(d, C.coste_poder(it)); ok("forjar cuesta %s" % C.pide(C.coste_poder(it)), int(d["mat"]["hierro"]) < 99)
+func mascotas():
+	var M = load("res://scripts/mascotas.gd"); var d = m.datos; d["masc"] = {"mias": {}, "va": ""}; d["cont"]["alba"] = 5
+	for id in M.M: d["masc"]["mias"][id] = 400
+	for id in M.M:
+		d["masc"]["va"] = id; var g = juego("vigia", "bosque"); g.t = 240.0; var h0 := 0.0
+		for i in 60: g.mover = Vector2.from_angle(g.t) * 0.3; corre(g, 0.5)
+		ok("%s nivel %d: a %.1f m, bajas %d" % [M.M[id][0], g.masc.niv, g.masc.p.distance_to(g.pos), g.bajas], g.masc.p.distance_to(g.pos) < 9.0 and g.masc.niv > 3)
+	d["masc"] = {"mias": {"gato": 0}, "va": "gato"}
+	for z in Zonas.ORDEN:
+		var g = juego("vigia", z); g.masc._cuando = 0.0; g.spawn = 999.0; corre(g, 0.2); var s = g.masc.salvaje; g.pos = s["p"] + Vector2(1, 0); g.mover = Vector2.ZERO
+		for i in 120: g.en.clear(); corre(g, 0.034)
+		ok("%s: se viene %s" % [z, d["masc"]["mias"].keys()[-1]], d["masc"]["mias"].size() > 1)

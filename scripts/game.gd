@@ -196,6 +196,7 @@ func _bonos() -> void:
 			for k: String in m["b"]: bo[k] = float(bo.get(k, 0.0)) + float(m["b"][k]) * niveles[id]
 	Items.Arsenal.suma(eq, bo)
 	Talentos.suma(datos, cl, bo)
+	Mascotas.suma(datos, bo)
 	maes = Talentos.nivel(datos, cl)[0]
 	pmax = float(Clases.C[cl]["pod"][2]) * maxf(0.4, 1.0 - bono("poder_cd"))
 	var v := (100.0 + 10.0 * int(taller.get("vida", 0)) + hp_eq + 20.0 * lv("abrigo") + bono("hp")) * (0.5 if con == "fragil" else 1.0)
@@ -247,6 +248,7 @@ func _ready() -> void:
 		mms[id] = _mm(me, Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
 		if not demo and FileAccess.file_exists("res://modelos/l_%s.malla.res.bin" % id):
 			mms_l[id] = _mm(Art.archivo("l_" + id), Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
+	if not demo: masc = Mascotas.new(self)
 	mm_orbe = _mm(Art.prop("ascua"), Art.mat(Art.SH_BODY), 400, false)
 	mm_proy = _mm(Art.prop("proy"), Art.mat(Art.SH_BODY), 160, false)
 	mm_fle = _mm(Art.archivo("x_a_projectile_simple_arrow"), Art.mat(Art.SH_BODY), 90, false)
@@ -582,6 +584,8 @@ func poder_fin() -> void:
 		_: ofi.cargado(x, dir)
 
 # ---------- Estados y suelos ----------
+const Mascotas := preload("res://scripts/mascotas.gd")
+var masc: RefCounted
 const Consumo := preload("res://scripts/consumo.gd")
 var con_b: RefCounted
 const Talentos := preload("res://scripts/talentos.gd")
@@ -698,6 +702,7 @@ func _clase(d: float) -> void:
 	cargado = false
 	ofi.paso(d)
 	if con_b != null and not acabado: con_b.tick(d)
+	if masc != null: masc.tick(d)
 	var pe := expl
 	expl = []
 	for q: Array in pe.slice(0, 6): _estalla(q[0], q[1], q[2])
@@ -1104,6 +1109,8 @@ func herir(e: E, x: float, kb := Vector2.ZERO, ti := "luz") -> void:
 	if bono("dmg_debil") > 0.0 and (e.atu > 0.0 or e.lento > 0.0 or e.que[1] > 0.0 or e.ven[1] > 0.0 or e.san[1] > 0.0 or e.rai > 0.0): x *= 1.0 + bono("dmg_debil")
 	if e.mar > 0.0: x *= 1.25
 	var fa := Bestias.factor(e.id, ti)
+	var es: int = int(datos["cont"].get("m_" + e.id, 0))
+	if es >= 100: x *= 1.1 if es >= 500 else 1.05
 	x *= fa
 	x *= randf_range(0.9, 1.1)
 	e.hp -= x

@@ -27,6 +27,7 @@ const L := {
 	"fundidas": ["A la fragua", "Funde %d piezas", [5, 50, 200, 600], "Fundidor"],
 	"paradas": ["Justo a tiempo", "Para %d golpes en el momento justo", [5, 60, 300, 1200], "Muro de bronce"],
 	"combos": ["Química", "Consigue %d combinaciones de estados", [10, 150, 800, 3000], "Alquimista"],
+	"mascotas": ["Buena compañía", "Hazte amiga de %d criaturas", [1, 5, 10, 17], "Amiga de todas"],
 	"cosecha": ["Manos de tierra", "Recoge %d materiales", [40, 400, 2000, 8000], "Recolectora"],
 	"fabricados": ["Alquimia casera", "Fabrica %d consumibles", [3, 30, 150, 600], "Alquimista de campo"],
 	"forjados": ["Al rojo vivo", "Forja %d veces", [2, 15, 60, 200], "Herrera"],
