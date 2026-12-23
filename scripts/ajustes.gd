@@ -3,8 +3,8 @@ extends Control
 ## (Sin class_name: llega por el actualizador.)
 
 const SEC := [["rend", "Rendimiento y FPS"], ["graf", "Gráficos"], ["audio", "Audio"], ["cam", "Cámara"], ["ctrl", "Controles"], ["ui", "Interfaz"], ["datos", "Datos y versión"]]
-const CLAVES := {"rend": ["perfil", "fps", "vsync", "ver_fps", "escala", "detalle"], "graf": ["sombras", "msaa", "particulas", "resplandor", "brillo", "pantalla"],
-	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra"], "ui": ["ui", "numeros"]}
+const CLAVES := {"rend": ["perfil", "fps", "vsync", "ver_fps", "escala", "detalle", "auto"], "graf": ["sombras", "msaa", "particulas", "resplandor", "brillo", "pantalla"],
+	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "ui": ["ui", "texto", "dalton", "calma_luz", "numeros"]}
 static var sec := "rend"
 var hud
 var volver: Callable
@@ -123,6 +123,7 @@ func _s_rend() -> void:
 	_si("Sincronía vertical (VSync)", "vsync")
 	_si("Mostrar FPS", "ver_fps")
 	_elige("Resolución 3D", "escala", ["60 %", "80 %", "100 %", "125 %", "150 %"], [0.6, 0.8, 1.0, 1.25, 1.5])
+	_si("Bajar la resolución sola si caen los FPS", "auto")
 	_elige("Detalle de las criaturas", "detalle", ["Simple", "Automático", "Completo"], [0, 1, 2])
 	_nota("Automático simplifica solo a las que están lejos cuando hay una multitud.")
 
@@ -141,6 +142,8 @@ func _s_audio() -> void:
 
 func _s_cam() -> void:
 	_elige("Vista", "vista", ["Normal", "Lejana", "Desde arriba"], [0, 1, 2])
+	_elige("Otras vistas", "vista", ["Isométrica", "Al hombro"], [3, 4])
+	_nota("Al hombro, la cámara va detrás de ti y gira al moverte de lado. Con mando se gira con la palanca derecha; en PC, con Z y X.")
 	_barra("Apertura", "fov", -8, 12, 1, false)
 	_si("Temblor en golpes fuertes", "temblor")
 
@@ -151,10 +154,16 @@ func _s_ctrl() -> void:
 	_barra("Zona muerta", "muerta", 0.0, 0.4, 0.02)
 	_nota("Mantén Esquivar para correr. Salta y vuelve a pulsar para abrir la capa. Sube la Guardia justo antes del golpe: lo paras y tu siguiente golpe pega 2,6 veces más.")
 	if OS.has_feature("mobile"): _si("Vibrar al recibir daño", "vibra")
+	_si("Vibración del mando", "vib_m")
+	_nota("Mando: palanca izquierda mover, A esquivar (mantener: correr), arriba saltar, LT guardia, RT golpe cargado, X tisana, Y definitiva, LB, RB y B artefactos, izquierda y derecha la bolsa, Start pausa.")
 	_nota("PC: WASD mover, Espacio esquivar (mantener: correr), F saltar (otra vez: abrir la capa), C guardia, G usar la bolsa, T cambiarla, E tisana, Q definitiva, R o clic derecho (mantener) golpe cargado, 1 a 3 artefactos, Esc pausa.")
 
 func _s_ui() -> void:
 	_elige("Tamaño de la interfaz", "ui", ["80 %", "90 %", "100 %", "110 %", "125 %"], [0.8, 0.9, 1.0, 1.1, 1.25])
+	_elige("Tamaño del texto", "texto", ["90 %", "100 %", "110 %", "120 %"], [0.9, 1.0, 1.1, 1.2])
+	_elige("Colores para daltonismo", "dalton", ["No", "Rojo", "Verde", "Azul"], [0, 1, 2, 3])
+	_nota("Rojo: protanopia. Verde: deuteranopia. Azul: tritanopia. Cambia toda la imagen para separar los colores que se confunden.")
+	_si("Menos destellos y temblor", "calma_luz")
 	_si("Números de daño", "numeros")
 	var b: Button = hud._bot("Mover y ajustar los botones", hud.ver_editor, 420, 23)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

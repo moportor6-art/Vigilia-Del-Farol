@@ -77,7 +77,30 @@ func aplicar() -> void:
 	env.glow_enabled = a["resplandor"]
 	env.tonemap_exposure = 1.25 * float(a["brillo"])
 	cam.fov = 42.0 + float(a["fov"])
+	hud_listo = is_instance_valid(hud) and hud.is_inside_tree()
+	if hud_listo: hud.color_filtro()
+	baja = 1.0
 	sfx.volumen()
+
+## Calidad automática: si los FPS no llegan, baja la resolución 3D; si sobran, la devuelve
+var baja := 1.0
+var hud_listo := false
+var _med := 0.0
+var _nm := 0
+var _bien := 0
+func _calidad(d: float) -> void:
+	if not Data.aj["auto"] or game == null or game.demo or get_tree().paused or DisplayServer.get_name() == "headless": return
+	_med += d; _nm += 1
+	if _med < 2.0: return
+	var fps := _nm / _med
+	_med = 0.0; _nm = 0
+	var meta := minf(60.0, float(Data.aj["fps"]) if int(Data.aj["fps"]) > 0 else 60.0)
+	if fps < meta * 0.82 and baja > 0.55:
+		baja = maxf(0.55, baja - 0.12); _bien = 0
+		get_window().scaling_3d_scale = float(Data.aj["escala"]) * baja
+	elif fps > meta * 0.97 and baja < 1.0:
+		_bien += 1
+		if _bien >= 6: _bien = 0; baja = minf(1.0, baja + 0.12); get_window().scaling_3d_scale = float(Data.aj["escala"]) * baja
 
 func _limpiar(zona := "") -> void:
 	get_tree().paused = false
@@ -218,6 +241,7 @@ func guardar_partida(gano: bool) -> Dictionary:
 	return {"cera": int(cera), "lineas": li.slice(0, 5)}
 
 func _process(d: float) -> void:
+	_calidad(d)
 	if game and game.demo:
 		giro += d * 0.12
 		game.hero.paso(d, 0.0, PI + 0.25 + giro_pj if vista_pj > 0 else PI - 0.45 + sin(giro * 2.0) * 0.25)

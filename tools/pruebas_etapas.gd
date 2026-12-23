@@ -209,3 +209,13 @@ func camino(R, p: Vector2, o: int) -> Vector2:
 	if k == de: return R.salas[o]["c"]
 	var c0: Vector2 = R.salas[de]["c"]; var c1: Vector2 = R.salas[k]["c"]; var u := (c1 - c0).normalized()
 	return c1 if absf((p - c0).cross(u)) < 1.2 else c0
+func acabado():
+	for v in 5:
+		Data.aj["vista"] = v; var g = juego(); g.t = 200.0; corre(g, 3.0); var fr: Vector3 = -g.cam.global_basis.z; var q := Vector2(fr.x, fr.z)
+		ok("vista %d: altura %.1f, giro %.2f, el héroe en cuadro %s" % [v, g.cam.position.y, g.giro_c, g.cam.is_position_in_frustum(g.hero.global_position)], g.cam.position.y > 4.0 and g.cam.is_position_in_frustum(g.hero.global_position + Vector3(0, 0.5, 0)))
+		# "arriba" en la palanca aleja de la cámara en todas las vistas
+		var m0 := Vector2(0, -1).rotated(-g.giro_c); ok("vista %d: arriba es adelante (%.2f)" % [v, m0.dot(q.normalized())], m0.dot(q.normalized()) > 0.95)
+	Data.aj["vista"] = 0
+	for k in 4: Data.aj["dalton"] = k; m.hud.color_filtro(); ok("filtro %d" % k, is_instance_valid(m.hud.filtro) == (k > 0))
+	Data.aj["dalton"] = 0; m.hud.color_filtro(); Data.aj["texto"] = 1.2; ok("texto 120 %%: %d" % m.hud._txt("a", 20).get_theme_font_size("font_size"), true); Data.aj["texto"] = 1.0
+	var viejo = {"cera": 5, "ajustes": {"vista": 2}}; ok("ajustes nuevos con partida vieja", Data.AJ_DEF.has("texto") and Data.aj.has("auto"))

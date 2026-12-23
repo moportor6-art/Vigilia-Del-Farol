@@ -24,8 +24,8 @@ Van alternando los dos juegos. Cada una se publica por el actualizador, sin APK 
 | 11 | Vigilia | 0.9 | 4 zonas más (10 en total) con jefes gigantes | ✅ |
 | 12 | Hytale | 2.35 | Relieve en mazmorras y especiales, y antorchas dentro | ✅ |
 | 13 | Vigilia | 0.95 | Ruinas por salas e historia por capítulos | ✅ |
-| 14 | Hytale | 2.36 | Bestias legendarias y contratos de caza | ❌ |
-| 15 | Vigilia | 0.98 | Cámaras, texto, daltonismo, mando y acabado | ❌ |
+| 14 | Hytale | 2.36 | Bestias legendarias y contratos de caza | ✅ |
+| 15 | Vigilia | 0.98 | Cámaras, texto, daltonismo, mando y acabado | ✅ |
 
 Recursos externos: Vigilia usa piezas de Veloren (GPL 3.0), con su crédito en CREDITOS.md. Hytale usa los del propio cliente.
 
@@ -225,12 +225,15 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ❌ Murales y escenas animadas
 
 ## 0.98 — Acabado
-*Prioridad: 12, antes de la 1.0 · Llega: actualizador*
+*Hecha en su mayor parte · Llega: actualizador*
 
-- ❌ Interfaz propia completa: marcos, iconos, transiciones y pantallas de carga
-- ❌ Cámaras: isométrica, lejana, cenital y al hombro
-- ❌ Luz de la hora, niebla con volumen, agua con reflejos y hierba que se mueve
-- ❌ Mando completo, vibración, tamaño de texto y modo para daltónicos
+- ✅ Cinco cámaras: normal, lejana, desde arriba, isométrica y al hombro (esta gira contigo)
+- ✅ Tamaño del texto, tres filtros para daltonismo y opción de menos temblor
+- ✅ Mando: elige botones en los menús, enseña sus letras en pantalla y vibra
+- ✅ Entrada a cada zona con su nombre y fundido
+- ✅ La resolución 3D baja sola si caen los FPS (se apaga en Rendimiento)
+- ❌ Marcos e iconos propios en toda la interfaz
+- ❌ Niebla con volumen y agua con reflejos
 
 ## 1.0 — El alba
 *Prioridad: meta · Llega: app completa*

@@ -16,6 +16,9 @@ var stick_id := -99
 var stick_o := Vector2.ZERO
 var stick_p := Vector2.ZERO
 var tactil := false
+var mando := false         # el último botón vino de un mando
+var telon: ColorRect
+var filtro: ColorRect
 var nums: Array = []
 var banner := ""
 var banner_t := 0.0
@@ -76,6 +79,7 @@ func _act(s: String) -> void:
 var en_menu := false
 func _panel(velo := 0.0) -> Control:
 	en_menu = false
+	_enfoca.call_deferred()
 	if is_instance_valid(panel): panel.queue_free()
 	panel = Control.new()
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -89,10 +93,62 @@ func _panel(velo := 0.0) -> Control:
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return panel
 
+## Con mando conectado, siempre hay un botón elegido
+func _enfoca() -> void:
+	if Input.get_connected_joypads().is_empty() or not is_instance_valid(panel): return
+	var f := get_viewport().gui_get_focus_owner()
+	if f != null and panel.is_ancestor_of(f): return
+	for b: Button in panel.find_children("*", "Button", true, false):
+		if not b.disabled and b.is_visible_in_tree(): b.grab_focus(); return
+
+## Matrices de corrección (simula lo que no se ve y reparte la diferencia en lo que sí)
+const FILTRO := """shader_type canvas_item;
+uniform sampler2D pant : hint_screen_texture, filter_nearest;
+uniform int tipo = 1;
+void fragment(){
+	vec3 c = texture(pant, SCREEN_UV).rgb;
+	mat3 s = tipo == 1 ? mat3(vec3(0.567, 0.558, 0.0), vec3(0.433, 0.442, 0.242), vec3(0.0, 0.0, 0.758))
+		: tipo == 2 ? mat3(vec3(0.625, 0.7, 0.0), vec3(0.375, 0.3, 0.3), vec3(0.0, 0.0, 0.7))
+		: mat3(vec3(0.95, 0.0, 0.0), vec3(0.05, 0.433, 0.475), vec3(0.0, 0.567, 0.525));
+	vec3 e = c - s * c;
+	COLOR = vec4(clamp(c + (tipo == 3 ? vec3(e.r + 0.7 * e.b, e.g + 0.7 * e.b, 0.0) : vec3(0.0, 0.7 * e.r + e.g, 0.7 * e.r + e.b)), 0.0, 1.0), 1.0);
+}"""
+func color_filtro() -> void:
+	var t := int(Data.aj["dalton"])
+	if t == 0:
+		if is_instance_valid(filtro): filtro.get_parent().queue_free()
+		filtro = null
+		return
+	if not is_instance_valid(filtro):
+		var ca := CanvasLayer.new(); ca.layer = 90
+		add_child(ca)
+		filtro = ColorRect.new()
+		filtro.set_anchors_preset(Control.PRESET_FULL_RECT); filtro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sh := Shader.new(); sh.code = FILTRO
+		filtro.material = ShaderMaterial.new(); filtro.material.shader = sh
+		ca.add_child(filtro)
+	filtro.material.set_shader_parameter("tipo", t)
+
+## Entrada a la zona: se abre desde negro con su nombre
+func _telon(t: String, sub: String) -> void:
+	if is_instance_valid(telon): telon.queue_free()
+	telon = ColorRect.new()
+	telon.color = Color("0a0c12"); telon.set_anchors_preset(Control.PRESET_FULL_RECT); telon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(telon)
+	var v := VBoxContainer.new()
+	v.set_anchors_and_offsets_preset(Control.PRESET_CENTER); v.grow_horizontal = Control.GROW_DIRECTION_BOTH; v.grow_vertical = Control.GROW_DIRECTION_BOTH
+	telon.add_child(v)
+	for q: Array in [[t, 60, LLAMA, true], [sub, 23, PAPEL, false]]:
+		var l := _txt(q[0], q[1], q[2], q[3]); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+	var tw := telon.create_tween()
+	tw.tween_interval(0.7)
+	tw.tween_property(telon, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(telon.queue_free)
+
 func _txt(t: String, tam := 22, col := PAPEL, tit := false) -> Label:
 	var l := Label.new()
 	l.text = t
-	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_font_size_override("font_size", roundi(tam * float(Data.aj["texto"])))
 	l.add_theme_color_override("font_color", col)
 	if tit: l.add_theme_font_override("font", f_tit)
 	return l
@@ -101,7 +157,7 @@ func _bot(t: String, fn: Callable, w := 300.0, tam := 26) -> Button:
 	var b := Button.new()
 	b.text = t
 	b.custom_minimum_size = Vector2(w, 58)
-	b.add_theme_font_size_override("font_size", tam)
+	b.add_theme_font_size_override("font_size", roundi(tam * (1.0 + 0.6 * (float(Data.aj["texto"]) - 1.0))))
 	b.pressed.connect(func(): main.sfx.play("boton"); fn.call())
 	return b
 
@@ -230,11 +286,11 @@ func ver_mapa() -> void:
 	# derecha: modo, oscuridad, contrato
 	var d := VBoxContainer.new()
 	d.custom_minimum_size.x = 400
-	d.add_theme_constant_override("separation", 7)
+	d.add_theme_constant_override("separation", 7 if float(Data.aj["texto"]) <= 1.0 else 3)
 	h.add_child(d)
 	for m: String in Logros.MODOS:
-		var b := _bot(Logros.MODOS[m][0], func(): sel["modo"] = m; ver_mapa(), 400, 21)
-		b.custom_minimum_size.y = 44
+		var b := _bot(Logros.MODOS[m][0], func(): sel["modo"] = m; ver_mapa(), 400, 21 if float(Data.aj["texto"]) <= 1.0 else 17)
+		b.custom_minimum_size.y = 44 if float(Data.aj["texto"]) <= 1.0 else 38
 		if m == sel["modo"]: encendido(b)
 		d.add_child(b)
 	_parrafo(d, Logros.MODOS[sel["modo"]][1], 18, Color("b9c3d6"))
@@ -325,6 +381,8 @@ func conectar(x: Game) -> void:
 	g.subir_nivel.connect(ver_nivel)
 	g.fin.connect(ver_fin)
 	g.aviso.connect(func(s: String): banner = s; banner_t = 3.5)
+	if g.modo == "ruina": _telon(g.Ruinas.R[g.zona][0], "Siete salas y una llave")
+	else: _telon(g.z["n"], g.z["d"])
 	avisos.clear(); poder_id = -99; guar_id = -99; corre_id = -99
 	g.logro.connect(func(a: String, b: String): avisos.append([a, b, 5.0]); main.sfx.play("campana", 1.0))
 	g.siguiente.connect(main.siguiente)
@@ -501,7 +559,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if ev.axis_value > 0.5: g.poder_ini()
 		elif ev.axis_value < 0.3: g.poder_fin()
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
-		tactil = false
+		tactil = false; mando = false
 		match ev.physical_keycode:
 			KEY_SPACE: g.esquivar()
 			KEY_E: g.tisana()
@@ -514,7 +572,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_3: g.artefacto(2)
 			KEY_ESCAPE, KEY_P: ver_pausa()
 	elif ev is InputEventJoypadButton and ev.pressed:
-		tactil = false
+		tactil = false; mando = true
 		match ev.button_index:
 			JOY_BUTTON_A: g.esquivar()
 			JOY_BUTTON_X: g.tisana()
@@ -543,7 +601,11 @@ func _process(d: float) -> void:
 			var j := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 			if j.length() > 0.2: m = j
 		if not main.has_meta("bot"):
-			g.mover = m.limit_length(1.0)
+			if int(Data.aj["vista"]) == 4:         # al hombro: ir de lado o la palanca derecha giran la cámara
+				var gi := m.x * 0.9 + Input.get_joy_axis(0, JOY_AXIS_RIGHT_X) * 2.6 if absf(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)) > 0.2 else m.x * 0.9
+				gi += 2.2 * (float(Input.is_physical_key_pressed(KEY_X)) - float(Input.is_physical_key_pressed(KEY_Z)))
+				g.giro_c = wrapf(g.giro_c - gi * d, -PI, PI)
+			g.mover = m.limit_length(1.0).rotated(-g.giro_c)
 			# mantener Esquivar (o Mayús) = correr
 			var co := corre_id != -99 or Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
 			g.corre = co and g.esq <= 0.0 and g.agu > (2.0 if g.corre else 15.0) and m.length() > 0.15
@@ -561,6 +623,7 @@ func _process(d: float) -> void:
 # ---------- Dibujo del HUD ----------
 func _t(p: Vector2, s: String, tam: int, col := PAPEL, al := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0, tit := false) -> void:
 	var f := f_tit if tit else f_txt
+	tam = roundi(tam * (1.0 + 0.7 * (float(Data.aj["texto"]) - 1.0)))
 	lienzo.draw_string_outline(f, p, s, al, w, tam, maxi(4, tam / 5), Color(TINTA, 0.85))
 	lienzo.draw_string(f, p, s, al, w, tam, col)
 
@@ -692,7 +755,7 @@ func _pintar() -> void:
 		lienzo.draw_arc(c, r - 4, -PI / 2, -PI / 2 + TAU * clampf(k, 0, 1), 48, Color(LLAMA, op) if k >= 1.0 else Color(PAPEL, 0.6 * op), 5, true)
 		if b[2] == "bolsa": _t(c + Vector2(r * 0.35, r * 0.9), str(int(g.Consumo.bolsa(g.datos).get(g.con_b.elegido(), 0))), 21, PAPEL)
 		if not tactil:
-			_t(c + Vector2(-40, r + 6), {"bolsa": "G", "cambia": "T", "esquiva": "Espacio", "tisana": "E", "fulgor": "Q", "poder": "R", "salto": "F", "guardia": "C", "art1": "1", "art2": "2", "art3": "3"}[b[2]], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
+			_t(c + Vector2(-40, r + 6), {"bolsa": "G", "cambia": "T", "esquiva": "Espacio", "tisana": "E", "fulgor": "Q", "poder": "R", "salto": "F", "guardia": "C", "art1": "1", "art2": "2", "art3": "3"}[b[2]] if not mando else {"bolsa": "Derecha", "cambia": "Izq.", "esquiva": "A", "tisana": "X", "fulgor": "Y", "poder": "RT", "salto": "Arriba", "guardia": "LT", "art1": "LB", "art2": "RB", "art3": "B"}[b[2]], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
 
 ## Suceso en marcha: qué hacer, cuánto queda y hacia dónde
 func _suceso(s: Vector2, y: float) -> void:
