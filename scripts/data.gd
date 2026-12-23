@@ -1,0 +1,182 @@
+class_name Data
+extends RefCounted
+## Números del juego en un solo sitio
+
+const DURACION := 900.0   # 15 minutos hasta el alba
+
+const JEFES := [[300.0, 1.0], [600.0, 2.6], [840.0, 5.0]]   # segundo, multiplicador
+
+const MEJORAS := {
+	"farol":  {"n": "Golpe firme", "max": 7, "arma": true, "d": "Tu arma golpea sola al enemigo más cercano.", "s": "+30 % de daño y más alcance."},
+	"ascuas": {"n": "Ascuas buscadoras", "max": 7, "arma": true, "para": ["vigia", "farolero"], "d": "Chispas que persiguen a las criaturas.", "s": "Una chispa más o más daño."},
+	"halo":   {"n": "Halo", "max": 7, "arma": true, "d": "La luz quema lo que se acerca.", "s": "Halo más ancho y más caliente."},
+	"campana":{"n": "Campana de vigía", "max": 7, "arma": true, "d": "Un tañido hiere y empuja en anillo.", "s": "Tañido más fuerte y más seguido."},
+	"lucier": {"n": "Luciérnagas", "max": 7, "arma": true, "d": "Giran a tu alrededor y muerden.", "s": "Otra luciérnaga y más daño."},
+	"astas":  {"n": "Astas de luz", "max": 7, "arma": true, "para": ["vigia", "cazadora"], "d": "Lanzas que atraviesan en la dirección en que andas.", "s": "Más lanzas y más daño."},
+	"aceite": {"n": "Aceite espeso", "max": 5, "d": "+12 % de daño.", "s": "+12 % de daño."},
+	"mecha":  {"n": "Mecha corta", "max": 5, "d": "Atacas un 8 % más seguido.", "s": "Atacas un 8 % más seguido."},
+	"cristal":{"n": "Cristal tallado", "max": 5, "d": "+12 % de área.", "s": "+12 % de área."},
+	"botas":  {"n": "Botas de senda", "max": 5, "d": "+7 % de velocidad.", "s": "+7 % de velocidad."},
+	"abrigo": {"n": "Abrigo de lana", "max": 5, "d": "+20 de vida máxima y cura 20.", "s": "+20 de vida máxima y cura 20."},
+	"iman":   {"n": "Mano de urraca", "max": 5, "d": "Recoges ascuas desde un 35 % más lejos.", "s": "Un 35 % más lejos."},
+	"raicilla":{"n": "Infusión lenta", "max": 5, "d": "Recuperas 0,5 de vida por segundo.", "s": "+0,5 de vida por segundo."},
+	# --- de clase: b = lo que suma cada nivel ---
+	"filo_alba": {"n": "Filo del alba", "max": 5, "cl": "vigia", "d": "+15 % de daño con el arma.", "s": "+15 % de daño con el arma.", "b": {"dmg_arma": 0.15}, "i": "farol"},
+	"ronda": {"n": "Paso de ronda", "max": 5, "cl": "vigia", "d": "+10 % de alcance del arma.", "s": "+10 % de alcance del arma.", "b": {"rad": 0.1}, "i": "cristal"},
+	"juramento": {"n": "Juramento", "max": 5, "cl": "vigia", "d": "Recibes un 2,5 % menos de daño.", "s": "Recibes un 2,5 % menos de daño.", "b": {"red": 0.025}, "i": "abrigo"},
+	"llama_fiel": {"n": "Llama fiel", "max": 5, "cl": "vigia", "d": "La definitiva se carga un 20 % antes.", "s": "La definitiva se carga un 20 % antes.", "b": {"ulti": 0.2}, "i": "fulgor"},
+	"estela": {"n": "Estela de luz", "max": 5, "cl": "vigia", "d": "Esquivar deja un rastro que quema.", "s": "Esquivar deja un rastro que quema.", "b": {"esq_dmg": 9.0}, "i": "esquiva"},
+	"centinela": {"n": "Centinela", "max": 5, "cl": "vigia", "d": "El golpe cargado vuelve un 10 % antes.", "s": "El golpe cargado vuelve un 10 % antes.", "b": {"poder_cd": 0.1}, "i": "mecha"},
+	"corteza": {"n": "Corteza", "max": 5, "cl": "lenador", "d": "+15 de vida máxima.", "s": "+15 de vida máxima.", "b": {"hp": 15.0}, "i": "abrigo"},
+	"savia": {"n": "Savia", "max": 5, "cl": "lenador", "d": "Cada baja cura 0,06 más.", "s": "Cada baja cura 0,06 más.", "b": {"sangre": 0.06}, "i": "raicilla"},
+	"hacha_honda": {"n": "Hacha honda", "max": 5, "cl": "lenador", "d": "+12 % de alcance del arma.", "s": "+12 % de alcance del arma.", "b": {"rad": 0.12}, "i": "farol"},
+	"furia": {"n": "Furia", "max": 5, "cl": "lenador", "d": "Hasta +20 % de daño cuanta menos vida tengas.", "s": "Hasta +20 % de daño cuanta menos vida tengas.", "b": {"furia": 0.2}, "i": "ascuas"},
+	"astillas": {"n": "Astillas", "max": 5, "cl": "lenador", "d": "Un 6 % más de bajas estalla.", "s": "Un 6 % más de bajas estalla.", "b": {"explota": 0.06}, "i": "semilla"},
+	"raigon": {"n": "Raigón", "max": 5, "cl": "lenador", "d": "Recibes un 2,5 % menos de daño.", "s": "Recibes un 2,5 % menos de daño.", "b": {"red": 0.025}, "i": "cota"},
+	"carcaj": {"n": "Carcaj lleno", "max": 3, "cl": "cazadora", "d": "Una flecha más.", "s": "Una flecha más.", "b": {"flechas": 1.0}, "i": "astas"},
+	"punta": {"n": "Punta fina", "max": 5, "cl": "cazadora", "d": "Las flechas atraviesan a una criatura más.", "s": "Las flechas atraviesan a una criatura más.", "b": {"pasa": 1.0}, "i": "astas"},
+	"viento": {"n": "Pies de viento", "max": 5, "cl": "cazadora", "d": "+6 % de velocidad.", "s": "+6 % de velocidad.", "b": {"vel": 0.06}, "i": "botas"},
+	"ojo": {"n": "Ojo de halcón", "max": 5, "cl": "cazadora", "d": "+6 % de críticos.", "s": "+6 % de críticos.", "b": {"crit": 0.06}, "i": "halo"},
+	"abrojos": {"n": "Abrojos", "max": 5, "cl": "cazadora", "d": "Esquivar deja pinchos en el suelo.", "s": "Esquivar deja pinchos en el suelo.", "b": {"esq_dmg": 16.0}, "i": "esquiva"},
+	"tensa": {"n": "Cuerda tensa", "max": 5, "cl": "cazadora", "d": "El arco dispara un 8 % antes.", "s": "El arco dispara un 8 % antes.", "b": {"cd_arco": 0.08}, "i": "mecha"},
+	"pavesa": {"n": "Pavesa", "max": 5, "cl": "farolero", "d": "La quemadura duele más.", "s": "La quemadura duele más.", "b": {"quema": 4.0}, "i": "ascuas"},
+	"polvora": {"n": "Pólvora", "max": 5, "cl": "farolero", "d": "Un 9 % más de bajas estalla.", "s": "Un 9 % más de bajas estalla.", "b": {"explota": 0.09}, "i": "semilla"},
+	"boca_ancha": {"n": "Boca ancha", "max": 5, "cl": "farolero", "d": "Estallidos un 12 % más grandes.", "s": "Estallidos un 12 % más grandes.", "b": {"rad": 0.12}, "i": "cristal"},
+	"aceite_negro": {"n": "Aceite negro", "max": 5, "cl": "farolero", "d": "+15 % de daño a las que arden, van lentas o están aturdidas.", "s": "+15 % de daño a las que arden, van lentas o están aturdidas.", "b": {"dmg_debil": 0.15}, "i": "aceite"},
+	"soplo": {"n": "Soplo", "max": 5, "cl": "farolero", "d": "El arma ataca un 7 % antes.", "s": "El arma ataca un 7 % antes.", "b": {"cd_arma": 0.07}, "i": "fuelle"},
+	"brasa_viva": {"n": "Brasa viva", "max": 5, "cl": "farolero", "d": "La definitiva dura 1,5 s más.", "s": "La definitiva dura 1,5 s más.", "b": {"ulti_t": 1.5}, "i": "fulgor"},
+	"ponzona": {"n": "Ponzoña", "max": 5, "cl": "sombra", "d": "El veneno duele más.", "s": "El veneno duele más.", "b": {"veneno": 3.0}, "i": "raicilla"},
+	"garganta": {"n": "A la garganta", "max": 5, "cl": "sombra", "d": "Los críticos hacen un 35 % más.", "s": "Los críticos hacen un 35 % más.", "b": {"critx": 0.35}, "i": "farol"},
+	"niebla": {"n": "Niebla", "max": 5, "cl": "sombra", "d": "Esquivas un 9 % antes.", "s": "Esquivas un 9 % antes.", "b": {"esq_cd": 0.09}, "i": "esquiva"},
+	"mil_cortes": {"n": "Mil cortes", "max": 5, "cl": "sombra", "d": "El arma ataca un 7 % antes.", "s": "El arma ataca un 7 % antes.", "b": {"cd_arma": 0.07}, "i": "mecha"},
+	"rapina": {"n": "Rapiña", "max": 5, "cl": "sombra", "d": "Cada crítico cura 0,15.", "s": "Cada crítico cura 0,15.", "b": {"cura_crit": 0.15}, "i": "tisana"},
+	"acecho": {"n": "Acecho", "max": 5, "cl": "sombra", "d": "+15 % de daño a las envenenadas, lentas o aturdidas.", "s": "+15 % de daño a las envenenadas, lentas o aturdidas.", "b": {"dmg_debil": 0.15}, "i": "halo"},
+	"eco_grave": {"n": "Eco grave", "max": 5, "cl": "campanera", "d": "Un 6 % más de golpes aturde.", "s": "Un 6 % más de golpes aturde.", "b": {"aturde": 0.06}, "i": "campana"},
+	"badajo": {"n": "Badajo", "max": 5, "cl": "campanera", "d": "+15 % de daño con el arma.", "s": "+15 % de daño con el arma.", "b": {"dmg_arma": 0.15}, "i": "farol"},
+	"resonancia": {"n": "Resonancia", "max": 5, "cl": "campanera", "d": "+10 % de alcance del arma.", "s": "+10 % de alcance del arma.", "b": {"rad": 0.1}, "i": "cristal"},
+	"bronce": {"n": "Bronce", "max": 5, "cl": "campanera", "d": "Recibes un 2,5 % menos de daño.", "s": "Recibes un 2,5 % menos de daño.", "b": {"red": 0.025}, "i": "cota"},
+	"vibrato": {"n": "Vibrato", "max": 5, "cl": "campanera", "d": "+18 % de daño a las aturdidas o lentas.", "s": "+18 % de daño a las aturdidas o lentas.", "b": {"dmg_debil": 0.18}, "i": "halo"},
+	"procesion": {"n": "Procesión", "max": 5, "cl": "campanera", "d": "El golpe cargado vuelve un 10 % antes.", "s": "El golpe cargado vuelve un 10 % antes.", "b": {"poder_cd": 0.1}, "i": "mecha"},
+	# --- armas de clase: nada de proyectiles para quien pelea cuerpo a cuerpo ---
+	"raices": {"n": "Raíces vivas", "max": 7, "arma": true, "cl": "lenador", "d": "Brotan bajo las criaturas cercanas, las hieren y las sujetan.", "s": "Más raíces y más daño.", "i": "raicilla"},
+	"zarzas": {"n": "Zarzal", "max": 7, "arma": true, "cl": "lenador", "d": "Un zarzal crece a tus pies y desgarra a quien lo pisa.", "s": "Zarzal más ancho y más dañino.", "i": "lucier"},
+	"gemelo": {"n": "Sombra gemela", "max": 7, "arma": true, "cl": "sombra", "d": "Tu sombra aparece junto a las criaturas y las corta.", "s": "Más cortes y más daño.", "i": "farol"},
+	"humo": {"n": "Humo negro", "max": 7, "arma": true, "cl": "sombra", "d": "Una nube a tus pies envenena y frena.", "s": "Nube más ancha y más veneno.", "i": "fuelle"},
+	"temblor": {"n": "Temblor", "max": 7, "arma": true, "cl": "campanera", "d": "El suelo se abre delante de ti: hiere y aturde.", "s": "Más largo y más fuerte.", "i": "cristal"},
+	"resaca": {"n": "Resaca", "max": 7, "arma": true, "cl": "campanera", "d": "Un tañido grave atrae a las criaturas y las golpea.", "s": "Más alcance y más daño.", "i": "campana"},
+	"cepo": {"n": "Cepos", "max": 7, "arma": true, "cl": "cazadora", "d": "Dejas cepos que sujetan y hieren a quien los pisa.", "s": "Más cepos y más daño.", "i": "semilla"},
+	"reguero": {"n": "Reguero", "max": 7, "arma": true, "cl": "farolero", "d": "Al andar dejas fuego en el suelo.", "s": "Fuego más ancho y más caliente.", "i": "brasero"},
+	"e_raices": {"n": "Bosque hambriento", "max": 1, "evo": ["raices", "corteza"], "d": "Raíces mucho más anchas que además hacen sangrar.", "s": "Raíces mucho más anchas que además hacen sangrar.", "i": "raicilla"},
+	"e_zarzas": {"n": "Zarzal eterno", "max": 1, "evo": ["zarzas", "savia"], "d": "El zarzal dura el doble y te cura por cada herida.", "s": "El zarzal dura el doble y te cura por cada herida.", "i": "lucier"},
+	"e_gemelo": {"n": "Cien sombras", "max": 1, "evo": ["gemelo", "garganta"], "d": "Tu sombra corta en tres sitios a la vez.", "s": "Tu sombra corta en tres sitios a la vez.", "i": "farol"},
+	"e_humo": {"n": "Noche tóxica", "max": 1, "evo": ["humo", "ponzona"], "d": "La nube te sigue y no se va.", "s": "La nube te sigue y no se va.", "i": "fuelle"},
+	"e_temblor": {"n": "Terremoto", "max": 1, "evo": ["temblor", "badajo"], "d": "El temblor sale en las cuatro direcciones.", "s": "El temblor sale en las cuatro direcciones.", "i": "cristal"},
+	"e_resaca": {"n": "Marea de bronce", "max": 1, "evo": ["resaca", "bronce"], "d": "Al llegar a ti salen despedidas y aturdidas.", "s": "Al llegar a ti salen despedidas y aturdidas.", "i": "campana"},
+	"e_cepo": {"n": "Cepos de luz", "max": 1, "evo": ["cepo", "punta"], "d": "Los cepos estallan y marcan a las cercanas.", "s": "Los cepos estallan y marcan a las cercanas.", "i": "semilla"},
+	"e_reguero": {"n": "Río de fuego", "max": 1, "evo": ["reguero", "pavesa"], "d": "El reguero dura el triple.", "s": "El reguero dura el triple.", "i": "brasero"},
+	# --- evoluciones: arma al máximo + su pasiva ---
+	"e_farol": {"n": "Golpe solar", "max": 1, "evo": ["farol", "aceite"], "d": "Cada golpe suelta además un estallido de luz a tu alrededor.", "s": "Cada golpe suelta además un estallido de luz a tu alrededor.", "i": "farol"},
+	"e_ascuas": {"n": "Cometas", "max": 1, "evo": ["ascuas", "mecha"], "d": "Las ascuas estallan al dar y salen dos más.", "s": "Las ascuas estallan al dar y salen dos más.", "i": "ascuas"},
+	"e_halo": {"n": "Amanecer", "max": 1, "evo": ["halo", "abrigo"], "d": "Halo un 40 % más ancho que te cura al quemar.", "s": "Halo un 40 % más ancho que te cura al quemar.", "i": "halo"},
+	"e_campana": {"n": "Campana mayor", "max": 1, "evo": ["campana", "cristal"], "d": "Tañe dos veces y aturde.", "s": "Tañe dos veces y aturde.", "i": "campana"},
+	"e_lucier": {"n": "Constelación", "max": 1, "evo": ["lucier", "iman"], "d": "Un segundo anillo gira al revés, más lejos.", "s": "Un segundo anillo gira al revés, más lejos.", "i": "lucier"},
+	"e_astas": {"n": "Corona de astas", "max": 1, "evo": ["astas", "botas"], "d": "Las lanzas salen en todas las direcciones.", "s": "Las lanzas salen en todas las direcciones.", "i": "astas"},
+}
+
+const TALLER := {
+	"dano": {"n": "Llama", "d": "+5 % de daño", "max": 8, "base": 60},
+	"vida": {"n": "Temple", "d": "+10 de vida", "max": 8, "base": 50},
+	"vel": {"n": "Zancada", "d": "+3 % de velocidad", "max": 5, "base": 80},
+	"tisana": {"n": "Termo", "d": "Tisana 3 s antes", "max": 5, "base": 70},
+}
+
+const AJ_DEF := {"perfil": 1, "fps": 60, "vsync": true, "ver_fps": false, "escala": 1.0, "detalle": 1, "sombras": 2, "msaa": 1, "particulas": 1.0,
+	"resplandor": true, "brillo": 1.0, "pantalla": false, "v_gen": 1.0, "v_mus": 0.8, "v_efe": 1.0, "v_amb": 0.8, "vista": 0, "fov": 0.0, "temblor": true,
+	"zurdo": false, "fijo": false, "palanca": 1.0, "muerta": 0.12, "vibra": true, "ui": 1.0, "numeros": true, "diseno": 0}
+static var aj := AJ_DEF.duplicate()
+
+static func perfil(i: int) -> void:
+	aj.merge([{"fps": 30, "escala": 0.6, "sombras": 0, "detalle": 0, "msaa": 0, "particulas": 0.4, "resplandor": false},
+		{"fps": 60, "escala": 0.8, "sombras": 1, "detalle": 1, "msaa": 0, "particulas": 1.0, "resplandor": true},
+		{"fps": 120, "escala": 1.0, "sombras": 2, "detalle": 1, "msaa": 1, "particulas": 1.0, "resplandor": true},
+		{"fps": 0, "escala": 1.5, "sombras": 3, "detalle": 2, "msaa": 2, "particulas": 1.8, "resplandor": true}][i], true)
+
+static func detecta() -> int:
+	var g := RenderingServer.get_video_adapter_name().to_lower()
+	if OS.has_feature("mobile"): return 2 if "adreno" in g and ") 8" in g else 1
+	return 3 if "radeon rx" in g or "geforce rtx" in g else 1
+
+## Posiciones del HUD del diseño elegido
+static func diseno() -> Dictionary:
+	if not aj.has("disenos"): aj["disenos"] = [{}, {}, {}]
+	return aj["disenos"][int(aj["diseno"])]
+
+static func respaldo(d: Dictionary) -> String:
+	var b := JSON.stringify(d).to_utf8_buffer()
+	return "VIGILIA1:%d:%s" % [b.size(), Marshalls.raw_to_base64(b.compress(FileAccess.COMPRESSION_DEFLATE))]
+
+static func leer_respaldo(t: String):
+	var q := t.strip_edges().split(":")
+	if q.size() != 3 or q[0] != "VIGILIA1" or not q[1].is_valid_int() or int(q[1]) > 4000000: return null
+	var b := Marshalls.base64_to_raw(q[2])
+	if b.is_empty(): return null
+	var d = JSON.parse_string(b.decompress(int(q[1]), FileAccess.COMPRESSION_DEFLATE).get_string_from_utf8())
+	return d if d is Dictionary and d.has("cera") and (d.has("equipo") or d.has("pjs")) else null
+
+static func coste(id: String, niv: int) -> int:
+	return int(TALLER[id]["base"] * pow(1.55, niv))
+
+static func save_load() -> Dictionary:
+	var d = JSON.parse_string(FileAccess.get_file_as_string("user://vigilia.json")) if FileAccess.file_exists("user://vigilia.json") else null
+	var out := {"cera": 0, "mejor": 0.0, "bajas": 0, "victorias": 0, "taller": {}, "mochila": [], "chispas": 0, "zonas": {}, "zona": "bosque", "musica": true, "sonido": true}
+	if d is Dictionary:
+		out.merge(d, true)
+	for q: Array in [["cont", {}], ["logros", {}], ["titulos", []], ["titulo", ""], ["mis", {}], ["retos", {}], ["osc", {}], ["sel", {"modo": "noche", "osc": 0, "con": ""}], ["pj", 0], ["creado", false], ["regalos", ["vigia"]], ["mejor_sf", 0.0]]:
+		if not out.has(q[0]): out[q[0]] = q[1]
+	if not out.has("pjs"):       # partida de antes: tu equipo pasa a tu primer personaje
+		var p := Clases.nuevo("vigia")
+		if out.has("equipo"): p["equipo"] = out["equipo"]
+		out["pjs"] = [p]
+		out["cont"]["bajas"] = int(out["bajas"]); out["cont"]["alba"] = int(out["victorias"]); out["cont"]["max_min"] = int(float(out["mejor"]) / 60.0)
+	out["pj"] = clampi(int(out["pj"]), 0, out["pjs"].size() - 1)
+	usa_pj(out, int(out["pj"]))
+	Logros.renueva(out)
+	aj = AJ_DEF.duplicate()
+	if out.get("aj") is Dictionary:
+		aj.merge(out["aj"], true)
+	else:
+		aj["perfil"] = detecta()
+		perfil(aj["perfil"])
+		if not out["musica"]: aj["v_mus"] = 0.0
+		if not out["sonido"]: aj["v_efe"] = 0.0
+	out["aj"] = aj
+	return out
+
+## Cambia de personaje: "equipo" siempre es el del personaje elegido
+static func usa_pj(d: Dictionary, i: int) -> void:
+	d["pj"] = i
+	ajusta_arco(d)
+	d["equipo"] = d["pjs"][i]["equipo"]
+
+## Solo la Cazadora lleva arco. A las demás se les guarda en la mochila (o se funde si no cabe)
+static func ajusta_arco(d: Dictionary) -> void:
+	for p: Dictionary in d["pjs"]:
+		var eq: Dictionary = p["equipo"]
+		if Clases.C[p["clase"]].has("arco"):
+			if eq.get("arco") == null:
+				var m = null
+				for it: Dictionary in d["mochila"]:
+					if Items.tipo(it) == "arco" and (m == null or Items.mult(it) > Items.mult(m)): m = it
+				if m != null: d["mochila"].erase(m)
+				eq["arco"] = m if m != null else Items.crear(Clases.C[p["clase"]]["arco"], 0, maxi(1, int(Items.poder(eq))))
+		elif eq.get("arco") != null:
+			if d["mochila"].size() < Items.TOPE: d["mochila"].append(eq["arco"])
+			else: d["cera"] = int(d["cera"]) + Items.fundir(eq["arco"])[0]
+			eq["arco"] = null
+
+static func pj(d: Dictionary) -> Dictionary: return d["pjs"][int(d["pj"])]
+
+static func save_store(d: Dictionary) -> void:
+	var f := FileAccess.open("user://vigilia.json", FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(d))

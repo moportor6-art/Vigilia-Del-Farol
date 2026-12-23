@@ -1,0 +1,180 @@
+class_name Equipo
+extends Control
+## Pantalla de equipo: puesto a la izquierda, mochila en el centro y detalle con comparación a la derecha
+
+var hud: Hud
+var datos: Dictionary
+var volver: Callable
+var sel := {}
+var sel_ran := ""      # ranura si lo elegido está puesto
+var destino := "art1"
+
+const NOM := {"arma": "Arma", "arco": "Arco", "armadura": "Armadura", "art1": "Artefacto 1", "art2": "Artefacto 2", "art3": "Artefacto 3"}
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pintar()
+
+func _tarjeta(it, titulo: String, elegido: bool, fn: Callable, tam := Vector2(92, 92)) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = tam
+	b.pressed.connect(func(): hud.main.sfx.play("boton"); fn.call())
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color("212937")
+	st.border_color = Color("f1e3c6") if elegido else (Items.COLOR[int(it["r"])] if it != null else Color("3b465a"))
+	st.set_border_width_all(5 if elegido else 3)
+	st.corner_radius_top_left = 12; st.corner_radius_bottom_right = 12
+	for k: String in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(k, st)
+	b.draw.connect(func():
+		var s := b.size
+		if it == null:
+			b.draw_string(hud.f_txt, Vector2(0, s.y / 2 + 6), "Vacía", HORIZONTAL_ALIGNMENT_CENTER, s.x, 17, Color("8a95a8"))
+		else:
+			var l := minf(s.x, s.y) - 26
+			hud.icono_obj(b, it, Rect2((s.x - l) / 2, 6, l, l))
+			b.draw_string(hud.f_txt, Vector2(8, s.y - 8), str(int(it["p"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f1e3c6"))
+		if titulo != "":
+			b.draw_string(hud.f_txt, Vector2(28, s.y - 8), titulo, HORIZONTAL_ALIGNMENT_RIGHT, s.x - 36, 15, Color("b9c3d6")))
+	return b
+
+func pintar() -> void:
+	for c in get_children(): c.queue_free()
+	var h := HBoxContainer.new()
+	add_child(h)
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	h.offset_left = 40; h.offset_right = -40; h.offset_top = 22; h.offset_bottom = -22
+	h.add_theme_constant_override("separation", 30)
+	# Puesto
+	var iz := VBoxContainer.new()
+	iz.add_theme_constant_override("separation", 10)
+	h.add_child(iz)
+	iz.add_child(hud._txt("Equipo", 52, Hud.LLAMA, true))
+	iz.add_child(hud._txt("Poder %.1f" % Items.poder(datos["equipo"]), 24))
+	iz.add_child(hud._txt("Chispas %d    Cera %d" % [datos["chispas"], datos["cera"]], 20, Color("b9c3d6")))
+	var gr := GridContainer.new()
+	gr.columns = 2
+	gr.add_theme_constant_override("h_separation", 10); gr.add_theme_constant_override("v_separation", 10)
+	iz.add_child(gr)
+	for k: String in ["arma", "art1", "arco", "art2", "armadura", "art3"]:
+		if k == "arco" and not Clases.C[Data.pj(datos)["clase"]].has("arco"):
+			var no := hud._txt("Solo la Cazadora\nlleva arco", 16, Color("6b7484"))
+			no.custom_minimum_size = Vector2(136, 112)
+			no.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			no.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			gr.add_child(no)
+			continue
+		var it = datos["equipo"].get(k)
+		gr.add_child(_tarjeta(it, NOM[k], sel_ran == k, func():
+			sel_ran = k
+			if k.begins_with("art") and k != "armadura": destino = k
+			sel = it if it != null else {}
+			pintar(), Vector2(136, 112)))
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	iz.add_child(sp)
+	iz.add_child(hud._bot("Volver", volver, 282))
+	# Mochila
+	var ce := VBoxContainer.new()
+	ce.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(ce)
+	var mo: Array = datos["mochila"]
+	ce.add_child(hud._txt("Mochila %d/%d" % [mo.size(), Items.TOPE], 26))
+	if mo.is_empty():
+		var v := hud._txt("Las veteranas, los jefes y algún enemigo suelto dejan equipo. Recógelo y aparecerá aquí.", 21, Color("b9c3d6"))
+		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ce.add_child(v)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ce.add_child(sc)
+	var gm := HFlowContainer.new()
+	gm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gm.add_theme_constant_override("h_separation", 8); gm.add_theme_constant_override("v_separation", 8)
+	sc.add_child(gm)
+	var orden := mo.duplicate()
+	orden.sort_custom(func(a, b): return Items.mult(a) > Items.mult(b))
+	for it: Dictionary in orden:
+		gm.add_child(_tarjeta(it, "", sel_ran == "" and is_same(sel, it), func():
+			sel = it; sel_ran = ""
+			pintar()))
+	# Detalle
+	var de := VBoxContainer.new()
+	de.custom_minimum_size.x = 390
+	de.add_theme_constant_override("separation", 7)
+	h.add_child(de)
+	if sel.is_empty():
+		var v := hud._txt("Toca un objeto para verlo, compararlo y encantarlo.", 22, Color("b9c3d6"))
+		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.custom_minimum_size.x = 390
+		de.add_child(v)
+		return
+	_detalle(de)
+
+func _ranura() -> String:
+	var t := Items.tipo(sel)
+	return destino if t == "art" else t
+
+func _detalle(de: VBoxContainer) -> void:
+	var c: Color = Items.COLOR[int(sel["r"])]
+	de.add_child(hud._txt(Items.nombre(sel), 40, c, true))
+	de.add_child(hud._txt("%s, poder %d" % [Items.RAREZA[int(sel["r"])], int(sel["p"])], 21, c))
+	var ds := hud._txt(Items.BASES[sel["b"]]["d"], 21)
+	ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ds.custom_minimum_size.x = 390
+	de.add_child(ds)
+	var pu = datos["equipo"].get(_ranura())
+	var otras := {}
+	if sel_ran == "" and pu != null:
+		for f: Array in Items.filas(pu): otras[f[0]] = f
+	for f: Array in Items.filas(sel):
+		var t := "%s: %s" % [f[0], f[2]]
+		var col := Hud.PAPEL
+		if otras.has(f[0]) and absf(f[1] - otras[f[0]][1]) > 0.001:
+			var mejor: bool = (f[1] > otras[f[0]][1]) == f[3]
+			col = Color("8df08a") if mejor else Color("ff8f8f")
+			t += "  (%s, puesto %s)" % ["mejor" if mejor else "peor", otras[f[0]][2]]
+		de.add_child(hud._txt(t, 21, col))
+	if Items.tipo(sel) != "art":
+		de.add_child(hud._txt("Encantamientos", 24, Hud.LLAMA))
+		for id: String in sel["of"]:
+			var n := Items.nivel_enc(sel, id)
+			var cu := Items.coste_enc(n)
+			var fila := HBoxContainer.new()
+			var l := hud._txt("%s %d/3\n%s" % [Items.ENC[id]["n"], n, Items.ENC[id]["d"]], 19)
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			fila.add_child(l)
+			var b := hud._bot("Máximo" if n >= 3 else "%d chispa%s" % [cu, "" if cu == 1 else "s"], func():
+				datos["chispas"] = int(datos["chispas"]) - cu
+				sel["e"][id] = n + 1
+				_hecho(), 130, 19)
+			b.custom_minimum_size.y = 48
+			b.disabled = n >= 3 or int(datos["chispas"]) < cu
+			fila.add_child(b)
+			de.add_child(fila)
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	de.add_child(sp)
+	if sel_ran == "":
+		var donde: String = "" if Items.tipo(sel) != "art" else " en %s" % NOM[destino].to_lower()
+		de.add_child(hud._bot("Equipar" + donde, func():
+			var r := _ranura()
+			var viejo = datos["equipo"].get(r)
+			datos["mochila"].erase(sel)
+			if viejo != null: datos["mochila"].append(viejo)
+			datos["equipo"][r] = sel
+			sel_ran = r
+			_hecho(), 390))
+		var va := Items.fundir(sel)
+		Logros.suma(datos, "fundidas")
+		de.add_child(hud._bot("Fundir: %d de cera%s" % [va[0], ", %d chispas" % va[1] if va[1] > 0 else ""], func():
+			datos["mochila"].erase(sel)
+			datos["cera"] = int(datos["cera"]) + va[0]
+			datos["chispas"] = int(datos["chispas"]) + va[1]
+			sel = {}
+			_hecho(), 390, 22))
+
+func _hecho() -> void:
+	Data.save_store(datos)
+	if hud.g != null and not hud.g.demo: hud.g.equipar()
+	pintar()

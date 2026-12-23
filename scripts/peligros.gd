@@ -1,0 +1,400 @@
+extends Node3D
+## 0.4: el terreno también juega. Peligro propio de cada zona, clima y suelo.
+## (Sin class_name a propósito: así puede llegar por el actualizador.)
+
+const INFO := {
+	"bosque": ["ascuas", "Llueven ascuas"], "marjal": ["charcos", ""], "dunas": ["tormenta", "Tormenta de arena"],
+	"cumbre": ["frio", ""], "galerias": ["derrumbe", "El techo cede"], "costa": ["marea", "Sube la marea"]}
+const CLIMA := {   # color, cantidad, velocidad, tamaño, brillo
+	"bosque": ["ff9a4a", 70, Vector3(0.6, -0.9, 0.2), Vector3(0.05, 0.05, 0.05), 2.0], "marjal": ["9fc4c0", 420, Vector3(1.0, -15.0, 0.0), Vector3(0.018, 0.5, 0.018), 0.4],
+	"dunas": ["e8c890", 160, Vector3(6.0, -0.4, 1.0), Vector3(0.09, 0.03, 0.03), 0.3], "cumbre": ["ffffff", 340, Vector3(1.2, -2.4, 0.5), Vector3(0.07, 0.07, 0.07), 0.6],
+	"galerias": ["a8a0ff", 80, Vector3(0.1, 0.3, 0.1), Vector3(0.04, 0.04, 0.04), 2.2], "costa": ["cfeaf5", 180, Vector3(3.5, -9.0, 0.6), Vector3(0.018, 0.3, 0.018), 0.4]}
+
+var g            # la partida
+var tipo := ""
+var reloj := 25.0
+var fuerza := 0.0          # 0..1 intensidad del suceso
+var dura := 0.0
+var caidas: Array = []     # {p, r, t, d, n}
+var celdas := {}           # celda -> {n, p, r}
+var viento := Vector2.ZERO
+var ola: MeshInstance3D
+var ola_d := Vector2.ZERO
+var ola_x := 0.0
+var ola_golpe := false
+var frio := 0.0
+var nube: GPUParticles3D
+var tic := 0.0
+var aviso := false
+
+func _ready() -> void:
+	tipo = INFO[g.zona][0]
+	var c: Array = CLIMA[g.zona]
+	nube = GPUParticles3D.new()
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(17, 5, 15)
+	pm.gravity = Vector3.ZERO
+	var v: Vector3 = c[2]
+	pm.direction = v.normalized()
+	pm.spread = 8.0
+	pm.initial_velocity_min = v.length() * 0.8
+	pm.initial_velocity_max = v.length() * 1.2
+	var bm := BoxMesh.new()
+	bm.size = c[3]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(c[0])
+	m.emission_enabled = true
+	m.emission = Color(c[0])
+	m.emission_energy_multiplier = c[4]
+	bm.material = m
+	nube.process_material = pm
+	nube.draw_pass_1 = bm
+	nube.amount = maxi(1, int(c[1] * float(Data.aj["particulas"])))
+	nube.emitting = float(Data.aj["particulas"]) > 0.0
+	nube.lifetime = clampf(11.0 / maxf(1.0, absf(v.y)), 0.8, 4.5)
+	nube.preprocess = nube.lifetime
+	nube.local_coords = false
+	nube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	nube.visibility_aabb = AABB(Vector3(-40, -20, -40), Vector3(80, 40, 80))
+	add_child(nube)
+
+func hay_charco(p: Vector2) -> bool:
+	if tipo != "charcos": return false
+	for k: Vector2i in celdas:
+		if celdas[k]["p"].distance_to(p) < celdas[k]["r"]: return true
+	return false
+
+## Cuánto frena el terreno a la heroína
+func freno() -> float:
+	if tipo == "charcos" and hay_charco(g.pos): return 0.62
+	if tipo == "frio" and frio >= 1.0: return 0.75
+	return 1.0
+
+func paso(d: float) -> void:
+	nube.position = Vector3(g.pos.x, 6.0, g.pos.y)
+	reloj -= d * (1.8 if g.osc >= 9 else 1.0)
+	viento = Vector2.ZERO
+	match tipo:
+		"ascuas", "derrumbe": _lluvia(d)
+		"charcos": _sembrar(13.0, 0.5, d)
+		"tormenta": _tormenta(d)
+		"frio": _frio(d)
+		"marea": _marea(d)
+	for c: Dictionary in caidas:
+		c["t"] -= d
+		if c["n"] != null: c["n"].position.y = maxf(0.0, c["t"] * 13.0)
+		if c["t"] <= 0.0: _impacto(c)
+	caidas = caidas.filter(func(c): return c["t"] > 0.0)
+
+func _anuncia() -> void:
+	g.aviso.emit(INFO[g.zona][1])
+
+func caer(p: Vector2, r: float, t: float, d: float, roca := false) -> void:
+	g.fx(3, p, r, t, Color("ff2f3c"))
+	var n = null
+	if roca or tipo == "ascuas":
+		n = g._mi(Art.archivo("d_roca1") if roca else Art.prop("proy"), Art.mat(Art.SH_BODY))
+		if not roca: n.scale = Vector3.ONE * 2.6
+		n.position = Vector3(p.x, t * 13.0, p.y)
+		add_child(n)
+	caidas.append({"p": p, "r": r, "t": t, "d": d, "n": n})
+
+func _impacto(c: Dictionary) -> void:
+	g.fx(0, c["p"], c["r"] * 1.25, 0.35, Color("ffa860"))
+	g.sfx.play("estallido", 0.12)
+	g.sac = maxf(g.sac, 0.12)
+	if c["p"].distance_to(g.pos) < c["r"]: g.dano_suelo(c["d"])
+	for e in g.cerca(c["p"], c["r"]):
+		if not (e.b.has("jefe") or e.b.has("menor")): g.herir(e, c["d"] * 2.5)
+	if c["n"] != null: c["n"].queue_free()
+
+func _lluvia(d: float) -> void:
+	if reloj <= 0.0 and dura <= 0.0:
+		dura = 9.0
+		_anuncia()
+	if dura > 0.0:
+		dura -= d
+		tic -= d
+		if tic <= 0.0:
+			tic = 0.55 if tipo == "ascuas" else 0.8
+			var roca := tipo == "derrumbe"
+			caer(g.pos + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 6.5), 2.0 if roca else 1.6, 1.15, (17.0 if roca else 13.0) * (1.0 + g.t / 900.0), roca)
+		if dura <= 0.0: reloj = randf_range(32.0, 48.0)
+
+## Reparte charcos u hogueras por el mapa; siempre en los mismos sitios
+func _sembrar(cel: float, prob: float, _d: float) -> void:
+	var c := Vector2i(floori(g.pos.x / cel), floori(g.pos.y / cel))
+	for x in range(c.x - 2, c.x + 3):
+		for y in range(c.y - 2, c.y + 3):
+			var k := Vector2i(x, y)
+			if celdas.has(k): continue
+			var r := RandomNumberGenerator.new()
+			r.seed = hash(Vector3i(x, y, g.world.seed_ + 77))
+			var hay := r.randf() < prob
+			var p := Vector2(x + r.randf_range(0.25, 0.75), y + r.randf_range(0.25, 0.75)) * cel
+			var rad := r.randf_range(2.0, 3.6)
+			var n: Node3D = null
+			if hay and p.length() > 5.0 or (tipo == "frio" and k == Vector2i.ZERO):
+				n = _charco(rad) if tipo == "charcos" else _hoguera()
+				n.position = Vector3(p.x, 0, p.y)
+				add_child(n)
+			celdas[k] = {"n": n, "p": p if n != null else Vector2(1e6, 1e6), "r": rad}
+	for k: Vector2i in celdas.keys():
+		if maxi(absi(k.x - c.x), absi(k.y - c.y)) > 3:
+			if celdas[k]["n"] != null: celdas[k]["n"].queue_free()
+			celdas.erase(k)
+
+func _charco(rad: float) -> Node3D:
+	var pl := PlaneMesh.new()
+	pl.size = Vector2.ONE * rad * 2.1
+	var s := Shader.new()
+	s.code = """shader_type spatial;
+render_mode specular_disabled, shadows_disabled;
+varying vec3 w;
+void vertex(){ w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment(){
+	vec2 q = (floor(UV * 18.0) + 0.5) / 9.0 - 1.0;            // borde de cubos
+	float r = length(q) + 0.09 * sin(atan(q.y, q.x) * 5.0 + w.x * 0.0);
+	if (r > 0.94) discard;
+	vec2 c = floor(w.xz * 4.0);
+	float o = sin(c.x * 0.9 + TIME * 1.6) * sin(c.y * 1.1 - TIME * 1.2);
+	ALBEDO = mix(vec3(0.03, 0.10, 0.09), vec3(0.10, 0.24, 0.20), 0.5 + 0.5 * o);
+	EMISSION = ALBEDO * 0.35;
+	ALPHA = 0.86;
+}"""
+	var m := ShaderMaterial.new()
+	m.shader = s
+	var i: MeshInstance3D = g._mi(pl, m)
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var n := Node3D.new()
+	i.position.y = 0.05
+	n.add_child(i)
+	return n
+
+func _hoguera() -> Node3D:
+	var n := Node3D.new()
+	n.add_child(g._mi(Art.prop("brasero"), Art.mat(Art.SH_BODY)))
+	var l := OmniLight3D.new()
+	l.light_color = Color("ff9a4a"); l.light_energy = 2.6; l.omni_range = 8.0; l.position.y = 1.6
+	n.add_child(l)
+	var a: MeshInstance3D = g._disco(2, Color("ff8a3a"), 4.6)
+	a.position.y = 0.08
+	n.add_child(a)
+	return n
+
+func _frio(d: float) -> void:
+	_sembrar(17.0, 0.62, d)
+	var calor := false
+	for k: Vector2i in celdas:
+		if celdas[k]["p"].distance_to(g.pos) < 4.6: calor = true
+	for z: Dictionary in g.zonas:
+		if z["p"].distance_to(g.pos) < 3.4: calor = true      # el brasero también calienta
+	frio = clampf(frio + (-0.28 if calor else 1.0 / 42.0) * d, 0.0, 1.0)
+	if frio >= 1.0:
+		tic -= d
+		if tic <= 0.0:
+			tic = 1.0
+			g.helada(g.mhp * 0.025)
+		if not aviso:
+			aviso = true
+			g.aviso.emit("Busca una hoguera")
+	elif frio < 0.6: aviso = false
+
+func _tormenta(d: float) -> void:
+	if reloj <= 0.0 and dura <= 0.0:
+		dura = 13.0
+		ola_d = Vector2.from_angle(randf() * TAU)
+		_anuncia()
+	dura = maxf(0.0, dura - d)
+	fuerza = move_toward(fuerza, 1.0 if dura > 0.0 else 0.0, d * 0.5)
+	if dura <= 0.0 and reloj <= 0.0: reloj = randf_range(38.0, 52.0)
+	viento = ola_d * 1.7 * fuerza
+	nube.speed_scale = 1.0 + fuerza * 2.0
+	g.env.fog_depth_begin = lerpf(19.0, 14.0, fuerza) + g.fog_x
+	g.env.fog_depth_end = lerpf(40.0, 34.0, fuerza) + g.fog_x
+	g.env.fog_light_color = Color(g.z["cielo"]).lerp(Color("7a5a3a"), fuerza)
+
+## Ola larga que cruza el mapa: se salta con la esquiva
+func _marea(d: float) -> void:
+	if ola == null:
+		var b := Art.new(9)
+		b.u = 0.4
+		b.tube(Vector3(-24, 0.2, 0), Vector3(24, 0.2, 0), 0.75, 0.75, Art.rgb("3f93b0", 0.12))
+		b.tube(Vector3(-24, 0.95, -0.2), Vector3(24, 0.95, -0.2), 0.25, 0.25, Art.rgb("e6f6fb", 0.5))
+		ola = g._mi(b.mesh(), Art.mat(Art.SH_BODY))
+		ola.visible = false
+		add_child(ola)
+	if reloj <= 0.0 and not ola.visible:
+		ola_d = Vector2.from_angle(randf() * TAU)
+		ola_x = -21.0
+		ola_golpe = false
+		ola.visible = true
+		ola.set_meta("c", g.pos)
+		g.sfx.play("agua")
+		_anuncia()
+	if ola.visible:
+		ola_x += d * 8.5
+		var c: Vector2 = ola.get_meta("c")
+		var p := c + ola_d * ola_x
+		ola.position = Vector3(p.x, 0.12 * sin(ola_x * 2.0), p.y)
+		ola.rotation.y = atan2(-ola_d.x, -ola_d.y)
+		var q: float = (g.pos - p).dot(ola_d)
+		if absf(q) < 0.9 and not ola_golpe and g.esq <= 0.0 and g.alto < 0.7:
+			ola_golpe = true
+			g.dano(16.0 * (1.0 + g.t / 900.0))
+			g.empuje = ola_d * 13.0
+		for e in g.en:
+			if absf((e.p - p).dot(ola_d)) < 0.9 and not (e.b.has("jefe") or e.b.has("vuela")):
+				e.kb = ola_d * 8.0; e.moj = 5.0
+		if ola_x > 21.0:
+			ola.visible = false
+			reloj = randf_range(24.0, 36.0)
+
+# ---------- Ataques de jefes ----------
+const ATAQUES := {
+	"ciervo": ["embiste", "pisoton", "anillo"], "madre_lodo": ["aliento", "llamar", "pisoton"], "rey_cantaro": ["lluvia", "hundir", "pisoton"],
+	"aliento_blanco": ["aliento", "embiste", "lluvia"], "tejedora": ["red", "hundir", "llamar"], "guardafaro": ["haz", "embiste", "anillo"]}
+const MENORES := {
+	"bosque": [["lobo", "Loba Cenicienta", 2.0, ["embiste", "llamar"]], ["arbolon", "Abuelo Raíz", 1.0, ["pisoton", "lluvia"]]],
+	"marjal": [["vibora", "Lengua Azul", 2.1, ["aliento", "embiste"]], ["trol_pantano", "Tragabarro", 1.3, ["pisoton", "lluvia"]]],
+	"dunas": [["hiena", "Risa Seca", 2.1, ["embiste", "llamar"]], ["golem_barro", "Primer Cántaro", 1.35, ["pisoton", "hundir"]]],
+	"cumbre": [["mamut", "Colmillo Viejo", 1.1, ["embiste", "pisoton"]], ["yeti", "Pisanieves", 1.3, ["lluvia", "pisoton"]]],
+	"galerias": [["escarabajo", "Cuerno Negro", 2.0, ["embiste", "hundir"]], ["golem_piedra", "Columna", 1.25, ["pisoton", "lluvia"]]],
+	"costa": [["cocodrilo_mar", "Marejada", 1.9, ["embiste", "aliento"]], ["golem_coral", "Arrecife Andante", 1.35, ["anillo", "pisoton"]]]}
+var redes: Array = []      # {p, t, n}
+var haces: Array = []      # {e, n, a, t}
+
+func _espora(p: Vector2, v: Vector2, d: float, frena := false) -> void:
+	g.espor.append({"p": p, "v": v, "d": d, "vida": 3.2, "frena": frena})
+
+## Devuelve la velocidad del jefe este paso. est: 0 persigue · 1 avisa · 2 embiste · 3 pisotón · 5 canaliza · 6 bajo tierra
+func jefe(e, d: float, dir: Vector2, dist: float) -> Vector2:
+	var furia: bool = e.hp < e.mhp * 0.5
+	var grande: float = 1.0 if e.b.has("jefe") else 0.72
+	var desc: float = (1.3 if furia else 2.5)
+	e.t -= d
+	match e.est:
+		0:
+			if e.cd <= 0.0: _elige(e, dir, dist, grande)
+			return dir * e.vel * (1.35 if furia else 1.0) if dist > e.r else Vector2.ZERO
+		1:
+			e.fl = 0.5 + 0.5 * sin(e.t * 30.0)
+			e.dir = e.dir.lerp(dir, d * 3.0).normalized()
+			if e.t <= 0.0:
+				e.est = 2; e.t = 0.85; e.at = 1.0
+				g.sfx.play("esquiva")
+			return -e.dir * 0.8
+		2:
+			if e.t <= 0.0:
+				e.est = 0; e.cd = desc
+				if furia and e.b.has("jefe"):
+					for k in 10: _espora(e.p, Vector2.from_angle(TAU * k / 10.0) * 6.5, e.dmg * 0.55)
+			return e.dir * 15.0
+		3:
+			if e.t <= 0.0:
+				g.sfx.play("pisoton"); g.sac = 0.5 * grande; e.at = 1.0
+				g.fx(0, e.p, 6.0 * grande, 0.5, Color("ffb05a"))
+				if dist < 5.2 * grande: g.dano_suelo(e.dmg)
+				e.est = 0; e.cd = desc
+		5: _canaliza(e, d, dir, desc)
+		6:
+			if e.t <= 0.0:
+				e.est = 0; e.cd = desc
+				e.p = e.dir                    # aquí dir guarda el punto de salida
+				e.dir = dir
+				g.sfx.play("pisoton"); g.sac = 0.5
+				g.fx(0, e.p, 5.0 * grande, 0.5, Color("ffb05a"))
+				if e.p.distance_to(g.pos) < 3.6 * grande: g.dano_suelo(e.dmg)
+	return Vector2.ZERO
+
+func _elige(e, dir: Vector2, dist: float, grande: float) -> void:
+	var l: Array = e.b["ataques"].duplicate()
+	if dist > 5.5: l.erase("pisoton")
+	if l.size() > 1: l.erase(e.ult)
+	var a: String = l.pick_random()
+	e.ult = a
+	e.dir = dir
+	match a:
+		"embiste": e.est = 1; e.t = 0.8
+		"pisoton":
+			e.est = 3; e.t = 0.95
+			g.fx(3, e.p, 5.0 * grande, 0.95, Color("ff2f3c"))
+		"hundir":
+			e.est = 6; e.t = 1.5
+			e.dir = g.pos + g.mover * 1.5
+			g.fx(0, e.p, 3.0, 0.4, Color("cfa870"))
+			g.fx(3, e.dir, 3.6 * grande, 1.5, Color("ff2f3c"))
+		_:
+			e.est = 5; e.n = 0
+			e.t = {"anillo": 1.8, "aliento": 1.9, "llamar": 0.9, "lluvia": 1.2, "red": 1.0, "haz": 4.2}[a]
+			e.sub = 0.35
+			if a == "haz":
+				var b := BoxMesh.new()
+				b.size = Vector3(0.7, 0.5, 13.0)
+				var m := StandardMaterial3D.new()
+				m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				m.albedo_color = Color(1.0, 0.85, 0.5, 0.25)
+				var n: MeshInstance3D = g._mi(b, m)
+				add_child(n)
+				haces.append({"e": e, "n": n, "a": dir.angle() + 1.3, "t": 4.2, "s": -1.0})
+
+func _canaliza(e, d: float, dir: Vector2, desc: float) -> void:
+	e.sub -= d
+	if e.sub <= 0.0:
+		e.n += 1
+		e.at = 1.0
+		match e.ult:
+			"anillo":
+				e.sub = 0.6
+				var hueco := randf() * TAU
+				for k in 18:
+					var a := TAU * k / 18.0
+					if absf(angle_difference(a, hueco)) > 0.5: _espora(e.p, Vector2.from_angle(a) * 5.5, e.dmg * 0.55)
+				g.sfx.play("disparo")
+			"aliento":
+				e.sub = 0.11
+				e.dir = e.dir.lerp(dir, 0.1).normalized()
+				_espora(e.p + e.dir * e.r, e.dir.rotated(randf_range(-0.3, 0.3)) * randf_range(7.0, 9.5), e.dmg * 0.4, g.zona == "cumbre")
+			"llamar":
+				e.sub = 9.0
+				g.sfx.voz(e.b["voz"], true)
+				for k in 6: g.crear(g.z["esp"]["andar" if k % 2 else "rapido"][0], e.p + Vector2.from_angle(TAU * k / 6.0) * 3.0, 1.0 + g.t / 200.0)
+			"lluvia":
+				e.sub = 9.0
+				for k in 7:
+					caer(g.pos + (Vector2.ZERO if k == 0 else Vector2.from_angle(TAU * k / 6.0 + randf()) * randf_range(2.5, 5.5)), 1.9, 1.0 + k * 0.1, e.dmg * 0.8, true)
+			"red":
+				e.sub = 9.0
+				for k in 4:
+					var p: Vector2 = g.pos + (Vector2.ZERO if k == 0 else Vector2.from_angle(TAU * k / 3.0) * 3.6)
+					var n: MeshInstance3D = g._disco(2, Color("dfe4ff"), 2.0)
+					n.position = Vector3(p.x, 0.1, p.y)
+					add_child(n)
+					redes.append({"p": p, "t": 6.0, "n": n})
+	if e.t <= 0.0:
+		e.est = 0; e.cd = desc
+
+func efectos(d: float) -> void:
+	for r: Dictionary in redes:
+		r["t"] -= d
+		if r["p"].distance_to(g.pos) < 1.9: g.frenada = maxf(g.frenada, 0.25)
+		if r["t"] <= 0.0: r["n"].queue_free()
+	redes = redes.filter(func(r): return r["t"] > 0.0)
+	for h: Dictionary in haces:
+		h["t"] -= d
+		var viva: bool = h["e"].hp > 0.0 and h["e"].est == 5
+		var carga: bool = h["t"] > 3.4              # 0,8 s de aviso sin daño
+		if not carga: h["a"] += h["s"] * d * 1.15
+		var v := Vector2.from_angle(h["a"])
+		var c: Vector2 = h["e"].p + v * 7.0
+		h["n"].position = Vector3(c.x, 0.9, c.y)
+		h["n"].rotation.y = atan2(-v.x, -v.y)
+		(h["n"].mesh.material if h["n"].material_override == null else h["n"].material_override).albedo_color.a = 0.25 if carga else 0.85
+		var q: Vector2 = g.pos - h["e"].p
+		if not carga and viva and q.dot(v) > 0.0 and q.dot(v) < 13.5 and absf(q.cross(v)) < 0.65: g.dano(h["e"].dmg * 0.7)
+		if not viva or h["t"] <= 0.0:
+			h["t"] = 0.0
+			h["n"].queue_free()
+	haces = haces.filter(func(h): return h["t"] > 0.0)

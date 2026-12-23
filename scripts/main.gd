@@ -1,0 +1,209 @@
+extends Node3D
+## Escena raíz: luz, mundo, menú y partida
+
+var datos := {}
+var world: World
+var game: Game
+var sfx: Sfx
+var hud: Hud
+var cam: Camera3D
+var sol: DirectionalLight3D
+var env: Environment
+var giro := 0.0
+var giro_pj := 0.0         # creador: giro del modelo y vista (1 cuerpo, 2 cara)
+var vista_pj := 0
+var vis_a := Transform3D.IDENTITY
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	randomize()
+	datos = Data.save_load()
+	env = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("1a2130")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("7f93b8")
+	env.ambient_light_energy = 0.85
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.25
+	env.glow_enabled = true
+	env.glow_intensity = 0.7
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.1
+	env.fog_enabled = true
+	env.fog_light_color = env.background_color
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 19.0
+	env.fog_depth_end = 40.0
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	sol = DirectionalLight3D.new()
+	sol.rotation_degrees = Vector3(-52, -38, 0)
+	sol.shadow_enabled = true
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sol.directional_shadow_max_distance = 42.0
+	sol.shadow_blur = 1.4
+	add_child(sol)
+	cam = Camera3D.new()
+	cam.fov = 42.0
+	add_child(cam)
+	cam.current = true
+	sfx = Sfx.new()
+	add_child(sfx)
+	sfx.musica(true)
+	hud = Hud.new()
+	hud.main = self
+	add_child(hud)
+	aplicar()
+	menu()
+	Updater.check()
+
+## Aplica todos los ajustes al momento
+func aplicar() -> void:
+	var a := Data.aj
+	var w := get_window()
+	Engine.max_fps = int(a["fps"])
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if a["vsync"] else DisplayServer.VSYNC_DISABLED)
+		if not OS.has_feature("mobile"):
+			var m := DisplayServer.WINDOW_MODE_FULLSCREEN if a["pantalla"] else DisplayServer.WINDOW_MODE_WINDOWED
+			if (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN) != bool(a["pantalla"]): DisplayServer.window_set_mode(m)
+	w.scaling_3d_scale = a["escala"]
+	w.msaa_3d = int(a["msaa"]) as Viewport.MSAA
+	w.content_scale_factor = a["ui"]
+	sol.shadow_enabled = int(a["sombras"]) > 0
+	RenderingServer.directional_shadow_atlas_set_size([1024, 1024, 2048, 4096][int(a["sombras"])], true)
+	env.glow_enabled = a["resplandor"]
+	env.tonemap_exposure = 1.25 * float(a["brillo"])
+	cam.fov = 42.0 + float(a["fov"])
+	sfx.volumen()
+
+func _limpiar(zona := "") -> void:
+	get_tree().paused = false
+	if game: game.free()
+	if world: world.free()
+	game = null
+	world = World.new()
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	world.seed_ = randi() % 100000
+	world.zona = zona if zona != "" else datos["zona"] if Zonas.abierta(datos, datos["zona"]) else "bosque"
+	add_child(world)
+	game = Game.new()
+	game.process_mode = Node.PROCESS_MODE_PAUSABLE
+	game.world = world; game.sfx = sfx; game.cam = cam; game.sol = sol; game.env = env
+	game.taller = datos["taller"]
+	game.datos = datos
+	game.zona = world.zona
+
+func menu() -> void:
+	_limpiar()
+	game.demo = true
+	sfx.ambiente("")
+	sfx.pista("musica")
+	add_child(game)
+	game.set_process(false)
+	hud.ver_menu()
+
+func jugar() -> void:
+	var sel: Dictionary = datos["sel"]
+	var ru := []
+	if sel["modo"] == "viaje": ru = Zonas.ORDEN.filter(func(q): return Zonas.abierta(datos, q))
+	_limpiar(ru[0] if not ru.is_empty() else "")
+	game.modo = sel["modo"]
+	game.osc = 0 if game.modo == "calma" else int(sel["osc"])
+	game.con = "" if game.modo == "calma" else sel["con"]
+	game.rutas = ru
+	_empieza()
+
+func _empieza() -> void:
+	vista_pj = 0
+	add_child(game)
+	hud.conectar(game)
+	sfx.pista(game.z["mus"])
+
+## Viaje: a la zona siguiente con todo lo que llevas
+func siguiente() -> void:
+	var v := game
+	var p := {"niveles": v.niveles.duplicate(), "niv": v.niv, "xp": v.xp, "bajas": v.bajas, "ful": v.ful, "etapa": v.etapa + 1, "rutas": v.rutas, "t_ant": v.t_ant + v.t, "sin_tis": v.sin_tis, "vencidos": v.vencidos, "hp": v.hp}
+	var osc := v.osc; var con := v.con
+	(func():
+		_limpiar(p["rutas"][p["etapa"]])
+		game.modo = "viaje"; game.osc = osc; game.con = con; game.previo = p
+		game.etapa = p["etapa"]
+		_empieza()
+		game.aviso.emit(game.z["n"])).call_deferred()
+
+func muestra_pose() -> void:
+	game.hero.final = 1
+	game.hero.fin_t = 0.0
+	get_tree().create_timer(2.6).timeout.connect(func():
+		if game != null and game.demo: game.hero.final = 0)
+
+## Cierra la noche: cera, contadores, contrato, retos y oscuridad. Devuelve {cera, lineas}
+func guardar_partida(gano: bool) -> Dictionary:
+	var g := game
+	var mi := int((g.t + g.t_ant) / 60.0)
+	var li := []
+	var cera := g.bajas * 0.25 + (g.t + g.t_ant) / 10.0 + (150.0 if gano else 0.0) + (60.0 * g.vencidos if g.modo in ["jefes", "viaje"] else 0.0)
+	cera *= (1.0 + 0.2 * g.osc) * (0.35 if g.modo == "calma" else 1.0)
+	datos["bajas"] = int(datos["bajas"]) + g.bajas
+	Logros.suma(datos, "minutos", mi)
+	if g.modo != "calma":
+		datos["mejor"] = maxf(float(datos["mejor"]), g.t + g.t_ant)
+		for q: Array in [["max_min", mi], ["max_bajas", g.bajas], ["max_niv", g.niv]]: Logros.maximo(datos, q[0], q[1])
+	if g.modo == "sinfin": Logros.maximo(datos, "sinfin", mi)
+	if g.modo in ["noche", "sinfin"]:
+		datos["zonas"][g.zona] = maxi(int(datos["zonas"].get(g.zona, 0)), mini(3, g.vencidos))
+		var re: Array = datos["retos"].get(g.zona, [])
+		for q: Array in [["min8", mi >= 8], ["jefe3", g.vencidos >= 3], ["b1200", g.bajas >= 1200], ["seco", gano and g.sin_tis], ["osc3", gano and g.osc >= 3]]:
+			if q[1] and not q[0] in re:
+				re.append(q[0]); Logros.suma(datos, "retos"); Logros.premio(datos, 100, 2)
+				li.append("Reto cumplido: %s. +100 de cera y 2 chispas" % Logros.RETOS.filter(func(x): return x[0] == q[0])[0][1])
+		datos["retos"][g.zona] = re
+	if gano and g.modo == "noche":
+		datos["victorias"] = int(datos["victorias"]) + 1
+		for k: String in ["alba", "alba_" + g.zona, "alba_" + g.cl]: Logros.suma(datos, k)
+		Logros.maximo(datos, "osc_max", g.osc)
+		if g.osc >= int(datos["osc"].get(g.zona, 0)) and g.osc < 10:
+			datos["osc"][g.zona] = g.osc + 1
+			li.append("Oscuridad %d abierta en %s" % [g.osc + 1, g.z["n"]])
+	if gano and g.modo == "viaje": Logros.suma(datos, "viajes")
+	if g.con != "" and mi >= Logros.CON_MIN or g.con != "" and gano:
+		var q: Array = Logros.CON[g.con]
+		if not datos["mis"].has("con_ok") or int(datos["mis"].get("con_dia", -1)) != Logros.hoy(): datos["mis"]["con_ok"] = []; datos["mis"]["con_dia"] = Logros.hoy()
+		if not g.con in datos["mis"]["con_ok"]:
+			datos["mis"]["con_ok"].append(g.con)
+			Logros.premio(datos, q[2], q[3]); Logros.suma(datos, "contratos")
+			li.append("Contrato cumplido: %s. +%d de cera y %d chispas" % [q[0], q[2], q[3]])
+		datos["sel"]["con"] = ""
+	datos["cera"] = int(datos["cera"]) + int(cera)
+	Logros.suma(datos, "cera_t", int(cera))
+	for c: String in Clases.ORDEN:
+		if Clases.C[c].has("req") and Clases.abierta(datos, c) and not c in datos.get("vistas", []):
+			if not datos.has("vistas"): datos["vistas"] = []
+			datos["vistas"].append(c)
+			li.append("Clase nueva: %s. Elígela en Personajes" % Clases.C[c]["n"])
+	for q: Array in Logros.revisa(datos): li.append("%s. %s" % q)
+	Data.save_store(datos)
+	return {"cera": int(cera), "lineas": li.slice(0, 5)}
+
+func _process(d: float) -> void:
+	if game and game.demo:
+		giro += d * 0.12
+		game.hero.paso(d, 0.0, PI + 0.25 + giro_pj if vista_pj > 0 else PI - 0.45 + sin(giro * 2.0) * 0.25)
+		cam.h_offset = 0.0; cam.v_offset = 0.0
+		cam.position = Vector3(-1.5 + sin(giro) * 0.4, 2.1, 6.0)
+		cam.look_at(Vector3(-1.5, 1.35, 0))
+		if vista_pj > 0:
+			var q := vista_pj == 2
+			var a := cam.transform
+			cam.position = Vector3(-0.8, 1.75, 2.9) if q else Vector3(-1.5, 1.5, 5.2)
+			cam.look_at(Vector3(-0.8, 1.5, 0) if q else Vector3(-1.5, 0.95, 0))
+			vis_a = vis_a.interpolate_with(cam.transform, minf(1.0, d * 9.0)) if vis_a != Transform3D.IDENTITY else a
+			cam.transform = vis_a
+		else: vis_a = Transform3D.IDENTITY
+		game.luz.position = Vector3(0.6, 2.0, 1.2) if vista_pj == 0 else Vector3(2.0, 3.0, 3.0)
+		game.luz.light_energy = 1.5 if vista_pj == 0 else 0.7
+		for k in 6:
+			world.focus(Vector3.ZERO, cam.position)

@@ -1,0 +1,3 @@
+{"latest": "0.6", "app_min": "0.55",
+ "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
+ "notes": "Fuera el proyectil raro: solo la Cazadora dispara. Guardia, salto, capa, combos, estados y armas nuevas por clase", "layers": {"0.6": {"android": {"file": "capa-0.6-android.pck", "size": 183348, "md5": "de4c92458bc4e0e32bffb1a48dce5f4c"},"windows": {"file": "capa-0.6-windows.pck", "size": 183348, "md5": "de4c92458bc4e0e32bffb1a48dce5f4c"}}}}

@@ -1,0 +1,757 @@
+class_name Hud
+extends CanvasLayer
+## Interfaz completa: menú, taller, actualizador, HUD de partida, controles táctiles, niveles y resultado
+
+const TINTA := Color("141821")
+const PAPEL := Color("f1e3c6")
+const LLAMA := Color("ffb14a")
+var main: Node3D
+var g: Game
+var f_tit: Font
+var f_txt: Font
+var raiz: Control
+var panel: Control
+var lienzo: Control
+var stick_id := -99
+var stick_o := Vector2.ZERO
+var stick_p := Vector2.ZERO
+var tactil := false
+var nums: Array = []
+var banner := ""
+var banner_t := 0.0
+var act := ""
+var act_k := 0.0
+var act_url := ""
+var act_l: Label
+var botines: Array = []
+var avisos: Array = []      # logros y misiones [título, texto, tiempo]
+var poder_id := -99
+var guar_id := -99
+var corre_id := -99
+const Bestias := preload("res://scripts/bestias.gd")
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	tactil = OS.has_feature("mobile")
+	f_tit = load("res://fonts/titulo.ttf")
+	f_txt = load("res://fonts/texto.ttf")
+	var th := Theme.new()
+	th.default_font = f_txt
+	th.default_font_size = 22
+	th.set_color("font_color", "Label", PAPEL)
+	for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = {"normal": Color("28303f"), "hover": Color("37435a"), "pressed": Color("1b212d"), "focus": Color(0, 0, 0, 0), "disabled": Color("1d222c")}[st]
+		s.border_color = LLAMA if st == "focus" else Color("4b5a75")
+		s.set_border_width_all(0 if st in ["pressed", "disabled"] else 2)
+		s.corner_radius_top_left = 14; s.corner_radius_bottom_right = 14
+		s.set_content_margin_all(12)
+		s.content_margin_left = 20; s.content_margin_right = 20
+		th.set_stylebox(st, "Button", s)
+	th.set_color("font_color", "Button", PAPEL)
+	th.set_color("font_disabled_color", "Button", Color("6b7484"))
+	raiz = Control.new()
+	raiz.theme = th
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(raiz)
+	lienzo = Control.new()
+	lienzo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lienzo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lienzo.draw.connect(_pintar)
+	raiz.add_child(lienzo)
+	Updater.status.connect(func(s: String): _act(s))
+	Updater.progress.connect(func(a: int, b: int): act_k = float(a) / maxf(1, b))
+	Updater.update_ready.connect(func(v: String, n: String):
+		_act("Versión %s lista: %s" % [v, n])
+		if g == null and en_menu: ver_menu())
+	Updater.app_required.connect(func(u: String, _v: String): act_url = u)
+
+func _act(s: String) -> void:
+	act = s
+	if is_instance_valid(act_l): act_l.text = s
+
+# ---------- Piezas ----------
+var en_menu := false
+func _panel(velo := 0.0) -> Control:
+	en_menu = false
+	if is_instance_valid(panel): panel.queue_free()
+	panel = Control.new()
+	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.add_child(panel)
+	if velo > 0.0:
+		var c := ColorRect.new()
+		c.color = Color(0.04, 0.05, 0.08, velo)
+		c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		panel.add_child(c)
+	else:
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return panel
+
+func _txt(t: String, tam := 22, col := PAPEL, tit := false) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", col)
+	if tit: l.add_theme_font_override("font", f_tit)
+	return l
+
+func _bot(t: String, fn: Callable, w := 300.0, tam := 26) -> Button:
+	var b := Button.new()
+	b.text = t
+	b.custom_minimum_size = Vector2(w, 58)
+	b.add_theme_font_size_override("font_size", tam)
+	b.pressed.connect(func(): main.sfx.play("boton"); fn.call())
+	return b
+
+## Botón elegido
+func encendido(b: Button) -> void:
+	if not b.is_inside_tree():
+		b.tree_entered.connect(encendido.bind(b), CONNECT_ONE_SHOT)
+		return
+	for st: String in ["normal", "hover", "pressed"]:
+		var s: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
+		s.bg_color = Color("a8641f")
+		s.border_color = LLAMA
+		b.add_theme_stylebox_override(st, s)
+
+func _caja(p: Control, centro: bool, sep := 14) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", sep)
+	if centro:
+		var c := CenterContainer.new()
+		c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		p.add_child(c); c.add_child(v)
+	else:
+		p.add_child(v)
+	return v
+
+# ---------- Menú ----------
+func ver_menu() -> void:
+	g = null
+	if not main.datos["creado"]:
+		ver_personajes(true)
+		return
+	var p := _panel()
+	en_menu = true
+	var v := _caja(p, false, 12)
+	v.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	v.offset_left = 80
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(_txt("Vigilia del Farol", 80, LLAMA, true))
+	var pj: Dictionary = Data.pj(main.datos)
+	v.add_child(_txt("%s, %s%s" % [pj["nombre"], Clases.C[pj["clase"]]["n"], ". " + main.datos["titulo"] if main.datos["titulo"] != "" else ""], 24, Color(Clases.C[pj["clase"]]["col"])))
+	var j := _bot("Salir a la noche", ver_mapa, 330, 30)
+	var t := _bot("Taller", ver_taller, 330)
+	var a := _bot("Ajustes y versión", ver_ajustes, 330)
+	var e := _bot("Equipo", ver_equipo, 330)
+	var pe := _bot("Personajes", ver_personajes, 330)
+	var li: int = main.datos["mis"]["dia"].filter(func(x): return not x["ok"]).size()
+	var lo := _bot("Misiones y logros%s" % (" (%d hoy)" % li if li > 0 else ""), ver_registro, 330, 23)
+	var bs := [j, pe, e, t, lo, a]
+	if Updater.pending != "":
+		bs.push_front(_bot("Actualizar a la %s" % Updater.pending, Updater.restart, 330))
+	elif act_url.begins_with("https://"):
+		bs.append(_bot("Hay versión nueva: bajarla", func(): OS.shell_open(act_url), 330, 22))
+	for b: Button in bs:
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.custom_minimum_size.y = 52
+		v.add_child(b)
+	var m: float = main.datos["mejor"]
+	v.add_child(_txt("Mejor vigilia %d:%02d    Cera %d" % [int(m) / 60, int(m) % 60, main.datos["cera"]], 20, Color("b9c3d6")))
+	j.grab_focus()
+
+func ver_personajes(estreno := false) -> void:
+	var p := _panel()
+	var e := Creador.new()
+	e.hud = self; e.datos = main.datos; e.estreno = estreno
+	p.add_child(e)
+
+func ver_registro() -> void:
+	var p := _panel(0.86)
+	var e := Registro.new()
+	e.hud = self; e.datos = main.datos
+	p.add_child(e)
+
+func ver_mapa() -> void:
+	var da: Dictionary = main.datos
+	var sel: Dictionary = da["sel"]
+	if not Zonas.abierta(da, da["zona"]): da["zona"] = "bosque"
+	var omax := mini(10, int(da["osc"].get(da["zona"], 0)))
+	sel["osc"] = clampi(int(sel["osc"]), 0, omax)
+	Logros.renueva(da)
+	if sel["con"] != "" and (not sel["con"] in Logros.contratos_hoy() or sel["con"] in da["mis"].get("con_ok", [])): sel["con"] = ""
+	var h := HBoxContainer.new()
+	_panel(0.84).add_child(h)
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 36; h.offset_right = -36; h.offset_top = 12; h.offset_bottom = -14
+	h.add_theme_constant_override("separation", 28)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	h.add_child(v)
+	v.add_child(_txt("¿Adónde llevas la luz?", 46, LLAMA, true))
+	var gr := GridContainer.new()
+	gr.columns = 3
+	gr.add_theme_constant_override("h_separation", 10); gr.add_theme_constant_override("v_separation", 10)
+	v.add_child(gr)
+	for id: String in Zonas.ORDEN:
+		var q: Dictionary = Zonas.Z[id]
+		var ab := Zonas.abierta(da, id)
+		var b := _bot("", func(): da["zona"] = id; ver_mapa(), 246)
+		b.custom_minimum_size = Vector2(246, 164)
+		b.disabled = not ab
+		b.clip_contents = true
+		if id == da["zona"]: encendido(b)
+		var tx: Texture2D = load("res://iconos/z_%s.jpg" % id)
+		b.draw.connect(func():
+			b.draw_texture_rect(tx, Rect2(4, 4, 238, 104), false, Color.WHITE if ab else Color(0.22, 0.24, 0.3))
+			b.draw_string(f_txt, Vector2(12, 131), q["n"], HORIZONTAL_ALIGNMENT_LEFT, 228, 20, PAPEL if ab else Color("8a95a8"))
+			var ve := int(da["zonas"].get(id, 0))
+			var pie: String = "Jefe %d de 3, retos %d de 5" % [ve, da["retos"].get(id, []).size()] if ab else "Vence 2 veces al jefe anterior"
+			b.draw_string(f_txt, Vector2(12, 153), pie, HORIZONTAL_ALIGNMENT_LEFT, 228, 15, PAPEL if ab else Color("8a95a8")))
+		gr.add_child(b)
+	v.add_child(_txt("Retos de %s" % Zonas.Z[da["zona"]]["n"], 21, LLAMA))
+	var re: Array = da["retos"].get(da["zona"], [])
+	var gg := GridContainer.new()
+	gg.columns = 2
+	gg.add_theme_constant_override("h_separation", 22)
+	v.add_child(gg)
+	for q: Array in Logros.RETOS: gg.add_child(_txt(("Hecho: " if q[0] in re else "") + q[1], 17, Color("8df08a") if q[0] in re else Color("b9c3d6")))
+	# derecha: modo, oscuridad, contrato
+	var d := VBoxContainer.new()
+	d.custom_minimum_size.x = 400
+	d.add_theme_constant_override("separation", 7)
+	h.add_child(d)
+	for m: String in Logros.MODOS:
+		var b := _bot(Logros.MODOS[m][0], func(): sel["modo"] = m; ver_mapa(), 400, 21)
+		b.custom_minimum_size.y = 44
+		if m == sel["modo"]: encendido(b)
+		d.add_child(b)
+	_parrafo(d, Logros.MODOS[sel["modo"]][1], 18, Color("b9c3d6"))
+	var o := HBoxContainer.new()
+	d.add_child(o)
+	var l := _txt("Oscuridad %d" % sel["osc"], 22)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	o.add_child(l)
+	for k: int in [-1, 1]:
+		var b := _bot("-" if k < 0 else "+", func(): sel["osc"] = int(sel["osc"]) + k; ver_mapa(), 60, 26)
+		b.custom_minimum_size.y = 44
+		b.disabled = int(sel["osc"]) + k < 0 or int(sel["osc"]) + k > omax or sel["modo"] == "calma"
+		o.add_child(b)
+	_parrafo(d, (Logros.OSC[int(sel["osc"])] + " Más las anteriores: +%d %% de cera." % (20 * int(sel["osc"]))) if int(sel["osc"]) > 0 else "Llega al alba aquí para abrir la oscuridad 1." if omax == 0 else "Hasta %d. Más difícil, más cera y mejor botín." % omax, 17, Color("b9c3d6"))
+	d.add_child(_txt("Contrato de hoy", 20, LLAMA))
+	for c: String in Logros.contratos_hoy():
+		var q: Array = Logros.CON[c]
+		var ok: bool = c in da["mis"].get("con_ok", [])
+		var b := _bot("%s  %s" % [q[1], "Cumplido" if ok else "+%d" % q[2]], func(): sel["con"] = "" if sel["con"] == c else c; ver_mapa(), 400, 16)
+		b.custom_minimum_size.y = 38
+		b.disabled = ok or sel["modo"] == "calma"
+		b.clip_text = true
+		if c == sel["con"] and sel["modo"] != "calma": encendido(b)
+		d.add_child(b)
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	d.add_child(sp)
+	var f := HBoxContainer.new()
+	f.add_theme_constant_override("separation", 10)
+	d.add_child(f)
+	f.add_child(_bot("Volver", ver_menu, 120, 22))
+	var ir := _bot("Salir a la noche", func(): Data.save_store(da); main.jugar(), 270, 26)
+	encendido(ir)
+	f.add_child(ir)
+	ir.grab_focus.call_deferred()
+
+func _parrafo(v: Control, t: String, tam: int, col: Color) -> void:
+	var l := _txt(t, tam, col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 400
+	v.add_child(l)
+
+func ver_equipo() -> void:
+	var p := _panel(0.86)
+	var e := Equipo.new()
+	e.hud = self
+	e.datos = main.datos
+	e.volver = ver_menu if g == null else func():
+		panel.queue_free()
+		get_tree().paused = false
+		ver_pausa()
+	p.add_child(e)
+
+func ver_taller() -> void:
+	var v := _caja(_panel(0.72), true)
+	v.add_child(_txt("Taller", 60, LLAMA, true))
+	v.add_child(_txt("Cera: %d. Lo que mejoras aquí se queda para siempre." % main.datos["cera"], 22))
+	for id: String in Data.TALLER:
+		var m: Dictionary = Data.TALLER[id]
+		var n := int(main.datos["taller"].get(id, 0))
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 18)
+		var l := _txt("%s  %d/%d\n%s por nivel" % [m["n"], n, m["max"], m["d"]], 22)
+		l.custom_minimum_size.x = 380
+		h.add_child(l)
+		var c := Data.coste(id, n)
+		var b := _bot("Al máximo" if n >= m["max"] else "Mejorar: %d" % c, func():
+			main.datos["cera"] = int(main.datos["cera"]) - c
+			main.datos["taller"][id] = n + 1
+			Data.save_store(main.datos)
+			ver_taller(), 220, 22)
+		b.disabled = n >= m["max"] or int(main.datos["cera"]) < c
+		h.add_child(b)
+		v.add_child(h)
+	v.add_child(_bot("Volver", ver_menu))
+
+const Ajustes := preload("res://scripts/ajustes.gd")
+const Editor := preload("res://scripts/editor_hud.gd")
+
+func _a_pausa() -> void:
+	panel.queue_free()
+	get_tree().paused = false
+	ver_pausa()
+
+func ver_ajustes() -> void:
+	var p := _panel(0.86)
+	var e := Ajustes.new()
+	e.hud = self
+	e.volver = ver_menu if g == null else _a_pausa
+	p.add_child(e)
+
+func ver_editor() -> void:
+	var p := _panel(0.86)
+	var e := Editor.new()
+	e.hud = self
+	e.volver = ver_ajustes
+	p.add_child(e)
+
+# ---------- Partida ----------
+func conectar(x: Game) -> void:
+	if is_instance_valid(panel): panel.queue_free()
+	g = x
+	nums.clear(); botines.clear(); stick_id = -99; banner_t = 0.0
+	g.subir_nivel.connect(ver_nivel)
+	g.fin.connect(ver_fin)
+	g.aviso.connect(func(s: String): banner = s; banner_t = 3.5)
+	avisos.clear(); poder_id = -99; guar_id = -99; corre_id = -99
+	g.logro.connect(func(a: String, b: String): avisos.append([a, b, 5.0]); main.sfx.play("campana", 1.0))
+	g.siguiente.connect(main.siguiente)
+	g.botin.connect(func(it: Dictionary): botines.append([it, 4.0]))
+	g.numero.connect(func(p: Vector3, s: String, c: Color):
+		if nums.size() < 60 and Data.aj["numeros"]: nums.append([p + Vector3(randf_range(-0.3, 0.3), 0, 0), s, c, 0.0]))
+
+func ver_nivel() -> void:
+	var ops := g.opciones()
+	if ops.is_empty(): 
+		g.curar(20.0)
+		return
+	get_tree().paused = true
+	soltar()
+	main.sfx.play("nivel")
+	var v := _caja(_panel(0.62), true, 22)
+	var tt := _txt("Nivel %d" % g.niv, 64, LLAMA, true)
+	tt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(tt)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 22)
+	v.add_child(h)
+	for id: String in ops:
+		var m: Dictionary = Data.MEJORAS[id]
+		var n := g.lv(id)
+		var b := _bot("", func():
+			g.elegir(id)
+			panel.queue_free()
+			get_tree().paused = false, 320)
+		b.custom_minimum_size = Vector2(320, 330)
+		if m.has("evo"): encendido(b)
+		var c := VBoxContainer.new()
+		c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		c.offset_left = 22; c.offset_right = -22; c.offset_top = 20; c.offset_bottom = -18
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ic := Control.new()
+		ic.custom_minimum_size = Vector2(0, 96)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ic.draw.connect(func(): icono(ic, id, Vector2(ic.size.x / 2, 48), 40.0))
+		c.add_child(ic)
+		var nm := _txt(m["n"], 28, LLAMA)
+		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		c.add_child(nm)
+		c.add_child(_txt("Evolución" if m.has("evo") else "Nueva, de %s" % Clases.C[m["cl"]]["n"] if m.has("cl") and n == 0 else "Nueva" if n == 0 else "Nivel %d → %d" % [n, n + 1], 20, Color("8fe6ff")))
+		var de := _txt(m["d"] if n == 0 else m["s"], 22)
+		de.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		c.add_child(de)
+		b.add_child(c)
+		h.add_child(b)
+	(h.get_child(0) as Button).grab_focus.call_deferred()
+
+func ver_pausa() -> void:
+	if g == null or g.acabado or get_tree().paused: return
+	get_tree().paused = true
+	soltar()
+	var v := _caja(_panel(0.72), true)
+	v.add_child(_txt("En pausa", 60, LLAMA, true))
+	v.add_child(_bot("Seguir", func(): panel.queue_free(); get_tree().paused = false))
+	v.add_child(_bot("Equipo", ver_equipo))
+	v.add_child(_bot("Ajustes", ver_ajustes))
+	v.add_child(_bot("Abandonar", func(): main.guardar_partida(false); main.menu()))
+
+func ver_fin(gano: bool) -> void:
+	soltar()
+	var q: Dictionary = main.guardar_partida(gano)
+	main.sfx.play("nivel" if gano else "campana")
+	await get_tree().create_timer(2.2).timeout
+	if g == null or not g.acabado: return
+	var v := _caja(_panel(0.6), true)
+	v.add_child(_txt({"jefes": "Seis señores caídos", "viaje": "Fin del viaje"}.get(g.modo, "Llegó el alba") if gano else "La llama se apagó", 70, LLAMA, true))
+	var tt := int(g.t + g.t_ant)
+	v.add_child(_txt("Aguantaste %d:%02d y venciste a %d criaturas." % [tt / 60, tt % 60, g.bajas], 24))
+	v.add_child(_txt("Cera ganada: %d" % q["cera"], 24))
+	for x: String in q["lineas"]: v.add_child(_txt(x, 21, Color("8df08a")))
+	v.add_child(_bot("Otra vigilia", main.jugar))
+	v.add_child(_bot("Cambiar de zona o modo", func(): main.menu(); ver_mapa(), 300, 21))
+	v.add_child(_bot("Volver al menú", main.menu))
+
+# ---------- Controles ----------
+func soltar() -> void:
+	stick_id = -99
+	if g: g.mover = Vector2.ZERO
+
+## Sitio de cada pieza del HUD: por defecto, más lo que hayas movido en el editor
+func pieza(id: String) -> Dictionary:
+	var s := lienzo.size
+	var q: Array = {"esquiva": [s - Vector2(120, 120), 66.0], "tisana": [s - Vector2(275, 95), 52.0], "fulgor": [s - Vector2(100, 275), 52.0],
+		"poder": [s - Vector2(388, 204), 52.0], "salto": [s - Vector2(92, 402), 48.0], "guardia": [s - Vector2(512, 128), 50.0], "art1": [s - Vector2(392, 80), 44.0], "art2": [s - Vector2(262, 226), 44.0], "art3": [s - Vector2(196, 366), 44.0], "pausa": [Vector2(s.x - 51, 51), 30.0],
+		"vida": [Vector2(180, 85), 70.0], "reloj": [Vector2(s.x / 2, 52), 46.0], "palanca": [Vector2(170, s.y - 170), 82.0]}[id]
+	var d: Dictionary = Data.diseno().get(id, {"x": 0.0, "y": 0.0, "s": 1.0, "a": 1.0, "o": false})
+	var p: Vector2 = q[0] + Vector2(d["x"], d["y"])
+	if Data.aj["zurdo"] and id not in ["vida", "reloj", "pausa"]: p.x = s.x - p.x
+	return {"p": p, "r": q[1] * float(d["s"]), "s": float(d["s"]), "a": float(d["a"]), "o": bool(d["o"]), "d": Vector2(d["x"], d["y"])}
+
+func botones() -> Array:
+	var l := []
+	for id: String in ["esquiva", "tisana", "fulgor", "poder", "salto", "guardia", "art1", "art2", "art3"]:
+		var e := pieza(id)
+		if not e["o"]: l.append([e["p"], e["r"], id, e["a"]])
+	return l
+
+func _usar(id: String) -> void:
+	match id:
+		"esquiva": g.esquivar()
+		"tisana": g.tisana()
+		"fulgor": g.fulgor()
+		"salto": g.saltar()
+		"art1": g.artefacto(0)
+		"art2": g.artefacto(1)
+		"art3": g.artefacto(2)
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if g == null or g.acabado or get_tree().paused: return
+	if ev is InputEventScreenTouch:
+		tactil = true
+		var p: Vector2 = ev.position
+		if ev.pressed:
+			var pz := pieza("pausa")
+			if p.distance_to(pz["p"]) < maxf(44.0, pz["r"] * 1.35):
+				ver_pausa()
+				return
+			for b: Array in botones():
+				if p.distance_to(b[0]) < b[1] * 1.2:
+					if b[2] == "poder":
+						g.poder_ini(); poder_id = ev.index
+						return
+					if b[2] == "guardia":
+						g.cubrir(true); guar_id = ev.index
+						return
+					if b[2] == "esquiva": corre_id = ev.index
+					_usar(b[2])
+					return
+			var fr := p.x / lienzo.size.x
+			if (fr > 0.4 if Data.aj["zurdo"] else fr < 0.6) and stick_id == -99:
+				var pa := pieza("palanca")
+				if Data.aj["fijo"] and p.distance_to(pa["p"]) > pa["r"] * 1.8: return
+				stick_id = ev.index; stick_o = pa["p"] if Data.aj["fijo"] else p; stick_p = p
+		else:
+			if ev.index == stick_id: stick_id = -99
+			if ev.index == poder_id: poder_id = -99; g.poder_fin()
+			if ev.index == guar_id: guar_id = -99; g.cubrir(false)
+			if ev.index == corre_id: corre_id = -99; g.corre = false
+	elif ev is InputEventScreenDrag and ev.index == stick_id:
+		stick_p = ev.position
+		var lar: float = 90.0 * float(Data.aj["palanca"])
+		if not Data.aj["fijo"] and stick_o.distance_to(stick_p) > lar:
+			stick_o = stick_p + (stick_o - stick_p).limit_length(lar)
+	elif ev is InputEventKey and ev.physical_keycode == KEY_R and not ev.echo:
+		tactil = false
+		if ev.pressed: g.poder_ini()
+		else: g.poder_fin()
+	elif ev is InputEventKey and ev.physical_keycode == KEY_C and not ev.echo:
+		tactil = false
+		g.cubrir(ev.pressed)
+	elif ev is InputEventJoypadMotion and ev.axis == JOY_AXIS_TRIGGER_LEFT:
+		g.cubrir(ev.axis_value > 0.5)
+	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_RIGHT:
+		if ev.pressed: g.poder_ini()
+		else: g.poder_fin()
+	elif ev is InputEventJoypadMotion and ev.axis == JOY_AXIS_TRIGGER_RIGHT:
+		if ev.axis_value > 0.5: g.poder_ini()
+		elif ev.axis_value < 0.3: g.poder_fin()
+	elif ev is InputEventKey and ev.pressed and not ev.echo:
+		tactil = false
+		match ev.physical_keycode:
+			KEY_SPACE: g.esquivar()
+			KEY_E: g.tisana()
+			KEY_F: g.saltar()
+			KEY_Q: g.fulgor()
+			KEY_1: g.artefacto(0)
+			KEY_2: g.artefacto(1)
+			KEY_3: g.artefacto(2)
+			KEY_ESCAPE, KEY_P: ver_pausa()
+	elif ev is InputEventJoypadButton and ev.pressed:
+		tactil = false
+		match ev.button_index:
+			JOY_BUTTON_A: g.esquivar()
+			JOY_BUTTON_X: g.tisana()
+			JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_UP: g.saltar()
+			JOY_BUTTON_Y: g.fulgor()
+			JOY_BUTTON_LEFT_SHOULDER: g.artefacto(0)
+			JOY_BUTTON_RIGHT_SHOULDER: g.artefacto(1)
+			JOY_BUTTON_B: g.artefacto(2)
+			JOY_BUTTON_START: ver_pausa()
+
+func _notification(q: int) -> void:
+	if q in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST]:
+		ver_pausa()
+
+func _process(d: float) -> void:
+	if g and not g.acabado and not get_tree().paused:
+		var m := Vector2.ZERO
+		if stick_id != -99:
+			m = (stick_p - stick_o) / (70.0 * float(Data.aj["palanca"]))
+			if m.length() < float(Data.aj["muerta"]): m = Vector2.ZERO
+		else:
+			m.x = float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
+			m.y = float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP))
+			var j := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+			if j.length() > 0.2: m = j
+		if not main.has_meta("bot"):
+			g.mover = m.limit_length(1.0)
+			# mantener Esquivar (o Mayús) = correr
+			var co := corre_id != -99 or Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
+			g.corre = co and g.esq <= 0.0 and g.agu > (2.0 if g.corre else 15.0) and m.length() > 0.15
+		for x: Array in nums: x[3] += d
+		nums = nums.filter(func(x): return x[3] < 0.7)
+		banner_t -= d
+		for x: Array in botines: x[1] -= d
+		botines = botines.filter(func(x): return x[1] > 0.0)
+		if not avisos.is_empty():
+			avisos[0][2] -= d * (1.0 if avisos.size() < 3 else 2.0)
+			if avisos[0][2] <= 0.0: avisos.pop_front()
+	lienzo.queue_redraw()
+
+# ---------- Dibujo del HUD ----------
+func _t(p: Vector2, s: String, tam: int, col := PAPEL, al := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0, tit := false) -> void:
+	var f := f_tit if tit else f_txt
+	lienzo.draw_string_outline(f, p, s, al, w, tam, maxi(4, tam / 5), Color(TINTA, 0.85))
+	lienzo.draw_string(f, p, s, al, w, tam, col)
+
+func _barra(r: Rect2, k: float, col: Color) -> void:
+	lienzo.draw_rect(r.grow(3), Color(TINTA, 0.8))
+	lienzo.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(k, 0, 1), r.size.y)), col)
+	lienzo.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(k, 0, 1), r.size.y * 0.35)), Color(1, 1, 1, 0.18))
+
+func _pintar() -> void:
+	if g == null: return
+	var s := lienzo.size
+	for x: Array in nums:
+		if g.cam.is_position_behind(x[0]): continue
+		var p := g.cam.unproject_position(x[0] + Vector3(0, x[3] * 1.4, 0))
+		_t(p - Vector2(40, 0), x[1], 24 if x[2] == Color.WHITE else 32, Color(x[2], 1.0 - x[3] / 0.7), HORIZONTAL_ALIGNMENT_CENTER, 80)
+	# estados sobre las criaturas cercanas: punto de color con lo que le queda
+	var ne := 0
+	for e in g.en:
+		if ne >= 36: break
+		var li := []
+		for q: Array in Bestias.ESTADOS:
+			var v = e.get(q[0])
+			var k: float = (v[1] / 3.0 if v is Array else v / 2.5)
+			if v is Array and v[0] <= 0.0 or k <= 0.0: continue
+			li.append([q[1], clampf(v[0] if q[0] == "fri" else k, 0.1, 1.0)])
+		if li.is_empty() or e.p.distance_squared_to(g.pos) > 110.0: continue
+		var p3 := Vector3(e.p.x, 1.7 * e.esc + e.r + (1.2 if e.b["papel"] in ["mole", "jefe"] else 0.0), e.p.y)
+		if g.cam.is_position_behind(p3): continue
+		var p := g.cam.unproject_position(p3) - Vector2((mini(4, li.size()) - 1) * 7.5, 0)
+		for q: Array in li.slice(0, 4):
+			lienzo.draw_circle(p, 6.5, Color(TINTA, 0.8))
+			lienzo.draw_circle(p, 3.2, Color(q[0]))
+			lienzo.draw_arc(p, 5.2, -PI / 2, -PI / 2 + TAU * q[1], 14, Color(q[0]), 2.0)
+			p.x += 15.0
+		ne += 1
+	_barra(Rect2(0, 0, s.x, 9), float(g.xp) / g.xp_sig(), LLAMA)
+	var pv := pieza("vida")
+	lienzo.draw_set_transform(pv["d"] + Vector2(30, 36) * (1.0 - pv["s"]), 0.0, Vector2.ONE * (pv["s"] if not pv["o"] else 0.001))
+	_barra(Rect2(30, 36, 300, 24), g.hp / g.mhp, Color("d8475a"))
+	_t(Vector2(38, 56), "%d / %d" % [mini(ceili(g.hp), int(g.mhp)), int(g.mhp)], 20)
+	_barra(Rect2(30, 62, 220, 7), g.agu / 100.0, Color("8df08a") if g.rota <= 0.0 else Color("8a95a8"))
+	_t(Vector2(30, 98), "Nivel %d" % g.niv, 24)
+	_t(Vector2(130, 98), "%d vencidas" % g.bajas, 24, Color("b9c3d6"))
+	var i := 0
+	for id: String in g.niveles:
+		var c := Vector2(48 + (i % 7) * 44, 130 + (i / 7) * 46)
+		lienzo.draw_circle(c, 20, Color(TINTA, 0.7))
+		icono(lienzo, id, c, 14.0)
+		_t(c + Vector2(8, 20), str(g.niveles[id]), 16)
+		i += 1
+	if g.pel != null and g.pel.tipo == "frio":
+		_barra(Rect2(30, 74, 300, 5), g.pel.frio, Color("8fd0ff"))
+	var pr := pieza("reloj")
+	lienzo.draw_set_transform(pr["d"] + Vector2(s.x / 2, 30) * (1.0 - pr["s"]), 0.0, Vector2.ONE * (pr["s"] if not pr["o"] else 0.001))
+	var q := maxf(0, g.dur - g.t) if g.dur < 1e8 else g.t
+	var pie := "para el alba"
+	match g.modo:
+		"sinfin": pie = "noche sin fin"
+		"jefes": pie = "señor %d de 6" % clampi(g.asalto, 1, 6)
+		"viaje": pie = "%s, zona %d de %d" % [g.z["n"], g.etapa + 1, g.rutas.size()] if q > 0.0 else "vence al jefe para seguir"
+		"calma": pie = "paseo tranquilo"
+	if g.osc > 0: pie += ", oscuridad %d" % g.osc
+	_t(Vector2(s.x / 2 - 150, 60), "%d:%02d" % [int(q) / 60, int(q) % 60], 46, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 300, true)
+	_t(Vector2(s.x / 2 - 200, 84), pie, 18, Color("b9c3d6"), HORIZONTAL_ALIGNMENT_CENTER, 400)
+	lienzo.draw_set_transform(Vector2.ZERO)
+	if Data.aj["ver_fps"]: _t(Vector2(s.x - 190, 40), "%d FPS" % Engine.get_frames_per_second(), 20, Color("8df08a"), HORIZONTAL_ALIGNMENT_RIGHT, 100)
+	var yb := 122.0
+	for e in [g.jefe, g.menor]:
+		if e != null and e.hp > 0.0:
+			var an: float = 260.0 if e == g.jefe else 190.0
+			_barra(Rect2(s.x / 2 - an, yb, an * 2, 16 if e == g.jefe else 11), e.hp / e.mhp, Color("ff8a3d") if e == g.jefe else Color("c48aff"))
+			_t(Vector2(s.x / 2 - 260, yb - 8), e.titulo, 24 if e == g.jefe else 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
+			yb += 46.0
+	if banner_t > 0.0:
+		_t(Vector2(0, s.y * 0.34), banner, 72, Color(LLAMA, minf(1, banner_t)), HORIZONTAL_ALIGNMENT_CENTER, s.x, true)
+	for q2 in botines.size():
+		var it: Dictionary = botines[q2][0]
+		var y := 230.0 + q2 * 74
+		var al := minf(1.0, botines[q2][1])
+		lienzo.draw_rect(Rect2(24, y, 330, 64), Color(TINTA, 0.8 * al))
+		lienzo.draw_rect(Rect2(24, y, 6, 64), Color(Items.COLOR[int(it["r"])], al))
+		icono_obj(lienzo, it, Rect2(38, y + 6, 52, 52))
+		_t(Vector2(102, y + 28), Items.nombre(it), 23, Color(Items.COLOR[int(it["r"])], al))
+		_t(Vector2(102, y + 53), "%s, poder %d" % [Items.RAREZA[int(it["r"])], int(it["p"])], 18, Color(PAPEL, al))
+	if not avisos.is_empty():
+		var x: Array = avisos[0]
+		var al := minf(1.0, minf(x[2], (5.0 - x[2]) * 4.0 + 0.05))
+		var ax := s.x - 110.0 - 440.0
+		lienzo.draw_rect(Rect2(ax, 16, 440, 62), Color(TINTA, 0.88 * al))
+		lienzo.draw_rect(Rect2(ax, 16, 6, 62), Color(LLAMA, al))
+		_t(Vector2(ax + 18, 42), x[0], 20, Color(LLAMA, al), HORIZONTAL_ALIGNMENT_LEFT, 415)
+		_t(Vector2(ax + 18, 67), x[1], 16, Color(PAPEL, al), HORIZONTAL_ALIGNMENT_LEFT, 415)
+	if tactil:
+		var pz := pieza("pausa")
+		lienzo.draw_circle(pz["p"], pz["r"], Color(TINTA, 0.6 * pz["a"]))
+		for k: float in [-7.0, 7.0]:
+			lienzo.draw_rect(Rect2(pz["p"] + Vector2(k - 3.5, -12) * pz["s"], Vector2(7, 24) * pz["s"]), Color(PAPEL, pz["a"]))
+		if Data.aj["fijo"] and stick_id == -99:
+			var pa := pieza("palanca")
+			lienzo.draw_arc(pa["p"], pa["r"], 0, TAU, 48, Color(PAPEL, 0.25 * pa["a"]), 3, true)
+	if stick_id != -99:
+		var rp: float = 82.0 * float(Data.aj["palanca"])
+		lienzo.draw_circle(stick_o, rp, Color(TINTA, 0.35))
+		lienzo.draw_arc(stick_o, rp, 0, TAU, 48, Color(PAPEL, 0.4), 3, true)
+		lienzo.draw_circle(stick_o + (stick_p - stick_o).limit_length(rp * 0.85), rp * 0.41, Color(PAPEL, 0.6))
+	for b: Array in botones():
+		var c: Vector2 = b[0]
+		var r: float = b[1]
+		var ai := int(str(b[2]).right(1)) - 1 if str(b[2]).begins_with("art") else -1
+		if ai >= 0 and g.eq.get(b[2]) == null: continue
+		var k: float = 1.0 - g.acd[ai] / g.amax[ai] if ai >= 0 else {"esquiva": minf(1.0 - g.esq_cd / 0.75, g.agu / 30.0), "salto": 1.0 if g.alto > 0.0 else g.agu / 14.0, "guardia": 0.0 if g.rota > 0.0 else g.agu / 25.0, "tisana": 1.0 - g.tis_cd / g.tis_max, "fulgor": g.ful, "poder": 1.0 - g.pcd / g.pmax}[b[2]]
+		var op: float = b[3]
+		lienzo.draw_circle(c, r, Color(TINTA, 0.62 * op))
+		if b[2] == "poder" and g.carga >= 0.0: lienzo.draw_circle(c, r * minf(1.0, g.carga), Color(LLAMA, 0.55 * op))
+		if b[2] == "guardia" and g.guardia or b[2] == "salto" and g.planea or b[2] == "esquiva" and g.corre: lienzo.draw_circle(c, r, Color(LLAMA, 0.4 * op))
+		if b[2] == "fulgor" and g.ult_t > 0.0: lienzo.draw_circle(c, r, Color(LLAMA, 0.3 * op))
+		icono(lienzo, g.eq[b[2]]["b"] if ai >= 0 else Clases.C[g.cl]["icono"] if b[2] == "poder" else b[2], c, r * 0.5, (1.0 if k >= 1.0 else 0.4) * op)
+		lienzo.draw_arc(c, r - 4, -PI / 2, -PI / 2 + TAU * clampf(k, 0, 1), 48, Color(LLAMA, op) if k >= 1.0 else Color(PAPEL, 0.6 * op), 5, true)
+		if not tactil:
+			_t(c + Vector2(-40, r + 6), {"esquiva": "Espacio", "tisana": "E", "fulgor": "Q", "poder": "R", "salto": "F", "guardia": "C", "art1": "1", "art2": "2", "art3": "3"}[b[2]], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
+
+func icono_obj(o: Control, it: Dictionary, q: Rect2) -> void:
+	var tx := Items.icono(it)
+	if tx != null:
+		o.draw_texture_rect(tx, q, false)
+	else:
+		icono(o, it["b"], q.get_center(), q.size.x * 0.4)
+
+## Iconos dibujados a mano con formas simples
+func icono(o: Control, id: String, c: Vector2, r: float, al := 1.0) -> void:
+	var a := Color(LLAMA, al)
+	var b := Color(Color("8fe6ff"), al)
+	var w := maxf(2.0, r * 0.18)
+	if Data.MEJORAS.has(id) and Data.MEJORAS[id].has("i"):       # de clase o evolución: el dibujo base con su marco
+		var m: Dictionary = Data.MEJORAS[id]
+		icono(o, m["i"], c, r * 0.72, al)
+		if m.has("evo"):
+			for i in 8: o.draw_line(c + Vector2.from_angle(TAU * i / 8.0) * r * 1.0, c + Vector2.from_angle(TAU * i / 8.0) * r * 1.25, a, w, true)
+		o.draw_arc(c, r * 1.02, 0, TAU, 32, Color(Color(LLAMA if m.has("evo") else Clases.C[m["cl"]]["col"]), al), w * 0.9, true)
+		return
+	match id:
+		"farol":
+			o.draw_arc(c + Vector2(-r * 0.3, r * 0.3), r * 1.1, -PI * 0.55, PI * 0.05, 20, a, w * 1.7, true)
+			o.draw_arc(c + Vector2(-r * 0.3, r * 0.3), r * 0.65, -PI * 0.5, 0, 16, Color(a, al * 0.5), w, true)
+		"ascuas":
+			for i in 3: _llama(o, c + Vector2(-0.6 + i * 0.6, 0.25 - 0.35 * (i % 2)) * r, r * 0.5, a)
+		"halo":
+			o.draw_circle(c, r * 0.35, a); o.draw_arc(c, r * 0.95, 0, TAU, 32, a, w, true); o.draw_arc(c, r * 0.65, 0, TAU, 32, Color(a, al * 0.5), w, true)
+		"campana":
+			o.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.3, -0.7) * r, c + Vector2(0.3, -0.7) * r, c + Vector2(0.5, 0.2) * r, c + Vector2(0.85, 0.6) * r, c + Vector2(-0.85, 0.6) * r, c + Vector2(-0.5, 0.2) * r]), b)
+			o.draw_circle(c + Vector2(0, 0.75) * r, r * 0.2, b)
+		"lucier":
+			o.draw_arc(c, r * 0.8, 0, TAU, 32, Color(b, al * 0.4), w * 0.7, true)
+			for i in 3: o.draw_circle(c + Vector2.from_angle(TAU * i / 3.0 - 1.57) * r * 0.8, r * 0.26, Color(Color("d9ff7a"), al))
+		"astas":
+			for i in 3:
+				var d := Vector2.from_angle(-PI / 4 + (i - 1) * 0.42)
+				var q := c - Vector2(0.6, -0.6) * r
+				o.draw_line(q, q + d * r * 1.7, b, w, true); o.draw_circle(q + d * r * 1.7, w, b)
+		"aceite", "tisana", "raicilla":
+			var k: Color = {"aceite": a, "tisana": Color(Color("ff7f92"), al), "raicilla": Color(Color("8df08a"), al)}[id]
+			o.draw_circle(c + Vector2(0, 0.25) * r, r * 0.65, k); o.draw_rect(Rect2(c + Vector2(-0.22, -0.85) * r, Vector2(0.44, 0.6) * r), k)
+			o.draw_rect(Rect2(c + Vector2(-0.36, -0.95) * r, Vector2(0.72, 0.2) * r), Color(PAPEL, al))
+		"mecha":
+			_llama(o, c + Vector2(0, -0.35) * r, r * 0.6, a); o.draw_line(c + Vector2(0, 0.1) * r, c + Vector2(0.15, 0.95) * r, Color(PAPEL, al), w, true)
+		"cristal":
+			o.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -1) * r, c + Vector2(0.65, -0.2) * r, c + Vector2(0, 1) * r, c + Vector2(-0.65, -0.2) * r]), b)
+			o.draw_line(c + Vector2(-0.65, -0.2) * r, c + Vector2(0.65, -0.2) * r, Color(1, 1, 1, al * 0.7), w * 0.6)
+		"botas", "esquiva":
+			for i in 3: o.draw_polyline(PackedVector2Array([c + Vector2(-0.75 + i * 0.5, -0.6) * r, c + Vector2(-0.25 + i * 0.5, 0) * r, c + Vector2(-0.75 + i * 0.5, 0.6) * r]), Color(a if id == "botas" else Color(PAPEL, al), al * (0.4 + 0.3 * i)), w * 1.3, true)
+		"abrigo", "capa", "cota", "tunica":
+			o.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.3, -0.8) * r, c + Vector2(0.3, -0.8) * r, c + Vector2(0.9, -0.3) * r, c + Vector2(0.55, 0) * r, c + Vector2(0.6, 0.85) * r, c + Vector2(-0.6, 0.85) * r, c + Vector2(-0.55, 0) * r, c + Vector2(-0.9, -0.3) * r]), Color(Color({"abrigo": "d8475a", "capa": "3d9fb0", "cota": "a9b6cc", "tunica": "b278a8"}[id]), al))
+		"iman":
+			o.draw_arc(c, r * 0.65, 0, PI, 20, a, w * 2.2, true); o.draw_line(c + Vector2(-0.65, 0) * r, c + Vector2(-0.65, -0.7) * r, a, w * 2.2); o.draw_line(c + Vector2(0.65, 0) * r, c + Vector2(0.65, -0.7) * r, a, w * 2.2)
+		"fulgor":
+			for i in 8: o.draw_line(c + Vector2.from_angle(TAU * i / 8.0) * r * 0.6, c + Vector2.from_angle(TAU * i / 8.0) * r * (1.05 if i % 2 else 0.85), a, w, true)
+			o.draw_circle(c, r * 0.42, a)
+		"guardia":
+			o.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.75, -0.75) * r, c + Vector2(0, -0.95) * r, c + Vector2(0.75, -0.75) * r, c + Vector2(0.7, 0.2) * r, c + Vector2(0, 0.95) * r, c + Vector2(-0.7, 0.2) * r]), Color(Color("a9b6cc"), al))
+			o.draw_line(c + Vector2(0, -0.8) * r, c + Vector2(0, 0.75) * r, Color(Color("5a6680"), al), w, true)
+		"salto":
+			for i in 2: o.draw_polyline(PackedVector2Array([c + Vector2(-0.65, 0.1 + i * 0.55) * r, c + Vector2(0, -0.55 + i * 0.55) * r, c + Vector2(0.65, 0.1 + i * 0.55) * r]), Color(PAPEL, al * (1.0 - 0.4 * i)), w * 1.4, true)
+			o.draw_circle(c + Vector2(0, -0.85) * r, r * 0.17, a)
+		"hacha":
+			o.draw_line(c + Vector2(-0.55, 0.9) * r, c + Vector2(0.3, -0.75) * r, Color(Color("a87848"), al), w * 1.5, true)
+			o.draw_colored_polygon(PackedVector2Array([c + Vector2(0.05, -0.75) * r, c + Vector2(0.75, -0.95) * r, c + Vector2(0.98, -0.3) * r, c + Vector2(0.55, 0.15) * r, c + Vector2(0.0, -0.2) * r]), Color(Color("c8f0a0"), al))
+		"baston":
+			o.draw_line(c + Vector2(-0.6, 0.9) * r, c + Vector2(0.35, -0.35) * r, Color(Color("a87848"), al), w * 1.4, true); _llama(o, c + Vector2(0.45, -0.5) * r, r * 0.45, a)
+		"fuelle":
+			for i in 3: o.draw_arc(c + Vector2(-0.9, 0) * r, r * (0.7 + 0.5 * i), -0.6, 0.6, 14, Color(Color("d8f3ff"), al * (1.0 - 0.25 * i)), w * 1.3, true)
+		"semilla":
+			o.draw_circle(c + Vector2(0, 0.2) * r, r * 0.62, Color(Color("8a6244"), al)); o.draw_line(c + Vector2(0, -0.4) * r, c + Vector2(0.35, -0.8) * r, Color(PAPEL, al), w, true); _llama(o, c + Vector2(0.42, -0.85) * r, r * 0.26, a)
+		"brasero":
+			_llama(o, c + Vector2(0, -0.25) * r, r * 0.6, a); o.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.8, 0.2) * r, c + Vector2(0.8, 0.2) * r, c + Vector2(0.35, 0.85) * r, c + Vector2(-0.35, 0.85) * r]), Color(Color("8a95a8"), al))
+		"espejo":
+			o.draw_circle(c, r * 0.8, b); o.draw_arc(c, r * 0.8, 0, TAU, 32, Color(PAPEL, al), w, true); o.draw_line(c + Vector2(-0.35, 0.1) * r, c + Vector2(0.1, -0.4) * r, Color(1, 1, 1, al), w, true)
+		"arena":
+			o.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.6, -0.8) * r, c + Vector2(0.6, -0.8) * r, c]), a); o.draw_colored_polygon(PackedVector2Array([c, c + Vector2(0.6, 0.8) * r, c + Vector2(-0.6, 0.8) * r]), a)
+			for y: float in [-0.85, 0.85]: o.draw_line(c + Vector2(-0.75, y) * r, c + Vector2(0.75, y) * r, Color(PAPEL, al), w, true)
+		"enjambre":
+			for i in 7: o.draw_circle(c + Vector2.from_angle(i * 2.4) * r * (0.15 + 0.13 * i), r * 0.17, a)
+
+func _llama(o: Control, c: Vector2, r: float, col: Color) -> void:
+	o.draw_circle(c + Vector2(0, 0.3) * r, r * 0.62, col)
+	o.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.58, 0.12) * r, c + Vector2(0.08, -1.1) * r, c + Vector2(0.58, 0.12) * r]), col)

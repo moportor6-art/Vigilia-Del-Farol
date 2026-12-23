@@ -1,0 +1,27 @@
+extends RefCounted
+## Tipos de daño, puntos débiles, resistencias y combinaciones de estados. (Sin class_name: llega por el actualizador.)
+
+const TIPO := {"corte": ["corte", "d8d8e4"], "impacto": ["impacto", "ffd76a"], "punta": ["punta", "8fe6ff"], "fuego": ["fuego", "ff8a4a"], "veneno": ["veneno", "a8f070"], "hielo": ["hielo", "9fd8ff"], "rayo": ["rayo", "fff27a"], "luz": ["luz", "ffe0a0"]}
+const ARMA := {"espada": "corte", "hacha": "corte", "mazo": "impacto", "daga": "punta", "baston": "fuego"}
+const DEBIL := 1.4
+const DURA := 0.65
+
+## criatura -> [débil a, resiste a]
+const F := {
+	"seta": ["fuego", "veneno"], "brote": ["fuego", "impacto"], "polilla": ["punta", "fuego"], "buho": ["punta", ""], "bufido": ["punta", "impacto"], "raiz": ["punta", "impacto"], "tronco": ["fuego", "punta"], "lobo": ["corte", "hielo"], "vejiga": ["punta", "impacto"], "arbolon": ["fuego", "punta"], "ciervo": ["fuego", "veneno"],
+	"rana": ["rayo", "veneno"], "caracol": ["impacto", "corte"], "murcielago": ["luz", "veneno"], "tragona": ["fuego", "veneno"], "cocodrilo": ["hielo", "corte"], "oruga_musgo": ["fuego", "veneno"], "vibora": ["hielo", "veneno"], "trol_pantano": ["fuego", "impacto"], "madre_lodo": ["rayo", "veneno"],
+	"oruga_arena": ["hielo", "fuego"], "antilope": ["corte", "fuego"], "lagarto_sol": ["hielo", "fuego"], "tiburon_arena": ["impacto", "punta"], "hormigaleon": ["impacto", "corte"], "hiena": ["corte", "fuego"], "golem_barro": ["impacto", "veneno"], "rey_cantaro": ["impacto", "corte"],
+	"yak": ["fuego", "hielo"], "buho_nieve": ["fuego", "hielo"], "raptor_nieve": ["fuego", "hielo"], "mamut": ["fuego", "hielo"], "lobo_hielo": ["fuego", "hielo"], "yeti": ["fuego", "hielo"], "aliento_blanco": ["fuego", "hielo"],
+	"arana": ["impacto", "veneno"], "escarabajo": ["impacto", "corte"], "oruga_lava": ["hielo", "fuego"], "mordisco_roca": ["impacto", "punta"], "golem_piedra": ["impacto", "veneno"], "trol_cueva": ["luz", "impacto"], "tejedora": ["fuego", "veneno"],
+	"cangrejo": ["impacto", "corte"], "foca": ["rayo", "hielo"], "gaviota": ["rayo", "hielo"], "cangrejo_soldado": ["impacto", "corte"], "mordisco_mar": ["rayo", "fuego"], "cocodrilo_mar": ["rayo", "corte"], "golem_coral": ["rayo", "fuego"], "guardafaro": ["rayo", "corte"]}
+
+static func factor(id: String, tipo: String) -> float:
+	var f: Array = F.get(id, ["", ""])
+	return DEBIL if tipo == f[0] and tipo != "" else DURA if tipo == f[1] and tipo != "" else 1.0
+
+## Estados que se dibujan sobre la criatura: campo -> color
+const ESTADOS := [["que", "ff8a4a"], ["ven", "a8f070"], ["san", "e8475a"], ["fri", "9fd8ff"], ["rai", "8a6a3a"], ["atu", "ffd76a"], ["mar", "ffffff"], ["moj", "4aa0e8"]]
+
+const TEXTO := [["Quemadura", "ff8a4a", "Daño cada medio segundo."], ["Veneno", "a8f070", "Daño cada medio segundo. No se apaga con agua."], ["Sangrado", "e8475a", "Duele más cuanto más se mueve."], ["Hielo", "9fd8ff", "Frena; al llenarse, congela."],
+	["Raíces", "8a6a3a", "No puede andar, pero sí atacar."], ["Aturdida", "ffd76a", "No hace nada."], ["Marcada", "ffffff", "Recibe un 25 % más."], ["Mojada", "4aa0e8", "El rayo salta más lejos y el hielo congela de golpe."]]
+const COMBOS := ["Congelada + mazo o golpe cargado: se rompe y hiere alrededor.", "Veneno + quemadura: estalla y gasta el veneno.", "Mojada + rayo: la descarga salta a seis y aturde.", "Mojada + hielo: congela al instante."]

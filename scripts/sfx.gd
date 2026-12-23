@@ -1,0 +1,85 @@
+class_name Sfx
+extends Node
+## Sonidos con voces limitadas para que 300 criaturas no saturen
+var voces: Array[AudioStreamPlayer] = []
+var cache := {}
+var ult := {}
+var i := 0
+var actual := ""
+var on := true
+var mus: AudioStreamPlayer
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for k in 14:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		voces.append(p)
+	for n: String in ["tajo", "golpe", "muerte", "ascua", "disparo", "campana", "nivel", "herida", "esquiva", "fulgor", "tisana", "jefe", "boton", "estallido"]:
+		cache[n] = load("res://audio/%s.ogg" % n)
+	for q: Array in [["tajo", 3], ["golpe", 4], ["disparo", 4, "flecha"], ["estallido", 1], ["esquiva", 2], ["pisoton", 2], ["trol", 2], ["reptil", 2], ["vibora", 2], ["seta", 1], ["ave", 1], ["fiera", 3], ["tragona", 1], ["antilope", 2], ["yak", 1], ["tierra", 3], ["nieve", 3], ["piedra", 3], ["agua", 3], ["voz", 1]]:
+		var l := []
+		for k in q[1]: l.append(load("res://audio/v_%s_%d.ogg" % [q[2] if q.size() > 2 else q[0], k + 1]))
+		cache[q[0]] = l
+	mus = AudioStreamPlayer.new()
+	mus.volume_db = -9.0
+	add_child(mus)
+	pista("musica")
+
+## Cambia de canción (musica = menú, propia; m_* = de Veloren, ver CREDITOS.md)
+## Volúmenes de Ajustes
+func volumen() -> void:
+	var a := Data.aj
+	on = a["v_gen"] * a["v_efe"] > 0.001
+	mus.volume_db = -7.0 + linear_to_db(maxf(0.0001, a["v_gen"] * a["v_mus"]))
+	if amb != null: amb.volume_db = -15.0 + linear_to_db(maxf(0.0001, a["v_gen"] * a["v_amb"]))
+
+func pista(n: String) -> void:
+	if n == actual: return
+	actual = n
+	var sonaba := mus.playing
+	var s: AudioStreamOggVorbis = load("res://audio/%s.ogg" % n)
+	s.loop = true
+	mus.stream = s
+	if sonaba: mus.play()
+
+func play(n: String, sep := 0.03) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if not on or now - float(ult.get(n, -9.0)) < sep:
+		return
+	ult[n] = now
+	var p := voces[i]
+	i = (i + 1) % voces.size()
+	p.stream = cache[n].pick_random() if cache[n] is Array else cache[n]
+	p.volume_db = -14.0 if n in ["tierra", "nieve", "piedra", "agua", "golpe", "ascua", "muerte", "tajo", "disparo"] else -7.0
+	p.volume_db += linear_to_db(maxf(0.0001, Data.aj["v_gen"] * Data.aj["v_efe"]))
+	p.pitch_scale = randf_range(0.92, 1.08)
+	p.play()
+
+## Quejido del personaje, con el tono elegido
+func grito(tono: int) -> void:
+	if not on: return
+	play("voz", 0.5)
+	voces[(i + voces.size() - 1) % voces.size()].pitch_scale = [0.82, 1.0, 1.28, 1.5][tono] * randf_range(0.96, 1.04)
+
+func voz(n: String, fuerte := false) -> void:
+	if n == "" or not on: return
+	play(n, 0.4)
+	if fuerte: voces[(i + voces.size() - 1) % voces.size()].volume_db += 7.0
+
+var amb: AudioStreamPlayer
+func ambiente(z: String) -> void:
+	if amb == null:
+		amb = AudioStreamPlayer.new()
+		add_child(amb)
+		volumen()
+	amb.stop()
+	if z == "": return
+	var s: AudioStreamOggVorbis = load("res://audio/a_%s.ogg" % z)
+	s.loop = true
+	amb.stream = s
+	amb.play()
+
+func musica(si: bool) -> void:
+	if si and not mus.playing: mus.play()
+	elif not si: mus.stop()

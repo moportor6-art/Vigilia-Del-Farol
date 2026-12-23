@@ -1,0 +1,258 @@
+# Vigilia del Farol — Roadmap
+
+Survivor original de cubos. Godot 4.7, Android y Windows. ✅ hecho · ❌ falta
+
+**Regla de la casa:** historia, héroes, nombres, zonas, niveles, reglas y arte de interfaz son nuestros.
+De Veloren (GPL 3.0) salen piezas sueltas: modelos, música y sonidos, con créditos. No se copian sus misiones,
+su mapa, sus mazmorras ni su historia.
+
+## Orden de trabajo
+| # | Versión | Qué cambia para ti | Por qué ahí |
+|---|---|---|---|
+| ✅ | 0.42 | Fluidez, ajustes ordenados, HUD a tu gusto, respaldo, héroe articulado | Hecho; falta confirmar los FPS en tus equipos |
+| ✅ | 0.43 | Movimiento natural de criaturas y gestos del héroe | Hecho |
+| ✅ | 0.5 | Tu personaje y 6 clases | Lo que más motiva a jugar otra vez |
+| ✅ | 0.55 | Dificultades, modo sin fin, misiones, logros, evoluciones | Mucha duración con poco trabajo |
+| ✅ | 0.6 | Guardia, golpes cargados, estados | Hace que cada clase se sienta distinta |
+| 5 | 0.65 | 14 familias de arma, conjuntos, únicos | Necesita el combate nuevo |
+| 6 | 0.7 | 6 clases más, talentos y maestría | Necesita combate y arsenal |
+| 7 | 0.75 | Recolectar y fabricar | Da uso a todo lo que recoges |
+| 8 | 0.8 | Refugio y vecinos | Necesita materiales |
+| 9 | 0.85 | Mascotas y monturas | Viven en el refugio |
+| 10 | 0.9 | 4 zonas más y jefes gigantes | Multiplica lo ya hecho |
+| 11 | 0.95 | Ruinas e historia | Une las zonas |
+| 12 | 0.98 | Acabado | Al final, para no repetirlo |
+
+Si algo falla o aburre en tus partidas, se arregla antes de seguir con la lista.
+
+# Pendiente, por prioridad
+
+## 0.42 — Que vaya fino en tu teléfono
+*Hecha, salvo la prueba en tus equipos · Llega: actualizador*
+
+**Pedido del 22 de diciembre, hecho primero**
+- ✅ El arco ya no va clavado en la espalda: sale en la mano al disparar y se guarda
+- ✅ Héroe articulado en 9 piezas: el torso, la cabeza, las manos y los pies se mueven por separado
+- ✅ Paso con apoyo real, arranque y frenada suaves, inclinación en las curvas, respiración al estar quieto
+- ✅ El tajo y el disparo giran el torso hacia el enemigo; la voltereta rueda sobre el cuerpo y no sobre los pies
+- ✅ Capa de tela que se dobla (parecía una tabla) y farol que se balancea
+
+**Fluidez y ajustes**
+- ✅ Ajustes por secciones: Rendimiento y FPS, Gráficos, Audio, Cámara, Controles, Interfaz, Datos y versión
+- ✅ Mostrar FPS y límite: 30, 60, 90, 120 o sin límite
+- ✅ Editor del HUD: mover, tamaño, opacidad, ocultar, modo zurdo y 3 diseños
+- ✅ Perfiles: Batería, Móvil, Poco F8 Ultra y PC RX 7800 XT
+- ✅ Criaturas simplificadas en multitud: la mitad de triángulos con 300 en pantalla
+- ✅ Copia de seguridad por código
+- ❌ Confirmar 60 FPS con 300 criaturas en el Poco F8 Ultra y en el PC
+
+## 0.43 — Movimiento natural para todos
+*Hecha · Llega: actualizador*
+
+- ✅ Corregido: las criaturas movían las patas al revés y por eso patinaban
+- ✅ Paso ajustado al largo de cada pata; arranque, frenada y giro con peso
+- ✅ Marcha propia: lobos al galope, reptiles que ondulan, ranas a saltos, cangrejos de costado, gólems que se balancean
+- ✅ Aviso, golpe y recuperación en todas; árboles, troles y gólems levantan los brazos
+- ✅ Caen al morir y se hunden, en vez de desaparecer
+- ✅ Se enciman mucho menos: de unas 92 a unas 17 de cada 300
+- ✅ Héroe: gestos al beber, usar artefactos, recibir un golpe, ganar y caer
+- ✅ Héroe: postura y golpe propios con espada, hacha, mazo y daga
+
+## 0.5 — Crea a tu portador
+*Hecha · Llega: app completa 0.55, una sola vez*
+
+Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras desde el menú; más adelante, también en el refugio.
+
+**Creador**
+- ✅ Vista 3D girable, con acercamiento a la cara
+- ✅ Cuerpo: 2 tipos, 6 complexiones de cabeza, tonos de piel libres
+- ✅ Cara: ojos, color de ojos, cicatrices, accesorios
+- ✅ Pelo y barba: más de 100 peinados disponibles, con color libre
+- ✅ Ropa por capas: pecho, pantalón, botas, guantes, cinturón, hombreras, capa, sombrero
+- ✅ Tinte propio para cada prenda y para la llama del farol
+- ✅ Botón Al azar, nombre, 4 personajes guardados
+- ✅ Aspecto separado de las estadísticas: lleva la armadura buena y enseña la ropa que te guste
+- ✅ Voz y pose de victoria
+
+**Clases, primera tanda** (cada una con arma, pasiva, golpe cargado, definitiva propia y 6 mejoras exclusivas)
+- ✅ **Vigía** (espada y farol): equilibrada. Definitiva: Círculo de luz. Libre
+- ✅ **Leñador** (hacha a dos manos): área y vida. Definitiva: Tala. Libre
+- ✅ **Cazadora** (arco): distancia y movilidad. Definitiva: Lluvia de astas. Libre
+- ✅ **Farolero** (bastón de fuego): explosiones. Definitiva: Hoguera viva. Vence al jefe del Bosque
+- ✅ **Sombra** (dagas): críticos y veneno. Definitiva: Apagón. 500 bajas en una noche
+- ✅ **Campanera** (mazo): aturde y empuja. Definitiva: Tañido mayor. Vence al jefe del Marjal
+- ✅ Pantalla de clases con modelo, estadísticas, dificultad y requisito
+- ✅ Las mejoras actuales se reparten entre comunes y de clase
+
+**Recursos por adelantado**
+- ✅ La app incluye ya las armas, armaduras, muebles, plantas y minerales de las versiones siguientes
+
+## 0.55 — Razones para otra noche
+*Hecha · Viene dentro de la app 0.55*
+
+- ✅ Noche sin fin, asalto de jefes, viaje (las zonas seguidas) y paseo tranquilo (se construirá en él desde la 0.8)
+- ✅ 10 niveles de oscuridad con reglas que se suman
+- ✅ Misiones diarias y semanales, contratos y retos por zona
+- ✅ Más de 120 logros con premio · títulos y estadísticas
+- ✅ Evoluciones: arma al máximo más su pasiva se transforma
+
+## 0.6 — Movimiento y combate
+*Hecha · Llega: actualizador*
+
+- ✅ Aguante: correr, esquivar y guardia lo gastan
+- ✅ Salto y planeo con la capa
+- ✅ Guardia y contragolpe al pulsar justo a tiempo
+- ✅ Golpe cargado por arma · cadena de golpes de 3 pasos
+- ✅ Estados: quemadura, veneno, hielo, raíces, aturdido, sangrado, marcado. Con icono y tiempo
+- ✅ Combinaciones: hielo + mazo rompe, veneno + fuego estalla, agua + rayo se extiende
+- ✅ Resistencias y puntos débiles por criatura
+- ✅ Animación por huesos para la heroína: correr, golpear, cargar, caer y festejar
+- ✅ El arco automático que llevaban todas las clases se fue: solo dispara la Cazadora, y con flechas de verdad
+- ✅ Dos armas propias por clase con su evolución: raíces y zarzal, sombra gemela y humo, temblor y resaca, cepos, reguero
+- ✅ Pestaña Criaturas en el registro con puntos débiles
+
+## 0.65 — Arsenal
+*Prioridad: 5, alta · Llega: actualizador*
+
+- ❌ 14 familias de arma: espada, sable, katana, espadón, sierra, hacha, alabarda, mazo, maza de púas, lanza, dagas, arco, ballesta, bastón y cetro
+- ❌ 6 metales y 6 maderas: cambian aspecto, daño y poder
+- ❌ 15 conjuntos de armadura visibles, con premio por 2, 4 y 6 piezas
+- ❌ 12 artefactos más (18 en total) y mejora de artefactos
+- ❌ 40 objetos únicos con efecto propio: uno por jefe y por jefe menor
+- ❌ 25 encantamientos (hoy 11) y encantamientos malditos: mucho a cambio de algo
+
+## 0.7 — Clases, segunda tanda
+*Prioridad: 6, alta · Llega: actualizador*
+
+- ❌ **Boticaria** (frascos): venenos y curas. Definitiva: Miasma
+- ❌ **Raizal** (cetro): invoca brotes y raíces. Definitiva: Bosque en pie
+- ❌ **Guardián** (escudo y maza): bloquea y devuelve. Definitiva: Muralla
+- ❌ **Escarcha** (bastón de hielo): frena y rompe. Definitiva: Noche blanca
+- ❌ **Lancera** (lanza): embiste en línea. Definitiva: Carga del alba
+- ❌ **Ballestero** (ballesta y trampas): torretas. Definitiva: Batería
+- ❌ Maestría por clase: 30 niveles con premios y aspecto exclusivo
+- ❌ Árbol de talentos por clase: 3 ramas, reasignable
+- ❌ Segunda definitiva al llegar a maestría 15
+
+## 0.75 — Recolectar y fabricar
+*Prioridad: 7, media · Llega: actualizador*
+
+- ❌ Talar, picar y cosechar en mitad de la noche: árboles, vetas, gemas y plantas rompibles
+- ❌ Herramientas con niveles: pico, hacha, hoz y pala
+- ❌ Más de 30 materiales por zona y rareza
+- ❌ Forja, telar, alambique, cocina y mesa de encantar, con 5 niveles cada una
+- ❌ Más de 100 recetas · reparar, reciclar y cambiar encantamientos
+- ❌ Barra de consumibles: pociones, comida, bombas, trampas y tótems
+- ❌ Explosiones que rompen el decorado
+- ❌ Automatizar: elegir mejoras según tu plan, equipar, reparar y fundir. Todo opcional
+
+## 0.8 — Refugio del Alba
+*Prioridad: 8, media · Llega: actualizador*
+
+- ❌ Refugio recorrible que crece en 10 niveles
+- ❌ Vecinos rescatados con historia y oficio: herrera, sastre, cocinera, boticario, bibliotecaria, mercader
+- ❌ Casa decorable con más de 100 muebles
+- ❌ Huerto, corral y pesca
+- ❌ Muñeco de entrenamiento con medidor de daño
+- ❌ Expediciones: mandas vecinos por materiales mientras no juegas
+
+## 0.85 — Compañía
+*Prioridad: 9, media · Llega: actualizador*
+
+- ❌ 25 mascotas con ayuda distinta y 20 niveles: gato, zorro, perro, rana, búho, ajolote, tortuga…
+- ❌ Captura y crianza con colores raros
+- ❌ 10 monturas: caballo, oso, yak, corredor, ciervo…
+- ❌ Bestiario con modelo giratorio, bajas, botín y premios por completarlo
+
+## 0.9 — Mundo vivo
+*Prioridad: 10, media · Llega: app completa*
+
+- ❌ 4 zonas más (10 en total): Jungla Ciega, Tierra Quemada, Islas del Cielo y Fondo del Mar
+- ❌ Segunda mitad de cada zona con relieve, ríos y puentes
+- ❌ Día, atardecer y noche con luna; luna roja con el doble de botín
+- ❌ Eventos: caravana, eclipse, cofre maldito, enjambre, duelo, altar y mercader perdido
+- ❌ 150 criaturas en juego (hoy unas 50)
+- ❌ Jefes gigantes con fases: guiverno, hidra, fénix y dragón
+
+## 0.95 — Ruinas e historia
+*Prioridad: 11, media · Llega: actualizador*
+
+- ❌ Mazmorras con salas al azar: llaves, trampas, acertijos y sala del tesoro
+- ❌ 6 ruinas, una por zona, con jefe exclusivo
+- ❌ Minas profundas de 50 niveles
+- ❌ Historia propia: por qué se apagó el sol. Notas, murales, escenas y 5 capítulos
+
+## 0.98 — Acabado
+*Prioridad: 12, antes de la 1.0 · Llega: actualizador*
+
+- ❌ Interfaz propia completa: marcos, iconos, transiciones y pantallas de carga
+- ❌ Cámaras: isométrica, lejana, cenital y al hombro
+- ❌ Luz de la hora, niebla con volumen, agua con reflejos y hierba que se mueve
+- ❌ Mando completo, vibración, tamaño de texto y modo para daltónicos
+
+## 1.0 — El alba
+*Prioridad: meta · Llega: app completa*
+
+- ❌ Jefe final, desenlace y créditos
+- ❌ 12 clases, 10 zonas y 150 criaturas equilibradas con partidas reales
+- ❌ Inglés además de español
+
+## 1.x — Después
+*Prioridad: sin fecha · Llega: según el caso*
+
+- ❌ Cooperativo de dos en red local
+- ❌ Modo construcción libre
+- ❌ Temporadas con criaturas, zona y clase nuevas
+
+---
+# Hecho
+
+## 0.1 — Base jugable
+- ✅ Mundo de cubos sin fin, heroína, 5 criaturas y jefe con 3 apariciones
+- ✅ 6 armas automáticas, 7 pasivas, 3 opciones por nivel
+- ✅ Esquiva, tisana, fulgor, cofres y veteranas
+- ✅ Táctil, teclado y mando · menú, taller, ajustes y guardado
+- ✅ Música por momento
+
+## 0.2 — Equipo
+- ✅ 4 armas, 3 arcos y 3 armaduras visibles, 4 rarezas y nivel de poder
+- ✅ 6 artefactos, 3 ranuras con botón y recarga
+- ✅ 11 encantamientos de 3 niveles
+- ✅ Botín, mochila, comparar, equipar en pausa y fundir
+- ✅ Actualizador: los cambios de código llegan solos
+
+## 0.3 — La gran despensa y las seis tierras
+- ✅ Conversor general: arma solo cuadrúpedos, aves, bípedos, gólems, insectos, crustáceos, reptiles y dragones
+- ✅ 63 criaturas convertidas (incluye mascotas, monturas y jefes gigantes para más adelante)
+- ✅ Patas que penden de su cadera, alas que baten y gesto de ataque
+- ✅ 62 piezas de decorado: árboles, cactus, corales, cristales, cofres
+- ✅ Seis zonas: Bosque de Ceniza, Marjal Hondo, Dunas de Vidrio, Cumbre Muda, Galerías de Cristal, Costa Ahogada
+- ✅ Cada zona con suelo, luz, decorado, criaturas, jefe y música propios; se abren venciendo dos veces al jefe anterior
+- ✅ Conducta nueva: las fieras se agachan y saltan · moles (gólems, troles, yeti)
+- ✅ Voces de criaturas y sonidos de combate
+
+## 0.4 — Peligros y jefes con carácter (llega por el actualizador)
+- ✅ Peligro de cada zona: ascuas que caen, charcos que frenan, tormenta de arena, frío con hogueras, derrumbes, marea
+- ✅ 9 ataques de jefe; cada jefe usa 3 y se enfurece a media vida
+- ✅ 12 jefes menores con nombre: dos por zona, a los 2:50 y 7:30
+- ✅ Clima por zona: ascuas, lluvia, arena, nieve, motas de luz, llovizna
+- ✅ Ambiente sonoro propio y pasos según el suelo
+- ✅ 0.41: heroína nueva con cuerpo, cara, pelo y tres ropas visibles
+
+---
+## Qué hay disponible (Veloren, copia del 18 dic 2026)
+| Recurso | Cantidad | Usado en la 0.3 |
+|---|---|---|
+| Criaturas (carpetas) | 219 | 63 convertidas, 48 en juego |
+| Armas (modelos) | 782 | 18 |
+| Decorado y plantas | 950 | 48 |
+| Armadura | 315 | 0 |
+| Cuerpos, caras y pelo | 359 | 0 |
+| Árboles y estructuras | 120 | 14 |
+| Música | 89 pistas (7 no se usan) | 9 |
+| Efectos de sonido | 548 | 33 |
+
+No se usan: las 7 canciones reservadas para Veloren, el planeador "Vroom", los lingotes y el tronco (licencia no GPL),
+ni criaturas que recuerden a personajes de otras marcas. Los sonidos con licencia CC BY llevan su crédito aparte.
+
+Las cifras son metas: se ajustan con lo que salga en tus partidas.

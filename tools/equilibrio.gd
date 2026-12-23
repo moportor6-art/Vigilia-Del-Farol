@@ -1,0 +1,39 @@
+extends SceneTree
+# Partidas simuladas para comparar dificultad. N=cuántas ZONA=... EQP=poder del equipo. Imprime minuto de muerte, daño recibido y ms por paso
+var f := 0; var m
+func _initialize(): m = load("res://scenes/main.tscn").instantiate(); root.add_child(m)
+func _process(_d):
+	f += 1
+	if f == 3: corre()
+	return false
+func corre():
+	var zona := OS.get_environment("ZONA"); var tot := 0.0; var tk := 0; var ps := 0; var l := []; var peor := 0
+	for q in Zonas.ORDEN: m.datos["zonas"][q] = 3
+	m.datos["zona"] = zona; Data.aj["vibra"] = false
+	var p := int(OS.get_environment("EQP"))
+	var cla := OS.get_environment("CLASE") if OS.get_environment("CLASE") != "" else "vigia"
+	m.datos["pjs"] = [Clases.nuevo(cla)]; Data.usa_pj(m.datos, 0)
+	for s in int(OS.get_environment("N")):
+		seed(100 + s); m.jugar(); var g = m.game; g.set_process(false); g.subir_nivel.disconnect(m.hud.ver_nivel)
+		g.subir_nivel.connect(func(): var o = g.opciones(); if o.size(): g.elegir(o[randi() % o.size()]))
+		for k in ["arma", "arco", "armadura"]: if m.datos["equipo"][k] != null: m.datos["equipo"][k]["p"] = p
+		g.equipar(); g.hp = g.mhp
+		while g.t < 900.0 and not g.acabado:
+			var h := Vector2.from_angle(g.t * 0.45) * 0.55
+			for e in g.cerca(g.pos, 3.2): h += (g.pos - e.p).normalized() * 0.5
+			for o in g.orbes: if o[0].distance_to(g.pos) < 7.0: h += (o[0] - g.pos).normalized() * 0.12
+			g.mover = h.limit_length(1.0)
+			if g.hp < g.mhp * 0.55: g.tisana()
+			if g.hp < g.mhp * 0.7 and g.carga < 0.0: g.esquivar()
+			g.fulgor()
+			if g.carga >= 0.8: g.poder_fin()
+			elif g.carga < 0.0 and g.pcd <= 0.0 and g.cerca(g.pos, 4.5).size() >= 2: g.poder_ini()
+			if g.cerca(g.pos, 5.0).size() > 5: for i in 3: g.artefacto(i)
+			var t0 := Time.get_ticks_usec(); g._process(1.0 / 30); var u := Time.get_ticks_usec() - t0
+			tk += u; ps += 1
+			if ps % 200 == 0: await process_frame
+			if g.en.size() > 150: peor = maxi(peor, u)
+		l.append(snappedf(g.t / 60.0, 0.1)); tot += g.t
+	l.sort()
+	printerr("%s %s poder %d: media %.1f min, mediana %.1f %s ms/paso %.2f peor(>150) %.1f" % [cla, zona, p, tot / 60.0 / l.size(), l[l.size() / 2], l, tk / 1000.0 / ps, peor / 1000.0])
+	quit()
