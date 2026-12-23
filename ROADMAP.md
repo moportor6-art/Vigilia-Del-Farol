@@ -210,7 +210,8 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ 4 mascotas más (22) y el viaje recorre las diez tierras
 - ✅ Hora, lunas, luna roja y sucesos (0.85)
 - 🔶 Las zonas nuevas usan la música de otras: la suya iría en un repositorio público y el permiso es de uso privado
-- ❌ Relieve, ríos y puentes
+- ✅ Ríos en seis zonas (helado en la Cumbre), puentes de tablas y mesetas de uno y dos bloques que se saltan o se trepan (0.981)
+- ✅ Las zonas altas aflojan: menos vida y daño por zona (0.981)
 - ❌ Hasta 150 criaturas
 
 ## 0.95 — Ruinas e historia

@@ -1,3 +1,3 @@
-{"latest": "0.98", "app_min": "0.55",
+{"latest": "0.981", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Cinco cámaras, tamaño de texto, filtros para daltonismo, mando completo y resolución que baja sola si caen los FPS", "layers": {"0.98": {"android": {"file": "capa-0.98-android.pck", "size": 5209920, "md5": "577e3af87f12ea72d5d8e78038d667ac"},"windows": {"file": "capa-0.98-windows.pck", "size": 5209920, "md5": "577e3af87f12ea72d5d8e78038d667ac"}}}}
+ "notes": "Ríos, puentes de tablas y mesetas que se saltan o se trepan. Las zonas altas aflojan un poco", "layers": {"0.981": {"android": {"file": "capa-0.981-android.pck", "size": 5216160, "md5": "c3b14fe03aa64824ba2fa6e09b476b28"},"windows": {"file": "capa-0.981-windows.pck", "size": 5216160, "md5": "c3b14fe03aa64824ba2fa6e09b476b28"}}}}

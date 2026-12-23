@@ -124,7 +124,7 @@ func torre(que: String, p: Vector2, dura: float, x: float, fuerte := false) -> v
 	if not fuerte and mias.size() >= (3 if tor else 6): mias[0]["t"] = 0.0
 	var n: MeshInstance3D = g._mi(Art.archivo("ballesta0" if tor else "brote"), Art.mat(Art.SH_BODY))
 	n.scale = Vector3.ONE * (1.9 if tor else 1.25 if fuerte else 0.9)
-	n.position = Vector3(p.x, 0.75 if tor else 0.0, p.y)
+	n.position = Vector3(p.x, (0.75 if tor else 0.0) + g.world.ras(p), p.y)
 	if tor:
 		var b: MeshInstance3D = g._mi(Art.archivo("x_o_farms_fence_post"), Art.mat(Art.SH_BODY))
 		b.scale = Vector3.ONE * 0.5; b.position.y = -0.4

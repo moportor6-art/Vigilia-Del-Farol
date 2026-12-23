@@ -18,6 +18,7 @@ func corre():
 		g.subir_nivel.connect(func(): var o = g.opciones(); if o.size(): g.elegir(o[randi() % o.size()]))
 		for k in ["arma", "arco", "armadura"]: if m.datos["equipo"][k] != null: m.datos["equipo"][k]["p"] = p
 		g.equipar(); g.hp = g.mhp
+		if OS.get_environment("SINP") == "1": g.pel.tipo = ""
 		while g.t < 900.0 and not g.acabado:
 			var h := Vector2.from_angle(g.t * 0.45) * 0.55
 			for e in g.cerca(g.pos, 3.2): h += (g.pos - e.p).normalized() * 0.5

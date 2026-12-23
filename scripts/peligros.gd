@@ -144,9 +144,9 @@ func _sembrar(cel: float, prob: float, _d: float) -> void:
 			var p := Vector2(x + r.randf_range(0.25, 0.75), y + r.randf_range(0.25, 0.75)) * cel
 			var rad := r.randf_range(2.0, 3.6)
 			var n: Node3D = null
-			if hay and p.length() > 5.0 or (tipo in ["frio", "aire"] and k == Vector2i.ZERO):
+			if hay and p.length() > 5.0 and absf(g.world.y(p)) < 0.1 and absf(g.world.y(p + Vector2(rad, 0))) < 0.1 and absf(g.world.y(p - Vector2(rad, 0))) < 0.1 and absf(g.world.y(p + Vector2(0, rad))) < 0.1 and absf(g.world.y(p - Vector2(0, rad))) < 0.1 or (tipo in ["frio", "aire"] and k == Vector2i.ZERO):
 				n = _charco(rad) if tipo in ["charcos", "lava"] else _hoguera()
-				n.position = Vector3(p.x, 0, p.y)
+				n.position = Vector3(p.x, g.world.ras(p), p.y)
 				add_child(n)
 			celdas[k] = {"n": n, "p": p if n != null else Vector2(1e6, 1e6), "r": rad}
 	for k: Vector2i in celdas.keys():
@@ -245,7 +245,7 @@ func _esporas(d: float) -> void:
 			tic = 0.9
 			var p: Vector2 = g.pos + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 7.0)
 			var n: MeshInstance3D = g._disco(2, Color("a8f05a"), 2.1)
-			n.position = Vector3(p.x, 0.1, p.y); add_child(n)
+			n.position = Vector3(p.x, 0.1 + g.world.ras(p), p.y); add_child(n)
 			nubes.append({"p": p, "t": 6.5, "n": n, "c": 0.0})
 		if dura <= 0.0: reloj = randf_range(30.0, 44.0)
 	for q: Dictionary in nubes:
@@ -473,7 +473,7 @@ func _canaliza(e, d: float, dir: Vector2, desc: float) -> void:
 				for k in 4:
 					var p: Vector2 = g.pos + (Vector2.ZERO if k == 0 else Vector2.from_angle(TAU * k / 3.0) * 3.6)
 					var n: MeshInstance3D = g._disco(2, Color("dfe4ff"), 2.0)
-					n.position = Vector3(p.x, 0.1, p.y)
+					n.position = Vector3(p.x, 0.1 + g.world.ras(p), p.y)
 					add_child(n)
 					redes.append({"p": p, "t": 6.0, "n": n})
 	if e.t <= 0.0:

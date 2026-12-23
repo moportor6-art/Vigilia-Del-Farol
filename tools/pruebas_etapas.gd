@@ -8,12 +8,13 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado"]:
+		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		quit()
 	return false
 func juego(c := "vigia", z := "bosque"):
-	m.datos["pjs"] = [Clases.nuevo(c)]; Data.usa_pj(m.datos, 0); m.datos["zonas"] = {"bosque": 3, "marjal": 3, "dunas": 3, "cumbre": 3, "galerias": 3, "costa": 3}; m.datos["zona"] = z; m.jugar(); var g = m.game; g.set_process(false)
+	m.datos["pjs"] = [Clases.nuevo(c)]; Data.usa_pj(m.datos, 0); for q in Zonas.ORDEN: m.datos["zonas"][q] = 3
+	m.datos["zona"] = z; m.jugar(); var g = m.game; g.set_process(false)
 	for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
 	g.menor_i = 2; g.jefe_i = 3; return g
 func corre(g, seg, dios := true):
@@ -219,3 +220,32 @@ func acabado():
 	for k in 4: Data.aj["dalton"] = k; m.hud.color_filtro(); ok("filtro %d" % k, is_instance_valid(m.hud.filtro) == (k > 0))
 	Data.aj["dalton"] = 0; m.hud.color_filtro(); Data.aj["texto"] = 1.2; ok("texto 120 %%: %d" % m.hud._txt("a", 20).get_theme_font_size("font_size"), true); Data.aj["texto"] = 1.0
 	var viejo = {"cera": 5, "ajustes": {"vista": 2}}; ok("ajustes nuevos con partida vieja", Data.AJ_DEF.has("texto") and Data.aj.has("auto"))
+func rios():
+	for z in Zonas.ORDEN: m.datos["zonas"][z] = 3
+	for z in Zonas.ORDEN:
+		var g = juego("vigia", z); g.t = 100.0; g.jefe_i = 3; g.menor_i = 2; g.noc.prox = 1e9; var W = g.world
+		var n := {"agua": 0, "m1": 0, "m2": 0}; var riba = null; var mesa = null
+		for i in 90000:
+			var p := Vector2((i % 300) - 150, (i / 300) - 150) * 0.5; var y: float = W.y(p)
+			if y < -0.05:
+				n["agua"] += 1
+				if riba == null and W.y(p - Vector2(2, 0)) == 0.0 and p.length() < 60: riba = p
+			elif y >= 2.0: n["m2"] += 1
+			elif y >= 1.0:
+				n["m1"] += 1
+				if mesa == null and W.y(p - Vector2(1.5, 0)) == 0.0 and W.y(p - Vector2(0.7, 0)) == 0.0 and p.length() < 60: mesa = p
+		printerr("   ", z, " agua %.1f %% meseta %.1f %% alta %.1f %%" % [n["agua"] / 900.0, n["m1"] / 900.0, n["m2"] / 900.0])
+		if mesa != null:
+			g.pos = mesa - Vector2(1.6, 0); g.world.focus(Vector3(g.pos.x, 0, g.pos.y), Vector3.ZERO); g.mover = Vector2.RIGHT; var ys := []; for i in 30: g.hp = g.mhp; g._process(1.0 / 30); ys.append(snappedf(g.hero.position.y, 0.01))
+			ok("%s: sube a la meseta empujando (y máx %.2f)" % [z, ys.max()], ys.max() > 0.9)
+		if riba != null and z != "cumbre":
+			g.pos = riba; g.mover = Vector2.ZERO; for i in 6: g._process(1.0 / 30)
+			var v0: Vector2 = g.pos; g.mover = Vector2(0, 1); for i in 6: g.hp = g.mhp; g._process(1.0 / 30)
+			ok("%s: en el agua va lenta (%.2f m) y hundida (%.2f)" % [z, g.pos.distance_to(v0), g.hero.position.y], g.pos.distance_to(v0) < 0.75 and g.hero.position.y < -0.2)
+		# puentes
+		if W.RIOS.has(z) and z != "cumbre":
+			var pu := 0
+			for x in range(-6, 7): for y in range(-6, 7): var nd := Node3D.new(); W._puente(Vector2i(x, y), nd); nd.free()
+			pu = W.puentes.size(); var q = W.puentes.values()[0] if pu > 0 else null
+			ok("%s: %d puentes; encima se va seco" % [z, pu], pu > 0 and not W.agua(q[0]) and W.y(q[0]) > 0.0)
+		g.pos = Vector2.ZERO; corre(g, 20.0); ok("%s: sigue 20 s, %d bajas" % [z, g.bajas], true)

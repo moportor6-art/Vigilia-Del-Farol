@@ -18,6 +18,7 @@ class E:
 	var dmg: float
 	var r: float
 	var ph := 0.0
+	var y := 0.0; var yt := 0.0   # altura del terreno
 	var fl := 0.0
 	var rot := 0.0
 	var kb := Vector2.ZERO
@@ -120,6 +121,8 @@ var grid := {}
 var mms := {}
 var mms_l := {}           # versión simple, para multitudes
 var fog_x := 0.0
+var base_y := 0.0          # altura del terreno bajo la heroína
+var trepa := 0.0
 var giro_c := 0.0          # giro de la cámara (isométrica y al hombro)
 var nieb := 0.0
 var rojo := 0.0
@@ -366,7 +369,7 @@ func _disco(modo: int, col: Color, rad: float) -> MeshInstance3D:
 
 func fx(modo: int, p: Vector2, rad: float, dur: float, col: Color, rot := 0.0, y := 0.12) -> MeshInstance3D:
 	var i := _disco(modo, col, rad)
-	i.position = Vector3(p.x, y + randf() * 0.03, p.y)
+	i.position = Vector3(p.x, y + world.ras(p) + randf() * 0.03, p.y)
 	i.rotation.y = rot
 	add_child(i)
 	fxs.append([i, i.material_override, 0.0, dur])
@@ -453,22 +456,34 @@ func _heroe(d: float) -> void:
 		if alto <= 0.0:
 			alto = 0.0; vy = 0.0; planea = false
 			sfx.play("tierra", 0.1); fx(0, pos, 1.3, 0.25, Color("d8c8a0"))
-	var v := mover.limit_length(1.0) * m_vel()
+	var v := mover.limit_length(1.0) * m_vel() * (1.12 if world.hielo(pos) and alto <= 0.0 else 1.0)
 	if esq > 0.0:
 		esq -= d
 		v = esq_dir * 15.0
 	elif mover.length() > 0.15:
 		mira = mover.normalized()
 	frenada = maxf(0.0, frenada - d)
-	if esq <= 0.0 and alto <= 0.3: v *= pel.freno() * (0.5 if frenada > 0.0 else 1.0)
+	if esq <= 0.0 and alto <= 0.3: v *= pel.freno() * (0.5 if frenada > 0.0 else 1.0) * (0.6 if world.agua(pos) else 1.0)
 	empuje = empuje.lerp(Vector2.ZERO, minf(1, d * 5))
-	pos = world.push_out(pos + (v + empuje + pel.viento) * d, 0.4)
+	var np: Vector2 = world.push_out(pos + (v + empuje + pel.viento) * d, 0.4)
+	var y0: float = maxf(0.0, world.y(pos)); var y1: float = maxf(0.0, world.y(np))
+	if y1 > y0 + alto + 0.35:                       # un escalón: se salta, o se sube empujando un momento
+		trepa += d
+		if trepa > 0.18 * (y1 - y0) + 0.06 and v.length() > 1.0: trepa = 0.0; alto = 0.0; vy = 0.0; sfx.play("tierra", 0.2)
+		else:
+			var ax := Vector2(np.x, pos.y); var ay := Vector2(pos.x, np.y)
+			np = ax if world.y(ax) <= y0 + alto + 0.35 else ay if world.y(ay) <= y0 + alto + 0.35 else pos
+	else: trepa = maxf(0.0, trepa - d * 2.0)
+	y1 = maxf(0.0, world.y(np))
+	if alto > 0.0 or y1 < y0 - 0.3: alto = maxf(0.0, y0 + alto - y1)
+	pos = np
+	base_y = move_toward(base_y, world.y(pos), d * 9.0) if alto <= 0.0 else world.y(pos)
 	pie += v.length() * d
 	if pie > 1.45 and esq <= 0.0 and alto <= 0.0:
 		pie = 0.0
-		sfx.play("agua" if pel.hay_charco(pos) else {"cumbre": "nieve", "galerias": "piedra", "quemada": "piedra", "fondo": "agua"}.get(zona, "tierra"), 0.1)
+		sfx.play("agua" if pel.hay_charco(pos) or world.agua(pos) else {"cumbre": "nieve", "galerias": "piedra", "quemada": "piedra", "fondo": "agua"}.get(zona, "tierra"), 0.1)
 	mat_h.set_shader_parameter("flash", hfl)
-	hero.position = Vector3(pos.x, alto, pos.y)
+	hero.position = Vector3(pos.x, base_y + alto, pos.y)
 	hero.aire = alto; hero.sube = vy; hero.planea = planea; hero.guardia = guardia; hero.rota = rota > 0.0
 	hero.rueda = clampf(esq / 0.32, 0.0, 1.0)
 	hero.paso(d, v.length() if esq <= 0.0 else 0.0, atan2(-mira.x, -mira.y))
@@ -649,13 +664,13 @@ func _rompe(e: E, x: float) -> void:
 	e.fri = [0.0, 0.0]; e.atu = 0.0
 	cuenta("combos")
 	sfx.play("estallido", 0.08); fx(0, e.p, 2.8, 0.35, Color("9fd8ff"))
-	numero.emit(Vector3(e.p.x, 2.0 * e.esc, e.p.y), "¡Rompe!", Color("9fd8ff"))
+	numero.emit(Vector3(e.p.x, e.y + 2.0 * e.esc, e.p.y), "¡Rompe!", Color("9fd8ff"))
 	for o in cerca(e.p, 2.5):
 		if o != e: herir(o, x * 0.8, (o.p - e.p).normalized() * 6.0, "hielo"); _congela(o, 0.25)
 	herir(e, x * 1.5, Vector2.ZERO, "hielo")
 func _rayo(e: E, x: float) -> void:
 	var moja: bool = e.moj > 0.0
-	if moja: cuenta("combos"); numero.emit(Vector3(e.p.x, 2.0 * e.esc, e.p.y), "¡Descarga!", Color("fff27a"))
+	if moja: cuenta("combos"); numero.emit(Vector3(e.p.x, e.y + 2.0 * e.esc, e.p.y), "¡Descarga!", Color("fff27a"))
 	var k := 0
 	for o in cerca(e.p, 6.0 if moja else 3.5):
 		if o != e and k < (6 if moja else 3):
@@ -676,19 +691,19 @@ func _quema(e: E, dps: float, s: float) -> void:
 		cuenta("combos")
 		expl.append([e.p, 2.4, e.ven[0] * e.ven[1] * 1.6 + 8.0])
 		e.ven = [0.0, 0.0]
-		numero.emit(Vector3(e.p.x, 2.0 * e.esc, e.p.y), "¡Estalla!", Color("c8f070"))
+		numero.emit(Vector3(e.p.x, e.y + 2.0 * e.esc, e.p.y), "¡Estalla!", Color("c8f070"))
 func _sangra(e: E, dps: float, s: float) -> void: e.san = [maxf(e.san[0], dps), maxf(e.san[1], s)]
 
 func _dot(e: E, x: float, col: Color, ti := "") -> void:
 	if e.hp <= 0.0 or e.est == 6 and e.b.has("ataques"): return
 	x *= Bestias.factor(e.id, ti)
 	e.hp -= x
-	numero.emit(Vector3(e.p.x, 1.2 * e.esc, e.p.y), str(maxi(1, int(x))), col)
+	numero.emit(Vector3(e.p.x, e.y + 1.2 * e.esc, e.p.y), str(maxi(1, int(x))), col)
 	if e.hp <= 0.0: _muere(e)
 
 func _suelo(p: Vector2, r: float, seg: float, x: float, ef: String, col: Color) -> void:
 	var n := _disco(2, col, r)
-	n.position = Vector3(p.x, 0.08, p.y)
+	n.position = Vector3(p.x, 0.08 + world.ras(p), p.y)
 	add_child(n)
 	if ef.begins_with("cepo"):
 		var c := _mi(Art.archivo("x_a_projectile_adlet_trap"), Art.mat(Art.SH_BODY))
@@ -894,8 +909,8 @@ func _menor(cual: int) -> void:
 		menor.r = float(menor.b["r"]) * q[2]
 		menor.esc = q[2]
 		menor.vel = 2.5
-		menor.dmg = 17.0 * (1.15 if osc >= 2 else 1.0) * (1.0 + tt() / 900.0) * (1.0 + 0.16 * Zonas.grado(zona))
-		menor.hp = [520.0, 1500.0][cual] * (1.0 + 0.25 * (menor_i - 1 - cual)) * (1.4 if osc >= 7 else 1.0) * (1.0 + 0.32 * Zonas.grado(zona)) * (1.0 + 0.055 * (Items.poder(eq) - 1.0))
+		menor.dmg = 17.0 * (1.15 if osc >= 2 else 1.0) * (1.0 + tt() / 900.0) * (1.0 + 0.07 * Zonas.grado(zona))
+		menor.hp = [520.0, 1500.0][cual] * (1.0 + 0.25 * (menor_i - 1 - cual)) * (1.4 if osc >= 7 else 1.0) * (1.0 + 0.2 * Zonas.grado(zona)) * (1.0 + 0.055 * (Items.poder(eq) - 1.0))
 		menor.mhp = menor.hp
 		menor.xp = 25
 		menor.est = 0; menor.t = 0.0; menor.cd = 2.0
@@ -943,8 +958,8 @@ func crear(id: String, p: Vector2, mul: float) -> E:
 	if osc >= 4: e.vel *= 1.1
 	if con == "prisa": e.vel *= 1.2
 	if con == "duras": e.hp *= 1.4
-	e.hp *= 1.0 + 0.32 * Zonas.grado(zona)
-	e.dmg *= 1.0 + 0.16 * Zonas.grado(zona)
+	e.hp *= 1.0 + 0.2 * Zonas.grado(zona)
+	e.dmg *= 1.0 + 0.07 * Zonas.grado(zona)
 	e.hp *= 1.0 + 0.055 * (Items.poder(eq) - 1.0)
 	e.mhp = e.hp
 	en.append(e)
@@ -1098,6 +1113,11 @@ func _criaturas(d: float) -> void:
 		if not gordo: v *= vn
 		if b.has("huye") and dist < 14.0: v = -dir.rotated(sin(t * 1.3) * 0.7) * e.vel * (0.5 if e.lento > 0.0 else 1.0); e.est = 0; e.g = 0.0
 		if e.rai > 0.0 and e.est not in [2, 3]: v *= 0.4 if gordo else 0.0
+		if (i + par) % 4 == 0: e.yt = 0.0 if b.has("vuela") else world.y(e.p)
+		e.y = move_toward(e.y, e.yt, d * 7.0)
+		if e.yt < -0.3:
+			if e.moj < 1.0: e.moj = 3.0
+			if not gordo: v *= 0.65
 		if (i + par) % 12 == 0 and pel.hay_charco(e.p) and not b.has("vuela"): e.moj = 3.0
 		var embiste: bool = e.est == 2 and gordo or not gordo and (e.est == 3 or e.est == 11)
 		e.va = v if embiste else e.va.move_toward(v, float(pes[0]) * d)
@@ -1169,7 +1189,7 @@ func herir(e: E, x: float, kb := Vector2.ZERO, ti := "luz") -> void:
 	e.fl = 1.0
 	if not e.b.has("ataques"):
 		e.kb += kb / (e.esc * (3.0 if e.b["papel"] == "duro" else 8.0 if e.b["papel"] == "mole" else 1.0))
-	numero.emit(Vector3(e.p.x, 1.5 * e.esc + (2.5 if e.b.has("jefe") else 1.4 if e.b["papel"] == "mole" else 0.0), e.p.y), str(maxi(1, int(x))) + ("!" if fa > 1.0 else ""), Color("ffd36b") if crit else Color("ffb0e0") if fa > 1.0 else Color("8a95a8") if fa < 1.0 else Color.WHITE)
+	numero.emit(Vector3(e.p.x, e.y + 1.5 * e.esc + (2.5 if e.b.has("jefe") else 1.4 if e.b["papel"] == "mole" else 0.0), e.p.y), str(maxi(1, int(x))) + ("!" if fa > 1.0 else ""), Color("ffd36b") if crit else Color("ffb0e0") if fa > 1.0 else Color("8a95a8") if fa < 1.0 else Color.WHITE)
 	sfx.play("golpe", 0.05)
 	if e.hp <= 0.0:
 		_muere(e)
@@ -1220,7 +1240,7 @@ func _muere(e: E) -> void:
 		_extra("frasco", e.p)
 
 func soltar_equipo(p: Vector2, buena: bool, fijo := {}) -> void:
-	var it: Dictionary = fijo if not fijo.is_empty() else Items.azar(Items.poder(eq) * 0.9 + 0.35 * osc + minf(tt(), 1500.0) / 240.0 + 0.9 * Zonas.grado(zona), Items.enc_total(eq, "suerte"), buena, eq.get("arco") != null)
+	var it: Dictionary = fijo if not fijo.is_empty() else Items.azar(Items.poder(eq) * 0.9 + 0.35 * osc + minf(tt(), 1500.0) / 240.0 + 0.8 * Zonas.ORDEN.find(zona), Items.enc_total(eq, "suerte"), buena, eq.get("arco") != null)
 	var m := Art.mat(Art.SH_BODY)
 	var n := _mi(Art.prop("rayo"), null)
 	var tinte := Shader.new()
@@ -1234,7 +1254,7 @@ func soltar_equipo(p: Vector2, buena: bool, fijo := {}) -> void:
 		var a := _mi(Art.archivo(Items.malla(it)), m)
 		a.position = Vector3(0.45, 0.3, 0); a.rotation.z = 0.5
 		n.add_child(a)
-	n.position = Vector3(p.x, 0, p.y)
+	n.position = Vector3(p.x, world.ras(p), p.y)
 	add_child(n)
 	extras.append([n, p, "equipo", it])
 
@@ -1257,7 +1277,7 @@ func _guardar_botin(it: Dictionary) -> void:
 
 func _extra(tipo: String, p: Vector2) -> void:
 	var n := _mi(Art.archivo("d_cofre_oro") if tipo == "cofre" else Art.prop(tipo), Art.mat(Art.SH_BODY))
-	n.position = Vector3(p.x, 0, p.y)
+	n.position = Vector3(p.x, world.ras(p), p.y)
 	add_child(n)
 	extras.append([n, p, tipo])
 
@@ -1326,7 +1346,7 @@ func _armas(d: float) -> void:
 	if n > 0:
 		var am := lv("e_halo") > 0
 		var rad := (2.0 + 0.24 * n) * ar * (1.4 if am else 1.0)
-		halo.position = Vector3(pos.x, 0.07, pos.y)
+		halo.position = Vector3(pos.x, 0.07 + maxf(-0.12, base_y), pos.y)
 		halo.scale = Vector3(rad, 1, rad)
 		for e in cerca(pos, rad):
 			if e.halo <= 0.0:
@@ -1539,7 +1559,7 @@ func artefacto(i: int) -> void:
 			for k in 5:
 				var p := pos + mira.rotated((k - 2) * 0.5) * randf_range(2.5, 4.5)
 				var n := _mi(Art.prop("bomba"), Art.mat(Art.SH_BODY))
-				n.position = Vector3(p.x, 0, p.y)
+				n.position = Vector3(p.x, world.ras(p), p.y)
 				add_child(n)
 				fx(3, p, 2.5, 0.8 + k * 0.08, Color("ffb050"))
 				bombas.append({"n": n, "p": p, "t": 0.8 + k * 0.08, "d": x})
@@ -1630,7 +1650,7 @@ func _artefactos(d: float) -> void:
 	if disco_e != null:
 		escudo = maxf(0.0, escudo - d)
 		disco_e.visible = escudo > 0.0
-		disco_e.position = Vector3(pos.x, 0.5, pos.y)
+		disco_e.position = Vector3(pos.x, 0.5 + base_y, pos.y)
 		if escudo > 0.0:
 			for q: Dictionary in espor:
 				if (q["p"] as Vector2).distance_to(pos) < 2.4:
@@ -1710,7 +1730,7 @@ func _recoger(d: float) -> void:
 		pend += 1
 	for x: Array in extras:
 		x[0].rotation.y += d * 1.5
-		x[0].position.y = 0.15 + 0.12 * sin(t * 3.0)
+		x[0].position.y = world.ras(x[1]) + 0.15 + 0.12 * sin(t * 3.0)
 		if x[1].distance_to(pos) < 1.2:
 			if x[2] == "frasco": curar(mhp * 0.3); cuenta("frascos")
 			elif x[2] == "equipo": _guardar_botin(x[3])
@@ -1777,7 +1797,7 @@ func _dibujar(d: float) -> void:
 		c[e.id] = i + 1
 		var ba := Basis(Vector3.UP, e.rot)
 		if absf(e.lad) > 0.02: ba *= Basis(Vector3.BACK, e.lad)
-		mm.set_instance_transform(i, Transform3D(ba.scaled(Vector3.ONE * e.esc), Vector3(e.p.x, (11.0 if e.b.has("vuelo") else -9.0) if e.est == 6 and e.b.has("ataques") else 0.0, e.p.y)))
+		mm.set_instance_transform(i, Transform3D(ba.scaled(Vector3.ONE * e.esc), Vector3(e.p.x, (11.0 if e.b.has("vuelo") else -9.0) if e.est == 6 and e.b.has("ataques") else e.y, e.p.y)))
 		mm.set_instance_custom_data(i, Color(e.ph, e.fl, e.cam, e.g))
 	# caen de lado, rebotan un poco y se hunden
 	for q: Dictionary in caidos:
@@ -1793,7 +1813,7 @@ func _dibujar(d: float) -> void:
 		var ca := u * u if u < 1.0 else 1.0 - 0.1 * absf(sin((u - 1.0) * PI * 1.6)) * exp(-(u - 1.0) * 2.5)
 		var hun := smoothstep(q["dur"] + 0.45, q["dur"] + 1.0, q["t"])
 		var y: float = q["r"] * 0.45 * ca - hun * (1.2 + q["r"]) * q["esc"] - (1.1 * minf(1.0, ca) if q["vuela"] else 0.0)
-		mm.set_instance_transform(i, Transform3D((Basis(q["eje"], ca * 1.5) * Basis(Vector3.UP, q["rot"])).scaled(Vector3.ONE * q["esc"]), Vector3(q["p"].x, y, q["p"].y)))
+		mm.set_instance_transform(i, Transform3D((Basis(q["eje"], ca * 1.5) * Basis(Vector3.UP, q["rot"])).scaled(Vector3.ONE * q["esc"]), Vector3(q["p"].x, y + world.y(q["p"]), q["p"].y)))
 		mm.set_instance_custom_data(i, Color(q["ph"], maxf(0.0, 0.8 - q["t"] * 4.0), 0.0, 0.0))
 	caidos = caidos.filter(func(q): return q["t"] < q["dur"] + 1.0)
 	var gasto := 0
@@ -1809,7 +1829,7 @@ func _dibujar(d: float) -> void:
 	for i in n:
 		var o: Array = orbes[i]
 		var s := 0.8 + minf(1.4, sqrt(o[1]) * 0.18)
-		mm_orbe.set_instance_transform(i, Transform3D(Basis(Vector3.UP, t * 2.0 + i).scaled(Vector3.ONE * s), Vector3(o[0].x, 0.08 * sin(t * 4.0 + i), o[0].y)))
+		mm_orbe.set_instance_transform(i, Transform3D(Basis(Vector3.UP, t * 2.0 + i).scaled(Vector3.ONE * s), Vector3(o[0].x, 0.08 * sin(t * 4.0 + i) + world.ras(o[0]), o[0].y)))
 	mm_orbe.visible_instance_count = n
 	n = 0
 	var nf := 0
@@ -1817,7 +1837,7 @@ func _dibujar(d: float) -> void:
 	var ntp := {}
 	for q: Dictionary in proys:
 		var ba := Basis(Vector3.UP, atan2(-q["v"].x, -q["v"].y))
-		var po := Vector3(q["p"].x, 1.05, q["p"].y)
+		var po := Vector3(q["p"].x, 1.05 + maxf(0.0, world.y(q["p"])), q["p"].y)
 		if q.has("arco"):                # flecha de verdad
 			if nf < 90: mm_fle.set_instance_transform(nf, Transform3D((ba * tum).scaled(Vector3.ONE * 1.15), po)); nf += 1
 		elif q.has("tp") and mm_tp.has(q["tp"]):
@@ -1836,15 +1856,15 @@ func _dibujar(d: float) -> void:
 		if e.fri[0] >= 1.0 and nf < 60:
 			var ca: AABB = mms[e.id].mesh.get_aabb()
 			var ta := ca.size * e.esc * 1.06
-			mm_hie.set_instance_transform(nf, Transform3D(Basis(Vector3.UP, e.rot) * Basis.from_scale(ta), Vector3(e.p.x, ta.y * 0.5, e.p.y))); nf += 1
+			mm_hie.set_instance_transform(nf, Transform3D(Basis(Vector3.UP, e.rot) * Basis.from_scale(ta), Vector3(e.p.x, ta.y * 0.5 + e.y, e.p.y))); nf += 1
 	mm_hie.visible_instance_count = nf
 	for q: Vector2 in _luc():
-		mm_proy.set_instance_transform(n, Transform3D(Basis(Vector3.UP, t * 5.0).scaled(Vector3(1.3, 1.3, 0.8)), Vector3(q.x, 0.9 + 0.15 * sin(t * 6.0 + n), q.y)))
+		mm_proy.set_instance_transform(n, Transform3D(Basis(Vector3.UP, t * 5.0).scaled(Vector3(1.3, 1.3, 0.8)), Vector3(q.x, 0.9 + base_y + 0.15 * sin(t * 6.0 + n), q.y)))
 		n += 1
 	mm_proy.visible_instance_count = n
 	n = mini(espor.size(), 160)
 	for i in n:
-		mm_esp.set_instance_transform(i, Transform3D(Basis(), Vector3(espor[i]["p"].x, 0.8, espor[i]["p"].y)))
+		mm_esp.set_instance_transform(i, Transform3D(Basis(), Vector3(espor[i]["p"].x, 0.8 + maxf(0.0, world.y(espor[i]["p"])), espor[i]["p"].y)))
 	mm_esp.visible_instance_count = n
 	for f: Array in fxs:
 		f[2] += d
@@ -1869,7 +1889,7 @@ func _dibujar(d: float) -> void:
 		nieb = move_toward(nieb, noc.cerrada() if noc != null else 0.0, d * 0.3)
 		env.fog_depth_begin = lerpf(19.0, 13.0, nieb) + fog_x
 		env.fog_depth_end = lerpf(40.0, 29.0, nieb) + fog_x
-	var foco := Vector3(pos.x, 0.6, pos.y)
+	var foco := Vector3(pos.x, 0.6 + base_y, pos.y)
 	cam.position = cam.position.lerp(foco + o, minf(1, d * 9)) if cam.position.distance_to(foco + o) < 8.0 else foco + o
 	cam.look_at(cam.position - o if vi != 4 else cam.position - o + Vector3(0, 0.2, -2.6).rotated(Vector3.UP, giro_c))
 	cam.h_offset = randf_range(-1, 1) * sac * 0.4

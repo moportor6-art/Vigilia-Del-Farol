@@ -86,7 +86,7 @@ static func ficha(id: String, papel: String) -> Dictionary:
 ## Dureza de la tierra: las cuatro últimas suben más despacio
 static func grado(id: String) -> float:
 	var i := float(ORDEN.find(id))
-	return i if i <= 5.0 else 5.0 + (i - 5.0) * 0.55
+	return i if i <= 2.0 else 2.0 + (i - 2.0) * 0.62
 
 static func abierta(datos: Dictionary, id: String) -> bool:
 	var i := ORDEN.find(id)

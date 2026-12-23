@@ -102,13 +102,13 @@ func _nace() -> void:
 	var x := randf()
 	var m: String = "madera" if x < 0.24 else "piedra" if x < 0.4 else "hierba" if x < 0.58 else "seta" if x < 0.7 else "hierro" if x < 0.82 else "gema" if x < 0.87 else ZONA.get(g.zona, "gema")
 	var p: Vector2 = g.pos + Vector2.from_angle(randf() * TAU) * randf_range(11.0, 19.0)
-	if g.world.push_out(p, 1.0).distance_to(p) > 0.01 or g.pel.hay_charco(p): return
+	if g.world.push_out(p, 1.0).distance_to(p) > 0.01 or g.pel.hay_charco(p) or g.world.y(p) < -0.1: return
 	var n: MeshInstance3D = g._mi(Art.archivo(MAT[m][1]), Art.mat(Art.SH_BODY))
 	var a: Vector3 = n.mesh.get_aabb().size
 	var e := clampf(1.25 / maxf(maxf(a.x, a.z), a.y * 0.8), 0.5, 3.0)
 	n.scale = Vector3.ONE * e
 	n.rotation.y = randf() * TAU
-	n.position = Vector3(p.x, -n.mesh.get_aabb().position.y * e, p.y)
+	n.position = Vector3(p.x, -n.mesh.get_aabb().position.y * e + g.world.y(p), p.y)
 	g.add_child(n)
 	var b: MeshInstance3D = g._disco(2, Color(1.0, 0.9, 0.5, 0.35), 1.1)
 	b.position = Vector3(0, 0.06 / e + n.mesh.get_aabb().position.y, 0); b.scale = Vector3(1.1 / e, 1, 1.1 / e)

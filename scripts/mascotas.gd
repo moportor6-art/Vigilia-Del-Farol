@@ -55,6 +55,7 @@ var mm: MultiMesh
 var zan := 1.0
 var cd := 1.0
 var gesto := 0.0
+var yy := 0.0
 var salvaje := {}          # la que se puede hacer amiga: {id, p, q, mm, l}
 var _cuando := 0.0
 var _ras := Vector2.ZERO
@@ -97,7 +98,8 @@ func tick(d: float) -> void:
 	ph += zan / es * vel * d if l > 0.25 else 0.0
 	if g.fichas.get(id, {}).has("vuela") or id in ["buho", "polilla", "murcielago", "fenix", "aguila"]: ph += 9.0 * d; cam = 1.0
 	if gesto > 0.0: gesto = gesto + d * 3.5 if gesto < 2.9 else 0.0
-	mm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * es), Vector3(p.x, 0, p.y)))
+	yy = move_toward(yy, maxf(-0.3, g.world.y(p)), d * 9.0)
+	mm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * es), Vector3(p.x, yy, p.y)))
 	mm.set_instance_custom_data(0, Color(ph, 0.0, cam, gesto))
 	cd -= d
 	if hab == "recoge":
@@ -175,10 +177,10 @@ func _salvaje(d: float) -> void:
 	var dis: float = s["p"].distance_to(g.pos)
 	s["q"] = clampf(s["q"] + (d / 2.4 if dis < 2.4 else -d * 0.3), 0.0, 1.0)
 	var vv: Vector2 = g.pos - s["p"]
-	s["mm"].set_instance_transform(0, Transform3D(Basis(Vector3.UP, atan2(-vv.x, -vv.y)).scaled(Vector3.ONE * M[s["id"]][5]), Vector3(s["p"].x, absf(sin(s["t"] * 5.0)) * 0.12, s["p"].y)))
-	s["l"].position = Vector3(s["p"].x, 2.1, s["p"].y)
+	s["mm"].set_instance_transform(0, Transform3D(Basis(Vector3.UP, atan2(-vv.x, -vv.y)).scaled(Vector3.ONE * M[s["id"]][5]), Vector3(s["p"].x, g.world.ras(s["p"]) + absf(sin(s["t"] * 5.0)) * 0.12, s["p"].y)))
+	s["l"].position = Vector3(s["p"].x, 2.1 + g.world.ras(s["p"]), s["p"].y)
 	s["l"].text = "%s\n%s" % [M[s["id"]][0], "%d %%" % int(s["q"] * 100) if s["q"] > 0.0 else "Quédate a su lado  (%d m)" % int(dis)]
-	s["an"].position = Vector3(s["p"].x, 0.08, s["p"].y)
+	s["an"].position = Vector3(s["p"].x, 0.08 + g.world.ras(s["p"]), s["p"].y)
 	if s["q"] >= 1.0 or s["t"] <= 0.0:
 		if s["q"] >= 1.0:
 			de(g.datos)["mias"][s["id"]] = 0

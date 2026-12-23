@@ -174,7 +174,7 @@ func sale_roja() -> void:
 # ---------- Sucesos ----------
 func _obj(m: String, p: Vector2, r := 0.0, col := Color(1.0, 0.85, 0.45, 0.5)) -> Node3D:
 	var n := Node3D.new()
-	n.position = Vector3(p.x, 0, p.y)
+	n.position = Vector3(p.x, g.world.ras(p), p.y)
 	if m != "": n.add_child(g._mi(Art.archivo("d_" + m) if m != "ascua" else Art.prop("ascua"), Art.mat(Art.SH_BODY)))
 	if r > 0.0:
 		var a: MeshInstance3D = g._disco(2, col, r)
