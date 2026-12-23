@@ -73,5 +73,5 @@ func _draw() -> void:
 		var a: float = 0.25 if e["o"] else e["a"]
 		draw_circle(e["p"], e["r"], Color(0.13, 0.17, 0.24, 0.9 * a))
 		draw_arc(e["p"], e["r"], 0, TAU, 48, Hud.LLAMA if id == sel else Color(Hud.PAPEL, 0.5 * a), 5 if id == sel else 2, true)
-		if id in ["esquiva", "tisana", "fulgor", "poder", "salto", "guardia"]: hud.icono(self, id if id != "poder" else "farol", e["p"], e["r"] * 0.45, a)
+		if id in ["esquiva", "tisana", "fulgor", "poder", "salto", "guardia"]: hud.icono(self, id if id != "poder" else "pod_vigia" if id != "fulgor" else "ult_vigia", e["p"], e["r"] * 0.45, a)
 		draw_string(hud.f_txt, e["p"] + Vector2(-90, e["r"] + 18), NOM[id], HORIZONTAL_ALIGNMENT_CENTER, 180, 16, Color(Hud.PAPEL, maxf(0.5, a)))

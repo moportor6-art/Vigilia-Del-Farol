@@ -315,3 +315,10 @@ func minas():
 	m.datos["mina"]["abre"] = 5; m.datos["sel"]["piso"] = 6; m.jugar(); g = m.game; g.set_process(false); g.piso = 10; g.con_b.cogido = {"gema": 3}; g.rui._desciende(); 
 	ok("espera el cambio de tramo", g.acabado and g.piso == 11); minas_g = true
 var minas_g := false
+func marcos():
+	var MA = load("res://scripts/marco.gd"); var sin := []
+	for id in Data.MEJORAS: if MA.icono(id.trim_prefix("e_")) == null: sin.append(id)
+	for c in Clases.C: for q in ["pod_", "ult_"]: if MA.icono(q + c) == null: sin.append(q + c)
+	ok("iconos: %d mejoras y %d clases, faltan %s" % [Data.MEJORAS.size(), Clases.C.size(), sin], sin.is_empty())
+	for n in ["normal", "hover", "pressed", "disabled", "focus", "on", "panel", "casilla", "casilla_on"]: if MA.caja(n).texture == null: ok(n, false)
+	ok("marcos", true)

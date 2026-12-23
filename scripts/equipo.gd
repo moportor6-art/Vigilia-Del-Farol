@@ -19,11 +19,7 @@ func _tarjeta(it, titulo: String, elegido: bool, fn: Callable, tam := Vector2(92
 	var b := Button.new()
 	b.custom_minimum_size = tam
 	b.pressed.connect(func(): hud.main.sfx.play("boton"); fn.call())
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color("212937")
-	st.border_color = Color("f1e3c6") if elegido else (Items.color(it) if it != null else Color("3b465a"))
-	st.set_border_width_all(5 if elegido else 3)
-	st.corner_radius_top_left = 12; st.corner_radius_bottom_right = 12
+	var st := Hud.Marco.caja("casilla_on" if elegido else "casilla", Items.color(it) if it != null else Color("5a6880"))
 	for k: String in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(k, st)
 	b.draw.connect(func():
 		var s := b.size
@@ -32,9 +28,9 @@ func _tarjeta(it, titulo: String, elegido: bool, fn: Callable, tam := Vector2(92
 		else:
 			var l := minf(s.x, s.y) - 26
 			hud.icono_obj(b, it, Rect2((s.x - l) / 2, 6, l, l))
-			b.draw_string(hud.f_txt, Vector2(8, s.y - 8), str(int(it["p"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f1e3c6"))
+			b.draw_string(hud.f_txt, Vector2(12, s.y - 13), str(int(it["p"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f1e3c6"))
 		if titulo != "":
-			b.draw_string(hud.f_txt, Vector2(28, s.y - 8), titulo, HORIZONTAL_ALIGNMENT_RIGHT, s.x - 36, 15, Color("b9c3d6")))
+			b.draw_string(hud.f_txt, Vector2(28, s.y - 13), titulo, HORIZONTAL_ALIGNMENT_RIGHT, s.x - 41, 15, Color("b9c3d6")))
 	return b
 
 func pintar() -> void:

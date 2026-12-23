@@ -66,11 +66,7 @@ func _encendido(b: Button) -> void:
 	if not b.is_inside_tree():
 		b.tree_entered.connect(_encendido.bind(b), CONNECT_ONE_SHOT)   # el tema solo se conoce dentro del árbol
 		return
-	for st: String in ["normal", "hover", "pressed"]:
-		var s: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
-		s.bg_color = Color("a8641f")
-		s.border_color = Hud.LLAMA
-		b.add_theme_stylebox_override(st, s)
+	Hud.Marco.enciende(b)
 
 func _fila(t: String) -> HBoxContainer:
 	var h := HBoxContainer.new()

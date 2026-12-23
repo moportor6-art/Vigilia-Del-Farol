@@ -234,7 +234,7 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ Mando: elige botones en los menús, enseña sus letras en pantalla y vibra
 - ✅ Entrada a cada zona con su nombre y fundido
 - ✅ La resolución 3D baja sola si caen los FPS (se apaga en Rendimiento)
-- ❌ Marcos e iconos propios en toda la interfaz (0.985, con los de Veloren)
+- ✅ Marcos de píxel propios en toda la interfaz y 114 iconos de habilidad de Veloren para mejoras, poderes y definitivas (0.985)
 - ❌ Niebla con volumen y agua con reflejos
 
 ## Veloren al completo: lo que aún no se usa o lo suplo con algo mío peor
@@ -275,7 +275,8 @@ Mis efectos son discos y chispas. Veloren tiene unas 80 clases de partícula.
 - ❌ Sustituir por modelos de Veloren lo que hice a mano: Bufido, Vejiga roja y parte de los árboles
 
 ### Interfaz (0.985)
-- ❌ Marcos, botones, casillas de bolsa e indicadores de Veloren, con sus iconos de habilidad en lugar de los míos dibujados
+- ✅ Iconos de habilidad de Veloren en lugar de los míos dibujados; marcos, botones, casillas y barras nuevos
+- ❌ Iconos de estado sobre las criaturas (veneno, quemadura, hielo, sangre) y cursor propio en PC
 
 ## De otros juegos y paquetes libres
 *Todo lo que se use llevará autor y licencia en CREDITOS.md*

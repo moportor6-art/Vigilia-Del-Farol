@@ -34,6 +34,7 @@ var guar_id := -99
 var corre_id := -99
 const Bestias := preload("res://scripts/bestias.gd")
 
+const Marco := preload("res://scripts/marco.gd")
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	tactil = OS.has_feature("mobile")
@@ -44,12 +45,7 @@ func _ready() -> void:
 	th.default_font_size = 22
 	th.set_color("font_color", "Label", PAPEL)
 	for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var s := StyleBoxFlat.new()
-		s.bg_color = {"normal": Color("28303f"), "hover": Color("37435a"), "pressed": Color("1b212d"), "focus": Color(0, 0, 0, 0), "disabled": Color("1d222c")}[st]
-		s.border_color = LLAMA if st == "focus" else Color("4b5a75")
-		s.set_border_width_all(0 if st in ["pressed", "disabled"] else 2)
-		s.corner_radius_top_left = 14; s.corner_radius_bottom_right = 14
-		s.set_content_margin_all(12)
+		var s := Marco.caja(st)
 		s.content_margin_left = 20; s.content_margin_right = 20
 		th.set_stylebox(st, "Button", s)
 	th.set_color("font_color", "Button", PAPEL)
@@ -166,11 +162,7 @@ func encendido(b: Button) -> void:
 	if not b.is_inside_tree():
 		b.tree_entered.connect(encendido.bind(b), CONNECT_ONE_SHOT)
 		return
-	for st: String in ["normal", "hover", "pressed"]:
-		var s: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
-		s.bg_color = Color("a8641f")
-		s.border_color = LLAMA
-		b.add_theme_stylebox_override(st, s)
+	Marco.enciende(b)
 
 func _caja(p: Control, centro: bool, sep := 14) -> VBoxContainer:
 	var v := VBoxContainer.new()
@@ -663,9 +655,27 @@ func _t(p: Vector2, s: String, tam: int, col := PAPEL, al := HORIZONTAL_ALIGNMEN
 	lienzo.draw_string(f, p, s, al, w, tam, col)
 
 func _barra(r: Rect2, k: float, col: Color) -> void:
-	lienzo.draw_rect(r.grow(3), Color(TINTA, 0.8))
-	lienzo.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(k, 0, 1), r.size.y)), col)
-	lienzo.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(k, 0, 1), r.size.y * 0.35)), Color(1, 1, 1, 0.18))
+	var v := Vector2(r.size.x * clampf(k, 0, 1), r.size.y)
+	var g3 := r.grow(3)
+	# marco de píxel: esquinas comidas y filo claro
+	lienzo.draw_rect(Rect2(g3.position + Vector2(3, 0), g3.size - Vector2(6, 0)), Color("0a0d14"))
+	lienzo.draw_rect(Rect2(g3.position + Vector2(0, 3), g3.size - Vector2(0, 6)), Color("0a0d14"))
+	lienzo.draw_rect(r, Color("1d2430"))
+	lienzo.draw_rect(Rect2(r.position, v), col)
+	if r.size.y > 8.0:
+		lienzo.draw_rect(Rect2(r.position, Vector2(v.x, 3)), col.lightened(0.35))
+		lienzo.draw_rect(Rect2(r.position + Vector2(0, r.size.y - 3), Vector2(v.x, 3)), col.darkened(0.3))
+		if v.x > 4.0: lienzo.draw_rect(Rect2(r.position + Vector2(v.x - 3, 0), Vector2(3, r.size.y)), col.lightened(0.5))
+		lienzo.draw_rect(Rect2(g3.position + Vector2(3, -3), Vector2(g3.size.x - 6, 3)), Color("7a5a30"))
+		lienzo.draw_rect(Rect2(g3.position + Vector2(3, g3.size.y), Vector2(g3.size.x - 6, 3)), Color("7a5a30"))
+		lienzo.draw_rect(Rect2(g3.position + Vector2(-3, 3), Vector2(3, g3.size.y - 6)), Color("7a5a30"))
+		lienzo.draw_rect(Rect2(g3.position + Vector2(g3.size.x, 3), Vector2(3, g3.size.y - 6)), Color("7a5a30"))
+
+var _cajas := {}
+func _marco(r: Rect2, al := 1.0) -> void:
+	if not _cajas.has("p"): _cajas["p"] = Marco.caja("panel")
+	_cajas["p"].modulate_color = Color(1, 1, 1, al)
+	lienzo.draw_style_box(_cajas["p"], r)
 
 func _pintar() -> void:
 	if g == null: return
@@ -705,8 +715,7 @@ func _pintar() -> void:
 	var i := 0
 	for id: String in g.niveles:
 		var c := Vector2(48 + (i % 7) * 44, 130 + (i / 7) * 46)
-		lienzo.draw_circle(c, 20, Color(TINTA, 0.7))
-		icono(lienzo, id, c, 14.0)
+		icono(lienzo, id, c, 15.0)
 		_t(c + Vector2(8, 20), str(g.niveles[id]), 16)
 		i += 1
 	if g.pel != null and g.pel.tipo in ["frio", "aire"]:
@@ -755,8 +764,7 @@ func _pintar() -> void:
 		var x: Array = avisos[0]
 		var al := minf(1.0, minf(x[2], (5.0 - x[2]) * 4.0 + 0.05))
 		var ax := s.x - 110.0 - 440.0
-		lienzo.draw_rect(Rect2(ax, 16, 440, 62), Color(TINTA, 0.88 * al))
-		lienzo.draw_rect(Rect2(ax, 16, 6, 62), Color(LLAMA, al))
+		_marco(Rect2(ax, 14, 440, 66), al)
 		_t(Vector2(ax + 18, 42), x[0], 20, Color(LLAMA, al), HORIZONTAL_ALIGNMENT_LEFT, 415)
 		_t(Vector2(ax + 18, 67), x[1], 16, Color(PAPEL, al), HORIZONTAL_ALIGNMENT_LEFT, 415)
 	if tactil:
@@ -794,7 +802,7 @@ func _pintar() -> void:
 		if tx != null: lienzo.draw_texture_rect(tx, Rect2(c - Vector2.ONE * r * 0.62, Vector2.ONE * r * 1.24), false, Color(1, 1, 1, (1.0 if k >= 1.0 else 0.45) * op))
 		elif b[2] == "cambia":
 			lienzo.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.3, -0.45) * r, c + Vector2(0.45, 0) * r, c + Vector2(-0.3, 0.45) * r]), Color(PAPEL, op))
-		else: icono(lienzo, g.eq[b[2]]["b"] if ai >= 0 else Clases.C[g.cl]["icono"] if b[2] == "poder" else b[2], c, r * 0.5, (1.0 if k >= 1.0 else 0.4) * op)
+		else: icono(lienzo, g.eq[b[2]]["b"] if ai >= 0 else "pod_" + g.cl if b[2] == "poder" else "ult_" + g.cl if b[2] == "fulgor" else b[2], c, r * 0.54, (1.0 if k >= 1.0 else 0.4) * op)
 		lienzo.draw_arc(c, r - 4, -PI / 2, -PI / 2 + TAU * clampf(k, 0, 1), 48, Color(LLAMA, op) if k >= 1.0 else Color(PAPEL, 0.6 * op), 5, true)
 		if b[2] == "bolsa": _t(c + Vector2(r * 0.35, r * 0.9), str(int(g.Consumo.bolsa(g.datos).get(g.con_b.elegido(), 0))), 21, PAPEL)
 		if not tactil:
@@ -816,7 +824,7 @@ func _suceso(s: Vector2, y: float) -> void:
 	if suc[2] > 0.0:
 		var al: float = minf(1.0, suc[2])
 		var an := 520.0
-		lienzo.draw_rect(Rect2(s.x / 2 - an / 2, y - 6, an, 62), Color(TINTA, 0.78 * al))
+		_marco(Rect2(s.x / 2 - an / 2, y - 8, an, 66), al)
 		_t(Vector2(s.x / 2 - an / 2, y + 20), suc[0], 24, Color(LLAMA, al), HORIZONTAL_ALIGNMENT_CENTER, an, true)
 		_t(Vector2(s.x / 2 - an / 2, y + 45), suc[1], 18, Color(PAPEL, al), HORIZONTAL_ALIGNMENT_CENTER, an)
 	elif not q.is_empty():
@@ -876,6 +884,13 @@ func icono_obj(o: Control, it: Dictionary, q: Rect2) -> void:
 
 ## Iconos dibujados a mano con formas simples
 func icono(o: Control, id: String, c: Vector2, r: float, al := 1.0) -> void:
+	var evo := id.begins_with("e_")
+	var tx := Marco.icono(id.substr(2) if evo else id)
+	if tx != null:
+		var q := Rect2(c - Vector2.ONE * r * 1.12, Vector2.ONE * r * 2.24)
+		if evo: o.draw_rect(q.grow(r * 0.14), Color(LLAMA, al))
+		o.draw_texture_rect(tx, q, false, Color(1, 1, 1, al))
+		return
 	var a := Color(LLAMA, al)
 	var b := Color(Color("8fe6ff"), al)
 	var w := maxf(2.0, r * 0.18)
