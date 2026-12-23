@@ -122,12 +122,12 @@ func torre(que: String, p: Vector2, dura: float, x: float, fuerte := false) -> v
 	var tor := que == "torreta"
 	var mias := torres.filter(func(q): return q["q"] == que and not q["f"])
 	if not fuerte and mias.size() >= (3 if tor else 6): mias[0]["t"] = 0.0
-	var n: MeshInstance3D = g._mi(Art.archivo("ballesta0" if tor else "brote"), Art.mat(Art.SH_BODY))
-	n.scale = Vector3.ONE * (1.9 if tor else 1.25 if fuerte else 0.9)
-	n.position = Vector3(p.x, (0.75 if tor else 0.0) + g.world.ras(p), p.y)
+	var n: MeshInstance3D = g._mi(Art.archivo("x_b_crossbow_bone0" if tor else "brote"), Art.mat(Art.SH_BODY))
+	n.scale = Vector3.ONE * (0.8 if tor else 1.25 if fuerte else 0.9)
+	n.position = Vector3(p.x, (0.62 if tor else 0.0) + g.world.ras(p), p.y)
 	if tor:
-		var b: MeshInstance3D = g._mi(Art.archivo("x_o_farms_fence_post"), Art.mat(Art.SH_BODY))
-		b.scale = Vector3.ONE * 0.5; b.position.y = -0.4
+		var b: MeshInstance3D = g._mi(Art.archivo("x_b_crossbow_bone1"), Art.mat(Art.SH_BODY))
+		b.position.y = -0.76
 		n.add_child(b)
 	g.add_child(n)
 	g.fx(0, p, 1.4, 0.35, Color("e0b070") if tor else Color("a8d070"))

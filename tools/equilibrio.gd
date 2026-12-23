@@ -12,6 +12,7 @@ func corre():
 	m.datos["zona"] = zona; Data.aj["vibra"] = false
 	var pi := int(OS.get_environment("PISO")); var pil := []
 	if pi > 0: m.datos["mina"] = {"abre": 49, "va": 0}; m.datos["sel"] = {"modo": "mina", "osc": 0, "con": "", "piso": pi}
+	if OS.get_environment("FINAL") == "1": m.datos["sel"] = {"modo": "final", "osc": 0, "con": ""}; m.datos["cap"] = 10
 	var p := int(OS.get_environment("EQP"))
 	var cla := OS.get_environment("CLASE") if OS.get_environment("CLASE") != "" else "vigia"
 	m.datos["pjs"] = [Clases.nuevo(cla)]; Data.usa_pj(m.datos, 0)
@@ -42,6 +43,7 @@ func corre():
 			if ps % 200 == 0: await process_frame
 			if g.en.size() > 150: peor = maxi(peor, u)
 		pil.append(g.piso); l.append(snappedf(g.t / 60.0, 0.1)); tot += g.t
+		if OS.get_environment("FINAL") == "1": printerr("forma ", g.rui.va, " ganada ", g.hp > 0.0)
 	l.sort()
 	if pi > 0: printerr("desde piso %d llega a %s" % [pi, pil])
 	printerr("%s %s poder %d: media %.1f min, mediana %.1f %s ms/paso %.2f peor(>150) %.1f" % [cla, zona, p, tot / 60.0 / l.size(), l[l.size() / 2], l, tk / 1000.0 / ps, peor / 1000.0])

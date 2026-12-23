@@ -270,7 +270,7 @@ func _suelta(n: int) -> void:
 	var c: Vector2 = salas[act]["c"]
 	for i in n:
 		var pa: String = ["andar", "andar", "rapido", "duro", "salta", "tira"].pick_random()
-		var id: String = Zonas.Z[g.zona]["esp"][pa].pick_random()
+		var id: String = g.z["esp"][pa].pick_random()
 		var p := c + Vector2.from_angle(TAU * i / n) * randf_range(4.5, 7.0)
 		if p.distance_to(g.pos) < 3.0: p = c * 2.0 - p
 		g.crear(id, p, 1.0 + 0.32 * act + g.t / 400.0)

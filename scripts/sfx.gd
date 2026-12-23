@@ -8,6 +8,12 @@ var i := 0
 var actual := ""
 var on := true
 var mus: AudioStreamPlayer
+## Grabados, de Veloren (tools/sonidos.py): nombre y cuántos hay
+const S := [["laud", 12], ["flauta", 12], ["tambor", 8], ["llama", 1], ["pira", 1], ["carga_f", 1], ["soplo", 1], ["bomba", 1], ["embate_f", 1], ["aura", 1], ["sismo", 2], ["escudo", 1], ["tajo_l", 1], ["aturde", 3], ["aire", 3], ["chapuzon", 1], ["aullido", 2], ["gemido", 2], ["ogro", 2], ["cabra", 1], ["leon", 1]]
+## Definitiva de cada clase
+const ULTI := {"vigia": ["llama", "fulgor"], "lenador": ["ogro", "embate"], "cazadora": ["aura", "disparo"], "farolero": ["pira", "bomba"], "sombra": ["soplo", "esquiva"], "campanera": ["sismo", "campana"], "boticaria": ["aura", "tisana"], "raizal": ["aura", "sismo"], "guardian": ["escudo", "sismo"], "escarcha": ["aturde", "fulgor"], "lancera": ["tajo_l", "embate_f"], "ballestero": ["carga_f", "bloqueo"]}
+func ulti(cl: String) -> void:
+	for n: String in ULTI.get(cl, ["fulgor"]): play(n, 0.05); voces[(i + voces.size() - 1) % voces.size()].volume_db += 3.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -20,6 +26,10 @@ func _ready() -> void:
 	for q: Array in [["tajo", 3], ["golpe", 4], ["disparo", 4, "flecha"], ["estallido", 1], ["esquiva", 2], ["pisoton", 2], ["trol", 2], ["reptil", 2], ["vibora", 2], ["seta", 1], ["ave", 1], ["fiera", 3], ["tragona", 1], ["antilope", 2], ["yak", 1], ["corte", 3], ["pesado", 1], ["fuego", 2], ["cetro", 1], ["embate", 1], ["bloqueo", 3], ["tierra", 3], ["nieve", 3], ["piedra", 3], ["agua", 3], ["voz", 1]]:
 		var l := []
 		for k in q[1]: l.append(load("res://audio/v_%s_%d.ogg" % [q[2] if q.size() > 2 else q[0], k + 1]))
+		cache[q[0]] = l
+	for q: Array in S:
+		var l := []
+		for k in q[1]: l.append(load("res://audio/s_%s_%d.ogg" % [q[0], k + 1]) if q[1] > 1 else load("res://audio/s_%s.ogg" % q[0]))
 		cache[q[0]] = l
 	mus = AudioStreamPlayer.new()
 	mus.volume_db = -9.0

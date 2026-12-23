@@ -8,17 +8,19 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **0.989**. Ahora toca: **Pulido con los recursos originales**.
+Versión publicada: **1.0**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
-| # | Versión | Qué | Estado |
-|---|---|---|---|
-| 1 | 0.99 | Ambiente: agua, cielo, viento, lluvia y sonido grabado | ❌ siguiente |
-| 2 | 0.991 | Modelos que faltan: faroles, planeadores, especies, trampas | ❌ |
-| 3 | por fijar | Refugio del Alba, vecinos, casa, huerto y pesca | ❌ |
-| 4 | por fijar | Más de 100 recetas y hasta 150 criaturas | ❌ |
-| 5 | 1.0 | Jefe final, equilibrio e inglés | ❌ |
-| 6 | después | Cooperativo, construcción libre y temporadas | ❌ |
+| # | Qué | Estado |
+|---|---|---|
+| 1 | Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | ❌ siguiente |
+| 2 | Afinar la dureza de las zonas 3 a 10 con partidas de verdad | ❌ |
+| 3 | Nadar en aguas hondas y trepar paredes (animaciones ya grabadas) | ❌ |
+| 4 | Muerte con caída del cuerpo y ataque propio del dragón | ❌ |
+| 5 | Lluvia, viento y trueno grabados (los de Veloren no dicen autor: siguen los míos) | ❌ |
+| 6 | Cursor propio en PC, riendas al montar | ❌ |
+| 7 | Traducción al inglés | ❌ |
+| 8 | Cooperativo, construcción libre y temporadas | ❌ |
 
 ## ✅ Terminado
 | Versión | Qué |
@@ -30,6 +32,10 @@ Versión publicada: **0.989**. Ahora toca: **Pulido con los recursos originales*
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.0 | Jefe final en tres formas, El Taller de Vidrio, y un solo anuncio a la vez |
+| ✅ 0.992 | Refugio del Alba: casa, 45 muebles, huerto, pesca, ocho vecinos, cocina, forja y muñecos. 113 recetas |
+| ✅ 0.991 | 76 criaturas nuevas (172 puestos de fauna), 16 faroles y 17 planeadores |
+| ✅ 0.99 | Agua con olas, espuma y reflejo, cielo de cubos con luna y estrellas, bruma y sonidos grabados |
 | ✅ 0.989 | Ropa propia de cada clase, escudo del Guardián, 288 armas de Veloren y 25 gestos |
 | ✅ 0.988 | 110 criaturas con sus animaciones reales de Veloren: reposo, paso, ataque, ataque especial y aturdida |
 | ✅ 0.98 | Cámaras, accesibilidad y mando |
@@ -113,21 +119,28 @@ Las poses no están copiadas a ojo: se ejecutó el código de animación de Velo
 - ✅ Nueve poses de victoria: sentarse, laúd, flauta, tambor, baile, saludo…
 - ❌ Nadar y trepar: están grabadas, faltan aguas hondas y paredes donde usarlas
 
-## 0.99 — Ambiente
-- ❌ Agua con ondas, reflejo y espuma
-- ❌ Nubes, estrellas, luna y niebla con volumen
-- ❌ Burbujas, vapor, polvo de cueva, luciérnagas, abejas y goteo según la zona
-- ❌ Sonido grabado: viento, lluvia, trueno, hojas, río, cueva, pájaros, grillos y búho
+## ✅ 0.99 — Ambiente
+- ✅ Agua con ondas, reflejo del cielo, destellos y espuma en la orilla
+- ✅ Nubes de cubos, estrellas y luna con sus fases
+- ✅ Bruma a ras de suelo según la zona y el tiempo
+- ✅ Grabados: río, fuego, pájaros, grillos, aullidos, instrumentos y las 12 definitivas
+- ❌ Viento, lluvia, trueno y cueva grabados: sin autor conocido, no los uso
 
-## 0.991 — Modelos que faltan
-- ❌ Los 16 faroles, para elegir (hoy hay uno hecho por mí)
-- ❌ Los 17 planeadores permitidos, en vez de abrir la capa
-- ❌ Las especies que faltan: 110 convertidas de unas 200
-- ❌ Muñeco de entrenamiento, tótems, minas, ballesta y lanzallamas como trampas
-- ❌ Muebles, huerto, puertas, ventanas y castillo para el Refugio
-- ❌ Peces para la pesca
-- ❌ Cambiar por modelos de Veloren lo hecho a mano: Bufido, Vejiga roja y parte de los árboles
+## ✅ 0.991 — Modelos
+- ✅ 16 faroles y 17 planeadores para elegir en Personajes; cada clase trae los suyos
+- ✅ 76 especies más. Cada noche salen a suerte: no hay dos con la misma fauna
+- ✅ Torreta, bombas y hogueras de Veloren en vez de las mías. El Bufido deja su sitio
 - ❌ Cursor propio en PC
+
+## ✅ 0.992 — Refugio del Alba
+- ✅ Casa con diez huecos y 45 muebles. Huerto con nueve cultivos que crecen al terminar noches
+- ✅ Pesca con cuatro peces y marcas. Ocho vecinos que llegan al vencer zonas
+- ✅ 36 platos: uno por noche. Forja de 22 armas y armaduras
+- ✅ Muñecos que cuentan tu daño por segundo
+
+## ✅ 1.0 — El Taller de Vidrio
+- ✅ Se abre al terminar los diez capítulos. Tres formas, con escena final y título
+- ✅ Los anuncios ya no se enciman: uno a la vez y sin nombres repetidos
 
 # Detalle por versión
 

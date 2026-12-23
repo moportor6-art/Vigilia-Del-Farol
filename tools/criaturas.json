@@ -1,112 +1,947 @@
 {
-"lobo": ["quadruped_medium", "Wolf", 1.15],
-"brote": ["quadruped_small", "TreantSapling", 1.0],
-"erizo": ["quadruped_small", "Porcupine", 0.8],
-"tronco": ["quadruped_low", "Deadwood", 0.9],
-"buho": ["bird_medium", "HornedOwl", 0.8, 1.1],
-"mapache": ["quadruped_small", "Raccoon", 0.75],
-"arbolon": ["golem", "Treant", 4.2],
-"rana": ["quadruped_small", "Frog", 0.65],
-"cocodrilo": ["quadruped_low", "Crocodile", 0.8],
-"caracol": ["quadruped_small", "MossySnail", 1.0],
-"vibora": ["quadruped_low", "Asp", 1.0],
-"trol_pantano": ["biped_large", "Swamptroll", 2.6],
-"oruga_musgo": ["arthropod", "Mosscrawler", 0.7],
-"tragona": ["quadruped_low", "Maneater", 1.4],
-"madre_lodo": ["quadruped_low", "Basilisk", 2.3],
-"hiena": ["quadruped_small", "Hyena", 1.0],
-"hormigaleon": ["arthropod", "Antlion", 0.9],
-"oruga_arena": ["arthropod", "Sandcrawler", 0.7],
-"antilope": ["quadruped_medium", "Antelope", 1.5],
-"golem_barro": ["golem", "ClayGolem", 2.4],
-"lagarto_sol": ["theropod", "Sunlizard", 1.3],
-"tiburon_arena": ["quadruped_low", "Sandshark", 1.1],
-"rey_cantaro": ["golem", "AncientEffigy", 3.8],
-"lobo_hielo": ["quadruped_medium", "Frostfang", 1.4],
-"yak": ["quadruped_medium", "Yak", 1.6],
-"buho_nieve": ["bird_medium", "SnowyOwl", 0.8, 1.1],
-"mamut": ["quadruped_medium", "Mammoth", 2.9],
-"yeti": ["biped_large", "Yeti", 2.7],
-"raptor_nieve": ["theropod", "Snowraptor", 1.3],
-"aliento_blanco": ["quadruped_low", "Icedrake", 2.3],
-"arana": ["arthropod", "Cavespider", 0.8],
-"murcielago": ["bird_medium", "VampireBat", 0.7, 1.1],
-"escarabajo": ["arthropod", "Stagbeetle", 0.9],
-"oruga_lava": ["arthropod", "Moltencrawler", 0.7],
-"golem_piedra": ["golem", "StoneGolem", 2.7],
-"mordisco_roca": ["quadruped_low", "Rocksnapper", 0.9],
-"trol_cueva": ["biped_large", "Cavetroll", 2.6],
-"tejedora": ["arthropod", "Tarantula", 1.7],
-"cangrejo": ["crustacean", "Crab", 0.7],
-"cangrejo_soldado": ["crustacean", "SoldierCrab", 0.9],
-"mordisco_mar": ["quadruped_low", "Reefsnapper", 0.9],
-"foca": ["quadruped_small", "Seal", 0.8],
-"golem_coral": ["golem", "CoralGolem", 2.4],
-"cocodrilo_mar": ["quadruped_low", "SeaCrocodile", 0.9],
-"gaviota": ["bird_medium", "Puffin", 0.7, 1.1],
-"guardafaro": ["crustacean", "Karkatha", 3.0],
-"guiverno_hielo": ["bird_large", "FrostWyvern", 3.2],
-"guiverno_fuego": ["bird_large", "FlameWyvern", 3.2],
-"fenix": ["bird_large", "Phoenix", 3.0, 0.8],
-"dragon": ["dragon", "Reddragon", 2.7],
-"gato": ["quadruped_small", "Cat", 0.6],
-"zorro": ["quadruped_small", "Fox", 0.65],
-"perro": ["quadruped_small", "Dog", 0.7],
-"ajolote": ["quadruped_small", "Axolotl", 0.4],
-"conejo": ["quadruped_small", "Rabbit", 0.55],
-"ardilla": ["quadruped_small", "Squirrel", 0.45],
-"quokka": ["quadruped_small", "Quokka", 0.6],
-"tortuga": ["quadruped_small", "Turtle", 0.5],
-"caballo": ["quadruped_medium", "Horse", 1.8],
-"oso": ["quadruped_medium", "Bear", 1.7],
-"corredor": ["theropod", "Axebeak", 2.0],
-"seta": ["quadruped_small", "Fungome", 0.95],
-"raiz": ["quadruped_small", "Boar", 1.35],
-"polilla": ["arthropod", "Emberfly", 0.75, 0.8],
-"ciervo": ["quadruped_medium", "Dreadhorn", 3.8],
-"gecko": ["quadruped_small", "Gecko", 0.6],
-"gorgojo": ["arthropod", "Weevil", 0.8],
-"loro": ["bird_medium", "Parrot", 0.7, 1.1],
-"raptor_selva": ["theropod", "Woodraptor", 1.3],
-"lengua": ["quadruped_low", "Snaretongue", 1.0],
-"mordisco_raiz": ["quadruped_low", "Rootsnapper", 0.9],
-"escarabajo_hoja": ["arthropod", "Leafbeetle", 0.9],
-"tigre": ["quadruped_medium", "Tiger", 1.3],
-"golem_madera": ["golem", "WoodGolem", 2.6],
-"hidra": ["quadruped_low", "Hydra", 3.2],
-"salamandra": ["quadruped_low", "Salamander", 0.8],
-"cornudo": ["arthropod", "Hornbeetle", 0.9],
-"murcielago_rojo": ["bird_medium", "BloodmoonBat", 0.75, 1.1],
-"dracolava": ["quadruped_low", "Lavadrake", 1.1],
-"sabueso": ["quadruped_medium", "Darkhound", 1.3],
-"minotauro": ["biped_large", "Minotaur", 2.8],
-"gigante_fuego": ["biped_large", "Gigasfire", 3.0],
-"cabra": ["quadruped_small", "Goat", 1.0],
-"alpaca": ["quadruped_medium", "Alpaca", 1.5],
-"aguila": ["bird_medium", "Eagle", 0.8, 1.1],
-"cuervo": ["bird_medium", "Crow", 0.6, 1.1],
-"pavo": ["bird_medium", "Peacock", 0.95],
-"alce": ["quadruped_medium", "Moose", 2.0],
-"leopardo": ["quadruped_medium", "Snowleopard", 1.2],
-"ciclope": ["biped_large", "Cyclops", 2.9],
-"guiverno_nube": ["bird_large", "CloudWyvern", 3.4, 0.7],
-"roc": ["bird_large", "Roc", 1.8, 0.6],
-"hakulaq": ["quadruped_low", "Hakulaq", 0.9],
-"driggle": ["quadruped_low", "Driggle", 0.8],
-"elbst": ["quadruped_low", "Elbst", 0.9],
-"dagonita": ["arthropod", "Dagonite", 0.9],
-"akhlut": ["quadruped_medium", "Akhlut", 1.5],
-"guerrero_marea": ["biped_large", "Tidalwarrior", 2.7],
-"tortugon": ["quadruped_low", "Tortoise", 1.0],
-"dagon": ["quadruped_low", "Dagon", 3.0],
-"segador": ["biped_large", "Harvester", 3.0],
-"strigoi": ["biped_large", "Strigoi", 2.8],
-"general_barro": ["biped_large", "HaniwaGeneral", 2.8],
-"gigante_hielo": ["biped_large", "Gigasfrost", 3.2],
-"desuellamentes": ["biped_large", "Mindflayer", 2.8],
-"obispo_mar": ["biped_large", "SeaBishop", 2.6],
-"guardatumbas": ["golem", "Gravewarden", 3.0],
-"maestra_forja": ["biped_large", "Forgemaster", 3.0],
-"sin_cabeza": ["biped_large", "Dullahan", 2.9],
-"caudillo": ["biped_large", "Cultistwarlord", 2.8]
+"lobo": [
+"quadruped_medium",
+"Wolf",
+1.15
+],
+"brote": [
+"quadruped_small",
+"TreantSapling",
+1.0
+],
+"erizo": [
+"quadruped_small",
+"Porcupine",
+0.8
+],
+"tronco": [
+"quadruped_low",
+"Deadwood",
+0.9
+],
+"buho": [
+"bird_medium",
+"HornedOwl",
+0.8,
+1.1
+],
+"mapache": [
+"quadruped_small",
+"Raccoon",
+0.75
+],
+"arbolon": [
+"golem",
+"Treant",
+4.2
+],
+"rana": [
+"quadruped_small",
+"Frog",
+0.65
+],
+"cocodrilo": [
+"quadruped_low",
+"Crocodile",
+0.8
+],
+"caracol": [
+"quadruped_small",
+"MossySnail",
+1.0
+],
+"vibora": [
+"quadruped_low",
+"Asp",
+1.0
+],
+"trol_pantano": [
+"biped_large",
+"Swamptroll",
+2.6
+],
+"oruga_musgo": [
+"arthropod",
+"Mosscrawler",
+0.7
+],
+"tragona": [
+"quadruped_low",
+"Maneater",
+1.4
+],
+"madre_lodo": [
+"quadruped_low",
+"Basilisk",
+2.3
+],
+"hiena": [
+"quadruped_small",
+"Hyena",
+1.0
+],
+"hormigaleon": [
+"arthropod",
+"Antlion",
+0.9
+],
+"oruga_arena": [
+"arthropod",
+"Sandcrawler",
+0.7
+],
+"antilope": [
+"quadruped_medium",
+"Antelope",
+1.5
+],
+"golem_barro": [
+"golem",
+"ClayGolem",
+2.4
+],
+"lagarto_sol": [
+"theropod",
+"Sunlizard",
+1.3
+],
+"tiburon_arena": [
+"quadruped_low",
+"Sandshark",
+1.1
+],
+"rey_cantaro": [
+"golem",
+"AncientEffigy",
+3.8
+],
+"lobo_hielo": [
+"quadruped_medium",
+"Frostfang",
+1.4
+],
+"yak": [
+"quadruped_medium",
+"Yak",
+1.6
+],
+"buho_nieve": [
+"bird_medium",
+"SnowyOwl",
+0.8,
+1.1
+],
+"mamut": [
+"quadruped_medium",
+"Mammoth",
+2.9
+],
+"yeti": [
+"biped_large",
+"Yeti",
+2.7
+],
+"raptor_nieve": [
+"theropod",
+"Snowraptor",
+1.3
+],
+"aliento_blanco": [
+"quadruped_low",
+"Icedrake",
+2.3
+],
+"arana": [
+"arthropod",
+"Cavespider",
+0.8
+],
+"murcielago": [
+"bird_medium",
+"VampireBat",
+0.7,
+1.1
+],
+"escarabajo": [
+"arthropod",
+"Stagbeetle",
+0.9
+],
+"oruga_lava": [
+"arthropod",
+"Moltencrawler",
+0.7
+],
+"golem_piedra": [
+"golem",
+"StoneGolem",
+2.7
+],
+"mordisco_roca": [
+"quadruped_low",
+"Rocksnapper",
+0.9
+],
+"trol_cueva": [
+"biped_large",
+"Cavetroll",
+2.6
+],
+"tejedora": [
+"arthropod",
+"Tarantula",
+1.7
+],
+"cangrejo": [
+"crustacean",
+"Crab",
+0.7
+],
+"cangrejo_soldado": [
+"crustacean",
+"SoldierCrab",
+0.9
+],
+"mordisco_mar": [
+"quadruped_low",
+"Reefsnapper",
+0.9
+],
+"foca": [
+"quadruped_small",
+"Seal",
+0.8
+],
+"golem_coral": [
+"golem",
+"CoralGolem",
+2.4
+],
+"cocodrilo_mar": [
+"quadruped_low",
+"SeaCrocodile",
+0.9
+],
+"gaviota": [
+"bird_medium",
+"Puffin",
+0.7,
+1.1
+],
+"guardafaro": [
+"crustacean",
+"Karkatha",
+3.0
+],
+"guiverno_hielo": [
+"bird_large",
+"FrostWyvern",
+3.2
+],
+"guiverno_fuego": [
+"bird_large",
+"FlameWyvern",
+3.2
+],
+"fenix": [
+"bird_large",
+"Phoenix",
+3.0,
+0.8
+],
+"dragon": [
+"dragon",
+"Reddragon",
+2.7
+],
+"gato": [
+"quadruped_small",
+"Cat",
+0.6
+],
+"zorro": [
+"quadruped_small",
+"Fox",
+0.65
+],
+"perro": [
+"quadruped_small",
+"Dog",
+0.7
+],
+"ajolote": [
+"quadruped_small",
+"Axolotl",
+0.4
+],
+"conejo": [
+"quadruped_small",
+"Rabbit",
+0.55
+],
+"ardilla": [
+"quadruped_small",
+"Squirrel",
+0.45
+],
+"quokka": [
+"quadruped_small",
+"Quokka",
+0.6
+],
+"tortuga": [
+"quadruped_small",
+"Turtle",
+0.5
+],
+"caballo": [
+"quadruped_medium",
+"Horse",
+1.8
+],
+"oso": [
+"quadruped_medium",
+"Bear",
+1.7
+],
+"corredor": [
+"theropod",
+"Axebeak",
+2.0
+],
+"seta": [
+"quadruped_small",
+"Fungome",
+0.95
+],
+"raiz": [
+"quadruped_small",
+"Boar",
+1.35
+],
+"polilla": [
+"arthropod",
+"Emberfly",
+0.75,
+0.8
+],
+"ciervo": [
+"quadruped_medium",
+"Dreadhorn",
+3.8
+],
+"gecko": [
+"quadruped_small",
+"Gecko",
+0.6
+],
+"gorgojo": [
+"arthropod",
+"Weevil",
+0.8
+],
+"loro": [
+"bird_medium",
+"Parrot",
+0.7,
+1.1
+],
+"raptor_selva": [
+"theropod",
+"Woodraptor",
+1.3
+],
+"lengua": [
+"quadruped_low",
+"Snaretongue",
+1.0
+],
+"mordisco_raiz": [
+"quadruped_low",
+"Rootsnapper",
+0.9
+],
+"escarabajo_hoja": [
+"arthropod",
+"Leafbeetle",
+0.9
+],
+"tigre": [
+"quadruped_medium",
+"Tiger",
+1.3
+],
+"golem_madera": [
+"golem",
+"WoodGolem",
+2.6
+],
+"hidra": [
+"quadruped_low",
+"Hydra",
+3.2
+],
+"salamandra": [
+"quadruped_low",
+"Salamander",
+0.8
+],
+"cornudo": [
+"arthropod",
+"Hornbeetle",
+0.9
+],
+"murcielago_rojo": [
+"bird_medium",
+"BloodmoonBat",
+0.75,
+1.1
+],
+"dracolava": [
+"quadruped_low",
+"Lavadrake",
+1.1
+],
+"sabueso": [
+"quadruped_medium",
+"Darkhound",
+1.3
+],
+"minotauro": [
+"biped_large",
+"Minotaur",
+2.8
+],
+"gigante_fuego": [
+"biped_large",
+"Gigasfire",
+3.0
+],
+"cabra": [
+"quadruped_small",
+"Goat",
+1.0
+],
+"alpaca": [
+"quadruped_medium",
+"Alpaca",
+1.5
+],
+"aguila": [
+"bird_medium",
+"Eagle",
+0.8,
+1.1
+],
+"cuervo": [
+"bird_medium",
+"Crow",
+0.6,
+1.1
+],
+"pavo": [
+"bird_medium",
+"Peacock",
+0.95
+],
+"alce": [
+"quadruped_medium",
+"Moose",
+2.0
+],
+"leopardo": [
+"quadruped_medium",
+"Snowleopard",
+1.2
+],
+"ciclope": [
+"biped_large",
+"Cyclops",
+2.9
+],
+"guiverno_nube": [
+"bird_large",
+"CloudWyvern",
+3.4,
+0.7
+],
+"roc": [
+"bird_large",
+"Roc",
+1.8,
+0.6
+],
+"hakulaq": [
+"quadruped_low",
+"Hakulaq",
+0.9
+],
+"driggle": [
+"quadruped_low",
+"Driggle",
+0.8
+],
+"elbst": [
+"quadruped_low",
+"Elbst",
+0.9
+],
+"dagonita": [
+"arthropod",
+"Dagonite",
+0.9
+],
+"akhlut": [
+"quadruped_medium",
+"Akhlut",
+1.5
+],
+"guerrero_marea": [
+"biped_large",
+"Tidalwarrior",
+2.7
+],
+"tortugon": [
+"quadruped_low",
+"Tortoise",
+1.0
+],
+"dagon": [
+"quadruped_low",
+"Dagon",
+3.0
+],
+"segador": [
+"biped_large",
+"Harvester",
+3.0
+],
+"strigoi": [
+"biped_large",
+"Strigoi",
+2.8
+],
+"general_barro": [
+"biped_large",
+"HaniwaGeneral",
+2.8
+],
+"gigante_hielo": [
+"biped_large",
+"Gigasfrost",
+3.2
+],
+"desuellamentes": [
+"biped_large",
+"Mindflayer",
+2.8
+],
+"obispo_mar": [
+"biped_large",
+"SeaBishop",
+2.6
+],
+"guardatumbas": [
+"golem",
+"Gravewarden",
+3.0
+],
+"maestra_forja": [
+"biped_large",
+"Forgemaster",
+3.0
+],
+"sin_cabeza": [
+"biped_large",
+"Dullahan",
+2.9
+],
+"caudillo": [
+"biped_large",
+"Cultistwarlord",
+2.8
+],
+"venado": [
+"quadruped_medium",
+"Deer",
+1.4
+],
+"mofeta": [
+"quadruped_small",
+"Skunk",
+0.75
+],
+"castor": [
+"quadruped_small",
+"Beaver",
+0.75
+],
+"liebre_cuerno": [
+"quadruped_small",
+"Jackalope",
+0.75
+],
+"zorro_ala": [
+"quadruped_small",
+"Batfox",
+0.75
+],
+"trufero": [
+"quadruped_small",
+"Truffler",
+1.0
+],
+"cerdo": [
+"quadruped_small",
+"Pig",
+0.85
+],
+"puas": [
+"quadruped_medium",
+"Bristleback",
+1.5
+],
+"colmillar": [
+"quadruped_medium",
+"Tuskram",
+1.6
+],
+"ogro": [
+"biped_large",
+"Ogre",
+2.6
+],
+"licantropo": [
+"biped_large",
+"Werewolf",
+2.3
+],
+"ngoubou": [
+"quadruped_medium",
+"Ngoubou",
+2.0
+],
+"pato": [
+"bird_medium",
+"Duck",
+0.65
+],
+"ganso": [
+"bird_medium",
+"Goose",
+0.85
+],
+"rata": [
+"quadruped_small",
+"Rat",
+0.55
+],
+"caiman": [
+"quadruped_low",
+"Alligator",
+0.6
+],
+"draco_musgo": [
+"quadruped_low",
+"Mossdrake",
+1.3
+],
+"saurio": [
+"biped_large",
+"Slysaurok",
+1.9
+],
+"saurio_oculto": [
+"biped_large",
+"Occultsaurok",
+1.9
+],
+"catoblepas": [
+"quadruped_medium",
+"Catoblepas",
+1.8
+],
+"wendigo": [
+"biped_large",
+"Wendigo",
+2.7
+],
+"cebra": [
+"quadruped_medium",
+"Zebra",
+1.5
+],
+"pangolin": [
+"quadruped_low",
+"Pangolin",
+0.7
+],
+"varano": [
+"quadruped_low",
+"Monitor",
+0.6
+],
+"raptor_arena": [
+"theropod",
+"Sandraptor",
+1.2
+],
+"leon": [
+"quadruped_medium",
+"Lion",
+1.3
+],
+"camello": [
+"quadruped_medium",
+"Camel",
+2.0
+],
+"cantaro_arco": [
+"biped_large",
+"TerracottaBesieger",
+2.1
+],
+"cantaro_filo": [
+"biped_large",
+"TerracottaPursuer",
+2.1
+],
+"cantaro_porra": [
+"biped_large",
+"TerracottaPunisher",
+2.4
+],
+"odonto": [
+"theropod",
+"Odonto",
+1.5
+],
+"pinguino": [
+"bird_medium",
+"Penguin",
+0.9
+],
+"oveja": [
+"quadruped_small",
+"Sheep",
+0.95
+],
+"liebre": [
+"quadruped_small",
+"Hare",
+0.65
+],
+"adlet": [
+"biped_large",
+"AdletElder",
+2.1
+],
+"muflon": [
+"quadruped_medium",
+"Mouflon",
+1.3
+],
+"morsa": [
+"quadruped_medium",
+"Roshwalr",
+1.6
+],
+"tursus": [
+"biped_large",
+"Tursus",
+2.6
+],
+"oni_azul": [
+"biped_large",
+"Blueoni",
+2.7
+],
+"murcielago_pardo": [
+"bird_medium",
+"Bat",
+0.6,
+0.9
+],
+"viuda": [
+"arthropod",
+"Blackwidow",
+1.0
+],
+"mogwai": [
+"golem",
+"Mogwai",
+1.6
+],
+"huesos": [
+"quadruped_medium",
+"Bonerattler",
+1.4
+],
+"maldito": [
+"biped_large",
+"Cursekeeper",
+2.2
+],
+"golem_hierro": [
+"golem",
+"IronGolem",
+2.6
+],
+"verdugo": [
+"biped_large",
+"Executioner",
+2.5
+],
+"dodo": [
+"bird_medium",
+"Dodo",
+0.95
+],
+"saurio_fuerte": [
+"biped_large",
+"Mightysaurok",
+2.1
+],
+"kelpie": [
+"quadruped_medium",
+"Kelpie",
+1.6
+],
+"guiverno_mar": [
+"bird_large",
+"SeaWyvern",
+1.6
+],
+"tucan": [
+"bird_medium",
+"Toucan",
+0.65
+],
+"holladon": [
+"quadruped_small",
+"Holladon",
+0.7
+],
+"cacatua": [
+"bird_medium",
+"Cockatiel",
+0.55,
+1.0
+],
+"periquito": [
+"bird_medium",
+"Parakeet",
+0.5,
+1.0
+],
+"smilodon": [
+"quadruped_medium",
+"Saber",
+1.3
+],
+"cocatriz": [
+"bird_large",
+"Cockatrice",
+1.5
+],
+"panda": [
+"quadruped_medium",
+"Panda",
+1.5
+],
+"elefante": [
+"quadruped_medium",
+"Elephant",
+2.6
+],
+"archaeos": [
+"theropod",
+"Archaeos",
+1.8
+],
+"ntouka": [
+"theropod",
+"Ntouka",
+1.6
+],
+"barghest": [
+"quadruped_medium",
+"Barghest",
+1.4
+],
+"tarasca": [
+"quadruped_medium",
+"Tarasque",
+1.7
+],
+"corcel_barro": [
+"quadruped_medium",
+"ClaySteed",
+1.7
+],
+"dodarock": [
+"theropod",
+"Dodarock",
+1.4
+],
+"grolgar": [
+"quadruped_medium",
+"Grolgar",
+1.6
+],
+"brujo": [
+"biped_large",
+"Cultistwarlock",
+2.1
+],
+"cantaro_bomba": [
+"biped_large",
+"TerracottaDemolisher",
+2.1
+],
+"oni_rojo": [
+"biped_large",
+"Redoni",
+2.7
+],
+"llama": [
+"quadruped_medium",
+"Llama",
+1.6
+],
+"burro": [
+"quadruped_medium",
+"Donkey",
+1.4
+],
+"vaca": [
+"quadruped_medium",
+"Cattle",
+1.5
+],
+"toro": [
+"quadruped_medium",
+"Highland",
+1.6
+],
+"yale": [
+"theropod",
+"Yale",
+1.8
+],
+"hirdrasil": [
+"quadruped_medium",
+"Hirdrasil",
+1.6
+],
+"guiverno_prado": [
+"bird_large",
+"WealdWyvern",
+1.6
+],
+"ahogado": [
+"biped_large",
+"Huskbrute",
+2.5
+]
 }

@@ -140,7 +140,7 @@ func _suelta_en(n: int, lejos: float) -> void:
 			if q.distance_to(g.pos) > lejos and q.distance_to(g.pos) < 40.0: p = q; break
 		if p == Vector2.INF: continue
 		var pa: String = ["andar", "andar", "rapido", "duro", "salta", "tira"].pick_random()
-		g.crear(Zonas.Z[g.zona]["esp"][pa].pick_random(), fuera(p, 0.6), 1.0 + 0.028 * g.piso)
+		g.crear(g.z["esp"][pa].pick_random(), fuera(p, 0.6), 1.0 + 0.028 * g.piso)
 		g.fx(0, p, 1.0, 0.3, Color("c8a0ff"))
 
 func _descubre() -> void:

@@ -26,17 +26,37 @@ const RIOS := {"bosque": "3a7a9a", "marjal": "3a6a58", "cumbre": "a8d8f0", "gale
 const SH_RIO := """shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 uniform vec3 col : source_color;
+uniform vec3 cielo : source_color = vec3(0.1, 0.14, 0.2);
 uniform bool hielo = false;
 varying vec3 wp;
-void vertex(){ wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; if (!hielo) VERTEX.y += 0.04 * sin(TIME * 1.8 + wp.x * 0.9 + wp.z * 1.3); }
+varying float ori;           // 1 en la orilla
+float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float ru(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+void vertex(){ wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; ori = COLOR.r; if (!hielo) VERTEX.y += 0.05 * sin(TIME * 1.8 + wp.x * 0.9 + wp.z * 1.3) + 0.03 * sin(TIME * 2.7 - wp.x * 1.7 + wp.z * 0.6); }
 void fragment(){
-	vec2 c = floor(wp.xz * 2.0) / 2.0;
-	float v = hielo ? 0.0 : TIME * 0.9;
-	float o = sin(c.x * 1.7 + v) + sin(c.y * 1.3 - v * 1.2) + sin((c.x + c.y) * 0.8 + v * 0.7);
-	float b = step(1.7, o);
-	ALBEDO = col * (0.8 + 0.09 * o) + b * vec3(hielo ? 0.08 : 0.16);
-	EMISSION = ALBEDO * 0.22;
-	ALPHA = hielo ? 0.95 : 0.8;
+	vec2 c = floor(wp.xz * 4.0) / 4.0;
+	if (hielo) {
+		float o = sin(c.x * 1.7) + sin(c.y * 1.3) + sin((c.x + c.y) * 0.8);
+		float g = step(0.93, ru(c * 1.7)) + step(0.8, abs(fract(ru(c * 0.6) * 5.0) - 0.5) * 2.0) * 0.4;
+		ALBEDO = col * (0.8 + 0.09 * o) + 0.1 * g; EMISSION = ALBEDO * 0.2; ALPHA = 0.95;
+	} else {
+		float t = TIME;
+		// tres oleajes que se cruzan: dan la pendiente para reflejar
+		float n = ru(c * 0.9 + vec2(t * 0.5, t * 0.2)) + ru(c * 1.7 - vec2(t * 0.35, t * 0.6)) * 0.6;
+		float e = ru((c + vec2(0.25, 0.0)) * 0.9 + vec2(t * 0.5, t * 0.2)) + ru((c + vec2(0.25, 0.0)) * 1.7 - vec2(t * 0.35, t * 0.6)) * 0.6;
+		float cre = smoothstep(0.92, 1.2, n);
+		vec3 v = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+		float fr = pow(1.0 - clamp(v.y, 0.0, 1.0), 2.0);
+		vec3 hondo = col * (0.55 + 0.4 * n);
+		vec3 a = mix(hondo, cielo * 2.2 + col * 0.25, clamp(0.12 + 0.75 * fr, 0.0, 0.8));
+		a += vec3(0.75, 0.85, 1.0) * step(0.14, e - n) * step(0.9, n) * 0.5;      // destellos
+		a += col * cre * 0.35;
+		// espuma en la orilla, que va y viene
+		float es = ori * step(0.66 - 0.14 * sin(t * 1.3 + wp.x * 0.5 + wp.z * 0.4), ru(c * 2.3 + vec2(t * 0.25, -t * 0.2)));
+		a = mix(a, vec3(0.62, 0.78, 0.86), es * 0.6);
+		ALBEDO = a; EMISSION = a * 0.2;
+		ALPHA = mix(0.74, 0.93, max(max(es, cre * 0.6), fr));
+	}
 }"""
 var solids := {}      # celda -> [[Vector2, radio]]
 
@@ -240,7 +260,12 @@ func _suelo(k: Vector2i) -> MeshInstance3D:
 			for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
 				var h2 := A[(j + 1 + d.z) * 34 + i + 1 + d.x]
 				if h2 < h - 0.01: a.cara(Vector3(i * 0.5, h2, j * 0.5), d, Vector3(0.5, h - h2, 0.5), (col if h - h2 < 0.5 else c2.lerp(col, 0.4)) * Color(0.8, 0.8, 0.8, 0))
-			if nv < 0.0: hay = true; ag.cara(Vector3(i * 0.5, -0.62, j * 0.5), Vector3i.UP, s, Color.WHITE)
+			if nv < 0.0:
+				hay = true
+				var q := j * 34 + i           # esquina de la ventana de 3 x 3
+				var ori := 0.0
+				for w in [0, 1, 2, 34, 36, 68, 69, 70]: if A[q + w] > -0.5: ori = 1.0
+				ag.cara(Vector3(i * 0.5, -0.62, j * 0.5), Vector3i.UP, s, Color(ori, 0, 0))
 	var mi := MeshInstance3D.new()
 	mi.mesh = a.mesh()
 	mi.material_override = mat_s

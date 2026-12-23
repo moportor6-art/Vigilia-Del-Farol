@@ -80,7 +80,7 @@ func tick(d: float) -> void:
 		_t = 1.4
 		for q in vetas:
 			if q["p"].distance_to(g.pos) > 30.0 and not q.has("mina"): q["v"] = -9.0
-		if vetas.size() < 9 and g.modo != "mina": _nace()
+		if vetas.size() < 9 and not g.modo in ["mina", "refugio", "final"]: _nace()
 	_g -= d
 	for q: Dictionary in vetas:
 		if q["v"] > 0.0 and q["p"].distance_to(g.pos) < 1.7 + q["r"] and _g <= 0.0 and g.esq <= 0.0:

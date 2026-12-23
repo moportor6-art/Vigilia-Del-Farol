@@ -47,6 +47,8 @@ var ha_w := 0.0
 var ha_t := 0.0
 var rota_t := 0.0
 var toca: MeshInstance3D
+var ala: MeshInstance3D      # planeador
+var ala_k := 0.0
 const Golpes := preload("res://scripts/golpes.gd")
 var base := ""              # arma que lleva (clave de Golpes.ARMA)
 var tira := ""              # "arco" o "ballesta": lo lleva siempre en la mano
@@ -129,7 +131,11 @@ func vestir(a: Dictionary, m_arma: Mesh, m_arco: Mesh, mt: Material) -> void:
 		pon.call("espalda", "espalda_%s_a" % ro["espalda"], ti.get("espalda", ""))
 		pon.call("faldon", "espalda_%s_b" % ro["espalda"], ti.get("espalda", ""))
 	pose = int(a.get("pose", 0))
-	var f := _malla(farol, Art.farol(a["llama"]), mt)
+	var fv: String = a.get("farol", "mio")
+	if fv == "": fv = "mio"
+	var f := _malla(farol, Art.farol(a["llama"]) if fv == "mio" else Art.archivo("x_f_" + fv), mt)
+	ala = _malla(n["raiz"], Art.archivo("x_v_" + (a["ala"] if a.get("ala", "") != "" else "basic_red")), mt)
+	ala.visible = false
 	f.scale = Vector3.ONE * 0.6
 	f.position = Vector3(0, -0.72, 0.24)     # cuelga del asa
 	arma = _malla(n["manod"], m_arma, mt)
@@ -153,6 +159,7 @@ func vestir(a: Dictionary, m_arma: Mesh, m_arco: Mesh, mt: Material) -> void:
 		(n["manoi"] if suelta else n["cadera"]).add_child(farol)
 	farol.position = Vector3(0, -0.04, 0) if suelta else Vector3(-6.2 * U, 1.0 * U, 1.0 * U)
 	f.scale = Vector3.ONE * (0.6 if suelta else 0.45); f.position = Vector3(0, -0.72, 0.24) * (1.0 if suelta else 0.75)
+	if fv != "mio": f.scale = Vector3.ONE * (1.0 if suelta else 0.8); f.position = Vector3.ZERO
 	arco = _malla(n["manoi"], m_arco, mt)
 	arco.position.y = -m_arco.get_aabb().get_center().y     # se agarra por el centro
 	arco.visible = false
@@ -378,6 +385,10 @@ func paso(d: float, vel: float, rumbo: float) -> void:
 	arma.transform = arma.transform * Transform3D(Basis(Vector3.UP, pl), Vector3.ZERO) * aj_arma
 	if arco.visible: arco.transform = arco.transform * aj_arco
 	_estela(d)
+	# planeador: se abre sobre las manos
+	ala_k = move_toward(ala_k, 1.0 if planea else 0.0, d * 5.0)
+	ala.visible = ala_k > 0.01
+	if ala.visible: ala.transform = Transform3D(Basis(Vector3.RIGHT, -0.16) * Basis(Vector3(0, 0, 1), giro * 0.8) * Basis().scaled(Vector3(ala_k, 1.0, ala_k) * 0.82), Vector3(0, 1.5, 0.05))
 	# capa y farol: siguen con retraso
 	cap_v += ((0.5 * k + 0.08 * absf(s) * k + 0.03 * resp) - cap) * 90.0 * d - cap_v * 9.0 * d
 	cap += cap_v * d

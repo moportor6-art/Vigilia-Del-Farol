@@ -8,6 +8,17 @@ const DURA := 0.65
 
 ## criatura -> [débil a, resiste a]
 const F := {
+	"fenix": ["hielo", "fuego"],
+	"venado": ["punta", "impacto"], "mofeta": ["fuego", "veneno"], "castor": ["corte", "rayo"], "liebre_cuerno": ["punta", ""], "zorro_ala": ["luz", ""], "trufero": ["fuego", "veneno"], "cerdo": ["corte", ""], "puas": ["impacto", "punta"],
+	"colmillar": ["punta", "impacto"], "ogro": ["punta", "impacto"], "licantropo": ["luz", "corte"], "ngoubou": ["punta", "corte"], "pato": ["punta", "hielo"], "ganso": ["punta", ""], "rata": ["fuego", "veneno"], "caiman": ["hielo", "corte"],
+	"draco_musgo": ["fuego", "veneno"], "saurio": ["hielo", "veneno"], "saurio_oculto": ["luz", "veneno"], "catoblepas": ["rayo", "veneno"], "wendigo": ["fuego", "hielo"], "cebra": ["corte", ""], "pangolin": ["impacto", "corte"], "varano": ["hielo", "fuego"],
+	"raptor_arena": ["hielo", "fuego"], "leon": ["hielo", "fuego"], "camello": ["punta", "fuego"], "cantaro_arco": ["impacto", "punta"], "cantaro_filo": ["impacto", "corte"], "cantaro_porra": ["impacto", "fuego"], "odonto": ["hielo", "fuego"], "pinguino": ["fuego", "hielo"],
+	"oveja": ["fuego", "hielo"], "liebre": ["fuego", "hielo"], "adlet": ["fuego", "hielo"], "muflon": ["fuego", "impacto"], "morsa": ["fuego", "hielo"], "tursus": ["fuego", "hielo"], "oni_azul": ["fuego", "hielo"], "murcielago_pardo": ["luz", "veneno"],
+	"viuda": ["impacto", "veneno"], "mogwai": ["impacto", "punta"], "huesos": ["impacto", "veneno"], "maldito": ["luz", "veneno"], "golem_hierro": ["rayo", "corte"], "verdugo": ["luz", "corte"], "dodo": ["punta", ""], "saurio_fuerte": ["rayo", "corte"],
+	"kelpie": ["rayo", "hielo"], "guiverno_mar": ["rayo", "hielo"], "tucan": ["punta", ""], "holladon": ["fuego", "veneno"], "cacatua": ["punta", ""], "periquito": ["punta", ""], "smilodon": ["punta", ""], "cocatriz": ["luz", "veneno"],
+	"panda": ["fuego", "impacto"], "elefante": ["rayo", "impacto"], "archaeos": ["hielo", "corte"], "ntouka": ["hielo", "impacto"], "barghest": ["luz", "fuego"], "tarasca": ["hielo", "corte"], "corcel_barro": ["impacto", "fuego"], "dodarock": ["impacto", "fuego"],
+	"grolgar": ["hielo", "fuego"], "brujo": ["luz", "fuego"], "cantaro_bomba": ["hielo", "fuego"], "oni_rojo": ["hielo", "fuego"], "llama": ["fuego", "hielo"], "burro": ["corte", ""], "vaca": ["corte", ""], "toro": ["fuego", "hielo"],
+	"yale": ["punta", "rayo"], "hirdrasil": ["fuego", "rayo"], "guiverno_prado": ["fuego", "veneno"], "ahogado": ["luz", "hielo"],
 	"segador": ["fuego", "veneno"], "strigoi": ["luz", "veneno"], "general_barro": ["impacto", "punta"], "gigante_hielo": ["fuego", "hielo"], "desuellamentes": ["punta", "luz"], "obispo_mar": ["rayo", "hielo"], "guardatumbas": ["impacto", "veneno"], "maestra_forja": ["hielo", "fuego"], "sin_cabeza": ["luz", "corte"], "caudillo": ["corte", "rayo"],
 	"gecko": ["hielo", "veneno"], "gorgojo": ["impacto", "corte"], "loro": ["punta", ""], "raptor_selva": ["corte", "veneno"], "lengua": ["rayo", "hielo"], "mordisco_raiz": ["fuego", "impacto"], "escarabajo_hoja": ["fuego", "corte"], "tigre": ["punta", ""], "golem_madera": ["fuego", "punta"], "hidra": ["fuego", "veneno"],
 	"salamandra": ["hielo", "fuego"], "cornudo": ["impacto", "fuego"], "murcielago_rojo": ["luz", "veneno"], "driggle": ["hielo", "fuego"], "dracolava": ["hielo", "fuego"], "sabueso": ["luz", "fuego"], "minotauro": ["punta", "impacto"], "gigante_fuego": ["hielo", "fuego"], "dragon": ["hielo", "fuego"],

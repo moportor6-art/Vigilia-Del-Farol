@@ -202,7 +202,7 @@ func _hoguera() -> Node3D:
 		var di: MeshInstance3D = g._disco(2, Color(0.25, 0.5, 0.6, 0.6), 4.6); di.position.y = 0.08
 		n.add_child(di)
 		return n
-	n.add_child(g._mi(Art.prop("brasero"), Art.mat(Art.SH_BODY)))
+	n.add_child(g._mi(Art.archivo("x_b_campfire_lit"), Art.mat(Art.SH_BODY)))
 	var l := OmniLight3D.new()
 	l.light_color = Color("ff9a4a"); l.light_energy = 2.6; l.omni_range = 8.0; l.position.y = 1.6
 	n.add_child(l)

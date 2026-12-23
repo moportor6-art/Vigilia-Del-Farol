@@ -8,43 +8,43 @@ const ORDEN := ["bosque", "marjal", "dunas", "cumbre", "galerias", "costa", "sel
 const Z := {
 	"bosque": {"n": "Bosque de Ceniza", "d": "Donde empezó la noche.", "suelo": ["66734a", "77707a", "96603c", "8d765a"],
 		"cielo": "1a2130", "luz": "a9b8e8", "amb": "7f93b8", "mus": "m_bosque", "jefe": "ciervo", "jefes": ["Cuernohueco", "Cuernohueco, el que vuelve", "La Última Noche"],
-		"esp": {"andar": ["seta", "brote"], "rapido": ["polilla", "buho"], "tira": ["bufido"], "duro": ["raiz", "tronco"], "salta": ["lobo"], "bum": ["vejiga"], "mole": ["arbolon"]},
+		"esp": {"andar": ["seta", "brote", "venado", "castor", "cerdo"], "rapido": ["polilla", "buho", "liebre_cuerno", "zorro_ala"], "tira": ["mofeta"], "duro": ["raiz", "tronco", "trufero", "puas", "colmillar"], "salta": ["lobo"], "bum": ["vejiga"], "mole": ["arbolon", "ogro", "licantropo", "ngoubou"]},
 		"deco": {"ocre1": [0, 2, 0.45], "ocre2": [0, 2, 0.45], "alamo1": [0, 1, 0.35], "alamo2": [0, 1, 0.35], "pino2": [0, 1, 0.55], "tocon1": [0, 1, 0.8], "roca1": [0, 1, 0.8], "roca2": [0, 1, 0.7], "hito": [0, 1, 0.45, 0.2], "pasto1": [8, 14, 0], "pasto2": [6, 12, 0], "helecho1": [2, 6, 0], "hongo1": [0, 3, 0], "hongo2": [0, 3, 0], "flor1": [1, 4, 0]}},
 	"marjal": {"n": "Marjal Hondo", "d": "El barro respira.", "suelo": ["4c5b36", "3b4a3a", "5a4a34", "2f5a5a"],
 		"cielo": "16241f", "luz": "9cc7a8", "amb": "7aa38f", "mus": "m_marjal", "jefe": "madre_lodo", "jefes": ["Madre del Lodo", "Madre del Lodo, hambrienta", "El Marjal despierta"],
-		"esp": {"andar": ["rana", "caracol"], "rapido": ["polilla", "murcielago"], "tira": ["tragona"], "duro": ["cocodrilo", "oruga_musgo"], "salta": ["vibora"], "bum": ["vejiga"], "mole": ["trol_pantano"]},
+		"esp": {"andar": ["rana", "caracol", "pato"], "rapido": ["polilla", "murcielago", "ganso", "rata"], "tira": ["tragona", "saurio_oculto"], "duro": ["cocodrilo", "oruga_musgo", "caiman", "draco_musgo"], "salta": ["vibora", "saurio"], "bum": ["vejiga"], "mole": ["trol_pantano", "catoblepas", "wendigo"]},
 		"deco": {"sauce1": [0, 1, 0.7], "sauce2": [0, 1, 0.7], "tocon2": [0, 2, 0.75], "roca3": [0, 1, 0.7], "junco1": [4, 9, 0], "junco2": [4, 9, 0], "hoja1": [1, 4, 0], "hoja2": [0, 2, 0], "helecho2": [3, 7, 0], "hongo2": [1, 4, 0], "flor2": [0, 3, 0]}},
 	"dunas": {"n": "Dunas de Vidrio", "d": "La arena guarda lo que se traga.", "suelo": ["c4a468", "b08c56", "a8744a", "d3bb86"],
 		"cielo": "2a2030", "luz": "d9b9d0", "amb": "a08fa8", "mus": "m_dunas", "jefe": "rey_cantaro", "jefes": ["Rey Cántaro", "Rey Cántaro, agrietado", "El trono vacío"],
-		"esp": {"andar": ["oruga_arena", "antilope"], "rapido": ["lagarto_sol", "buho"], "tira": ["bufido"], "duro": ["tiburon_arena", "hormigaleon"], "salta": ["hiena"], "bum": ["vejiga"], "mole": ["golem_barro"]},
+		"esp": {"andar": ["oruga_arena", "antilope", "cebra", "pangolin", "varano"], "rapido": ["lagarto_sol", "buho", "raptor_arena"], "tira": ["cantaro_arco"], "duro": ["tiburon_arena", "hormigaleon", "camello"], "salta": ["hiena", "leon", "cantaro_filo"], "bum": ["cantaro_bomba"], "mole": ["golem_barro", "cantaro_porra", "odonto"]},
 		"deco": {"cacto1": [0, 2, 0.5], "cacto2": [0, 1, 0.4], "palma1": [0, 1, 0.35], "palma2": [0, 1, 0.35], "roca2": [0, 1, 0.75], "cacto3": [0, 3, 0], "cacto4": [0, 2, 0], "seco1": [1, 4, 0], "seco2": [1, 3, 0], "hueso1": [0, 2, 0], "hueso2": [0, 1, 0]}},
 	"cumbre": {"n": "Cumbre Muda", "d": "Aquí hasta el eco se congela.", "suelo": ["c8d4e0", "a9bccd", "8b97a8", "dfe8f0"],
 		"cielo": "1c2a42", "luz": "bcd0ff", "amb": "8aa0cc", "mus": "m_cumbre", "jefe": "aliento_blanco", "jefes": ["Aliento Blanco", "Aliento Blanco, herido", "El invierno largo"],
-		"esp": {"andar": ["yak"], "rapido": ["buho_nieve", "raptor_nieve"], "tira": ["bufido"], "duro": ["mamut"], "salta": ["lobo_hielo"], "bum": ["vejiga"], "mole": ["yeti"]},
+		"esp": {"andar": ["yak", "pinguino", "oveja"], "rapido": ["buho_nieve", "raptor_nieve", "liebre"], "tira": ["adlet"], "duro": ["mamut", "morsa"], "salta": ["lobo_hielo", "muflon"], "bum": ["vejiga"], "mole": ["yeti", "wendigo", "tursus", "oni_azul"]},
 		"deco": {"pinonieve1": [0, 1, 0.6], "pinonieve2": [0, 2, 0.5], "hielo1": [0, 1, 0.7], "hielo2": [0, 1, 0.55], "hielo3": [0, 2, 0.5], "roca1": [0, 1, 0.8], "nieve1": [1, 3, 0], "nieve2": [1, 4, 0], "hueso2": [0, 1, 0]}},
 	"galerias": {"n": "Galerías de Cristal", "d": "La luz de otros, enterrada.", "suelo": ["625d80", "50506c", "76627c", "6f769a"],
 		"cielo": "0e0d18", "luz": "b3aeff", "amb": "9a98e0", "mus": "m_galerias", "jefe": "tejedora", "jefes": ["Tejedora Honda", "Tejedora Honda, madre de mil", "El último hilo"],
-		"esp": {"andar": ["arana", "escarabajo"], "rapido": ["murcielago"], "tira": ["bufido"], "duro": ["oruga_lava", "mordisco_roca"], "salta": ["arana"], "bum": ["vejiga"], "mole": ["golem_piedra", "trol_cueva"]},
+		"esp": {"andar": ["arana", "escarabajo"], "rapido": ["murcielago", "rata", "murcielago_pardo"], "tira": ["maldito"], "duro": ["oruga_lava", "mordisco_roca", "mogwai", "huesos"], "salta": ["arana", "viuda"], "bum": ["vejiga"], "mole": ["golem_piedra", "trol_cueva", "golem_hierro", "verdugo"]},
 		"deco": {"gema1": [0, 1, 0.8], "gema2": [0, 1, 0.8], "gema3": [0, 1, 0.7], "veta1": [0, 1, 0.6], "roca1": [0, 2, 0.8], "roca3": [0, 1, 0.7], "cueva1": [0, 2, 0], "cueva2": [1, 4, 0], "cueva3": [0, 3, 0], "azul1": [4, 9, 0], "azul2": [4, 10, 0]}},
 	"costa": {"n": "Costa Ahogada", "d": "El faro se apagó primero.", "suelo": ["b9a987", "8fa39a", "7d8f8a", "d2c6a4"],
 		"cielo": "13283a", "luz": "9fd0e6", "amb": "7fa9bd", "mus": "m_costa", "jefe": "guardafaro", "jefes": ["Guardafaro", "Guardafaro, con marea alta", "Lo que trajo el mar"],
-		"esp": {"andar": ["cangrejo", "foca"], "rapido": ["gaviota"], "tira": ["tragona"], "duro": ["cangrejo_soldado", "mordisco_mar"], "salta": ["cocodrilo_mar"], "bum": ["vejiga"], "mole": ["golem_coral"]},
+		"esp": {"andar": ["cangrejo", "foca", "dodo"], "rapido": ["gaviota", "tucan"], "tira": ["tragona"], "duro": ["cangrejo_soldado", "mordisco_mar", "saurio_fuerte"], "salta": ["cocodrilo_mar", "kelpie"], "bum": ["vejiga"], "mole": ["golem_coral", "guiverno_mar"]},
 		"deco": {"palma1": [0, 1, 0.35], "coral1": [0, 2, 0.45], "coral2": [0, 2, 0], "coral3": [0, 1, 0.4], "coral4": [0, 2, 0.45], "roca2": [0, 2, 0.75], "farola": [0, 1, 0.3, 0.25], "concha": [1, 4, 0], "junco2": [0, 3, 0], "hueso1": [0, 1, 0]}},
 	"selva": {"n": "Selva Ciega", "d": "Las hojas taparon hasta la última estrella.", "suelo": ["46593c", "5a6e48", "5b4a38", "6d7a4a"],
 		"cielo": "10231a", "luz": "a8e0a0", "amb": "78a888", "mus": "m_marjal", "jefe": "hidra", "jefes": ["Hidra de Raíz", "Hidra de Raíz, dos veces cortada", "La selva entera"],
-		"esp": {"andar": ["gecko", "gorgojo"], "rapido": ["loro", "raptor_selva"], "tira": ["lengua"], "duro": ["mordisco_raiz", "escarabajo_hoja"], "salta": ["tigre"], "bum": ["vejiga"], "mole": ["golem_madera"]},
+		"esp": {"andar": ["gecko", "gorgojo", "holladon"], "rapido": ["loro", "raptor_selva", "tucan", "cacatua", "periquito"], "tira": ["lengua", "cocatriz"], "duro": ["mordisco_raiz", "escarabajo_hoja", "panda"], "salta": ["tigre", "smilodon"], "bum": ["vejiga"], "mole": ["golem_madera", "elefante", "archaeos", "ntouka"]},
 		"deco": {"selva1": [0, 1, 0.5], "selva2": [0, 1, 0.5], "selva3": [0, 2, 0.45], "tocon2": [0, 1, 0.75], "roca3": [0, 1, 0.7], "hselva1": [1, 3, 0], "hselva2": [2, 4, 0], "proja1": [1, 4, 0], "proja2": [1, 3, 0], "planta1": [1, 3, 0], "planta2": [1, 3, 0], "florroja": [0, 3, 0], "florrosa": [0, 2, 0]}},
 	"quemada": {"n": "Tierra Quemada", "d": "Aquí la luz no se apagó: se volvió loca.", "suelo": ["5a4540", "6d4a3c", "443836", "8a5432"],
 		"cielo": "2a120e", "luz": "ffc8a0", "amb": "c09080", "mus": "m_dunas", "jefe": "dragon", "jefes": ["Cinder, la que duerme", "Cinder, despierta", "El último incendio"],
-		"esp": {"andar": ["salamandra", "cornudo"], "rapido": ["murcielago_rojo"], "tira": ["driggle"], "duro": ["dracolava", "oruga_lava"], "salta": ["sabueso"], "bum": ["vejiga"], "mole": ["minotauro", "gigante_fuego"]},
+		"esp": {"andar": ["salamandra", "cornudo", "dodarock"], "rapido": ["murcielago_rojo"], "tira": ["driggle", "brujo"], "duro": ["dracolava", "oruga_lava", "tarasca", "corcel_barro", "grolgar"], "salta": ["sabueso", "barghest"], "bum": ["cantaro_bomba"], "mole": ["minotauro", "gigante_fuego", "oni_rojo"]},
 		"deco": {"quem1": [0, 1, 0.35], "quem2": [0, 1, 0.45], "tocon1": [0, 1, 0.8], "roca1": [0, 2, 0.8], "roca2": [0, 1, 0.7], "fuegob": [0, 1, 0.5, 0.4], "ascuas": [1, 4, 0], "muerta1": [1, 4, 0], "muerta2": [1, 3, 0], "hueso1": [0, 2, 0], "hueso2": [0, 1, 0]}},
 	"cielo": {"n": "Islas del Cielo", "d": "Tan arriba que se oye respirar a la luna.", "suelo": ["8fae7a", "a8b8c8", "b8a890", "d8dcec"],
 		"cielo": "26325a", "luz": "d8dcff", "amb": "a0a8d8", "mus": "m_cumbre", "jefe": "guiverno_nube", "jefes": ["Velo Lila", "Velo Lila, sin paciencia", "La tormenta con alas"],
-		"esp": {"andar": ["cabra", "alpaca"], "rapido": ["cuervo", "aguila"], "tira": ["pavo"], "duro": ["alce"], "salta": ["leopardo"], "bum": ["vejiga"], "mole": ["ciclope"]},
+		"esp": {"andar": ["cabra", "alpaca", "llama", "burro"], "rapido": ["cuervo", "aguila"], "tira": ["pavo"], "duro": ["alce", "vaca", "toro", "yale"], "salta": ["leopardo", "hirdrasil"], "bum": ["vejiga"], "mole": ["ciclope", "guiverno_prado"]},
 		"deco": {"nube1": [0, 2, 0.35], "nube2": [0, 1, 0.45], "nube3": [0, 1, 0.35], "roca2": [0, 1, 0.75], "hito": [0, 1, 0.45, 0.25], "diamante": [0, 1, 0.5, 0.3], "florblanca": [2, 6, 0], "florlila": [1, 5, 0], "pastoc": [4, 9, 0], "flor1": [0, 3, 0]}},
 	"fondo": {"n": "Fondo del Mar", "d": "La luz del faro cayó hasta aquí y nadie bajó a buscarla.", "suelo": ["3f6a78", "2f5468", "5a7a70", "8a9a80"],
 		"cielo": "081c2c", "luz": "7ac8e0", "amb": "5a9ab8", "mus": "m_costa", "jefe": "dagon", "jefes": ["Dagón", "Dagón, con sed", "Lo que había antes del mar"],
-		"esp": {"andar": ["hakulaq", "cangrejo"], "rapido": ["elbst"], "tira": ["tragona"], "duro": ["tortugon", "dagonita"], "salta": ["akhlut"], "bum": ["vejiga"], "mole": ["guerrero_marea", "golem_coral"]},
+		"esp": {"andar": ["hakulaq", "cangrejo"], "rapido": ["elbst"], "tira": ["tragona"], "duro": ["tortugon", "dagonita"], "salta": ["akhlut", "kelpie"], "bum": ["vejiga"], "mole": ["guerrero_marea", "golem_coral", "guiverno_mar", "ahogado"]},
 		"deco": {"coral1": [0, 2, 0.45], "coral3": [0, 2, 0.4], "coral4": [0, 2, 0.45], "pilar1": [0, 1, 0.5, 0.35], "pilar2": [0, 1, 0.5, 0.35], "roca3": [0, 1, 0.7], "alga1": [1, 4, 0], "alga2": [1, 3, 0], "alga3": [2, 6, 0], "alga4": [1, 5, 0], "alga5": [1, 4, 0], "pastom": [3, 8, 0], "coral2": [0, 3, 0], "concha": [0, 3, 0]}},
 }
 
@@ -63,6 +63,21 @@ const PAPEL := {
 
 ## criatura -> [nombre, radio, voz, vuela]
 const ESP := {
+	"fenix": ["El sol, asustado", 1.2, "ave"], "muneco": ["Muñeco de paja", 0.5, ""],
+	# 0.991
+	"venado": ["Venado huraño", 0.5, "antilope"], "mofeta": ["Mofeta", 0.45, "fiera"], "castor": ["Castor gruñón", 0.45, ""], "liebre_cuerno": ["Liebre astada", 0.4, ""], "zorro_ala": ["Zorro alado", 0.45, "fiera"], "trufero": ["Trufero", 0.55, "fiera"],
+	"cerdo": ["Cerdo suelto", 0.45, "fiera"], "puas": ["Lomo de púas", 0.6, "fiera"], "colmillar": ["Colmillar", 0.65, "yak"], "ogro": ["Ogro", 1.0, "ogro"], "licantropo": ["Licántropo", 0.9, "aullido"], "ngoubou": ["Ngoubou", 0.95, "yak"],
+	"pato": ["Pato de charca", 0.4, "ave"], "ganso": ["Ganso furioso", 0.45, "ave"], "rata": ["Rata gorda", 0.4, ""], "caiman": ["Caimán", 0.7, "reptil"], "draco_musgo": ["Draco de musgo", 0.7, "reptil"], "saurio": ["Saurok furtivo", 0.6, "reptil"],
+	"saurio_oculto": ["Saurok ocultista", 0.6, "reptil"], "catoblepas": ["Catoblepas", 1.0, "yak"], "wendigo": ["Wendigo", 1.0, "gemido"], "cebra": ["Cebra", 0.5, "antilope"], "pangolin": ["Pangolín", 0.5, ""], "varano": ["Varano", 0.55, "reptil"],
+	"raptor_arena": ["Corredor de arena", 0.5, "reptil"], "leon": ["León", 0.6, "leon"], "camello": ["Camello", 0.8, "yak"], "cantaro_arco": ["Arquero de barro", 0.7, "trol"], "cantaro_filo": ["Perseguidor de barro", 0.65, "trol"], "cantaro_porra": ["Castigador de barro", 0.95, "trol"],
+	"odonto": ["Odonto", 1.0, "reptil"], "pinguino": ["Pingüino", 0.4, "ave"], "oveja": ["Oveja negra", 0.5, "cabra"], "liebre": ["Liebre blanca", 0.4, ""], "adlet": ["Adlet viejo", 0.7, "aullido"], "muflon": ["Muflón", 0.55, "cabra"],
+	"morsa": ["Roshwalr", 0.8, "yak"], "tursus": ["Tursus", 1.0, "trol"], "oni_azul": ["Oni azul", 1.0, "ogro"], "murcielago_pardo": ["Murciélago pardo", 0.4, "", true], "viuda": ["Viuda negra", 0.7, ""], "mogwai": ["Mogwai", 0.7, "trol"],
+	"huesos": ["Costillar", 0.6, "fiera"], "maldito": ["Guardián maldito", 0.75, "gemido"], "golem_hierro": ["Gólem de hierro", 1.1, "trol"], "verdugo": ["Verdugo", 1.0, "ogro"], "dodo": ["Dodo", 0.45, "ave"], "saurio_fuerte": ["Saurok fornido", 0.75, "reptil"],
+	"kelpie": ["Kelpie", 0.6, "antilope"], "guiverno_mar": ["Guiverno de mar", 0.95, "ave"], "tucan": ["Tucán", 0.4, "ave"], "holladon": ["Hoyadón", 0.45, ""], "cacatua": ["Ninfa", 0.35, "ave", true], "periquito": ["Periquito", 0.35, "ave", true],
+	"smilodon": ["Dientes de sable", 0.6, "leon"], "cocatriz": ["Cocatriz", 0.7, "ave"], "panda": ["Panda", 0.75, "fiera"], "elefante": ["Elefante", 1.2, "yak"], "archaeos": ["Archaeos", 1.0, "reptil"], "ntouka": ["Ntouka", 1.0, "reptil"],
+	"barghest": ["Barghest", 0.65, "aullido"], "tarasca": ["Tarasca", 0.85, "reptil"], "corcel_barro": ["Corcel de barro", 0.7, "antilope"], "dodarock": ["Dodarroca", 0.65, "reptil"], "grolgar": ["Grolgar", 0.8, "fiera"], "brujo": ["Brujo del culto", 0.7, "gemido"],
+	"cantaro_bomba": ["Demoledor de barro", 0.7, "trol"], "oni_rojo": ["Oni rojo", 1.0, "ogro"], "llama": ["Llama terca", 0.55, "yak"], "burro": ["Burro", 0.55, "yak"], "vaca": ["Vaca de nube", 0.7, "yak"], "toro": ["Toro lanudo", 0.75, "yak"],
+	"yale": ["Yale", 0.7, "cabra"], "hirdrasil": ["Hirdrasil", 0.6, "antilope"], "guiverno_prado": ["Guiverno de prado", 0.95, "ave"], "ahogado": ["Ahogado", 1.0, "gemido"],
 	"seta": ["Seta errante", 0.5, "seta"], "brote": ["Brote huraño", 0.4, ""], "polilla": ["Mosca de brasa", 0.45, "", true], "buho": ["Búho ciego", 0.45, "ave", true], "bufido": ["Bufido", 0.5, ""],
 	"raiz": ["Jabalí terco", 0.6, "fiera"], "tronco": ["Tronco hueco", 0.55, ""], "lobo": ["Lobo gris", 0.5, "fiera"], "vejiga": ["Vejiga roja", 0.5, ""], "arbolon": ["Viejo del bosque", 1.2, "trol"], "ciervo": ["Cuernohueco", 1.3, "trol"],
 	"rana": ["Rana gorda", 0.45, ""], "caracol": ["Caracol musgoso", 0.45, ""], "murcielago": ["Murciélago", 0.45, "", true], "tragona": ["Tragona", 0.5, "tragona"], "cocodrilo": ["Cocodrilo", 0.7, "reptil"], "oruga_musgo": ["Oruga de musgo", 0.5, ""], "vibora": ["Víbora azul", 0.6, "vibora"], "trol_pantano": ["Trol de pantano", 1.0, "trol"], "madre_lodo": ["Madre del Lodo", 1.5, "reptil"],
@@ -76,6 +91,14 @@ const ESP := {
 	"segador": ["El Segador", 1.1, "trol"], "strigoi": ["Strigoi", 1.1, "trol"], "general_barro": ["General de Barro", 1.1, "trol"], "gigante_hielo": ["Gigante de Escarcha", 1.1, "trol"], "desuellamentes": ["Lector de Mentes", 1.1, "trol"], "obispo_mar": ["Obispo del Mar", 1.1, "trol"], "guardatumbas": ["Guardatumbas", 1.1, "trol"], "maestra_forja": ["Maestra de la Forja", 1.1, "trol"], "sin_cabeza": ["Jinete sin Cabeza", 1.1, "trol"], "caudillo": ["Caudillo del Culto", 1.1, "trol"],
 	"hakulaq": ["Draco de espuma", 0.6, "reptil"], "elbst": ["Anguila", 0.5, "vibora"], "dagonita": ["Dagonita", 0.6, ""], "akhlut": ["Akhlut", 0.7, "fiera"], "guerrero_marea": ["Guerrero de marea", 1.1, "trol"], "tortugon": ["Tortugón", 0.75, "reptil"], "dagon": ["Dagón", 1.5, "reptil"],
 }
+
+## Cada noche salen hasta tres especies por papel, sacadas a suerte: no hay dos noches con la misma fauna
+static func sorteo(zona: String) -> Dictionary:
+	var o := {}
+	for p: String in Z[zona]["esp"]:
+		var l: Array = Z[zona]["esp"][p].duplicate()
+		l.shuffle(); o[p] = l.slice(0, 1 if p == "bum" else 2 if p == "mole" else 3)
+	return o
 
 static func ficha(id: String, papel: String) -> Dictionary:
 	var b: Dictionary = PAPEL[papel].duplicate()

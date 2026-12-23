@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos"]:
+		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -343,3 +343,75 @@ func combos():
 		g.pcd = 0.0; g.poder_ini(); for i in 20: g._process(1.0 / 30)
 		var car: bool = g.hero.carga > 0.0; g.poder_fin(); var po: String = g.hero.clip
 		ok("%s: %s, daño %.0f, proyectil %d, poder %s, mano a %.2f m" % [cl, clips.keys(), dmg + g.bajas * 100, pr, po, lej], clips.size() >= 1 and mal.is_empty() and lej < 2.2 and car and po == G.PODER[cl] and (dmg > 0.0 or g.bajas > 0))
+
+func refugio():
+	var RF = load("res://scripts/refugio.gd"); var RC = load("res://scripts/recetas.gd"); var CO = load("res://scripts/consumo.gd"); var mal := []
+	for t in [RC.DESP]: for k in t: if not ResourceLoader.exists("res://iconos/%s.png" % t[k][1]): mal.append(k)
+	for h in RC.MUEBLES: for k in RC.MUEBLES[h]:
+		var q: String = RC.MUEBLES[h][k][1]
+		if not "_bed_" in q and not (FileAccess.file_exists("res://modelos/%s.malla.res.bin" % q) and ResourceLoader.exists("res://iconos/%s.png" % q)): mal.append(k)
+	for p in RC.PLATOS: for k in RC.PLATOS[p][1]: if not RC.DESP.has(k) and not CO.MAT.has(k): mal.append(p)
+	for p in RC.PLATOS: if "_" in Items.Arsenal.texto(RC.PLATOS[p][2]): mal.append(Items.Arsenal.texto(RC.PLATOS[p][2]))
+	ok("%d recetas, fallos %s" % [RC.total(), mal], mal.is_empty() and RC.total() >= 100)
+	juego("guardian"); m.refugio(); var g = m.game; g.set_process(false); var r = g.rui; var R: Dictionary = RF.de(m.datos)
+	corre(g, 3); ok("sin enemigos de verdad: %d, muñecos en pie" % g.en.size(), g.en.size() == 3)
+	for q in r.ptos: if not q.has("m") and r.fuera(q["p"], 0.3).distance_to(q["p"]) > float(q["r"]): mal.append(q["t"])
+	ok("se llega a los %d sitios %s, vecinos %d" % [r.ptos.size(), mal, r.gente.size()], mal.is_empty() and r.gente.size() == 8)
+	g.pos = Vector2(-9.0, 6.6); corre(g, 0.2); ok("botón: %s" % r.boton.text, r.boton.visible)
+	R["huerto"][0] = {"c": "tomate", "e": 0}; RF.crece(m.datos, 3, 400); r._huerto(0); ok("cosecha: %s" % [R["desp"]], int(R["desp"].get("tomate", 0)) >= 5 and int(R["desp"].get("carne", 0)) == 2)
+	r._cocina(); var bs = r._lista.find_children("*", "Button", true, false).filter(func(b): return not b.disabled); bs[0].pressed.emit(); ok("plato hecho: %s" % R["plato"], R["plato"] != "")
+	for k in CO.MAT: CO.mat(m.datos)[k] = 50
+	var nm: int = m.datos["mochila"].size(); r._forja(); bs = r._lista.find_children("*", "Button", true, false); bs[2].pressed.emit(); ok("forja: %d a %d" % [nm, m.datos["mochila"].size()], m.datos["mochila"].size() == nm + 1)
+	r._hueco_casa("cama"); bs = r._lista.find_children("*", "Button", true, false); bs[1].pressed.emit(); ok("mueble puesto %s, %s" % [R["mue"].get("cama"), R["hechos"]], R["hechos"].size() == 1 and r.hoja == null)
+	g.pos = Vector2(12, 6.5); r._pesca(); for i in 400:
+		if r._pes == 2: break
+		g._process(0.03)
+	r._pesca(); ok("pesca: %s" % [R["pez"]], not R["pez"].is_empty())
+	for id in RF.VEC: r._habla(id); r._cierra()
+	g.pos = Vector2(8.6, 9.9); corre(g, 5); ok("daño: %s" % r._txt3.text, r._txt3.text != "")
+	var pl: String = R["plato"]; g = juego("vigia"); ok("plato %s en la noche %s, y se gasta" % [pl, g.plato], not g.plato.is_empty() and R["plato"] == "" )
+func fauna():
+	var n := 0; var mal := []
+	for z in Zonas.ORDEN:
+		for p in Zonas.Z[z]["esp"]: for id in Zonas.Z[z]["esp"][p]:
+			n += 1
+			if not Zonas.ESP.has(id) or not load("res://scripts/bestias.gd").F.has(id) or not (id == "vejiga" or FileAccess.file_exists("res://modelos/%s.malla.res.bin" % id) and FileAccess.file_exists("res://modelos/l_%s.malla.res.bin" % id) and load("res://scripts/marcha.gd").real(id)): mal.append(id)
+			var vo: String = Zonas.ESP[id][2]
+			if vo != "" and not m.sfx.cache.has(vo): mal.append(vo)
+	ok("%d puestos de fauna, %d especies; fallos %s" % [n, Zonas.ESP.size(), mal], mal.is_empty())
+	for z in Zonas.ORDEN:
+		var g = juego("lancera", z); g.t = 300.0
+		for p in g.z["esp"]: for id in g.z["esp"][p]: g.crear(id, g.pos + Vector2.from_angle(randf() * TAU) * 6.0, 1.0)
+		corre(g, 12); ok("%s: %d vivas, %d caídas" % [z, g.en.size(), g.bajas], g.bajas > 0)
+
+func final():
+	var g = juego("vigia"); m.datos["sel"] = {"modo": "final", "osc": 0, "con": ""}; m.datos["cap"] = 10; m.jugar(); g = m.game; g.set_process(false)
+	for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+	for x in g.fin.get_connections(): g.fin.disconnect(x["callable"])
+	var v := []; var at := {}
+	for i in 30 * 200:
+		if g.acabado: break
+		g.hp = g.mhp; g.mover = Vector2.from_angle(g.t * 0.5); g._process(1.0 / 30)
+		if g.jefe != null and g.jefe.hp > 0.0:
+			if g.jefe.ult != "": at[g.jefe.ult] = 1
+			if not g.jefe.titulo in v: v.append(g.jefe.titulo)
+			if int(g.t) % 40 == 39: g.herir(g.jefe, 1e7, Vector2.ZERO)
+	ok("formas %s, ataques %s, ganado %s, %.0f s" % [v, at.keys(), g.acabado, g.t], v.size() == 3 and g.acabado and g.hp > 0 and int(m.datos["final"]) == 1)
+	m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
+
+func anuncios():
+	var h = m.hud; var doble := 0; var n := {}
+	for z in ["bosque", "costa", "quemada"]:
+		var g = juego("vigia", z); g.t = 470.0; g.menor_i = 0; g.jefe_i = 0
+		for i in 30 * 40:
+			g.hp = g.mhp; g._process(1.0 / 30)
+			if i == 60: g._menor(0)
+			if i == 200: g.crear_jefe(1.0); g.suceso.emit(g.jefe.titulo, "Prueba")
+			if i == 230: g.aviso.emit("Luna roja"); g.suceso.emit("Luna roja", "Todo corre más"); g.suceso.emit("Otra cosa", "Espera su turno")
+			if h.banner_t > 0.0: h.banner_t -= 1.0 / 30
+			if h.suc[2] > 0.0: h.suc[2] -= 1.0 / 30
+			h._turno()
+			if h.banner_t > 0.0: n[h.banner] = h.banner_s
+			if h.suc[2] > 0.0: n[h.suc[0]] = h.suc[1]
+			if h.banner_t > 0.0 and h.suc[2] > 0.0: doble += 1
+	ok("anuncios a la vez: %d. Salieron %s" % [doble, n], doble == 0 and n.size() > 5)

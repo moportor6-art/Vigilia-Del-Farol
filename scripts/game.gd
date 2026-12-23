@@ -34,6 +34,7 @@ class E:
 	var titulo := ""
 	var b := {}
 	var ult := ""
+	var p0 := Vector2.ZERO     # sitio fijo (muñecos)
 	var n := 0
 	var sub := 0.0
 	var at := 0.0             # gesto de ataque
@@ -171,6 +172,7 @@ var sf_jefe := 1860.0
 var rev := 0.0
 var sin_tis := true
 const Bestias := preload("res://scripts/bestias.gd")
+var plato := {}            # lo que comiste en el Refugio
 var quieta := 0.0          # segundos sin hacer nada
 var agu := 100.0           # aguante
 var agu_t := 0.0
@@ -207,6 +209,7 @@ func _bonos() -> void:
 	Talentos.suma(datos, cl, bo)
 	Mascotas.suma(datos, bo)
 	if noc != null: noc.suma(bo)
+	for k: String in plato: bo[k] = float(bo.get(k, 0.0)) + float(plato[k])
 	maes = Talentos.nivel(datos, cl)[0]
 	pmax = float(Clases.C[cl]["pod"][2]) * maxf(0.4, 1.0 - bono("poder_cd"))
 	var v := (100.0 + 10.0 * int(taller.get("vida", 0)) + hp_eq + 20.0 * lv("abrigo") + bono("hp")) * (0.5 if con == "fragil" else 1.0)
@@ -216,7 +219,7 @@ func _bonos() -> void:
 
 ## Tiempo que manda en la dificultad
 func tt() -> float:
-	return noche_t() * 0.45 if modo == "calma" else 130.0 + 75.0 * rui.hechas() + t * 0.35 if modo == "ruina" and rui != null else 50.0 + 17.0 * piso if modo == "mina" else t + 105.0 * etapa if modo == "viaje" else 200.0 + 90.0 * asalto if modo == "jefes" else noche_t()
+	return noche_t() * 0.45 if modo == "calma" else 130.0 + 75.0 * rui.hechas() + t * 0.35 if modo == "ruina" and rui != null else 50.0 + 17.0 * piso if modo == "mina" else 220.0 + 160.0 * (rui.hechas() if rui != null else 0) if modo == "final" else t + 105.0 * etapa if modo == "viaje" else 200.0 + 90.0 * asalto if modo == "jefes" else noche_t()
 
 ## La noche dura el doble que antes, pero la dureza no: sube rápido al principio y luego se reparte
 func noche_t() -> float: return 1700.0 * t / Data.DURACION
@@ -230,7 +233,7 @@ func _ready() -> void:
 	add_child(hero)
 	if modo == "viaje" and not demo:
 		dur = 200.0
-	elif modo in ["sinfin", "jefes", "ruina", "mina"]: dur = 1e9
+	elif modo in ["sinfin", "jefes", "ruina", "mina", "refugio", "final"]: dur = 1e9
 	if osc >= 5: tis_max *= 1.4
 	equipar()
 	env.ambient_light_color = Color(Zonas.Z[zona]["amb"])
@@ -247,18 +250,23 @@ func _ready() -> void:
 	luz_h.position.y = 2.4
 	luz_h.position.z = 1.2
 	hero.add_child(luz_h)
-	z = Zonas.Z[zona]
+	z = Zonas.Z[zona].duplicate(); z["esp"] = Zonas.sorteo(zona)
+	if modo == "refugio": z["esp"] = {"andar": ["muneco"], "rapido": ["muneco"]}; z["cielo"] = "e8a878"; z["amb"] = "c8b8c0"; z["luz"] = "ffe0b8"
 	if modo == "ruina" and not demo:
 		z = z.duplicate()
 		var qr: Array = Ruinas.R[zona]
 		z["jefe"] = qr[1]; z["jefes"] = [qr[2], qr[2], qr[2]]
 	for pap: String in z["esp"]:
 		for id: String in z["esp"][pap]: if not fichas.has(id): fichas[id] = Zonas.ficha(id, pap)
+	if modo == "final":
+		z["cielo"] = "141a30"; z["amb"] = "8a90c0"; z["jefe"] = "verdugo"; z["jefes"] = ["", "", ""]
+		for qf: Array in Final.FORMA: fichas[qf[0]] = Zonas.ficha(qf[0], "jefe")
+		fichas["fenix"]["vuelo"] = true
 	for q: Array in Peligros.MENORES[zona]:
 		if not fichas.has(q[0]): fichas[q[0]] = Zonas.ficha(q[0], "salta")
 		if "picado" in q[3]: fichas[q[0]]["vuelo"] = true
 	fichas[z["jefe"]] = Zonas.ficha(z["jefe"], "jefe")
-	fichas[z["jefe"]]["ataques"] = Peligros.ATAQUES[z["jefe"]] if Peligros.ATAQUES.has(z["jefe"]) else Ruinas.R[zona][3]
+	fichas[z["jefe"]]["ataques"] = Final.FORMA[0][3] if modo == "final" else Peligros.ATAQUES[z["jefe"]] if Peligros.ATAQUES.has(z["jefe"]) else Ruinas.R[zona][3]
 	if z["jefe"] in ["dragon", "guiverno_nube"]: fichas[z["jefe"]]["vuelo"] = true
 	for id: String in fichas:
 		var me := Art.creature(id) if id in ["bufido", "vejiga"] else Art.archivo(id)
@@ -270,6 +278,7 @@ func _ready() -> void:
 		if not demo and FileAccess.file_exists("res://modelos/l_%s.malla.res.bin" % id):
 			mms_l[id] = _mm(Art.archivo("l_" + id), Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
 	ef = Efectos.new(self)
+	cie = Cielo.new(self); add_child(cie)
 	if not demo: masc = Mascotas.new(self); mon = Monturas.new(self)
 	mm_orbe = _mm(Art.prop("ascua"), Art.mat(Art.SH_BODY), 400, false)
 	mm_proy = _mm(Art.prop("proy"), Art.mat(Art.SH_BODY), 160, false)
@@ -287,16 +296,16 @@ func _ready() -> void:
 	env.fog_depth_end = 40.0
 	if not demo:
 		con_b = Consumo.new(self)
-		noc = Noche.new(self) if not modo in ["ruina", "mina"] else null
+		noc = Noche.new(self) if not modo in ["ruina", "mina", "refugio", "final"] else null
 		_bonos()
 		pel = Peligros.new()
 		pel.g = self
 		add_child(pel)
 		sfx.ambiente(zona)
-	if modo in ["ruina", "mina"] and not demo:
+	if modo in ["ruina", "mina", "refugio", "final"] and not demo:
 		pel.tipo = ""; pel.nube.emitting = false; pel.nube.visible = false
 		masc.salvaje = {"fin": true}
-		rui = Ruinas.new() if modo == "ruina" else Minas.new(); rui.g = self
+		rui = Ruinas.new() if modo == "ruina" else Refugio.new() if modo == "refugio" else Final.new() if modo == "final" else Minas.new(); rui.g = self
 		world.rui = rui
 		add_child(rui)
 	halo = _disco(2, Color("ffb050"), 1.0)
@@ -310,6 +319,7 @@ func _ready() -> void:
 	elif not demo:
 		cuenta("noches")
 		if modo == "jefes": pend = 6
+		if modo == "final": pend = 20; niv += 14
 		if modo == "mina": pend = mini(18, (piso - 1) / 2); niv += (piso - 1) * 2 / 3
 
 ## Aplica lo que llevas puesto (al empezar y al cambiarlo en la pausa)
@@ -331,6 +341,9 @@ func equipar() -> void:
 		if ar.has("s"): q = [Items.Arsenal.CONJ[ar["s"]]["ropa"], q[1]]      # el conjunto se ve
 		for h: String in ["pecho", "pantalon", "botas", "guantes", "hombreras", "espalda"]:
 			a["ropa"][h] = q[0] if q[0] in Pjs.LISTA[h] else q[1]
+	a = a.duplicate()
+	if a.get("farol", "") == "": a["farol"] = Clases.LUZ[cl][0]
+	if a.get("ala", "") == "": a["ala"] = Clases.LUZ[cl][1]
 	hero.scale = Vector3.ONE * 1.18 * float(a["alto"])
 	hero.base = eq["arma"]["b"]
 	hero.postura = Heroe.Golpes.ARMA.get(hero.base, ["pose_sword1"])[0]
@@ -573,7 +586,7 @@ func fulgor() -> void:
 		return
 	ful = 0.0
 	cuenta("definitivas"); ef.ulti(cl)
-	sfx.play("fulgor")
+	sfx.ulti(cl)
 	sac = 0.7
 	espor.clear()
 	aviso.emit(Clases.C[cl]["ult"][0])
@@ -663,7 +676,17 @@ const Consumo := preload("res://scripts/consumo.gd")
 var con_b: RefCounted
 const Noche := preload("res://scripts/noche.gd")
 var noc: RefCounted
+const Cielo := preload("res://scripts/cielo.gd")
+var cie: Node3D
+## Fuegos que suenan cerca: braseros, fogatas y suelo que arde
+func lumbres() -> Array:
+	var l := []
+	if pel != null and pel.tipo in ["frio", "aire"]: for k in pel.celdas: l.append(pel.celdas[k]["p"])
+	for s: Dictionary in suelos: if s["ef"] in ["fuego", "quema", "brasa"]: l.append(s["p"])
+	return l
 const Ruinas := preload("res://scripts/ruinas.gd")
+const Refugio := preload("res://scripts/refugio.gd")
+const Final := preload("res://scripts/final.gd")
 const Historia := preload("res://scripts/historia.gd")
 var rui: Node3D
 const Minas := preload("res://scripts/minas.gd")
@@ -892,7 +915,7 @@ func dano(x: float, de: E = null) -> void:
 # ---------- Criaturas ----------
 func _aparecer(d: float) -> void:
 	var toca := -1.0            # multiplicador del jefe que toca ahora
-	if modo in ["ruina", "mina"]:
+	if modo in ["ruina", "mina", "refugio", "final"]:
 		if rui != null: rui.paso(d)
 		return
 	match modo:
@@ -956,8 +979,8 @@ func _menor(cual: int) -> void:
 		menor.r = float(menor.b["r"]) * q[2]
 		menor.esc = q[2]
 		menor.vel = 2.5
-		menor.dmg = 17.0 * (1.15 if osc >= 2 else 1.0) * (1.0 + tt() / 900.0) * (1.0 + 0.07 * Zonas.grado(zona))
-		menor.hp = [520.0, 1500.0][cual] * (1.0 + 0.25 * (menor_i - 1 - cual)) * (1.4 if osc >= 7 else 1.0) * (1.0 + 0.2 * Zonas.grado(zona)) * (1.0 + 0.055 * (Items.poder(eq) - 1.0))
+		menor.dmg = 17.0 * (1.15 if osc >= 2 else 1.0) * (1.0 + tt() / 900.0) * (1.0 + 0.04 * Zonas.grado(zona))
+		menor.hp = [520.0, 1500.0][cual] * (1.0 + 0.25 * (menor_i - 1 - cual)) * (1.4 if osc >= 7 else 1.0) * (1.0 + 0.13 * Zonas.grado(zona)) * (1.0 + 0.055 * (Items.poder(eq) - 1.0))
 		menor.mhp = menor.hp
 		menor.xp = 25
 		menor.est = 0; menor.t = 0.0; menor.cd = 2.0
@@ -1005,8 +1028,8 @@ func crear(id: String, p: Vector2, mul: float) -> E:
 	if osc >= 4: e.vel *= 1.1
 	if con == "prisa": e.vel *= 1.2
 	if con == "duras": e.hp *= 1.4
-	e.hp *= 1.0 + 0.2 * Zonas.grado(zona)
-	e.dmg *= 1.0 + 0.07 * Zonas.grado(zona)
+	e.hp *= 1.0 + 0.13 * Zonas.grado(zona)
+	e.dmg *= 1.0 + 0.04 * Zonas.grado(zona)
 	e.hp *= 1.0 + 0.055 * (Items.poder(eq) - 1.0)
 	e.mhp = e.hp
 	en.append(e)
@@ -1628,14 +1651,15 @@ func artefacto(i: int) -> void:
 			sfx.play("disparo")
 			for k in 5:
 				var p := pos + mira.rotated((k - 2) * 0.5) * randf_range(2.5, 4.5)
-				var n := _mi(Art.prop("bomba"), Art.mat(Art.SH_BODY))
+				var n := _mi(Art.archivo("x_b_terracotta_demolisher_bomb"), Art.mat(Art.SH_BODY))
+				n.scale = Vector3.ONE * 0.75
 				n.position = Vector3(p.x, world.ras(p), p.y)
 				add_child(n)
 				fx(3, p, 2.5, 0.8 + k * 0.08, Color("ffb050"))
 				bombas.append({"n": n, "p": p, "t": 0.8 + k * 0.08, "d": x})
 		"brasero":
 			sfx.play("tisana")
-			var n := _mi(Art.prop("brasero"), Art.mat(Art.SH_BODY))
+			var n := _mi(Art.archivo("x_b_campfire_lit"), Art.mat(Art.SH_BODY))
 			var f := _disco(2, Color("ff8a4a"), 3.4)
 			n.position = Vector3(pos.x, 0, pos.y); f.position = Vector3(pos.x, 0.09, pos.y)
 			add_child(n); add_child(f)
@@ -1873,7 +1897,7 @@ func _dibujar(d: float) -> void:
 		var ba := Basis(Vector3.UP, e.rot)
 		if absf(e.lad) > 0.02: ba *= Basis(Vector3.BACK, e.lad)
 		mm.set_instance_transform(i, Transform3D(ba.scaled(Vector3.ONE * e.esc), Vector3(e.p.x, (11.0 if e.b.has("vuelo") else -9.0) if e.est == 6 and e.b.has("ataques") else e.y, e.p.y)))
-		mm.set_instance_custom_data(i, Color(e.ph, e.fl, e.cam, e.g + (10.0 if e.g > 0.0 and e.g < 10.0 and _especial(e) else 0.0)))
+		mm.set_instance_custom_data(i, Color(e.ph, e.fl, e.cam, 0.0 if e.id == "muneco" else e.g + (10.0 if e.g > 0.0 and e.g < 10.0 and _especial(e) else 0.0)))
 	# caen de lado, rebotan un poco y se hunden
 	for q: Dictionary in caidos:
 		q["t"] += d
@@ -1972,12 +1996,12 @@ func _dibujar(d: float) -> void:
 	cam.v_offset = randf_range(-1, 1) * sac * 0.4
 	world.focus(Vector3(pos.x, 0, pos.y), cam.position)
 	# La noche se cierra y al final amanece
-	var x := t / dur if modo in ["noche", "calma"] else minf(0.9, t / Data.DURACION) if modo == "sinfin" else 0.45
+	var x := t / dur if modo in ["noche", "calma"] else 1.0 if modo == "refugio" else minf(0.9, t / Data.DURACION) if modo == "sinfin" else 0.45
 	var alba := smoothstep(0.93, 1.0, x)
 	var noche := smoothstep(0.0, 0.5, x) * (1.0 - alba)
-	sol.light_energy = lerpf(0.95, 0.4, noche) + alba * 0.7
+	sol.light_energy = lerpf(0.95, 0.4, noche) + alba * (0.7 if modo != "refugio" else 0.0)
 	sol.light_color = Color(z["luz"]).lerp(Color("ffc59a"), maxf(alba, 0.35 * (1.0 - noche)))
-	env.ambient_light_energy = lerpf(0.85, 0.5, noche) + alba * 0.4
+	env.ambient_light_energy = lerpf(0.85, 0.5, noche) + alba * (0.4 if modo != "refugio" else 0.0)
 	env.background_color = Color(z["cielo"]).lerp(Color("c98a6a"), alba)
 	if noc != null:
 		sol.light_energy *= noc.oscura(); env.ambient_light_energy *= noc.oscura()
@@ -1988,3 +2012,4 @@ func _dibujar(d: float) -> void:
 	env.ambient_light_color = Color(z["amb"]).lerp(Color("b05a5a"), 0.6 * rojo)
 	if nieb > 0.0: env.background_color = env.background_color.lerp(Color(z["amb"]) * 0.62, 0.7 * nieb)
 	if pel == null or pel.fuerza <= 0.0: env.fog_light_color = env.background_color
+	cie.paso(d)

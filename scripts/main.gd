@@ -12,6 +12,9 @@ var env: Environment
 var giro := 0.0
 var giro_pj := 0.0         # creador: giro del modelo y vista (1 cuerpo, 2 cara)
 var vista_pj := 0
+var nota := 0.0
+var _zc := ""
+var _plato := {}
 var vis_a := Transform3D.IDENTITY
 
 func _ready() -> void:
@@ -107,6 +110,8 @@ func _limpiar(zona := "") -> void:
 	if game: game.free()
 	if world: world.free()
 	game = null
+	var za: String = zona if zona != "" else datos["zona"]
+	if za != _zc or Art._cache.size() > 900: Art._cache.clear(); _zc = za       # al cambiar de zona se sueltan las mallas de la otra
 	world = World.new()
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	world.seed_ = randi() % 100000
@@ -128,6 +133,11 @@ func menu() -> void:
 	game.set_process(false)
 	hud.ver_menu()
 
+func refugio() -> void:
+	_limpiar("bosque")
+	game.modo = "refugio"
+	_empieza()
+
 func jugar() -> void:
 	var sel: Dictionary = datos["sel"]
 	var ru := []
@@ -136,7 +146,9 @@ func jugar() -> void:
 	if sel["modo"] == "mina":
 		pi = int(sel.get("piso", 1)) if int(sel.get("piso", 1)) in Game.Minas.entradas(datos) else 1
 		ru = Game.Minas.VETA.map(func(q): return q[0])
+	if sel["modo"] == "final": ru = ["cielo"]
 	_limpiar(ru[Game.Minas.tramo(pi)] if not ru.is_empty() else "")
+	if sel["modo"] == "final": ru = []
 	game.piso = pi; game.etapa = Game.Minas.tramo(pi) if sel["modo"] == "mina" else 0
 	game.modo = sel["modo"]
 	game.osc = 0 if game.modo == "calma" else int(sel["osc"])
@@ -154,6 +166,11 @@ func jugar_cap(i: int) -> void:
 		game.suceso.emit("Capítulo %d" % (i + 1), q[5]))
 
 func _empieza() -> void:
+	if game.modo != "refugio" and game.previo.is_empty():
+		game.plato = Game.Refugio.bono_plato(datos)
+		if not game.plato.is_empty(): Game.Refugio.de(datos)["plato"] = ""
+	elif game.modo != "refugio": game.plato = _plato
+	_plato = game.plato
 	vista_pj = 0
 	add_child(game)
 	hud.conectar(game)
@@ -172,6 +189,12 @@ func siguiente() -> void:
 		if mo == "mina": game.con_b.cogido = co
 		else: game.aviso.emit(game.z["n"])).call_deferred()
 
+## En el creador: abre el planeador un momento
+func ensena_ala() -> void:
+	game.hero.planea = true; game.hero.aire = 0.6; game.hero.sube = -1.0
+	get_tree().create_timer(2.2).timeout.connect(func():
+		if game != null and game.demo: game.hero.planea = false; game.hero.aire = 0.0)
+
 func muestra_pose() -> void:
 	game.hero.final = 1
 	game.hero.fin_t = 0.0
@@ -181,6 +204,8 @@ func muestra_pose() -> void:
 ## Cierra la noche: cera, contadores, contrato, retos y oscuridad. Devuelve {cera, lineas}
 func guardar_partida(gano: bool) -> Dictionary:
 	var g := game
+	if g.modo == "refugio": Data.save_store(datos); return {"cera": 0, "lineas": []}
+	Game.Refugio.crece(datos, 2 if gano else 1 if g.t + g.t_ant > 90.0 else 0, g.bajas)
 	var mi := int((g.t + g.t_ant) / 60.0)
 	var li := []
 	var cera := g.bajas * 0.25 + (g.t + g.t_ant) / 10.0 + (150.0 if gano else 0.0) + (90.0 if gano and g.modo == "ruina" else 0.0) + (60.0 * g.vencidos if g.modo in ["jefes", "viaje"] else 0.0)
@@ -265,6 +290,9 @@ func _process(d: float) -> void:
 		giro += d * 0.12
 		game.quieta = 0.0 if vista_pj > 0 else game.quieta + d      # en la portada se entretiene
 		if game.hero.final <= 0: game.hero.hace = "" if game.quieta < 7.0 or fmod(game.quieta, 12.0) < 4.0 else ["laud", "sienta", "habla", "flauta", "baila", "tambor"][int(game.quieta / 12.0) % 6]
+		game.cie.paso(d)
+		nota -= d
+		if game.hero.hace in ["laud", "flauta", "tambor"] and nota <= 0.0: nota = 1.0; sfx.play(game.hero.hace, 0.3); sfx.voces[(sfx.i + sfx.voces.size() - 1) % sfx.voces.size()].pitch_scale = 1.0
 		game.hero.paso(d, 0.0, PI + 0.25 + giro_pj if vista_pj > 0 else PI - 0.45 + sin(giro * 2.0) * 0.25)
 		cam.h_offset = 0.0; cam.v_offset = 0.0
 		cam.position = Vector3(-1.5 + sin(giro) * 0.4, 2.1, 6.0)

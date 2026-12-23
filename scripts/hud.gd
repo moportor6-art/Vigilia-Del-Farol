@@ -22,6 +22,7 @@ var filtro: ColorRect
 var nums: Array = []
 var banner := ""
 var banner_t := 0.0
+var banner_s := ""
 var act := ""
 var act_k := 0.0
 var act_url := ""
@@ -192,12 +193,13 @@ func ver_menu() -> void:
 	v.add_child(_txt("%s, %s%s" % [pj["nombre"], Clases.C[pj["clase"]]["n"], ". " + main.datos["titulo"] if main.datos["titulo"] != "" else ""], 24, Color(Clases.C[pj["clase"]]["col"])))
 	var j := _bot("Salir a la noche", ver_mapa, 330, 30)
 	var t := _bot("Taller", ver_taller, 330)
+	var rf := _bot("Refugio del Alba", main.refugio, 330)
 	var a := _bot("Ajustes y versión", ver_ajustes, 330)
 	var e := _bot("Equipo", ver_equipo, 330)
 	var pe := _bot("Personajes", ver_personajes, 330)
 	var li: int = main.datos["mis"]["dia"].filter(func(x): return not x["ok"]).size()
 	var lo := _bot("Misiones y logros%s" % (" (%d hoy)" % li if li > 0 else ""), ver_registro, 330, 23)
-	var bs := [j, pe, e, t, lo, a]
+	var bs := [j, rf, pe, e, t, lo, a]
 	if Updater.pending != "":
 		bs.push_front(_bot("Actualizar a la %s" % Updater.pending, Updater.restart, 330))
 	elif act_url.begins_with("https://"):
@@ -287,6 +289,7 @@ func ver_mapa() -> void:
 		var b := _bot(Logros.MODOS[m][0], func(): sel["modo"] = m; ver_mapa(), 197, 19 if float(Data.aj["texto"]) <= 1.0 else 15)
 		b.clip_text = true
 		b.custom_minimum_size.y = 44 if float(Data.aj["texto"]) <= 1.0 else 38
+		if m == "final" and int(da.get("cap", 0)) < Game.Historia.CAPS.size(): b.disabled = true
 		if m == sel["modo"]: encendido(b)
 		gm.add_child(b)
 	_parrafo(d, Logros.MODOS[sel["modo"]][1], 18, Color("b9c3d6"))
@@ -384,21 +387,50 @@ func ver_editor() -> void:
 	p.add_child(e)
 
 # ---------- Partida ----------
+## Un solo anuncio a la vez: el mismo nombre se funde en uno y lo demás espera su turno
+var cola := []
+func anuncia(t: String, sub: String, grande: bool) -> void:
+	if t == "": return
+	if banner_t > 0.6 and banner == t:
+		if sub != "": banner_s = sub; banner_t = maxf(banner_t, 3.5)
+		return
+	if suc[2] > 0.6 and suc[0] == t:
+		if sub != "": suc[1] = sub
+		if grande: banner = t; banner_s = suc[1]; banner_t = 3.5; suc[2] = 0.0
+		return
+	for q: Array in cola:
+		if q[0] == t:
+			if sub != "": q[1] = sub
+			q[2] = q[2] or grande
+			return
+	cola.append([t, sub, grande])
+	if cola.size() > 4: cola.pop_front()
+	_turno()
+func _turno() -> void:
+	if banner_t > 0.0 or suc[2] > 0.0 or cola.is_empty(): return
+	var q: Array = cola.pop_front()
+	var du := 2.0 if cola.size() > 1 else 3.5
+	if q[2]: banner = q[0]; banner_s = q[1]; banner_t = du
+	else: suc = [q[0], q[1], du + 0.8]
+
 func conectar(x: Game) -> void:
 	if is_instance_valid(panel): panel.queue_free()
 	g = x
 	nums.clear(); botines.clear(); stick_id = -99; banner_t = 0.0
 	g.subir_nivel.connect(ver_nivel)
 	g.fin.connect(ver_fin)
-	g.aviso.connect(func(s: String): banner = s; banner_t = 3.5)
+	cola.clear()
+	g.aviso.connect(func(s: String): anuncia(s, "", true))
 	if g.modo == "ruina": _telon(g.Ruinas.R[g.zona][0], "Siete salas y una llave")
+	elif g.modo == "final": _telon("El Taller de Vidrio", "Aquí se hizo tu farol.")
+	elif g.modo == "refugio": _telon("Refugio del Alba", "Donde siempre amanece.")
 	elif g.modo == "mina": _telon(g.Minas.VETA[g.Minas.tramo(g.piso)][1], "Piso %d de la Mina Honda" % g.piso)
 	else: _telon(g.z["n"], g.z["d"])
 	avisos.clear(); poder_id = -99; guar_id = -99; corre_id = -99
 	g.logro.connect(func(a: String, b: String): avisos.append([a, b, 5.0]); main.sfx.play("campana", 1.0))
 	g.siguiente.connect(main.siguiente)
 	suc = ["", "", 0.0]
-	g.suceso.connect(func(a: String, b: String): suc = [a, b, 4.5])
+	g.suceso.connect(func(a: String, b: String): anuncia(a, b, false))
 	g.botin.connect(func(it: Dictionary): botines.append([it, 4.0]))
 	g.numero.connect(func(p: Vector3, s: String, c: Color):
 		if nums.size() < 60 and Data.aj["numeros"]: nums.append([p + Vector3(randf_range(-0.3, 0.3), 0, 0), s, c, 0.0]))
@@ -469,11 +501,14 @@ func ver_fin(gano: bool) -> void:
 		g.cap_ok = false
 		ver_escena(ca[0], ca[7], func(): _fin(gano, q))
 		return
+	if gano and g.modo == "final":
+		ver_escena("El día", g.Final.SALIDA, func(): _fin(gano, q))
+		return
 	_fin(gano, q)
 
 func _fin(gano: bool, q: Dictionary) -> void:
 	var v := _caja(_panel(0.6), true)
-	v.add_child(_txt({"jefes": "Seis señores caídos", "viaje": "Fin del viaje", "ruina": "Ruina vencida", "mina": "De vuelta arriba"}.get(g.modo, "Llegó el alba") if gano else "La llama se apagó", 70, LLAMA, true))
+	v.add_child(_txt({"jefes": "Seis señores caídos", "viaje": "Fin del viaje", "ruina": "Ruina vencida", "mina": "De vuelta arriba", "final": "Es de día"}.get(g.modo, "Llegó el alba") if gano else "La llama se apagó", 70, LLAMA, true))
 	var tt := int(g.t + g.t_ant)
 	v.add_child(_txt("Aguantaste %d:%02d y venciste a %d criaturas." % [tt / 60, tt % 60, g.bajas], 24))
 	v.add_child(_txt("Cera ganada: %d" % q["cera"], 24))
@@ -640,6 +675,7 @@ func _process(d: float) -> void:
 		nums = nums.filter(func(x): return x[3] < 0.7)
 		banner_t -= d
 		suc[2] -= d
+		_turno()
 		for x: Array in botines: x[1] -= d
 		botines = botines.filter(func(x): return x[1] > 0.0)
 		if not avisos.is_empty():
@@ -677,6 +713,44 @@ func _marco(r: Rect2, al := 1.0) -> void:
 	_cajas["p"].modulate_color = Color(1, 1, 1, al)
 	lienzo.draw_style_box(_cajas["p"], r)
 
+func _marcadores(s: Vector2) -> void:
+	_barra(Rect2(0, 0, s.x, 9), float(g.xp) / g.xp_sig(), LLAMA)
+	var pv := pieza("vida")
+	lienzo.draw_set_transform(pv["d"] + Vector2(30, 36) * (1.0 - pv["s"]), 0.0, Vector2.ONE * (pv["s"] if not pv["o"] else 0.001))
+	_barra(Rect2(30, 36, 300, 24), g.hp / g.mhp, Color("d8475a"))
+	_t(Vector2(38, 56), "%d / %d" % [mini(ceili(g.hp), int(g.mhp)), int(g.mhp)], 20)
+	_barra(Rect2(30, 62, 220, 7), g.agu / 100.0, Color("8df08a") if g.rota <= 0.0 else Color("8a95a8"))
+	_t(Vector2(30, 98), "Nivel %d" % g.niv, 24)
+	_t(Vector2(130, 98), "%d vencidas" % g.bajas, 24, Color("b9c3d6"))
+	var i := 0
+	for id: String in g.niveles:
+		var c := Vector2(48 + (i % 7) * 44, 130 + (i / 7) * 46)
+		icono(lienzo, id, c, 15.0)
+		_t(c + Vector2(8, 20), str(g.niveles[id]), 16)
+		i += 1
+	if g.pel != null and g.pel.tipo in ["frio", "aire"]:
+		_barra(Rect2(30, 74, 300, 5), g.pel.frio if g.pel.tipo == "frio" else 1.0 - g.pel.frio, Color("8fd0ff"))
+	var pr := pieza("reloj")
+	lienzo.draw_set_transform(pr["d"] + Vector2(s.x / 2, 30) * (1.0 - pr["s"]), 0.0, Vector2.ONE * (pr["s"] if not pr["o"] else 0.001))
+	var q := maxf(0, g.dur - g.t) if g.dur < 1e8 else g.t
+	var pie := "para el alba"
+	match g.modo:
+		"sinfin": pie = "noche sin fin"
+		"jefes": pie = "señor %d de 6" % clampi(g.asalto, 1, 6)
+		"viaje": pie = "%s, zona %d de %d" % [g.z["n"], g.etapa + 1, g.rutas.size()] if q > 0.0 else "vence al jefe para seguir"
+		"mina": pie = "%s, piso %d de %d" % [g.Minas.VETA[g.Minas.tramo(g.piso)][1], g.piso, g.Minas.HONDO]
+		"final": pie = "forma %d de 3" % mini(3, g.rui.va + 1) if g.rui != null else ""
+		"calma": pie = "paseo tranquilo"
+		"ruina": pie = "%s, sala %d de 7" % [g.Ruinas.R[g.zona][0], mini(7, g.rui.act + 1)] if g.rui != null and g.rui.act < 7 else "Cámara del tesoro"
+	if g.cap >= 0 and not g.cap_ok: pie = "%s  %d %%" % [g.Historia.CAPS[g.cap][5], int(100.0 * minf(1.0, g.Historia.lleva(g)))]
+	if g.osc > 0: pie += ", oscuridad %d" % g.osc
+	_t(Vector2(s.x / 2 - 150, 60), "%d:%02d" % [int(q) / 60, int(q) % 60], 46, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 300, true)
+	_t(Vector2(s.x / 2 - 200, 84), pie, 18, Color("b9c3d6"), HORIZONTAL_ALIGNMENT_CENTER, 400)
+	if g.noc != null:
+		var ho: String = "%s, %s" % [g.noc.hora(), "luna roja" if g.noc.roja > 0.0 else g.noc.LUNAS[g.noc.luna][0].to_lower()]
+		if g.noc.tiempo != "claro": ho += ", " + g.noc.TIEMPOS[g.noc.tiempo][0].to_lower()
+		_t(Vector2(s.x / 2 - 250, 104), ho, 17, Color("ff8a7a") if g.noc.roja > 0.0 else Color("9fb4d8"), HORIZONTAL_ALIGNMENT_CENTER, 500)
+
 func _pintar() -> void:
 	if g == null: return
 	var s := lienzo.size
@@ -704,41 +778,12 @@ func _pintar() -> void:
 			lienzo.draw_arc(p, 5.2, -PI / 2, -PI / 2 + TAU * q[1], 14, Color(q[0]), 2.0)
 			p.x += 15.0
 		ne += 1
-	_barra(Rect2(0, 0, s.x, 9), float(g.xp) / g.xp_sig(), LLAMA)
-	var pv := pieza("vida")
-	lienzo.draw_set_transform(pv["d"] + Vector2(30, 36) * (1.0 - pv["s"]), 0.0, Vector2.ONE * (pv["s"] if not pv["o"] else 0.001))
-	_barra(Rect2(30, 36, 300, 24), g.hp / g.mhp, Color("d8475a"))
-	_t(Vector2(38, 56), "%d / %d" % [mini(ceili(g.hp), int(g.mhp)), int(g.mhp)], 20)
-	_barra(Rect2(30, 62, 220, 7), g.agu / 100.0, Color("8df08a") if g.rota <= 0.0 else Color("8a95a8"))
-	_t(Vector2(30, 98), "Nivel %d" % g.niv, 24)
-	_t(Vector2(130, 98), "%d vencidas" % g.bajas, 24, Color("b9c3d6"))
-	var i := 0
-	for id: String in g.niveles:
-		var c := Vector2(48 + (i % 7) * 44, 130 + (i / 7) * 46)
-		icono(lienzo, id, c, 15.0)
-		_t(c + Vector2(8, 20), str(g.niveles[id]), 16)
-		i += 1
-	if g.pel != null and g.pel.tipo in ["frio", "aire"]:
-		_barra(Rect2(30, 74, 300, 5), g.pel.frio if g.pel.tipo == "frio" else 1.0 - g.pel.frio, Color("8fd0ff"))
-	var pr := pieza("reloj")
-	lienzo.draw_set_transform(pr["d"] + Vector2(s.x / 2, 30) * (1.0 - pr["s"]), 0.0, Vector2.ONE * (pr["s"] if not pr["o"] else 0.001))
-	var q := maxf(0, g.dur - g.t) if g.dur < 1e8 else g.t
-	var pie := "para el alba"
-	match g.modo:
-		"sinfin": pie = "noche sin fin"
-		"jefes": pie = "señor %d de 6" % clampi(g.asalto, 1, 6)
-		"viaje": pie = "%s, zona %d de %d" % [g.z["n"], g.etapa + 1, g.rutas.size()] if q > 0.0 else "vence al jefe para seguir"
-		"mina": pie = "%s, piso %d de %d" % [g.Minas.VETA[g.Minas.tramo(g.piso)][1], g.piso, g.Minas.HONDO]
-		"calma": pie = "paseo tranquilo"
-		"ruina": pie = "%s, sala %d de 7" % [g.Ruinas.R[g.zona][0], mini(7, g.rui.act + 1)] if g.rui != null and g.rui.act < 7 else "Cámara del tesoro"
-	if g.cap >= 0 and not g.cap_ok: pie = "%s  %d %%" % [g.Historia.CAPS[g.cap][5], int(100.0 * minf(1.0, g.Historia.lleva(g)))]
-	if g.osc > 0: pie += ", oscuridad %d" % g.osc
-	_t(Vector2(s.x / 2 - 150, 60), "%d:%02d" % [int(q) / 60, int(q) % 60], 46, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 300, true)
-	_t(Vector2(s.x / 2 - 200, 84), pie, 18, Color("b9c3d6"), HORIZONTAL_ALIGNMENT_CENTER, 400)
-	if g.noc != null:
-		var ho: String = "%s, %s" % [g.noc.hora(), "luna roja" if g.noc.roja > 0.0 else g.noc.LUNAS[g.noc.luna][0].to_lower()]
-		if g.noc.tiempo != "claro": ho += ", " + g.noc.TIEMPOS[g.noc.tiempo][0].to_lower()
-		_t(Vector2(s.x / 2 - 250, 104), ho, 17, Color("ff8a7a") if g.noc.roja > 0.0 else Color("9fb4d8"), HORIZONTAL_ALIGNMENT_CENTER, 500)
+	if g.modo == "refugio":
+		var rf: Dictionary = g.Refugio.de(main.datos)
+		_t(Vector2(30, 46), "Refugio del Alba", 30, LLAMA, HORIZONTAL_ALIGNMENT_LEFT, 400, true)
+		_t(Vector2(30, 74), "%d albas.  Cera %d" % [int(rf["albas"]), int(main.datos["cera"])], 20, Color("b9c3d6"))
+		if rf["plato"] != "": _t(Vector2(30, 100), "Para la noche: %s" % g.Refugio.Rec.PLATOS[rf["plato"]][0], 20, PAPEL)
+	else: _marcadores(s)
 	lienzo.draw_set_transform(Vector2.ZERO)
 	if Data.aj["ver_fps"]: _t(Vector2(s.x - 190, 40), "%d FPS" % Engine.get_frames_per_second(), 20, Color("8df08a"), HORIZONTAL_ALIGNMENT_RIGHT, 100)
 	var yb := 142.0
@@ -746,11 +791,13 @@ func _pintar() -> void:
 		if e != null and e.hp > 0.0:
 			var an: float = 260.0 if e == g.jefe else 190.0
 			_barra(Rect2(s.x / 2 - an, yb, an * 2, 16 if e == g.jefe else 11), e.hp / e.mhp, Color("ff8a3d") if e == g.jefe else Color("c48aff"))
-			_t(Vector2(s.x / 2 - 260, yb - 8), e.titulo, 24 if e == g.jefe else 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
+			if not (banner_t > 0.0 and banner == e.titulo): _t(Vector2(s.x / 2 - 260, yb - 8), e.titulo, 24 if e == g.jefe else 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
 			yb += 46.0
 	_suceso(s, yb)
 	if banner_t > 0.0:
-		_t(Vector2(0, s.y * 0.34), banner, 72, Color(LLAMA, minf(1, banner_t)), HORIZONTAL_ALIGNMENT_CENTER, s.x, true)
+		var yt := maxf(s.y * 0.34, yb + 105.0)
+		_t(Vector2(0, yt), banner, 72, Color(LLAMA, minf(1, banner_t)), HORIZONTAL_ALIGNMENT_CENTER, s.x, true)
+		if banner_s != "": _t(Vector2(0, yt + 38), banner_s, 24, Color(PAPEL, minf(1, banner_t)), HORIZONTAL_ALIGNMENT_CENTER, s.x)
 	for q2 in botines.size():
 		var it: Dictionary = botines[q2][0]
 		var y := 230.0 + q2 * 74

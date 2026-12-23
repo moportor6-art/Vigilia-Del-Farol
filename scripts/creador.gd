@@ -318,6 +318,8 @@ func _t_otros(l: Control) -> void:
 	h.add_child(_m(hud._bot("Otro", func(): pj["nombre"] = Pjs.NOMBRES.pick_random(); pintar(), 90, 19)))
 	_flechas(l, "Voz", [0, 1, 2, 3], int(a["voz"]), func(x): a["voz"] = x; hud.main.sfx.grito(x), Pjs.VOCES)
 	_flechas(l, "Victoria", [0, 1, 2, 3, 4, 5, 6, 7, 8], int(a["pose"]), func(x): a["pose"] = x; hud.main.muestra_pose(), Pjs.POSES)
+	_flechas(l, "Farol", Clases.FAROLES.keys(), a.get("farol", ""), func(x): a["farol"] = x, Clases.FAROLES.values())
+	_flechas(l, "Planeador", Clases.ALAS.keys(), a.get("ala", ""), func(x): a["ala"] = x; hud.main.ensena_ala(), Clases.ALAS.values())
 	_colores(l, "Llama del farol", Pjs.LLAMAS, a["llama"], func(c): a["llama"] = c)
 	if not datos["titulos"].is_empty():
 		_flechas(l, "Título", [""] + datos["titulos"], datos["titulo"], func(x): datos["titulo"] = x, ["Nada"] + datos["titulos"])
