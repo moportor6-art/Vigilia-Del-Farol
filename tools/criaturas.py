@@ -81,6 +81,19 @@ def gruesa(v):      # junta cubos de 2x2x2: la versión para multitudes
     for (x,y,z),c in v.items(): g[x//2,y//2,z//2].append(c)
     m={k:collections.Counter(l).most_common(1)[0][0] for k,l in g.items() if len(l)>=2}
     return m or {k:l[0] for k,l in g.items()}
+# hueso de esta tabla -> hueso de la animación de Veloren
+HUESO={'left_front':'leg_fl','right_front':'leg_fr','left_back':'leg_bl','right_back':'leg_br','lower':'head_c_lower','upper':'head_c_upper','front_left':'foot_fl','front_right':'foot_fr','back_left':'foot_bl','back_right':'foot_br','torso_upper':'upper_torso','torso_lower':'lower_torso'}
+HUESOS={}
+def orden(tipo):
+    if tipo not in HUESOS:
+        m=open(f'{R}/../cod/v/voxygen/anim/src/{tipo}/mod.rs').read(); HUESOS[tipo]=re.findall(r'^\s*\+ (\w+)',m[m.index('skeleton_impls!('):m.index('});')],re.M)
+    return HUESOS[tipo]
+def indice(tipo,b):
+    l=orden(tipo)
+    if tipo=='quadruped_low' and b=='jaw': b='jaw_c'
+    if tipo=='dragon' and b in('upper','lower'): return l.index('head_'+b)
+    return l.index(HUESO.get(b,b)) if HUESO.get(b,b) in l else l.index(b)
+REPOSO={}
 GALOPE='tigre sabueso leopardo akhlut lobo hiena lobo_hielo antilope'.split()
 def fase(id_,tipo,b,g):   # momento del paso de cada pata, en medias vueltas (0 a 2)
     if g[0]!='p': return {'b0':0.,'b1':1.}.get(g,.5)
@@ -125,8 +138,9 @@ def criatura(id_,tipo,esp,alto,vuelo=0.0,simple=False):
     pts=np.array(pts); mn,mx=pts.min(0),pts.max(0); esc=alto/(mx[2]-mn[2]); cy=0.0
     tr=[P(b)[1] for b in E if d and b in ('chest','torso_front','torso_upper','chest_front')]; cy=tr[0] if tr else 0
     VV=[];N=[];C=[];U=[]
+    if not simple: REPOSO[id_]=dict(tipo=tipo,esp=esp,esc=esc,cy=float(cy),mz=float(mn[2]),vuelo=vuelo,h={indice(tipo,b):[*map(float,p),ang] for b,d,off,p,cs,ang in Q})
     for b,d,off,p,cs,ang in Q:
-        g=d[3]; ca,sa=math.cos(ang),math.sin(ang); H=(p[2]-mn[2])*esc
+        ih=indice(tipo,b); g=d[3]; ca,sa=math.cos(ang),math.sin(ang); H=(p[2]-mn[2])*esc
         if b.startswith('foot') and d[0]!=0 and d[0] not in ('chest','chest_front','chest_rear') and not (tipo in('biped_large',)): H=(P(d[0])[2]-mn[2])*esc
         if tipo=='biped_large' and b.startswith('foot'): H=(P('leg_'+b[-1])[2]-mn[2])*esc
         if g in('b0','b1'): H=(P('shoulder_'+b[-1])[2]-mn[2])*esc
@@ -139,7 +153,7 @@ def criatura(id_,tipo,esp,alto,vuelo=0.0,simple=False):
             def rot(w): return np.array([ca*w[0]-sa*w[1],sa*w[0]+ca*w[1],w[2]])
             q=[(rot(k+off)+p-np.array([0,cy,mn[2]]))*esc for k in q]; n2=rot(n)
             for j in (0,1,2,0,2,3):
-                x,y,z=q[j]; VV.append((x,z+vuelo,-y)); N.append((n2[0],n2[2],-n2[1])); C.append((*col,0.)); U.append((st,sw,al*abs(x),max(H,.05)+vuelo))
+                x,y,z=q[j]; VV.append((x,z+vuelo,-y)); N.append((n2[0],n2[2],-n2[1])); C.append((*col,0.)); U.append((ih+.25,sw,al*abs(x),max(H,.05)+vuelo))
     escribe(('l_' if simple else '')+id_,VV,N,C,U); W=np.array(VV)
     return dict(tri=len(VV)//3,min=W.min(0).round(2).tolist(),max=W.max(0).round(2).tolist(),piezas=len(Q))
 SOLO='segador strigoi general_barro gigante_hielo desuellamentes obispo_mar guardatumbas maestra_forja sin_cabeza caudillo hidra guiverno_nube dagon gato zorro perro ajolote conejo ardilla quokka tortuga caballo oso corredor guiverno_hielo guiverno_fuego fenix dragon'.split()   # no salen en multitud
@@ -151,5 +165,6 @@ if __name__=='__main__':
         try:
             info[id_]=criatura(id_,tipo,esp,alto,*r)
             if id_ not in SOLO: info[id_]['simple']=criatura(id_,tipo,esp,alto,*(r or [0.0]),True)['tri']
-            print(id_,info[id_]['tri'],info[id_].get('simple'))
+            print(id_,info[id_]['tri'],info[id_].get('simple'),end=' ')
         except Exception as e: print('!!',id_,esp,type(e).__name__,e)
+    json.dump(REPOSO,open('/tmp/reposo.json','w'))

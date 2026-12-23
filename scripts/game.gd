@@ -261,7 +261,7 @@ func _ready() -> void:
 	if z["jefe"] in ["dragon", "guiverno_nube"]: fichas[z["jefe"]]["vuelo"] = true
 	for id: String in fichas:
 		var me := Art.creature(id) if id in ["bufido", "vejiga"] else Art.archivo(id)
-		fichas[id]["zan"] = Marcha.zancada(me)
+		fichas[id]["zan"] = Marcha.paso_real(id, float(fichas[id]["vel"])) if Marcha.real(id) else Marcha.zancada(me)
 		fichas[id]["lado"] = float(Marcha.de(id).get("lado", 0.0)) > 0.0
 		tri[id] = me.get_faces().size() / 3
 		topes[id] = 3 if fichas[id].has("jefe") else clampi(int(330000.0 / (me.get_faces().size() / 3.0)), 8, TOPE)
@@ -1059,12 +1059,13 @@ func _criaturas(d: float) -> void:
 				if e.hp <= 0.0: continue
 		if e.atu > 0.0:              # aturdida: se tambalea en el sitio
 			e.atu -= d
-			e.fl = maxf(0.25, e.fl - d * 6.0); e.cam = 0.0; e.va = Vector2.ZERO
+			e.fl = maxf(0.25, e.fl - d * 6.0); e.cam = 0.0; e.va = Vector2.ZERO; e.g = 20.0
 			e.halo -= d; e.luc -= d
 			e.lad = sin(t * 14.0 + e.ph) * 0.22
 			e.p += e.kb * d
 			e.kb = e.kb.lerp(Vector2.ZERO, minf(1, d * 7))
 			continue
+		if e.g >= 20.0: e.g = 0.0
 		var a: Vector2 = (rastro + Vector2.from_angle(e.ph) * 3.0 if oculto > 0.0 else b["meta"] if b.has("meta") and e.p.distance_squared_to(pos) > 9.0 else pos) - e.p
 		var dist := a.length()
 		if e.lento > 0.0:
@@ -1203,6 +1204,10 @@ func _aparta(e: E) -> void:
 					if k >= 8: break
 	e.p += mov.limit_length(0.4)
 
+## Segundo gesto de cada cuerpo: salto, soplo, onda o tiro
+func _especial(e: E) -> bool:
+	if e.b.has("ataques"): return not e.ult in ["barrido", "embiste", ""]
+	return e.b.has("salto") and e.est in [2, 3, 12] or e.b.has("tiro") and e.n == 1
 func _gesto_jefe(e: E) -> float:
 	match e.est:
 		1: return clampf(1.0 - e.t / 0.8, 0.0, 1.0)
@@ -1861,7 +1866,7 @@ func _dibujar(d: float) -> void:
 		var ba := Basis(Vector3.UP, e.rot)
 		if absf(e.lad) > 0.02: ba *= Basis(Vector3.BACK, e.lad)
 		mm.set_instance_transform(i, Transform3D(ba.scaled(Vector3.ONE * e.esc), Vector3(e.p.x, (11.0 if e.b.has("vuelo") else -9.0) if e.est == 6 and e.b.has("ataques") else e.y, e.p.y)))
-		mm.set_instance_custom_data(i, Color(e.ph, e.fl, e.cam, e.g))
+		mm.set_instance_custom_data(i, Color(e.ph, e.fl, e.cam, e.g + (10.0 if e.g > 0.0 and e.g < 10.0 and _especial(e) else 0.0)))
 	# caen de lado, rebotan un poco y se hunden
 	for q: Dictionary in caidos:
 		q["t"] += d

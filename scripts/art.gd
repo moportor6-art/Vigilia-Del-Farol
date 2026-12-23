@@ -360,10 +360,43 @@ uniform float lado = 0.0;
 uniform float velo = 0.0;
 uniform vec3 tinte = vec3(1.0);
 uniform float tine = 0.0;     // crías de color raro
+// animaciones de Veloren: tres columnas por hueso, 85 filas (ver tools/bestias_anim.py)
+uniform bool real = false;
+uniform bool vuela_r = false;
+uniform sampler2D huesos : filter_linear, repeat_disable;
 varying float fl;
+mat4 hueso(float b, float fila) {
+	float y = (fila + 0.5) / 85.0;
+	vec4 a = textureLod(huesos, vec2((b * 3.0 + 0.5) / 48.0, y), 0.0);
+	vec4 c = textureLod(huesos, vec2((b * 3.0 + 1.5) / 48.0, y), 0.0);
+	vec4 d = textureLod(huesos, vec2((b * 3.0 + 2.5) / 48.0, y), 0.0);
+	return transpose(mat4(a, c, d, vec4(0.0, 0.0, 0.0, 1.0)));
+}
 void vertex(){
 	fl = inst ? INSTANCE_CUSTOM.y : flash;
-	if (inst) {
+	if (inst && real) {
+		float b = floor(UV.x);
+		float g = INSTANCE_CUSTOM.w;
+		float amp = vuela_r ? 1.0 : clamp(INSTANCE_CUSTOM.z, 0.0, 1.0);
+		float rep = fract(TIME * 0.21 + MODEL_MATRIX[3].x * 0.137 + MODEL_MATRIX[3].z * 0.071) * 12.0;
+		mat4 m;
+		if (g >= 20.0) m = hueso(b, 76.0 + fract(TIME * 0.8 + MODEL_MATRIX[3].x) * 8.0);
+		else {
+			m = amp < 0.02 ? hueso(b, rep) : hueso(b, 13.0 + fract(INSTANCE_CUSTOM.x / TAU) * 24.0);
+			if (amp >= 0.02 && amp < 0.98) { mat4 r = hueso(b, rep); m = mat4(mix(r[0], m[0], amp), mix(r[1], m[1], amp), mix(r[2], m[2], amp), mix(r[3], m[3], amp)); }
+			float base = g >= 10.0 ? 57.0 : 38.0;
+			float h = g >= 10.0 ? g - 10.0 : g;
+			if (h > 0.001) {
+				float w = smoothstep(0.0, 0.35, h) * (1.0 - smoothstep(2.45, 3.0, h));
+				mat4 a = hueso(b, base + clamp(h, 0.0, 3.0) * 6.0);
+				m = mat4(mix(m[0], a[0], w), mix(m[1], a[1], w), mix(m[2], a[2], w), mix(m[3], a[3], w));
+			}
+		}
+		VERTEX = (m * vec4(VERTEX, 1.0)).xyz;
+		NORMAL = normalize(mat3(m) * NORMAL);
+		VERTEX.xz *= 1.0 + fl * 0.1;
+		VERTEX.y *= 1.0 - fl * 0.08;
+	} else if (inst) {
 		float ph = INSTANCE_CUSTOM.x;
 		float amp = INSTANCE_CUSTOM.z;
 		float g = INSTANCE_CUSTOM.w;   // gesto: 0-1 aviso, 1-2 golpe, 2-3 recuperación

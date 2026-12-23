@@ -8,19 +8,18 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **0.987**. Ahora toca: **Pulido con los recursos originales**.
+Versión publicada: **0.988**. Ahora toca: **Pulido con los recursos originales**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Estado |
 |---|---|---|---|
-| 1 | 0.988 | Criaturas: ataque según su cuerpo, aturdida, reposo y muerte | ❌ siguiente |
-| 2 | 0.989 | Ropa y arma que distinga a cada clase | ❌ |
-| 3 | 0.99 | Ambiente: agua, cielo, viento, lluvia y sonido grabado | ❌ |
-| 4 | 0.991 | Modelos que faltan: faroles, planeadores, especies, trampas | ❌ |
-| 5 | por fijar | Refugio del Alba, vecinos, casa, huerto y pesca | ❌ |
-| 6 | por fijar | Más de 100 recetas y hasta 150 criaturas | ❌ |
-| 7 | 1.0 | Jefe final, equilibrio e inglés | ❌ |
-| 8 | después | Cooperativo, construcción libre y temporadas | ❌ |
+| 1 | 0.989 | Ropa y arma que distinga a cada clase | ❌ siguiente |
+| 2 | 0.99 | Ambiente: agua, cielo, viento, lluvia y sonido grabado | ❌ |
+| 3 | 0.991 | Modelos que faltan: faroles, planeadores, especies, trampas | ❌ |
+| 4 | por fijar | Refugio del Alba, vecinos, casa, huerto y pesca | ❌ |
+| 5 | por fijar | Más de 100 recetas y hasta 150 criaturas | ❌ |
+| 6 | 1.0 | Jefe final, equilibrio e inglés | ❌ |
+| 7 | después | Cooperativo, construcción libre y temporadas | ❌ |
 
 ## ✅ Terminado
 | Versión | Qué |
@@ -32,6 +31,7 @@ Versión publicada: **0.987**. Ahora toca: **Pulido con los recursos originales*
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 0.988 | 110 criaturas con sus animaciones reales de Veloren: reposo, paso, ataque, ataque especial y aturdida |
 | ✅ 0.98 | Cámaras, accesibilidad y mando |
 | ✅ 0.981 | Ríos, puentes y mesetas |
 | ✅ 0.982 | Once monturas y crianza |

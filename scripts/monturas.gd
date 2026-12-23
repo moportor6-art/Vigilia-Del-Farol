@@ -51,7 +51,7 @@ func _hace(cual: String) -> Array:
 	var al := 0.0          # altura del lomo: lo más alto cerca del centro
 	for v: Vector3 in me.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		if absf(v.x) < 0.12 and absf(v.z) < 0.22: al = maxf(al, v.y)
-	return [m, preload("res://scripts/marcha.gd").zancada(me), al * float(M[cual][3])]
+	return [m, preload("res://scripts/marcha.gd").paso_real(cual, 4.0), al * float(M[cual][3])]
 
 func pon(cual: String) -> void:
 	id = cual if M.has(cual) else ""

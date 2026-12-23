@@ -120,7 +120,7 @@ func _hace(cual: String) -> Array:
 	pa.merge(tinte(g.datos, cual), true)
 	var m: MultiMesh = g._mm(me, Art.mat(Art.SH_BODY, pa), 1, true)
 	m.visible_instance_count = 1
-	return [m, preload("res://scripts/marcha.gd").zancada(me)]
+	return [m, preload("res://scripts/marcha.gd").paso_real(cual, 4.0)]
 
 func pon(cual: String) -> void:
 	id = cual if M.has(cual) else ""

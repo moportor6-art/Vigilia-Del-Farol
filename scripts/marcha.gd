@@ -22,7 +22,23 @@ static func de(id: String) -> Dictionary:
 	var u: Dictionary = TIPO.get(CUERPO.get(id, ""), {}).duplicate()
 	u.merge(PROPIO.get(id, {}), true)
 	u["inst"] = true
+	if real(id):
+		u["real"] = true; u["huesos"] = _tex(id); u["vuela_r"] = int(_info[id][1]) == 1
 	return u
+
+## Animaciones de Veloren grabadas hueso a hueso (tools/bestias_anim.py)
+static var _info := {}
+static var _t := {}
+static func real(id: String) -> bool:
+	if _info.is_empty(): _info = JSON.parse_string(FileAccess.get_file_as_string("res://modelos/an_i.bin")) if FileAccess.file_exists("res://modelos/an_i.bin") else {"": []}
+	return _info.has(id)
+static func _tex(id: String) -> ImageTexture:
+	if not _t.has(id):
+		var d := FileAccess.get_file_as_bytes("res://modelos/an_%s.bin" % id).decompress(85 * 48 * 8, FileAccess.COMPRESSION_DEFLATE)
+		_t[id] = ImageTexture.create_from_image(Image.create_from_data(48, 85, false, Image.FORMAT_RGBAH, d))
+	return _t[id]
+## Radianes por metro con el ciclo real; las que en Veloren son más grandes no se quedan a cámara lenta
+static func paso_real(id: String, vel: float) -> float: return maxf(TAU / float(_info[id][0]), TAU * 0.95 / maxf(vel, 0.5))
 
 ## Radianes de paso por metro, según lo larga que sea la pata: así el pie no patina
 static func zancada(m: ArrayMesh) -> float:

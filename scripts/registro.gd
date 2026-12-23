@@ -124,7 +124,7 @@ func _modelo(l: Control) -> void:
 	sv.add_child(giro)
 	var me: Mesh = Art.creature(ver_c) if ver_c in ["bufido", "vejiga"] else Art.archivo(ver_c)
 	var mi := MeshInstance3D.new()
-	mi.mesh = me; mi.material_override = Art.mat(Art.SH_BODY)
+	mi.mesh = me; mi.material_override = Art.mat(Art.SH_BODY, preload("res://scripts/marcha.gd").de(ver_c))
 	giro.add_child(mi)
 	var a := me.get_aabb()
 	mi.position = -a.get_center()

@@ -1,3 +1,3 @@
-{"latest": "0.987", "app_min": "0.55",
+{"latest": "0.988", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Partidas de 30 minutos con Medianoche. Armas más grandes y visibles, con tamaño a elegir en Gráficos. Poderes y definitivas con los gestos y las partículas de Veloren.", "layers": {"0.987": {"android": {"file": "capa-0.987-android.pck", "size": 6532748, "md5": "e91f47d307c54c86810a909448b32fdb"},"windows": {"file": "capa-0.987-windows.pck", "size": 6532748, "md5": "e91f47d307c54c86810a909448b32fdb"}}}}
+ "notes": "110 criaturas con sus animaciones reales de Veloren: respiran, corren, atacan según su cuerpo y se tambalean al aturdirlas", "layers": {"0.988": {"android": {"file": "capa-0.988-android.pck", "size": 10784884, "md5": "e4d2bd445a044e1b5260cab7418873a6"},"windows": {"file": "capa-0.988-windows.pck", "size": 10784884, "md5": "e4d2bd445a044e1b5260cab7418873a6"}}}}
