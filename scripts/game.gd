@@ -1293,7 +1293,7 @@ func _muere(e: E) -> void:
 	var sed := Items.enc_total(eq, "sed")
 	if sed > 0 and not acabado: hp = minf(mhp, hp + 0.6 * sed)
 	if not acabado and con_b != null and e.id != "muneco":        # esencias de alba: lo que se junta para encantar alto
-		var ese := 3 if e.b.has("jefe") else 2 if e.b.has("ataques") else 1 if randf() < (0.4 if e.esc > 1.3 else 0.08 if e.b["papel"] == "mole" else 0.0005) * (1.0 + 0.1 * osc) else 0
+		var ese := 3 if e.b.has("jefe") else 2 if e.b.has("ataques") else 1 if randf() < (0.12 if e.esc > 1.3 else 0.02 if e.b["papel"] == "mole" else 0.0008) * (1.0 + 0.1 * osc) else 0
 		if ese > 0:
 			Consumo.mat(datos)["esencia"] = int(Consumo.mat(datos).get("esencia", 0)) + ese; con_b.cogido["esencia"] = int(con_b.cogido.get("esencia", 0)) + ese
 			numero.emit(Vector3(e.p.x, 2.2, e.p.y), "+%d esencia" % ese, Color("ffb8f0"))

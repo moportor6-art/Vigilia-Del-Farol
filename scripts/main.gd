@@ -98,7 +98,10 @@ func _calidad(d: float) -> void:
 	var fps := _nm / _med
 	_med = 0.0; _nm = 0
 	var meta := minf(60.0, float(Data.aj["fps"]) if int(Data.aj["fps"]) > 0 else 60.0)
-	if fps < meta * 0.82 and baja > 0.55:
+	if fps < meta * 0.82 and not Game.Encantos.recorta and not Game.Encantos.halo(datos["equipo"]["arma"]).is_empty():       # primero el halo; la resolución, después
+		Game.Encantos.recorta = true
+		Game.Encantos.pon(game.hero.arma, game.eq["arma"]); Game.Encantos.pon(game.hero.arco, game.eq.get("arco"))
+	elif fps < meta * 0.82 and baja > 0.55:
 		baja = maxf(0.55, baja - 0.12); _bien = 0
 		get_window().scaling_3d_scale = float(Data.aj["escala"]) * baja
 	elif fps > meta * 0.97 and baja < 1.0:

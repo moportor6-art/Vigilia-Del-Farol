@@ -139,10 +139,12 @@ static func _mat(h: Array, m: Mesh, g: float, f: float) -> ShaderMaterial:
 	var s := ShaderMaterial.new(); s.shader = _sh[k]; var a := m.get_aabb()
 	for q: Array in [["ca", h[0]], ["cb", h[1]], ["n", float(h[2])], ["grueso", g], ["lleno", 1.0 if h[3] else 0.0], ["cen", a.get_center()], ["alto", maxf(0.2, a.size.y)]]: s.set_shader_parameter(q[0], q[1])
 	return s
+static var recorta := false       # la calidad automática lo pide si faltan FPS
 static func pon(mi: MeshInstance3D, it) -> void:
 	for c in mi.get_children(): if c.name.begins_with("halo"): c.free()
 	mi.material_overlay = null
 	var h := halo(it); var aj := int(Data.aj.get("halo", 2))
+	if recorta: aj = mini(aj, 1)
 	if h.is_empty() or aj == 0: return
 	var f := 0.55 if aj == 1 else 1.0
 	mi.material_overlay = _mat(h, mi.mesh, 0.0, f)
@@ -175,7 +177,7 @@ static func pinta(l: Control, hud, d: Dictionary, rehace: Callable) -> void:
 	l.add_child(hud._txt(t, 22, Hud.PAPEL))
 	if dice[0] != "": l.add_child(hud._txt(dice[0], 24, Color("8df08a") if dice[1] else Color("ff8f8f"))); dice = ["", true]
 	var tengo := int(Consumo.mat(d).get("esencia", 0)); mas = clampi(mas, 0, mini(9, tengo))
-	_fila(l, hud, "Esencias de alba por intento: %d" % mas, "Tienes %d. Cada una sube el éxito un %d %%, hasta 95. Las sueltan jefes, veteranas y moles." % [tengo, POR_ES], Color("ffd9f5"), [["−", mas > 0, func(): mas -= 1; rehace.call()], ["+", mas < mini(9, tengo), func(): mas += 1; rehace.call()]])
+	_fila(l, hud, "Esencias de alba por intento: %d" % mas, "Tienes %d. Cada una sube el éxito un %d %%, hasta 95. Las sueltan los jefes; las demás criaturas, muy rara vez." % [tengo, POR_ES], Color("ffd9f5"), [["−", mas > 0, func(): mas -= 1; rehace.call()], ["+", mas < mini(9, tengo), func(): mas += 1; rehace.call()]])
 	if huecos(it) < TOPE:
 		var ch := coste_hueco(it)
 		_fila(l, hud, "Abrir otro hueco", "Hasta %d por pieza. Pide %s" % [TOPE, Consumo.pide(ch)], Hud.PAPEL, [["Abrir", Consumo.puede(d, ch), func(): Consumo.paga(d, ch); it["hu"] = int(it.get("hu", 0)) + 1; rehace.call(1)]])

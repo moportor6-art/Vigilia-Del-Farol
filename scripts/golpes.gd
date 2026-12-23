@@ -14,13 +14,13 @@ const ARMA := {
 	"katana": ["pose_sword2", ["saque2", "tajo_b2", "media2"]], "espadon": ["pose_sword2", ["barrido2", "media2", "losa2"]],
 	"hacha": ["pose_axe2", ["torbellino2", "torbellino2", "espiral2"]], "alabarda": ["pose_axe2", ["espiral2", "torbellino2", "espiral2"]],
 	"mazo": ["pose_hammer2", ["mazazo2", "ancho2", "clavo2"]], "maza": ["pose_hammer1", ["mazazo1", "reves1", "yelmo1"]],
-	"daga": ["pose_sword1", ["rafaga1", "cien_11", "destripa1"]], "lanza": ["pose_sword2", ["punta2", "espeto2", "pilar2"]],
+	"daga": ["pose_sword1", ["rafaga1", "cien_11", "destripa1"]], "lanza": ["pose_lanza2", ["estoc_a2", "estoc_b2", "estoc_c2"]],
 	"baston": ["pose_staff2", ["bola2", "bola2", "onda2"]], "cetro": ["pose_sceptre2", ["rayo_c2", "rayo_c2", "aura2"]]}
 const ARCO := {"arco": ["flecha2", "flecha2", "flechon2"], "ballesta": ["salva2", "salva2", "pesada2"]}
 
 ## Golpe cargado de cada clase (se prepara mientras cargas) y guardia según el arma
-const PODER := {"vigia": "poderoso1", "lenador": "vortice2", "cazadora": "salva2", "farolero": "bola2", "sombra": "destripa1", "campanera": "temblor2", "boticaria": "lanza", "raizal": "escudo_c2", "guardian": "muralla1", "escarcha": "onda2", "lancera": "espeto2", "ballestero": "pesada2"}
-const GUARDIA := {"pose_sword1": "guarda_e1", "pose_sword2": "guarda_e2", "pose_axe2": "guarda_h2", "pose_hammer2": "guarda_m2", "pose_hammer1": "guarda1", "pose_staff2": "guarda_m2", "pose_sceptre2": "guarda_m2"}
+const PODER := {"vigia": "poderoso1", "lenador": "vortice2", "cazadora": "salva2", "farolero": "bola2", "sombra": "destripa1", "campanera": "temblor2", "boticaria": "lanza", "raizal": "escudo_c2", "guardian": "muralla1", "escarcha": "onda2", "lancera": "estoc_c2", "ballestero": "pesada2"}
+const GUARDIA := {"pose_sword1": "guarda_e1", "pose_sword2": "guarda_e2", "pose_lanza2": "guarda_e2", "pose_axe2": "guarda_h2", "pose_hammer2": "guarda_m2", "pose_hammer1": "guarda1", "pose_staff2": "guarda_m2", "pose_sceptre2": "guarda_m2"}
 const SON := {"espada": "corte", "sable": "corte", "sierra": "corte", "katana": "corte", "espadon": "pesado", "hacha": "pesado", "alabarda": "pesado", "mazo": "pesado", "maza": "pesado", "daga": "corte", "lanza": "corte", "baston": "fuego", "cetro": "cetro"}
 
 ## Vóxeles de mango por debajo de la mano (manifiesto de Veloren)

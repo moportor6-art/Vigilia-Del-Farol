@@ -8,7 +8,7 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.2**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.3**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Qué | Estado |
@@ -32,6 +32,7 @@ Versión publicada: **1.2**. Ahora toca: **tus pruebas y los arreglos que salgan
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.3 | Estocadas propias de la lanza y esencias casi solo de jefes |
 | ✅ 1.2 | Encantar puede fallar: a más nivel, menos éxito. Esencias de alba para subir la suerte |
 | ✅ 1.1 | Mesa de encantar: 44 encantamientos, cinco por pieza, niveles I a V, quitar y halos de color. Lanzas con punta de metal |
 | ✅ 1.0 | Jefe final en tres formas, El Taller de Vidrio, y un solo anuncio a la vez |
@@ -150,13 +151,13 @@ Las poses no están copiadas a ojo: se ejecutó el código de animación de Velo
 - ✅ Quitar cuando quieras: devuelve la mitad de los materiales
 - ✅ Halo en el arma: el color según el encantamiento más alto y la fuerza según el nivel. Se ajusta en Gráficos
 - ✅ 18 lanzas propias con punta de metal
-- ❌ Estocadas propias para la lanza: usa las de espada
+- ✅ Estocadas propias para la lanza (1.3)
 
 ## ✅ 1.2 — Encantar con riesgo
 - ✅ Éxito por nivel: I 100 %, II 80 %, III 55 %, IV 30 %, V 15 %
 - ✅ También en Equipo, con chispas
 - ✅ Si falla pierdes materiales y esencias, nunca el nivel ni el arma. Cada fallo seguido suma un 5 %
-- ✅ Esencias de alba: +10 % cada una, hasta 95 %. Las sueltan jefes, señores menores, veteranas y moles
+- ✅ Esencias de alba: +10 % cada una, hasta 95 %. Las sueltan los jefes; las demás criaturas, muy rara vez
 
 # Detalle por versión
 
