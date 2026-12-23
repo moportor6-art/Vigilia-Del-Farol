@@ -1,10 +1,10 @@
 class_name Zonas
 extends RefCounted
-## Las seis tierras sin luz. Todo por datos: suelo, decorado, criaturas, jefe, luz y música.
+## Las diez tierras sin luz. Todo por datos: suelo, decorado, criaturas, jefe, luz y música.
 ## especies: papel -> criatura. Papeles: andar, rapido, tira, duro, salta, bum, mole
 ## decorado: modelo -> [mínimo, máximo por trozo de 16 m, radio sólido (0 = se atraviesa)]
 
-const ORDEN := ["bosque", "marjal", "dunas", "cumbre", "galerias", "costa"]
+const ORDEN := ["bosque", "marjal", "dunas", "cumbre", "galerias", "costa", "selva", "quemada", "cielo", "fondo"]
 const Z := {
 	"bosque": {"n": "Bosque de Ceniza", "d": "Donde empezó la noche.", "suelo": ["66734a", "77707a", "96603c", "8d765a"],
 		"cielo": "1a2130", "luz": "a9b8e8", "amb": "7f93b8", "mus": "m_bosque", "jefe": "ciervo", "jefes": ["Cuernohueco", "Cuernohueco, el que vuelve", "La Última Noche"],
@@ -30,6 +30,22 @@ const Z := {
 		"cielo": "13283a", "luz": "9fd0e6", "amb": "7fa9bd", "mus": "m_costa", "jefe": "guardafaro", "jefes": ["Guardafaro", "Guardafaro, con marea alta", "Lo que trajo el mar"],
 		"esp": {"andar": ["cangrejo", "foca"], "rapido": ["gaviota"], "tira": ["tragona"], "duro": ["cangrejo_soldado", "mordisco_mar"], "salta": ["cocodrilo_mar"], "bum": ["vejiga"], "mole": ["golem_coral"]},
 		"deco": {"palma1": [0, 1, 0.35], "coral1": [0, 2, 0.45], "coral2": [0, 2, 0], "coral3": [0, 1, 0.4], "coral4": [0, 2, 0.45], "roca2": [0, 2, 0.75], "farola": [0, 1, 0.3, 0.25], "concha": [1, 4, 0], "junco2": [0, 3, 0], "hueso1": [0, 1, 0]}},
+	"selva": {"n": "Selva Ciega", "d": "Las hojas taparon hasta la última estrella.", "suelo": ["46593c", "5a6e48", "5b4a38", "6d7a4a"],
+		"cielo": "10231a", "luz": "a8e0a0", "amb": "78a888", "mus": "m_marjal", "jefe": "hidra", "jefes": ["Hidra de Raíz", "Hidra de Raíz, dos veces cortada", "La selva entera"],
+		"esp": {"andar": ["gecko", "gorgojo"], "rapido": ["loro", "raptor_selva"], "tira": ["lengua"], "duro": ["mordisco_raiz", "escarabajo_hoja"], "salta": ["tigre"], "bum": ["vejiga"], "mole": ["golem_madera"]},
+		"deco": {"selva1": [0, 1, 0.5], "selva2": [0, 1, 0.5], "selva3": [0, 2, 0.45], "tocon2": [0, 1, 0.75], "roca3": [0, 1, 0.7], "hselva1": [1, 3, 0], "hselva2": [2, 4, 0], "proja1": [1, 4, 0], "proja2": [1, 3, 0], "planta1": [1, 3, 0], "planta2": [1, 3, 0], "florroja": [0, 3, 0], "florrosa": [0, 2, 0]}},
+	"quemada": {"n": "Tierra Quemada", "d": "Aquí la luz no se apagó: se volvió loca.", "suelo": ["5a4540", "6d4a3c", "443836", "8a5432"],
+		"cielo": "2a120e", "luz": "ffc8a0", "amb": "c09080", "mus": "m_dunas", "jefe": "dragon", "jefes": ["Cinder, la que duerme", "Cinder, despierta", "El último incendio"],
+		"esp": {"andar": ["salamandra", "cornudo"], "rapido": ["murcielago_rojo"], "tira": ["driggle"], "duro": ["dracolava", "oruga_lava"], "salta": ["sabueso"], "bum": ["vejiga"], "mole": ["minotauro", "gigante_fuego"]},
+		"deco": {"quem1": [0, 1, 0.35], "quem2": [0, 1, 0.45], "tocon1": [0, 1, 0.8], "roca1": [0, 2, 0.8], "roca2": [0, 1, 0.7], "fuegob": [0, 1, 0.5, 0.4], "ascuas": [1, 4, 0], "muerta1": [1, 4, 0], "muerta2": [1, 3, 0], "hueso1": [0, 2, 0], "hueso2": [0, 1, 0]}},
+	"cielo": {"n": "Islas del Cielo", "d": "Tan arriba que se oye respirar a la luna.", "suelo": ["8fae7a", "a8b8c8", "b8a890", "d8dcec"],
+		"cielo": "26325a", "luz": "d8dcff", "amb": "a0a8d8", "mus": "m_cumbre", "jefe": "guiverno_nube", "jefes": ["Velo Lila", "Velo Lila, sin paciencia", "La tormenta con alas"],
+		"esp": {"andar": ["cabra", "alpaca"], "rapido": ["cuervo", "aguila"], "tira": ["pavo"], "duro": ["alce"], "salta": ["leopardo"], "bum": ["vejiga"], "mole": ["ciclope"]},
+		"deco": {"nube1": [0, 2, 0.35], "nube2": [0, 1, 0.45], "nube3": [0, 1, 0.35], "roca2": [0, 1, 0.75], "hito": [0, 1, 0.45, 0.25], "diamante": [0, 1, 0.5, 0.3], "florblanca": [2, 6, 0], "florlila": [1, 5, 0], "pastoc": [4, 9, 0], "flor1": [0, 3, 0]}},
+	"fondo": {"n": "Fondo del Mar", "d": "La luz del faro cayó hasta aquí y nadie bajó a buscarla.", "suelo": ["3f6a78", "2f5468", "5a7a70", "8a9a80"],
+		"cielo": "081c2c", "luz": "7ac8e0", "amb": "5a9ab8", "mus": "m_costa", "jefe": "dagon", "jefes": ["Dagón", "Dagón, con sed", "Lo que había antes del mar"],
+		"esp": {"andar": ["hakulaq", "cangrejo"], "rapido": ["elbst"], "tira": ["tragona"], "duro": ["tortugon", "dagonita"], "salta": ["akhlut"], "bum": ["vejiga"], "mole": ["guerrero_marea", "golem_coral"]},
+		"deco": {"coral1": [0, 2, 0.45], "coral3": [0, 2, 0.4], "coral4": [0, 2, 0.45], "pilar1": [0, 1, 0.5, 0.35], "pilar2": [0, 1, 0.5, 0.35], "roca3": [0, 1, 0.7], "alga1": [1, 4, 0], "alga2": [1, 3, 0], "alga3": [2, 6, 0], "alga4": [1, 5, 0], "alga5": [1, 4, 0], "pastom": [3, 8, 0], "coral2": [0, 3, 0], "concha": [0, 3, 0]}},
 }
 
 ## minuto -> pesos por papel
@@ -52,7 +68,12 @@ const ESP := {
 	"oruga_arena": ["Oruga de arena", 0.5, ""], "antilope": ["Antílope", 0.45, "antilope"], "lagarto_sol": ["Lagarto sol", 0.5, "reptil"], "tiburon_arena": ["Tiburón de arena", 0.6, "reptil"], "hormigaleon": ["Hormigaleón", 0.7, ""], "hiena": ["Hiena", 0.5, "fiera"], "golem_barro": ["Gólem de barro", 1.0, "trol"], "rey_cantaro": ["Rey Cántaro", 1.4, "trol"],
 	"yak": ["Yak", 0.6, "yak"], "buho_nieve": ["Búho nival", 0.45, "ave", true], "raptor_nieve": ["Corredor blanco", 0.5, "reptil"], "mamut": ["Mamut joven", 1.1, "yak"], "lobo_hielo": ["Colmillo de hielo", 0.6, "fiera"], "yeti": ["Yeti", 1.0, "trol"], "aliento_blanco": ["Aliento Blanco", 1.4, "reptil"],
 	"arana": ["Araña de gruta", 0.6, ""], "escarabajo": ["Escarabajo cornudo", 0.6, ""], "oruga_lava": ["Oruga de lava", 0.5, ""], "mordisco_roca": ["Mordisco de roca", 0.6, "reptil"], "golem_piedra": ["Gólem de piedra", 1.1, "trol"], "trol_cueva": ["Trol de cueva", 1.0, "trol"], "tejedora": ["Tejedora Honda", 1.6, "vibora"],
-	"cangrejo": ["Cangrejo", 0.5, ""], "foca": ["Foca arisca", 0.5, ""], "gaviota": ["Frailecillo", 0.45, "ave", true], "cangrejo_soldado": ["Cangrejo soldado", 0.55, ""], "mordisco_mar": ["Mordisco de arrecife", 0.6, "reptil"], "cocodrilo_mar": ["Cocodrilo marino", 0.7, "reptil"], "golem_coral": ["Gólem de coral", 1.0, "trol"], "guardafaro": ["Guardafaro", 1.5, "trol"]}
+	"cangrejo": ["Cangrejo", 0.5, ""], "foca": ["Foca arisca", 0.5, ""], "gaviota": ["Frailecillo", 0.45, "ave", true], "cangrejo_soldado": ["Cangrejo soldado", 0.55, ""], "mordisco_mar": ["Mordisco de arrecife", 0.6, "reptil"], "cocodrilo_mar": ["Cocodrilo marino", 0.7, "reptil"], "golem_coral": ["Gólem de coral", 1.0, "trol"], "guardafaro": ["Guardafaro", 1.5, "trol"],
+	"gecko": ["Geco sordo", 0.4, "reptil"], "gorgojo": ["Gorgojo", 0.5, ""], "loro": ["Loro burlón", 0.45, "ave", true], "raptor_selva": ["Corredor de fronda", 0.5, "reptil"], "lengua": ["Lengua larga", 0.65, "reptil"], "mordisco_raiz": ["Mordisco de raíz", 0.65, "reptil"], "escarabajo_hoja": ["Escarabajo hoja", 0.6, ""], "tigre": ["Tigre velado", 0.6, "fiera"], "golem_madera": ["Gólem de leña", 1.1, "trol"], "hidra": ["Hidra", 1.4, "reptil"],
+	"salamandra": ["Salamandra", 0.5, "reptil"], "cornudo": ["Cornudo de hollín", 0.6, ""], "murcielago_rojo": ["Murciélago de sangre", 0.45, "", true], "driggle": ["Escupefuego", 0.55, "tragona"], "dracolava": ["Draco de lava", 0.7, "reptil"], "sabueso": ["Sabueso de humo", 0.6, "fiera"], "minotauro": ["Minotauro", 1.1, "trol"], "gigante_fuego": ["Gigante de brasa", 1.2, "trol"], "dragon": ["Cinder", 1.6, "reptil"],
+	"cabra": ["Cabra de risco", 0.5, "yak"], "alpaca": ["Alpaca altiva", 0.55, "yak"], "aguila": ["Águila", 0.45, "ave", true], "cuervo": ["Cuervo", 0.4, "ave", true], "pavo": ["Pavo real", 0.5, "ave"], "alce": ["Alce de nube", 0.9, "yak"], "leopardo": ["Leopardo pálido", 0.55, "fiera"], "ciclope": ["Cíclope", 1.1, "trol"], "guiverno_nube": ["Velo Lila", 1.3, "ave"], "roc": ["Roc", 0.9, "ave"],
+	"hakulaq": ["Draco de espuma", 0.6, "reptil"], "elbst": ["Anguila", 0.5, "vibora"], "dagonita": ["Dagonita", 0.6, ""], "akhlut": ["Akhlut", 0.7, "fiera"], "guerrero_marea": ["Guerrero de marea", 1.1, "trol"], "tortugon": ["Tortugón", 0.75, "reptil"], "dagon": ["Dagón", 1.5, "reptil"],
+}
 
 static func ficha(id: String, papel: String) -> Dictionary:
 	var b: Dictionary = PAPEL[papel].duplicate()
@@ -60,6 +81,11 @@ static func ficha(id: String, papel: String) -> Dictionary:
 	if ESP[id].size() > 3: b["vuela"] = true
 	b["paso"] = 11.0 if b.has("vuela") or papel in ["rapido", "salta"] else 5.0 if papel in ["mole", "jefe"] else 8.0
 	return b
+
+## Dureza de la tierra: las cuatro últimas suben más despacio
+static func grado(id: String) -> float:
+	var i := float(ORDEN.find(id))
+	return i if i <= 5.0 else 5.0 + (i - 5.0) * 0.55
 
 static func abierta(datos: Dictionary, id: String) -> bool:
 	var i := ORDEN.find(id)

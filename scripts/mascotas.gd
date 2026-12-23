@@ -19,6 +19,10 @@ const M := {
 	"murcielago": ["Eco", "galerias", "Cada baja suya te cura.", {"sangre": 0.05}, "chupa", 0.6],
 	"ajolote": ["Branquia", "costa", "Te cura cada pocos segundos.", {"hp": 10.0}, "cura", 1.2],
 	"cangrejo": ["Pinza", "costa", "Pellizca y sujeta.", {"red": 0.03}, "sujeta", 0.7],
+	"gecko": ["Verdín", "selva", "Escupe veneno a lo lejos.", {"evita": 0.02, "veneno": 0.8}, "veneno", 0.8],
+	"salamandra": ["Yesca", "quemada", "Quema a tu alrededor.", {"quema": 0.8}, "arde", 0.8],
+	"aguila": ["Ráfaga", "cielo", "Marca a la más peligrosa.", {"vel": 0.04, "crit": 0.02}, "marca", 0.8],
+	"tortugon": ["Coraza", "fondo", "Para un golpe cada poco.", {"red": 0.04}, "escudo", 0.55],
 	"polilla": ["Candil", "", "Lanza chispas de luz.", {"ulti": 0.08}, "luz", 0.6],
 	"fenix": ["Aurora", "alba", "Quema a tu alrededor. Solo llega a quien ve el alba tres veces.", {"quema": 1.5, "ulti": 0.1}, "arde", 0.16],
 }
@@ -91,7 +95,7 @@ func tick(d: float) -> void:
 	if l > 0.25: p += v / l * minf(l, vel * d); rot = lerp_angle(rot, atan2(-v.x, -v.y), minf(1.0, d * 9.0))
 	cam = move_toward(cam, clampf(vel / 4.0, 0.0, 1.0) if l > 0.25 else 0.0, d * 5.0)
 	ph += zan / es * vel * d if l > 0.25 else 0.0
-	if g.fichas.get(id, {}).has("vuela") or id in ["buho", "polilla", "murcielago", "fenix"]: ph += 9.0 * d; cam = 1.0
+	if g.fichas.get(id, {}).has("vuela") or id in ["buho", "polilla", "murcielago", "fenix", "aguila"]: ph += 9.0 * d; cam = 1.0
 	if gesto > 0.0: gesto = gesto + d * 3.5 if gesto < 2.9 else 0.0
 	mm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * es), Vector3(p.x, 0, p.y)))
 	mm.set_instance_custom_data(0, Color(ph, 0.0, cam, gesto))

@@ -19,7 +19,8 @@ const TIEMPOS := {
 	"polvo": ["Polvo de cristal", "Más golpes críticos", "c0a8ff", 160, Vector3(0.2, -0.7, 0.2), Vector3(0.05, 0.05, 0.05)]}
 const TOCA := {
 	"bosque": ["claro", "lluvia", "tormenta", "niebla", "viento", "brasas"], "marjal": ["claro", "niebla", "tormenta", "niebla"], "dunas": ["claro", "viento", "brasas", "niebla"],
-	"cumbre": ["claro", "nevada", "niebla", "viento"], "galerias": ["claro", "polvo", "niebla", "polvo"], "costa": ["claro", "lluvia", "tormenta", "niebla", "viento"]}
+	"cumbre": ["claro", "nevada", "niebla", "viento"], "galerias": ["claro", "polvo", "niebla", "polvo"], "costa": ["claro", "lluvia", "tormenta", "niebla", "viento"],
+	"selva": ["claro", "lluvia", "niebla", "tormenta"], "quemada": ["claro", "brasas", "viento", "brasas"], "cielo": ["claro", "viento", "tormenta", "niebla", "polvo"], "fondo": ["claro", "polvo", "niebla"]}
 ## suceso -> [título, instrucción, modelo, segundos, radio]
 const SUCESOS := {
 	"campana": ["La campana perdida", "Quédate junto a la campana para tocarla", "campana", 45.0, 2.6],

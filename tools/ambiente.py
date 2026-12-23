@@ -19,3 +19,5 @@ def save(n,x,p=.5):
 v=ruido(80,900,1)
 save('bosque',v*onda([1,3,4])+.12*gotas(60,1800,3200,.05)); save('marjal',ruido(700,9000,.4)*.6+.35*gotas(260,500,1400,.06)); save('dunas',ruido(200,2600,.8)*onda([1,2,5]))
 save('cumbre',(ruido(300,1300,.6)*onda([2,3])+v*.6)); save('galerias',v*.35+.5*gotas(26,700,1900,.35)); save('costa',ruido(60,3500,.7)*onda([2,2])**2)
+save('selva',ruido(2200,7000,.2)*.35*onda([3,5])+.5*gotas(90,2400,4600,.05)+.25*gotas(40,500,900,.12)); save('quemada',ruido(40,400,1.1)*onda([1,2])+.4*gotas(150,900,5000,.02))
+save('cielo',ruido(250,1800,.7)*onda([1,3,4])+.12*gotas(18,1200,2200,.6)); save('fondo',ruido(40,320,1.2)*onda([1,2])+.3*gotas(70,300,900,.14))

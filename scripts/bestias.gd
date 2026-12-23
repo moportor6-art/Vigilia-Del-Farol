@@ -8,6 +8,10 @@ const DURA := 0.65
 
 ## criatura -> [débil a, resiste a]
 const F := {
+	"gecko": ["hielo", "veneno"], "gorgojo": ["impacto", "corte"], "loro": ["punta", ""], "raptor_selva": ["corte", "veneno"], "lengua": ["rayo", "hielo"], "mordisco_raiz": ["fuego", "impacto"], "escarabajo_hoja": ["fuego", "corte"], "tigre": ["punta", ""], "golem_madera": ["fuego", "punta"], "hidra": ["fuego", "veneno"],
+	"salamandra": ["hielo", "fuego"], "cornudo": ["impacto", "fuego"], "murcielago_rojo": ["luz", "veneno"], "driggle": ["hielo", "fuego"], "dracolava": ["hielo", "fuego"], "sabueso": ["luz", "fuego"], "minotauro": ["punta", "impacto"], "gigante_fuego": ["hielo", "fuego"], "dragon": ["hielo", "fuego"],
+	"cabra": ["corte", "hielo"], "alpaca": ["fuego", "hielo"], "aguila": ["rayo", ""], "cuervo": ["luz", ""], "pavo": ["fuego", "luz"], "alce": ["punta", "hielo"], "leopardo": ["fuego", "hielo"], "ciclope": ["punta", "impacto"], "guiverno_nube": ["punta", "rayo"], "roc": ["rayo", "hielo"],
+	"hakulaq": ["rayo", "hielo"], "elbst": ["corte", "rayo"], "dagonita": ["impacto", "veneno"], "akhlut": ["rayo", "hielo"], "guerrero_marea": ["rayo", "hielo"], "tortugon": ["impacto", "corte"], "dagon": ["luz", "hielo"],
 	"seta": ["fuego", "veneno"], "brote": ["fuego", "impacto"], "polilla": ["punta", "fuego"], "buho": ["punta", ""], "bufido": ["punta", "impacto"], "raiz": ["punta", "impacto"], "tronco": ["fuego", "punta"], "lobo": ["corte", "hielo"], "vejiga": ["punta", "impacto"], "arbolon": ["fuego", "punta"], "ciervo": ["fuego", "veneno"],
 	"rana": ["rayo", "veneno"], "caracol": ["impacto", "corte"], "murcielago": ["luz", "veneno"], "tragona": ["fuego", "veneno"], "cocodrilo": ["hielo", "corte"], "oruga_musgo": ["fuego", "veneno"], "vibora": ["hielo", "veneno"], "trol_pantano": ["fuego", "impacto"], "madre_lodo": ["rayo", "veneno"],
 	"oruga_arena": ["hielo", "fuego"], "antilope": ["corte", "fuego"], "lagarto_sol": ["hielo", "fuego"], "tiburon_arena": ["impacto", "punta"], "hormigaleon": ["impacto", "corte"], "hiena": ["corte", "fuego"], "golem_barro": ["impacto", "veneno"], "rey_cantaro": ["impacto", "corte"],

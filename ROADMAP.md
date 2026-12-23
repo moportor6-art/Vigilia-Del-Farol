@@ -20,8 +20,8 @@ Van alternando los dos juegos. Cada una se publica por el actualizador, sin APK 
 | 7 | Vigilia | 0.8 | Mascotas que ayudan y suben de nivel, bestiario con modelo | ✅ |
 | 8 | Hytale | 2.33 | Rendimiento, segunda parte: calidad que se ajusta sola | ✅ |
 | 9 | Vigilia | 0.85 | Hora, clima, luna roja y eventos de la noche | ✅ |
-| 10 | Hytale | 2.34 | Reliquias: objetos raros que cambian la partida | ❌ |
-| 11 | Vigilia | 0.9 | 4 zonas más (10 en total) con jefes gigantes | ❌ |
+| 10 | Hytale | 2.34 | Amuletos: objetos raros que cambian la partida | ✅ |
+| 11 | Vigilia | 0.9 | 4 zonas más (10 en total) con jefes gigantes | ✅ |
 | 12 | Hytale | 2.35 | Relieve en mazmorras y especiales, y antorchas dentro | ❌ |
 | 13 | Vigilia | 0.95 | Ruinas por salas e historia por capítulos | ❌ |
 | 14 | Hytale | 2.36 | Bestias legendarias y contratos de caza | ❌ |
@@ -200,14 +200,18 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ❌ Aldeanos que se mueven por el mapa
 
 ## 0.9 — Mundo vivo
-*Prioridad: 10, media · Llega: app completa*
+*Hecha en su mayor parte · Llega: actualizador*
 
-- ❌ 4 zonas más (10 en total): Jungla Ciega, Tierra Quemada, Islas del Cielo y Fondo del Mar
-- ❌ Segunda mitad de cada zona con relieve, ríos y puentes
-- ❌ Día, atardecer y noche con luna; luna roja con el doble de botín
-- ❌ Eventos: caravana, eclipse, cofre maldito, enjambre, duelo, altar y mercader perdido
-- ❌ 150 criaturas en juego (hoy unas 50)
-- ❌ Jefes gigantes con fases: guiverno, hidra, fénix y dragón
+- ✅ 4 zonas más (10 en total): Selva Ciega, Tierra Quemada, Islas del Cielo y Fondo del Mar
+- ✅ Peligro propio en cada una: esporas, lava, ráfagas que empujan y falta de aire con géiseres de burbujas
+- ✅ 35 criaturas nuevas (unas 90 en juego) y 8 señores menores
+- ✅ Jefes gigantes: Hidra de Raíz, Cinder (dragón), Velo Lila (guiverno) y Dagón. Vuelan en picado y barren filas
+- ✅ Todos los jefes tienen tres fases
+- ✅ 4 mascotas más (22) y el viaje recorre las diez tierras
+- ✅ Hora, lunas, luna roja y sucesos (0.85)
+- 🔶 Las zonas nuevas usan la música de otras: la suya iría en un repositorio público y el permiso es de uso privado
+- ❌ Relieve, ríos y puentes
+- ❌ Hasta 150 criaturas
 
 ## 0.95 — Ruinas e historia
 *Prioridad: 11, media · Llega: actualizador*

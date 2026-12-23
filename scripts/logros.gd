@@ -27,7 +27,7 @@ const L := {
 	"fundidas": ["A la fragua", "Funde %d piezas", [5, 50, 200, 600], "Fundidor"],
 	"paradas": ["Justo a tiempo", "Para %d golpes en el momento justo", [5, 60, 300, 1200], "Muro de bronce"],
 	"combos": ["Química", "Consigue %d combinaciones de estados", [10, 150, 800, 3000], "Alquimista"],
-	"mascotas": ["Buena compañía", "Hazte amiga de %d criaturas", [1, 5, 10, 17], "Amiga de todas"],
+	"mascotas": ["Buena compañía", "Hazte amiga de %d criaturas", [1, 5, 10, 21], "Amiga de todas"],
 	"cosecha": ["Manos de tierra", "Recoge %d materiales", [40, 400, 2000, 8000], "Recolectora"],
 	"fabricados": ["Alquimia casera", "Fabrica %d consumibles", [3, 30, 150, 600], "Alquimista de campo"],
 	"forjados": ["Al rojo vivo", "Forja %d veces", [2, 15, 60, 200], "Herrera"],
@@ -43,7 +43,7 @@ const L := {
 	"asaltos": ["Uno tras otro", "Completa %d asaltos de jefes", [1, 5, 20], "Verdugo de señores"],
 	"misiones": ["Encargos", "Cumple %d misiones", [3, 25, 100, 300], "De fiar"],
 	"contratos": ["Letra pequeña", "Cumple %d contratos", [1, 10, 40, 120], "Palabra dada"],
-	"retos": ["Marcas en el mapa", "Cumple %d retos de zona", [3, 10, 20, 30], "Conocedor de las seis tierras"],
+	"retos": ["Marcas en el mapa", "Cumple %d retos de zona", [3, 10, 20, 30, 50], "Conocedor de las diez tierras"],
 	"sucesos": ["La noche habla", "Resuelve %d sucesos", [3, 30, 150, 600], "Oído de la noche"],
 	"roja": ["Bajo la luna roja", "Aguanta %d lunas rojas", [1, 8, 30, 100], "Luna de sangre"],
 	"cera_t": ["Colmena", "Gana %d de cera", [500, 5000, 25000, 100000], "Cerero mayor"]}

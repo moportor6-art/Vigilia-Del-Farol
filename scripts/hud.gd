@@ -193,24 +193,24 @@ func ver_mapa() -> void:
 	h.add_child(v)
 	v.add_child(_txt("¿Adónde llevas la luz?", 46, LLAMA, true))
 	var gr := GridContainer.new()
-	gr.columns = 3
+	gr.columns = 4
 	gr.add_theme_constant_override("h_separation", 10); gr.add_theme_constant_override("v_separation", 10)
 	v.add_child(gr)
 	for id: String in Zonas.ORDEN:
 		var q: Dictionary = Zonas.Z[id]
 		var ab := Zonas.abierta(da, id)
-		var b := _bot("", func(): da["zona"] = id; ver_mapa(), 246)
-		b.custom_minimum_size = Vector2(246, 164)
+		var b := _bot("", func(): da["zona"] = id; ver_mapa(), 188)
+		b.custom_minimum_size = Vector2(188, 132)
 		b.disabled = not ab
 		b.clip_contents = true
 		if id == da["zona"]: encendido(b)
 		var tx: Texture2D = load("res://iconos/z_%s.jpg" % id)
 		b.draw.connect(func():
-			b.draw_texture_rect(tx, Rect2(4, 4, 238, 104), false, Color.WHITE if ab else Color(0.22, 0.24, 0.3))
-			b.draw_string(f_txt, Vector2(12, 131), q["n"], HORIZONTAL_ALIGNMENT_LEFT, 228, 20, PAPEL if ab else Color("8a95a8"))
+			b.draw_texture_rect(tx, Rect2(4, 4, 180, 79), false, Color.WHITE if ab else Color(0.22, 0.24, 0.3))
+			b.draw_string(f_txt, Vector2(9, 102), q["n"], HORIZONTAL_ALIGNMENT_LEFT, 174, 17, PAPEL if ab else Color("8a95a8"))
 			var ve := int(da["zonas"].get(id, 0))
-			var pie: String = "Jefe %d de 3, retos %d de 5" % [ve, da["retos"].get(id, []).size()] if ab else "Vence 2 veces al jefe anterior"
-			b.draw_string(f_txt, Vector2(12, 153), pie, HORIZONTAL_ALIGNMENT_LEFT, 228, 15, PAPEL if ab else Color("8a95a8")))
+			var pie: String = "Jefe %d de 3, retos %d de 5" % [ve, da["retos"].get(id, []).size()] if ab else "Vence 2 jefes de la anterior"
+			b.draw_string(f_txt, Vector2(9, 122), pie, HORIZONTAL_ALIGNMENT_LEFT, 174, 13, PAPEL if ab else Color("8a95a8")))
 		gr.add_child(b)
 	v.add_child(_txt("Retos de %s" % Zonas.Z[da["zona"]]["n"], 21, LLAMA))
 	var re: Array = da["retos"].get(da["zona"], [])
@@ -595,8 +595,8 @@ func _pintar() -> void:
 		icono(lienzo, id, c, 14.0)
 		_t(c + Vector2(8, 20), str(g.niveles[id]), 16)
 		i += 1
-	if g.pel != null and g.pel.tipo == "frio":
-		_barra(Rect2(30, 74, 300, 5), g.pel.frio, Color("8fd0ff"))
+	if g.pel != null and g.pel.tipo in ["frio", "aire"]:
+		_barra(Rect2(30, 74, 300, 5), g.pel.frio if g.pel.tipo == "frio" else 1.0 - g.pel.frio, Color("8fd0ff"))
 	var pr := pieza("reloj")
 	lienzo.draw_set_transform(pr["d"] + Vector2(s.x / 2, 30) * (1.0 - pr["s"]), 0.0, Vector2.ONE * (pr["s"] if not pr["o"] else 0.001))
 	var q := maxf(0, g.dur - g.t) if g.dur < 1e8 else g.t

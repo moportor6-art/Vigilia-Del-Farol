@@ -81,7 +81,7 @@ def gruesa(v):      # junta cubos de 2x2x2: la versión para multitudes
     for (x,y,z),c in v.items(): g[x//2,y//2,z//2].append(c)
     m={k:collections.Counter(l).most_common(1)[0][0] for k,l in g.items() if len(l)>=2}
     return m or {k:l[0] for k,l in g.items()}
-GALOPE='lobo hiena lobo_hielo antilope'.split()
+GALOPE='tigre sabueso leopardo akhlut lobo hiena lobo_hielo antilope'.split()
 def fase(id_,tipo,b,g):   # momento del paso de cada pata, en medias vueltas (0 a 2)
     if g[0]!='p': return {'b0':0.,'b1':1.}.get(g,.5)
     base=float(g[1]); q=b.replace('foot_','').replace('leg_','')
@@ -142,7 +142,7 @@ def criatura(id_,tipo,esp,alto,vuelo=0.0,simple=False):
                 x,y,z=q[j]; VV.append((x,z+vuelo,-y)); N.append((n2[0],n2[2],-n2[1])); C.append((*col,0.)); U.append((st,sw,al*abs(x),max(H,.05)+vuelo))
     escribe(('l_' if simple else '')+id_,VV,N,C,U); W=np.array(VV)
     return dict(tri=len(VV)//3,min=W.min(0).round(2).tolist(),max=W.max(0).round(2).tolist(),piezas=len(Q))
-SOLO='gato zorro perro ajolote conejo ardilla quokka tortuga caballo oso corredor guiverno_hielo guiverno_fuego fenix dragon'.split()   # no salen en multitud
+SOLO='hidra guiverno_nube dagon gato zorro perro ajolote conejo ardilla quokka tortuga caballo oso corredor guiverno_hielo guiverno_fuego fenix dragon'.split()   # no salen en multitud
 LISTA=json.load(open(os.path.join(AQ,'criaturas.json')))
 if __name__=='__main__':
     info={}

@@ -4,11 +4,14 @@ extends Node3D
 
 const INFO := {
 	"bosque": ["ascuas", "Llueven ascuas"], "marjal": ["charcos", ""], "dunas": ["tormenta", "Tormenta de arena"],
-	"cumbre": ["frio", ""], "galerias": ["derrumbe", "El techo cede"], "costa": ["marea", "Sube la marea"]}
+	"cumbre": ["frio", ""], "galerias": ["derrumbe", "El techo cede"], "costa": ["marea", "Sube la marea"],
+	"selva": ["esporas", "La selva suelta esporas"], "quemada": ["lava", ""], "cielo": ["rafaga", "¡Ráfaga!"], "fondo": ["aire", ""]}
 const CLIMA := {   # color, cantidad, velocidad, tamaño, brillo
 	"bosque": ["ff9a4a", 70, Vector3(0.6, -0.9, 0.2), Vector3(0.05, 0.05, 0.05), 2.0], "marjal": ["9fc4c0", 420, Vector3(1.0, -15.0, 0.0), Vector3(0.018, 0.5, 0.018), 0.4],
 	"dunas": ["e8c890", 160, Vector3(6.0, -0.4, 1.0), Vector3(0.09, 0.03, 0.03), 0.3], "cumbre": ["ffffff", 340, Vector3(1.2, -2.4, 0.5), Vector3(0.07, 0.07, 0.07), 0.6],
-	"galerias": ["a8a0ff", 80, Vector3(0.1, 0.3, 0.1), Vector3(0.04, 0.04, 0.04), 2.2], "costa": ["cfeaf5", 180, Vector3(3.5, -9.0, 0.6), Vector3(0.018, 0.3, 0.018), 0.4]}
+	"galerias": ["a8a0ff", 80, Vector3(0.1, 0.3, 0.1), Vector3(0.04, 0.04, 0.04), 2.2], "costa": ["cfeaf5", 180, Vector3(3.5, -9.0, 0.6), Vector3(0.018, 0.3, 0.018), 0.4],
+	"selva": ["c8f08a", 110, Vector3(0.3, -0.5, 0.2), Vector3(0.05, 0.05, 0.05), 1.6], "quemada": ["ff7a3a", 130, Vector3(0.7, 1.4, 0.2), Vector3(0.05, 0.05, 0.05), 2.4], "cielo": ["ffffff", 90, Vector3(4.0, -0.3, 0.8), Vector3(0.14, 0.05, 0.05), 0.6],
+	"fondo": ["bfefff", 150, Vector3(0.1, 1.6, 0.1), Vector3(0.06, 0.06, 0.06), 1.0]}
 
 var g            # la partida
 var tipo := ""
@@ -26,6 +29,8 @@ var frio := 0.0
 var nube: GPUParticles3D
 var tic := 0.0
 var aviso := false
+var nubes: Array = []
+const Bes := preload("res://scripts/bestias.gd")
 
 func _ready() -> void:
 	tipo = INFO[g.zona][0]
@@ -69,6 +74,7 @@ func hay_charco(p: Vector2) -> bool:
 func freno() -> float:
 	if tipo == "charcos" and hay_charco(g.pos): return 0.62
 	if tipo == "frio" and frio >= 1.0: return 0.75
+	if tipo == "lava" and _en_celda(g.pos): return 0.8
 	return 1.0
 
 func paso(d: float) -> void:
@@ -79,7 +85,10 @@ func paso(d: float) -> void:
 		"ascuas", "derrumbe": _lluvia(d)
 		"charcos": _sembrar(13.0, 0.5, d)
 		"tormenta": _tormenta(d)
-		"frio": _frio(d)
+		"frio", "aire": _frio(d)
+		"esporas": _esporas(d)
+		"lava": _lava(d)
+		"rafaga": _rafaga(d)
 		"marea": _marea(d)
 	for c: Dictionary in caidas:
 		c["t"] -= d
@@ -135,8 +144,8 @@ func _sembrar(cel: float, prob: float, _d: float) -> void:
 			var p := Vector2(x + r.randf_range(0.25, 0.75), y + r.randf_range(0.25, 0.75)) * cel
 			var rad := r.randf_range(2.0, 3.6)
 			var n: Node3D = null
-			if hay and p.length() > 5.0 or (tipo == "frio" and k == Vector2i.ZERO):
-				n = _charco(rad) if tipo == "charcos" else _hoguera()
+			if hay and p.length() > 5.0 or (tipo in ["frio", "aire"] and k == Vector2i.ZERO):
+				n = _charco(rad) if tipo in ["charcos", "lava"] else _hoguera()
 				n.position = Vector3(p.x, 0, p.y)
 				add_child(n)
 			celdas[k] = {"n": n, "p": p if n != null else Vector2(1e6, 1e6), "r": rad}
@@ -163,6 +172,7 @@ void fragment(){
 	EMISSION = ALBEDO * 0.35;
 	ALPHA = 0.86;
 }"""
+	if tipo == "lava": s.code = s.code.replace("mix(vec3(0.03, 0.10, 0.09), vec3(0.10, 0.24, 0.20), 0.5 + 0.5 * o)", "mix(vec3(0.42, 0.035, 0.0), vec3(0.9, 0.22, 0.015), 0.5 + 0.5 * o)").replace("ALBEDO * 0.35", "ALBEDO * 0.55").replace("0.86", "0.97")
 	var m := ShaderMaterial.new()
 	m.shader = s
 	var i: MeshInstance3D = g._mi(pl, m)
@@ -174,6 +184,24 @@ void fragment(){
 
 func _hoguera() -> Node3D:
 	var n := Node3D.new()
+	if tipo == "aire":                # géiser de burbujas
+		var cr: MeshInstance3D = g._mi(Art.archivo("d_alga4"), Art.mat(Art.SH_BODY))
+		cr.scale = Vector3.ONE * 2.2
+		n.add_child(cr)
+		var ps := GPUParticles3D.new()
+		var pm := ParticleProcessMaterial.new()
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE; pm.emission_sphere_radius = 0.9
+		pm.direction = Vector3.UP; pm.spread = 6.0; pm.gravity = Vector3.ZERO
+		pm.initial_velocity_min = 1.6; pm.initial_velocity_max = 2.8
+		var bm := BoxMesh.new(); bm.size = Vector3.ONE * 0.13
+		var mt := StandardMaterial3D.new(); mt.albedo_color = Color("d8f8ff"); mt.emission_enabled = true; mt.emission = Color("8fe6ff"); bm.material = mt
+		ps.process_material = pm; ps.draw_pass_1 = bm; ps.amount = 26; ps.lifetime = 1.8
+		n.add_child(ps)
+		var lu := OmniLight3D.new(); lu.light_color = Color("8fe6ff"); lu.light_energy = 1.8; lu.omni_range = 7.0; lu.position.y = 1.6
+		n.add_child(lu)
+		var di: MeshInstance3D = g._disco(2, Color(0.25, 0.5, 0.6, 0.6), 4.6); di.position.y = 0.08
+		n.add_child(di)
+		return n
 	n.add_child(g._mi(Art.prop("brasero"), Art.mat(Art.SH_BODY)))
 	var l := OmniLight3D.new()
 	l.light_color = Color("ff9a4a"); l.light_energy = 2.6; l.omni_range = 8.0; l.position.y = 1.6
@@ -189,8 +217,8 @@ func _frio(d: float) -> void:
 	for k: Vector2i in celdas:
 		if celdas[k]["p"].distance_to(g.pos) < 4.6: calor = true
 	for z: Dictionary in g.zonas:
-		if z["p"].distance_to(g.pos) < 3.4: calor = true      # el brasero también calienta
-	frio = clampf(frio + (-0.28 if calor else 1.0 / 42.0) * d, 0.0, 1.0)
+		if tipo == "frio" and z["p"].distance_to(g.pos) < 3.4: calor = true      # el brasero también calienta
+	frio = clampf(frio + (-0.4 if calor and tipo == "aire" else -0.28 if calor else 1.0 / 42.0) * d, 0.0, 1.0)
 	if frio >= 1.0:
 		tic -= d
 		if tic <= 0.0:
@@ -198,8 +226,60 @@ func _frio(d: float) -> void:
 			g.helada(g.mhp * 0.025)
 		if not aviso:
 			aviso = true
-			g.aviso.emit("Busca una hoguera")
+			g.aviso.emit("Busca una hoguera" if tipo == "frio" else "Busca burbujas: te falta aire")
 	elif frio < 0.6: aviso = false
+
+func _en_celda(p: Vector2) -> bool:
+	for k: Vector2i in celdas:
+		if celdas[k]["p"].distance_to(p) < celdas[k]["r"] * 0.92: return true
+	return false
+
+## Selva: nubes de esporas que envenenan y frenan
+func _esporas(d: float) -> void:
+	if reloj <= 0.0 and dura <= 0.0:
+		dura = 10.0
+		_anuncia()
+	if dura > 0.0:
+		dura -= d; tic -= d
+		if tic <= 0.0:
+			tic = 0.9
+			var p: Vector2 = g.pos + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 7.0)
+			var n: MeshInstance3D = g._disco(2, Color("a8f05a"), 2.1)
+			n.position = Vector3(p.x, 0.1, p.y); add_child(n)
+			nubes.append({"p": p, "t": 6.5, "n": n, "c": 0.0})
+		if dura <= 0.0: reloj = randf_range(30.0, 44.0)
+	for q: Dictionary in nubes:
+		q["t"] -= d; q["c"] -= d
+		q["n"].scale = Vector3.ONE * 2.1 * minf(1.0, (6.5 - q["t"]) * 1.2)
+		if q["t"] < 5.6 and q["p"].distance_to(g.pos) < 2.0:
+			g.frenada = maxf(g.frenada, 0.2)
+			if q["c"] <= 0.0: q["c"] = 0.8; g.helada(5.0 * (1.0 + g.t / 900.0))
+		if q["t"] <= 0.0: q["n"].queue_free()
+	nubes = nubes.filter(func(q): return q["t"] > 0.0)
+
+## Tierra Quemada: charcas de lava fijas. Queman a quien las pisa, seas tú o sean ellas
+func _lava(d: float) -> void:
+	_sembrar(14.0, 0.5, d)
+	tic -= d
+	if tic > 0.0: return
+	tic = 0.5
+	if _en_celda(g.pos): g.dano_suelo(9.0 * (1.0 + g.t / 900.0))
+	for e in g.en:
+		if e.p.distance_squared_to(g.pos) < 200.0 and not e.b.has("vuela") and not e.b.has("ataques") and Bes.factor(e.id, "fuego") >= 1.0 and _en_celda(e.p): g._quema(e, 5.0 + g.niv, 2.5)
+
+## Islas del Cielo: el viento te empuja unos segundos
+func _rafaga(d: float) -> void:
+	if reloj <= 0.0 and dura <= 0.0:
+		dura = 6.5
+		ola_d = Vector2.from_angle(randf() * TAU)
+		_anuncia(); g.sfx.play("esquiva")
+	if dura > 0.0:
+		dura -= d
+		viento = ola_d * 2.9 * minf(1.0, minf(dura, 6.5 - dura) * 1.5)
+		tic -= d
+		if tic <= 0.0: tic = 0.12; g.fx(1, g.pos + ola_d.orthogonal() * randf_range(-7, 7) - ola_d * randf_range(0, 6), 1.1, 0.3, Color(1, 1, 1, 0.5), atan2(-ola_d.x, -ola_d.y), 0.7)
+		if dura <= 0.0: reloj = randf_range(24.0, 36.0)
+	nube.speed_scale = 1.0 + 3.0 * viento.length() / 2.9
 
 func _tormenta(d: float) -> void:
 	if reloj <= 0.0 and dura <= 0.0:
@@ -254,14 +334,19 @@ func _marea(d: float) -> void:
 # ---------- Ataques de jefes ----------
 const ATAQUES := {
 	"ciervo": ["embiste", "pisoton", "anillo"], "madre_lodo": ["aliento", "llamar", "pisoton"], "rey_cantaro": ["lluvia", "hundir", "pisoton"],
-	"aliento_blanco": ["aliento", "embiste", "lluvia"], "tejedora": ["red", "hundir", "llamar"], "guardafaro": ["haz", "embiste", "anillo"]}
+	"aliento_blanco": ["aliento", "embiste", "lluvia"], "tejedora": ["red", "hundir", "llamar"], "guardafaro": ["haz", "embiste", "anillo"],
+	"hidra": ["aliento", "barrido", "llamar", "pisoton"], "dragon": ["picado", "barrido", "aliento", "lluvia"], "guiverno_nube": ["picado", "anillo", "haz", "embiste"], "dagon": ["hundir", "barrido", "haz", "anillo"]}
 const MENORES := {
 	"bosque": [["lobo", "Loba Cenicienta", 2.0, ["embiste", "llamar"]], ["arbolon", "Abuelo Raíz", 1.0, ["pisoton", "lluvia"]]],
 	"marjal": [["vibora", "Lengua Azul", 2.1, ["aliento", "embiste"]], ["trol_pantano", "Tragabarro", 1.3, ["pisoton", "lluvia"]]],
 	"dunas": [["hiena", "Risa Seca", 2.1, ["embiste", "llamar"]], ["golem_barro", "Primer Cántaro", 1.35, ["pisoton", "hundir"]]],
 	"cumbre": [["mamut", "Colmillo Viejo", 1.1, ["embiste", "pisoton"]], ["yeti", "Pisanieves", 1.3, ["lluvia", "pisoton"]]],
 	"galerias": [["escarabajo", "Cuerno Negro", 2.0, ["embiste", "hundir"]], ["golem_piedra", "Columna", 1.25, ["pisoton", "lluvia"]]],
-	"costa": [["cocodrilo_mar", "Marejada", 1.9, ["embiste", "aliento"]], ["golem_coral", "Arrecife Andante", 1.35, ["anillo", "pisoton"]]]}
+	"costa": [["cocodrilo_mar", "Marejada", 1.9, ["embiste", "aliento"]], ["golem_coral", "Arrecife Andante", 1.35, ["anillo", "pisoton"]]],
+	"selva": [["tigre", "Raya Muda", 2.0, ["embiste", "llamar"]], ["golem_madera", "Viga Viva", 1.35, ["pisoton", "barrido"]]],
+	"quemada": [["sabueso", "Tizón", 2.0, ["embiste", "aliento"]], ["minotauro", "Frente de Hierro", 1.3, ["embiste", "pisoton"]]],
+	"cielo": [["roc", "Sombra de Arriba", 1.6, ["picado", "embiste"]], ["ciclope", "Ojo Solo", 1.3, ["haz", "pisoton"]]],
+	"fondo": [["akhlut", "Colmillo de Marea", 1.8, ["embiste", "aliento"]], ["guerrero_marea", "Capitán Ahogado", 1.3, ["barrido", "anillo"]]]}
 var redes: Array = []      # {p, t, n}
 var haces: Array = []      # {e, n, a, t}
 
@@ -272,8 +357,9 @@ func _espora(p: Vector2, v: Vector2, d: float, frena := false) -> void:
 func jefe(e, d: float, dir: Vector2, dist: float) -> Vector2:
 	var furia: bool = e.hp < e.mhp * 0.5
 	var grande: float = 1.0 if e.b.has("jefe") else 0.72
-	var desc: float = (1.3 if furia else 2.5)
+	var desc: float = (1.3 if furia else 2.5) * (1.0 - 0.18 * e.fase)
 	e.t -= d
+	if e.b.has("jefe") and e.est != 6 and e.fase < (2 if e.hp < e.mhp * 0.33 else 1 if e.hp < e.mhp * 0.66 else 0): _fase(e, dir)
 	match e.est:
 		0:
 			if e.cd <= 0.0: _elige(e, dir, dist, grande)
@@ -308,6 +394,18 @@ func jefe(e, d: float, dir: Vector2, dist: float) -> Vector2:
 				if e.p.distance_to(g.pos) < 3.6 * grande: g.dano_suelo(e.dmg)
 	return Vector2.ZERO
 
+## Cambio de fase: aparta, llama y ataca más seguido
+func _fase(e, dir: Vector2) -> void:
+	e.fase += 1
+	e.est = 0; e.cd = 0.9
+	g.empuje = dir * 12.0
+	g.sac = 0.7
+	g.sfx.play("jefe"); g.sfx.voz(e.b["voz"], true)
+	g.fx(0, e.p, 8.0, 0.7, Color("ff6a4a"))
+	for k in 14: _espora(e.p, Vector2.from_angle(TAU * k / 14.0) * 5.5, e.dmg * 0.5)
+	for k in 5: g.crear(g.z["esp"]["andar"].pick_random(), e.p + Vector2.from_angle(TAU * k / 5.0) * 3.5, 1.0 + g.t / 200.0)
+	g.aviso.emit("Fase %d" % (e.fase + 1))
+
 func _elige(e, dir: Vector2, dist: float, grande: float) -> void:
 	var l: Array = e.b["ataques"].duplicate()
 	if dist > 5.5: l.erase("pisoton")
@@ -320,14 +418,14 @@ func _elige(e, dir: Vector2, dist: float, grande: float) -> void:
 		"pisoton":
 			e.est = 3; e.t = 0.95
 			g.fx(3, e.p, 5.0 * grande, 0.95, Color("ff2f3c"))
-		"hundir":
+		"hundir", "picado":
 			e.est = 6; e.t = 1.5
 			e.dir = g.pos + g.mover * 1.5
 			g.fx(0, e.p, 3.0, 0.4, Color("cfa870"))
 			g.fx(3, e.dir, 3.6 * grande, 1.5, Color("ff2f3c"))
 		_:
 			e.est = 5; e.n = 0
-			e.t = {"anillo": 1.8, "aliento": 1.9, "llamar": 0.9, "lluvia": 1.2, "red": 1.0, "haz": 4.2}[a]
+			e.t = {"anillo": 1.8, "aliento": 1.9, "llamar": 0.9, "lluvia": 1.2, "red": 1.0, "haz": 4.2, "barrido": 1.6}[a]
 			e.sub = 0.35
 			if a == "haz":
 				var b := BoxMesh.new()
@@ -365,6 +463,11 @@ func _canaliza(e, d: float, dir: Vector2, desc: float) -> void:
 				e.sub = 9.0
 				for k in 7:
 					caer(g.pos + (Vector2.ZERO if k == 0 else Vector2.from_angle(TAU * k / 6.0 + randf()) * randf_range(2.5, 5.5)), 1.9, 1.0 + k * 0.1, e.dmg * 0.8, true)
+			"barrido":                 # una fila de estallidos que avanza hacia ti
+				e.sub = 0.5
+				var lat: Vector2 = dir.orthogonal()
+				for k in 5: caer(e.p + dir * (2.5 + e.n * 2.6) + lat * (k - 2) * 2.3, 1.45, 0.75, e.dmg * 0.75)
+				g.sfx.play("disparo")
 			"red":
 				e.sub = 9.0
 				for k in 4:

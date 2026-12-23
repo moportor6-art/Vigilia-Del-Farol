@@ -106,6 +106,7 @@ func mascotas():
 		for i in 120: g.en.clear(); corre(g, 0.034)
 		ok("%s: se viene %s" % [z, d["masc"]["mias"].keys()[-1]], d["masc"]["mias"].size() > 1)
 func eventos():
+	m.datos["cont"]["roja"] = 0
 	var mej := {"farol": 4, "aceite": 3, "cristal": 2, "mecha": 2}
 	for z in ["bosque", "galerias"]:
 		for k in load("res://scripts/noche.gd").SUCESOS:
@@ -127,3 +128,30 @@ func eventos():
 	g.t = 0.0; var h0: String = g.noc.hora(); g.t = 899.0; ok("de %s a %s" % [h0, g.noc.hora()], h0 == "20:00" and g.noc.hora().begins_with("05"))
 	var v = [0, 0, 0]; for mo in ["sinfin", "jefes", "viaje", "calma"]: m.datos["sel"]["modo"] = mo; g = juego(); g.t = 200.0; corre(g, 100.0); printerr("   ", mo, " ", g.noc.hora(), " sucesos ", g.noc.hechos, " bajas ", g.bajas)
 	m.datos["sel"]["modo"] = "noche"
+func zonas():
+	ok("10 zonas", Zonas.ORDEN.size() == 10 and Zonas.Z.size() == 10)
+	for q in Zonas.ORDEN: m.datos["zonas"][q] = 3
+	for z in Zonas.ORDEN.slice(6):
+		var Q = Zonas.Z[z]; var falta := []
+		for id in Q["deco"]: if id != "hito" and not FileAccess.file_exists("res://modelos/d_%s.malla.res.bin" % id): falta.append(id)
+		for p in Q["esp"]: for id in Q["esp"][p]: if not Zonas.ESP.has(id) or not load("res://scripts/bestias.gd").F.has(id) or (id != "vejiga" and not load("res://scripts/marcha.gd").CUERPO.has(id)): falta.append(id)
+		ok("%s: datos completos %s" % [z, falta], falta.is_empty())
+		m.datos["zonas"] = {}; for q in Zonas.ORDEN: m.datos["zonas"][q] = 3
+		m.datos["pjs"] = [Clases.nuevo("vigia")]; Data.usa_pj(m.datos, 0); m.datos["zona"] = z; m.jugar(); var g = m.game; g.set_process(false); for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+		ok("%s se juega" % z, g.zona == z); g.niveles = {"farol": 5, "aceite": 5, "cristal": 3, "mecha": 3, "lucier": 2}; g._bonos(); g.jefe_i = 3; g.menor_i = 2; g.t = 600.0; g.noc.prox = 1e9
+		var vistas := {}; var lat := 0.0; var h0: float = g.hp; g.pel.reloj = 1.0
+		for i in 1500:
+			g.mover = Vector2.from_angle(g.t * 0.4) * 0.6; g.hp = g.mhp; g._process(1.0 / 30); lat += g.mhp - g.hp
+			for e in g.en: vistas[e.id] = 1
+		ok("%s: %d especies vistas, %d bajas, tipo %s, daño %d" % [z, vistas.size(), g.bajas, g.pel.tipo, lat], vistas.size() >= 6 and g.bajas > 10)
+		g.hp = g.mhp; g.jefe_i = 0; g.modo = "noche"; var at := {}; var fa := 0; var ti := 0.0
+		for i in 9000:
+			g.hp = g.mhp; g.mover = Vector2.from_angle(g.t * 0.4) * 0.6; g._process(1.0 / 30)
+			if g.jefe != null:
+				if g.jefe.hp <= 0.0: break
+				ti += 1.0 / 30; at[g.jefe.ult] = 1; fa = maxi(fa, g.jefe.fase); if g.jefe.est != 6: g.herir(g.jefe, g.jefe.mhp * 0.0011)
+		ok("%s: jefe %s cae en %.0f s, fases %d, ataques %s" % [z, Q["jefe"], ti, fa + 1, at.keys()], fa == 2 and g.jefe != null and g.jefe.hp <= 0.0 and at.size() >= 4)
+		g.menor_i = 0; g.jefe_i = 3
+		for c in 2: g._menor(c); var me = g.menor; me.titulo; for i in 500: g.hp = g.mhp; g._process(1.0 / 30)
+		ok("%s: señores menores" % z, g.menor.titulo == Peli.MENORES[z][1][1])
+const Peli := preload("res://scripts/peligros.gd")

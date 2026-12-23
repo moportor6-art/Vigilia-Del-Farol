@@ -51,6 +51,7 @@ class E:
 	var rai := 0.0            # raíces
 	var mar := 0.0            # marcada
 	var moj := 0.0            # mojada
+	var fase := 0             # de los jefes: 0, 1 y 2
 
 const Marcha := preload("res://scripts/marcha.gd")
 var caidos: Array = []     # criaturas que caen: {id, p, rot, esc, ph, t, dur, eje, r, vuela}
@@ -241,8 +242,12 @@ func _ready() -> void:
 	z = Zonas.Z[zona]
 	for pap: String in z["esp"]:
 		for id: String in z["esp"][pap]: if not fichas.has(id): fichas[id] = Zonas.ficha(id, pap)
+	for q: Array in Peligros.MENORES[zona]:
+		if not fichas.has(q[0]): fichas[q[0]] = Zonas.ficha(q[0], "salta")
+		if "picado" in q[3]: fichas[q[0]]["vuelo"] = true
 	fichas[z["jefe"]] = Zonas.ficha(z["jefe"], "jefe")
 	fichas[z["jefe"]]["ataques"] = Peligros.ATAQUES[z["jefe"]]
+	if z["jefe"] in ["dragon", "guiverno_nube"]: fichas[z["jefe"]]["vuelo"] = true
 	for id: String in fichas:
 		var me := Art.creature(id) if id in ["bufido", "vejiga"] else Art.archivo(id)
 		fichas[id]["zan"] = Marcha.zancada(me)
@@ -440,7 +445,7 @@ func _heroe(d: float) -> void:
 	pie += v.length() * d
 	if pie > 1.45 and esq <= 0.0 and alto <= 0.0:
 		pie = 0.0
-		sfx.play("agua" if pel.hay_charco(pos) else {"cumbre": "nieve", "galerias": "piedra"}.get(zona, "tierra"), 0.1)
+		sfx.play("agua" if pel.hay_charco(pos) else {"cumbre": "nieve", "galerias": "piedra", "quemada": "piedra", "fondo": "agua"}.get(zona, "tierra"), 0.1)
 	mat_h.set_shader_parameter("flash", hfl)
 	hero.position = Vector3(pos.x, alto, pos.y)
 	hero.aire = alto; hero.sube = vy; hero.planea = planea; hero.guardia = guardia; hero.rota = rota > 0.0
@@ -816,7 +821,7 @@ func _aparecer(d: float) -> void:
 			if jefe_i < 3 and t >= Data.JEFES[jefe_i][0]: toca = Data.JEFES[jefe_i][1]
 			elif modo == "sinfin" and jefe_i >= 3 and t >= sf_jefe: toca = 5.0 * pow(1.35, jefe_i - 2); sf_jefe += 150.0
 		"viaje":
-			if jefe_i == 0 and t >= 130.0: toca = [0.8, 1.2, 1.7, 2.3, 3.0, 3.8][etapa]
+			if jefe_i == 0 and t >= 130.0: toca = [0.8, 1.2, 1.7, 2.3, 3.0, 3.8][mini(etapa, 5)] * pow(1.18, maxi(0, etapa - 5))
 		"jefes":
 			if (jefe == null or jefe.hp <= 0.0) and (menor == null or menor.hp <= 0.0):
 				asalto_c -= d
@@ -856,8 +861,8 @@ func _menor(cual: int) -> void:
 		menor.r = float(menor.b["r"]) * q[2]
 		menor.esc = q[2]
 		menor.vel = 2.5
-		menor.dmg = 17.0 * (1.15 if osc >= 2 else 1.0) * (1.0 + tt() / 900.0) * (1.0 + 0.16 * Zonas.ORDEN.find(zona))
-		menor.hp = [520.0, 1500.0][cual] * (1.0 + 0.25 * (menor_i - 1 - cual)) * (1.4 if osc >= 7 else 1.0) * (1.0 + 0.32 * Zonas.ORDEN.find(zona)) * (1.0 + 0.055 * (Items.poder(eq) - 1.0))
+		menor.dmg = 17.0 * (1.15 if osc >= 2 else 1.0) * (1.0 + tt() / 900.0) * (1.0 + 0.16 * Zonas.grado(zona))
+		menor.hp = [520.0, 1500.0][cual] * (1.0 + 0.25 * (menor_i - 1 - cual)) * (1.4 if osc >= 7 else 1.0) * (1.0 + 0.32 * Zonas.grado(zona)) * (1.0 + 0.055 * (Items.poder(eq) - 1.0))
 		menor.mhp = menor.hp
 		menor.xp = 25
 		menor.est = 0; menor.t = 0.0; menor.cd = 2.0
@@ -905,8 +910,8 @@ func crear(id: String, p: Vector2, mul: float) -> E:
 	if osc >= 4: e.vel *= 1.1
 	if con == "prisa": e.vel *= 1.2
 	if con == "duras": e.hp *= 1.4
-	e.hp *= 1.0 + 0.32 * Zonas.ORDEN.find(zona)
-	e.dmg *= 1.0 + 0.16 * Zonas.ORDEN.find(zona)
+	e.hp *= 1.0 + 0.32 * Zonas.grado(zona)
+	e.dmg *= 1.0 + 0.16 * Zonas.grado(zona)
 	e.hp *= 1.0 + 0.055 * (Items.poder(eq) - 1.0)
 	e.mhp = e.hp
 	en.append(e)
@@ -1182,7 +1187,7 @@ func _muere(e: E) -> void:
 		_extra("frasco", e.p)
 
 func soltar_equipo(p: Vector2, buena: bool, fijo := {}) -> void:
-	var it: Dictionary = fijo if not fijo.is_empty() else Items.azar(Items.poder(eq) * 0.9 + 0.35 * osc + minf(tt(), 1500.0) / 240.0 + 0.9 * Zonas.ORDEN.find(zona), Items.enc_total(eq, "suerte"), buena, eq.get("arco") != null)
+	var it: Dictionary = fijo if not fijo.is_empty() else Items.azar(Items.poder(eq) * 0.9 + 0.35 * osc + minf(tt(), 1500.0) / 240.0 + 0.9 * Zonas.grado(zona), Items.enc_total(eq, "suerte"), buena, eq.get("arco") != null)
 	var m := Art.mat(Art.SH_BODY)
 	var n := _mi(Art.prop("rayo"), null)
 	var tinte := Shader.new()
@@ -1739,7 +1744,7 @@ func _dibujar(d: float) -> void:
 		c[e.id] = i + 1
 		var ba := Basis(Vector3.UP, e.rot)
 		if absf(e.lad) > 0.02: ba *= Basis(Vector3.BACK, e.lad)
-		mm.set_instance_transform(i, Transform3D(ba.scaled(Vector3.ONE * e.esc), Vector3(e.p.x, -9.0 if e.est == 6 and e.b.has("ataques") else 0.0, e.p.y)))
+		mm.set_instance_transform(i, Transform3D(ba.scaled(Vector3.ONE * e.esc), Vector3(e.p.x, (11.0 if e.b.has("vuelo") else -9.0) if e.est == 6 and e.b.has("ataques") else 0.0, e.p.y)))
 		mm.set_instance_custom_data(i, Color(e.ph, e.fl, e.cam, e.g))
 	# caen de lado, rebotan un poco y se hunden
 	for q: Dictionary in caidos:
