@@ -1,3 +1,3 @@
-{"latest": "0.983", "app_min": "0.55",
+{"latest": "0.984", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Botón de cámara junto a la pausa y vista nueva a ras de suelo. El botón de montura ya no pisa el tercer artefacto.", "layers": {"0.983": {"android": {"file": "capa-0.983-android.pck", "size": 5345992, "md5": "dea1a7adf9839895c6088cd701982d7b"},"windows": {"file": "capa-0.983-windows.pck", "size": 5345992, "md5": "dea1a7adf9839895c6088cd701982d7b"}}}}
+ "notes": "Mina Honda: cincuenta pisos en cinco vetas, con trampillas, guardianes, elevadores y el Corazón de la Veta al fondo.", "layers": {"0.984": {"android": {"file": "capa-0.984-android.pck", "size": 5360644, "md5": "fb3471f5c6faaa9f10f96178687b5060"},"windows": {"file": "capa-0.984-windows.pck", "size": 5360644, "md5": "fb3471f5c6faaa9f10f96178687b5060"}}}}

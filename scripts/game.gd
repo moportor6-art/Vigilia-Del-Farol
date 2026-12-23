@@ -215,7 +215,7 @@ func _bonos() -> void:
 
 ## Tiempo que manda en la dificultad
 func tt() -> float:
-	return t * 0.45 if modo == "calma" else 130.0 + 75.0 * rui.hechas() + t * 0.35 if modo == "ruina" and rui != null else t + 105.0 * etapa if modo == "viaje" else 200.0 + 90.0 * asalto if modo == "jefes" else t
+	return t * 0.45 if modo == "calma" else 130.0 + 75.0 * rui.hechas() + t * 0.35 if modo == "ruina" and rui != null else 50.0 + 17.0 * piso if modo == "mina" else t + 105.0 * etapa if modo == "viaje" else 200.0 + 90.0 * asalto if modo == "jefes" else t
 
 func _ready() -> void:
 	tis_max = 30.0 - 3.0 * int(taller.get("tisana", 0))
@@ -226,7 +226,7 @@ func _ready() -> void:
 	add_child(hero)
 	if modo == "viaje" and not demo:
 		dur = 200.0
-	elif modo in ["sinfin", "jefes", "ruina"]: dur = 1e9
+	elif modo in ["sinfin", "jefes", "ruina", "mina"]: dur = 1e9
 	if osc >= 5: tis_max *= 1.4
 	equipar()
 	env.ambient_light_color = Color(Zonas.Z[zona]["amb"])
@@ -282,29 +282,30 @@ func _ready() -> void:
 	env.fog_depth_end = 40.0
 	if not demo:
 		con_b = Consumo.new(self)
-		noc = Noche.new(self) if modo != "ruina" else null
+		noc = Noche.new(self) if not modo in ["ruina", "mina"] else null
 		_bonos()
 		pel = Peligros.new()
 		pel.g = self
 		add_child(pel)
 		sfx.ambiente(zona)
-	if modo == "ruina" and not demo:
+	if modo in ["ruina", "mina"] and not demo:
 		pel.tipo = ""; pel.nube.emitting = false; pel.nube.visible = false
 		masc.salvaje = {"fin": true}
-		rui = Ruinas.new(); rui.g = self
-		add_child(rui)
+		rui = Ruinas.new() if modo == "ruina" else Minas.new(); rui.g = self
 		world.rui = rui
+		add_child(rui)
 	halo = _disco(2, Color("ffb050"), 1.0)
 	halo.visible = false
 	add_child(halo)
 	if not previo.is_empty():
-		for k: String in ["niveles", "niv", "xp", "bajas", "ful", "etapa", "rutas", "t_ant", "sin_tis", "vencidos"]: set(k, previo[k])
+		for k: String in ["niveles", "niv", "pend", "xp", "bajas", "ful", "etapa", "rutas", "t_ant", "sin_tis", "vencidos"]: if previo.has(k): set(k, previo[k])
 		t = 0.01                       # ya empezada: no cura al entrar
 		equipar()
 		hp = minf(mhp, float(previo["hp"]) + mhp * 0.35)
 	elif not demo:
 		cuenta("noches")
 		if modo == "jefes": pend = 6
+		if modo == "mina": pend = mini(18, (piso - 1) / 2); niv += (piso - 1) * 2 / 3
 
 ## Aplica lo que llevas puesto (al empezar y al cambiarlo en la pausa)
 func equipar() -> void:
@@ -650,6 +651,8 @@ var noc: RefCounted
 const Ruinas := preload("res://scripts/ruinas.gd")
 const Historia := preload("res://scripts/historia.gd")
 var rui: Node3D
+const Minas := preload("res://scripts/minas.gd")
+var piso := 1
 var cap := -1              # capítulo en marcha
 var cap_ok := false
 var _cap_t := 0.0
@@ -871,7 +874,7 @@ func dano(x: float, de: E = null) -> void:
 # ---------- Criaturas ----------
 func _aparecer(d: float) -> void:
 	var toca := -1.0            # multiplicador del jefe que toca ahora
-	if modo == "ruina":
+	if modo in ["ruina", "mina"]:
 		if rui != null: rui.paso(d)
 		return
 	match modo:
@@ -1045,6 +1048,7 @@ func _criaturas(d: float) -> void:
 			e.p = pos + a.normalized().rotated(randf_range(-0.6, 0.6)) * 16.0
 			continue
 		var dir := a / maxf(dist, 0.01)
+		if modo == "mina" and dist > 4.0 and rui != null and not b.has("vuela"): dir = rui.guia(e.p, dir)
 		var v := dir * e.vel
 		e.fl = maxf(0, e.fl - d * 6)
 		e.cd -= d; e.halo -= d; e.luc -= d

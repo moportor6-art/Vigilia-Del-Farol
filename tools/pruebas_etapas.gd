@@ -10,7 +10,8 @@ func _process(_d):
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
 		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
-		quit()
+		if not minas_g: quit()
+	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
 	return false
 func juego(c := "vigia", z := "bosque"):
 	m.datos["pjs"] = [Clases.nuevo(c)]; Data.usa_pj(m.datos, 0); for q in Zonas.ORDEN: m.datos["zonas"][q] = 3
@@ -274,3 +275,43 @@ func monturas():
 	ok("quinta generación %s, tope: %s" % [MA.lin(m.datos, "gato"), MA.puede_criar(m.datos, "gato", "zorro")], int(MA.lin(m.datos, "gato")["g"]) == 5 and MA.puede_criar(m.datos, "gato", "zorro") != "" and int(m.datos["cera"]) == 600)
 	var J = JSON.parse_string(JSON.stringify(m.datos)); ok("sobrevive al guardado", int(MA.lin(J, "gato")["g"]) == 5 and MA.tinte(J, "gato") is Dictionary)
 	m.datos["masc"]["lin"]["gato"]["col"] = 6; g = juego(); corre(g, 3.0); ok("cría de color en partida", true)
+func minas():
+	var MI = load("res://scripts/minas.gd"); m.datos["mina"] = {"abre": 0, "va": 0}
+	ok("entradas %s" % [MI.entradas({"mina": {"abre": 12, "va": 0}})], MI.entradas({"mina": {"abre": 12, "va": 0}}) == [1, 6, 11])
+	for ini in ([1, 11, 21, 31, 41] if OS.get_environment("RAP") == "" else [int(OS.get_environment("RAP"))]):
+		m.datos["pjs"] = [Clases.nuevo("vigia")]; Data.usa_pj(m.datos, 0); m.datos["mina"]["abre"] = ini - 1; m.datos["sel"] = {"modo": "mina", "osc": 0, "con": "", "piso": ini}; m.jugar()
+		var ti := 0.0; var malos := 0; var raros := {}; var lej := 0; var tms := 0; var cu := 0; var fin := false; var pmax := 0; var tp := 0.0; var peor := 0.0; var pant := 0
+		var g = m.game
+		while ti < 900.0:
+			if m.game != g and g != null and not is_instance_valid(g): pass
+			g = m.game
+			if g.is_processing():
+				g.set_process(false); for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+				for x in g.siguiente.get_connections(): g.siguiente.disconnect(x["callable"])
+				g.niveles = {"farol": 5, "aceite": 5, "cristal": 3, "mecha": 3}; g._bonos()
+			var R = g.rui; pmax = maxi(pmax, g.piso); if R.raro != "": raros[R.raro] = 1
+			if g.piso != pant: pant = g.piso; tp = 0.0
+			tp += 1.0 / 30; peor = maxf(peor, tp)
+			g.hp = g.mhp; g.inv = 1.0
+			for e in g.cerca(g.pos, 3.5): g.herir(e, 8.0 + e.mhp * 0.02)
+			var a: Vector2 = R.tramp if R.vista_t else R.guar.p if R.fondo() and R.guar.hp > 0.0 else R.tramp if R.raro != "nido" else g.en[0].p if not g.en.is_empty() else R.tramp
+			if R.fondo() and R.vista_t and g.piso % 10 == 0: a = R.elev
+			# camino: por el campo, desde el objetivo
+			var vv: Vector2 = a - g.pos
+			if vv.length() > 2.0:
+				var gp: Vector2 = g.pos; g.pos = a; R._inunda(); var dd: Vector2 = R.guia(gp, vv.normalized()); g.pos = gp; R._inunda(); vv = dd
+			g.mover = vv.limit_length(1.0)
+			var t0 := Time.get_ticks_usec(); g._process(1.0 / 30); tms += Time.get_ticks_usec() - t0; cu += 1; ti += 1.0 / 30
+			if tp > 150.0 and is_equal_approx(fmod(tp, 1.0), fmod(tp, 1.0)): ok('atasco piso ' + str(['', g.piso, ' pos ', g.pos, ' tramp ', R.tramp, ' vista ', R.vista_t, ' a ', a, ' en ', g.en.size(), ' bajas ', g.bajas - R.bajas0, '/', R.pide, ' sol ', R._sol.filter(func(q): return q[0].distance_to(g.pos) < 2.5), ' vetas ', g.con_b.vetas.size(), ' mov ', g.mover, ' raro ', R.raro]), false); break
+			if g.acabado: fin = true; break
+			if not R.F.has(Vector2i(roundi(g.pos.x), roundi(g.pos.y))): malos += 1
+			for e in g.en: if not e.b.has("vuela") and not R.F.has(Vector2i(roundi(e.p.x), roundi(e.p.y))) and not e.b.has("jefe") and not e.b.has("menor"): lej += 1
+		var r: Dictionary = m.guardar_partida(true) if g.piso % 10 == 0 or g.piso == 50 else {}
+		ok("desde %d: piso %d en %.0f s (peor piso %.0f s), raros %s, fuera %d, criaturas fuera %.2f por cuadro, %.2f ms, entradas %d %s" % [ini, pmax, ti, peor, raros.keys(), malos, float(lej) / cu, tms / 1000.0 / cu, MI.entradas(m.datos).size(), r.get("lineas", [])], fin and pmax == ini + 9 and malos < 5)
+	# caer: pierde la mitad
+	m.datos["sel"]["piso"] = 1; m.jugar(); var g = m.game; g.set_process(false); m.datos["mat"] = {"hierro": 20}; g.con_b.cogido = {"hierro": 10}; m.guardar_partida(false)
+	ok("al caer: %d hierro" % m.datos["mat"]["hierro"], m.datos["mat"]["hierro"] == 15)
+	# cambio de tramo
+	m.datos["mina"]["abre"] = 5; m.datos["sel"]["piso"] = 6; m.jugar(); g = m.game; g.set_process(false); g.piso = 10; g.con_b.cogido = {"gema": 3}; g.rui._desciende(); 
+	ok("espera el cambio de tramo", g.acabado and g.piso == 11); minas_g = true
+var minas_g := false

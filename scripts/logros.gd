@@ -49,6 +49,8 @@ const L := {
 	"ruinas": ["Bajo la losa", "Vence %d ruinas", [1, 5, 20, 60], "Dueña de las llaves"],
 	"tesoros": ["Cerraduras", "Abre %d cámaras del tesoro", [1, 5, 20, 60], "Ganzúa"],
 	"capitulos": ["Cien noches", "Completa %d capítulos", [1, 3, 6, 10], "Quien soltó el sol"],
+	"hondo": ["Hacia abajo", "Llega al piso %d de la mina", [5, 10, 25, 50], "Quien tocó fondo"],
+	"pisos": ["Trampillas", "Baja %d pisos", [10, 60, 250, 1000], "Topo de farol"],
 	"monturas": ["A lomos", "Doma %d monturas", [1, 4, 8, 11], "Jinete del alba"],
 	"atropelladas": ["Paso, por favor", "Atropella a %d criaturas", [50, 500, 3000, 15000], "Sin frenos"],
 	"crias": ["Nido lleno", "Cría %d mascotas", [1, 5, 15, 40], "Madre de colores"],
@@ -158,4 +160,4 @@ const RETOS := [["min8", "Aguanta 8 minutos"], ["jefe3", "Vence al tercer jefe"]
 const OSC := ["", "Las criaturas tienen un 20 % más de vida.", "Pegan un 15 % más fuerte.", "Salen tres veces más veteranas.", "Se mueven un 10 % más rápido.", "La tisana tarda un 40 % más.",
 	"Avisan menos antes de golpear.", "Los jefes tienen un 40 % más de vida.", "Subir de nivel cuesta un 15 % más.", "La zona se revuelve mucho más seguido.", "Cada jefe trae a su sombra."]
 const MODOS := {"noche": ["Noche", "15 minutos y tres jefes hasta el alba."], "sinfin": ["Noche sin fin", "Sin alba: aguanta todo lo que puedas."], "jefes": ["Asalto de jefes", "Seis señores seguidos y casi nadie más."],
-	"ruina": ["Ruinas", "Siete salas con trampas, una llave y un jefe que no sale en otra parte."], "viaje": ["Viaje", "Las zonas que tengas abiertas, seguidas, con un jefe en cada una."], "calma": ["Paseo tranquilo", "Sin jefes y sin morir. Da poca cera."]}
+	"ruina": ["Ruinas", "Siete salas con trampas, una llave y un jefe que no sale en otra parte."], "mina": ["Mina Honda", "Cincuenta pisos. Cada piso da una mejora; cada cinco, guardián y elevador."], "viaje": ["Viaje", "Las zonas que tengas abiertas, seguidas, con un jefe en cada una."], "calma": ["Paseo tranquilo", "Sin jefes y sin morir. Da poca cera."]}

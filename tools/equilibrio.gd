@@ -10,6 +10,8 @@ func corre():
 	var zona := OS.get_environment("ZONA"); var tot := 0.0; var tk := 0; var ps := 0; var l := []; var peor := 0
 	for q in Zonas.ORDEN: m.datos["zonas"][q] = 3
 	m.datos["zona"] = zona; Data.aj["vibra"] = false
+	var pi := int(OS.get_environment("PISO")); var pil := []
+	if pi > 0: m.datos["mina"] = {"abre": 49, "va": 0}; m.datos["sel"] = {"modo": "mina", "osc": 0, "con": "", "piso": pi}
 	var p := int(OS.get_environment("EQP"))
 	var cla := OS.get_environment("CLASE") if OS.get_environment("CLASE") != "" else "vigia"
 	m.datos["pjs"] = [Clases.nuevo(cla)]; Data.usa_pj(m.datos, 0)
@@ -22,6 +24,11 @@ func corre():
 		while g.t < 900.0 and not g.acabado:
 			var h := Vector2.from_angle(g.t * 0.45) * 0.55
 			for e in g.cerca(g.pos, 3.2): h += (g.pos - e.p).normalized() * 0.5
+			if pi > 0:
+				var R = g.rui; var a: Vector2 = R.tramp if R.vista_t or not R.fondo() else R.guar.p + Vector2.from_angle(g.t) * 2.5
+				for v in g.con_b.vetas: if not R.vista_t and v["p"].distance_to(g.pos) < 6.0: a = v["p"]
+				var gp: Vector2 = g.pos; var ca = R.campo; R.campo = {}; g.pos = a; R._inunda(); g.pos = gp
+				var u2: Vector2 = R.guia(gp, (a - gp).normalized()); R.campo = ca; h = u2 * (0.9 if gp.distance_to(a) > 0.6 else 0.2) + (h - Vector2.from_angle(g.t * 0.45) * 0.55) * 0.5
 			for o in g.orbes: if o[0].distance_to(g.pos) < 7.0: h += (o[0] - g.pos).normalized() * 0.12
 			g.mover = h.limit_length(1.0)
 			if g.hp < g.mhp * 0.55: g.tisana()
@@ -34,7 +41,8 @@ func corre():
 			tk += u; ps += 1
 			if ps % 200 == 0: await process_frame
 			if g.en.size() > 150: peor = maxi(peor, u)
-		l.append(snappedf(g.t / 60.0, 0.1)); tot += g.t
+		pil.append(g.piso); l.append(snappedf(g.t / 60.0, 0.1)); tot += g.t
 	l.sort()
+	if pi > 0: printerr("desde piso %d llega a %s" % [pi, pil])
 	printerr("%s %s poder %d: media %.1f min, mediana %.1f %s ms/paso %.2f peor(>150) %.1f" % [cla, zona, p, tot / 60.0 / l.size(), l[l.size() / 2], l, tk / 1000.0 / ps, peor / 1000.0])
 	quit()

@@ -288,12 +288,30 @@ func ver_mapa() -> void:
 	d.custom_minimum_size.x = 400
 	d.add_theme_constant_override("separation", 7 if float(Data.aj["texto"]) <= 1.0 else 3)
 	h.add_child(d)
+	var gm := GridContainer.new(); gm.columns = 2
+	gm.add_theme_constant_override("h_separation", 6); gm.add_theme_constant_override("v_separation", 6)
+	d.add_child(gm)
 	for m: String in Logros.MODOS:
-		var b := _bot(Logros.MODOS[m][0], func(): sel["modo"] = m; ver_mapa(), 400, 21 if float(Data.aj["texto"]) <= 1.0 else 17)
+		var b := _bot(Logros.MODOS[m][0], func(): sel["modo"] = m; ver_mapa(), 197, 19 if float(Data.aj["texto"]) <= 1.0 else 15)
+		b.clip_text = true
 		b.custom_minimum_size.y = 44 if float(Data.aj["texto"]) <= 1.0 else 38
 		if m == sel["modo"]: encendido(b)
-		d.add_child(b)
+		gm.add_child(b)
 	_parrafo(d, Logros.MODOS[sel["modo"]][1], 18, Color("b9c3d6"))
+	if sel["modo"] == "mina":
+		var en: Array = Game.Minas.entradas(da)
+		if not int(sel.get("piso", 1)) in en: sel["piso"] = 1
+		var pm := HBoxContainer.new()
+		d.add_child(pm)
+		var lm := _txt("Empezar en el piso %d" % sel.get("piso", 1), 22, LLAMA)
+		lm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pm.add_child(lm)
+		var ix: int = en.find(int(sel.get("piso", 1)))
+		for k: int in [-1, 1]:
+			var b := _bot("-" if k < 0 else "+", func(): sel["piso"] = en[ix + k]; ver_mapa(), 60, 26)
+			b.custom_minimum_size.y = 44
+			b.disabled = ix + k < 0 or ix + k >= en.size()
+			pm.add_child(b)
 	var o := HBoxContainer.new()
 	d.add_child(o)
 	var l := _txt("Oscuridad %d" % sel["osc"], 22)
@@ -382,6 +400,7 @@ func conectar(x: Game) -> void:
 	g.fin.connect(ver_fin)
 	g.aviso.connect(func(s: String): banner = s; banner_t = 3.5)
 	if g.modo == "ruina": _telon(g.Ruinas.R[g.zona][0], "Siete salas y una llave")
+	elif g.modo == "mina": _telon(g.Minas.VETA[g.Minas.tramo(g.piso)][1], "Piso %d de la Mina Honda" % g.piso)
 	else: _telon(g.z["n"], g.z["d"])
 	avisos.clear(); poder_id = -99; guar_id = -99; corre_id = -99
 	g.logro.connect(func(a: String, b: String): avisos.append([a, b, 5.0]); main.sfx.play("campana", 1.0))
@@ -462,7 +481,7 @@ func ver_fin(gano: bool) -> void:
 
 func _fin(gano: bool, q: Dictionary) -> void:
 	var v := _caja(_panel(0.6), true)
-	v.add_child(_txt({"jefes": "Seis señores caídos", "viaje": "Fin del viaje", "ruina": "Ruina vencida"}.get(g.modo, "Llegó el alba") if gano else "La llama se apagó", 70, LLAMA, true))
+	v.add_child(_txt({"jefes": "Seis señores caídos", "viaje": "Fin del viaje", "ruina": "Ruina vencida", "mina": "De vuelta arriba"}.get(g.modo, "Llegó el alba") if gano else "La llama se apagó", 70, LLAMA, true))
 	var tt := int(g.t + g.t_ant)
 	v.add_child(_txt("Aguantaste %d:%02d y venciste a %d criaturas." % [tt / 60, tt % 60, g.bajas], 24))
 	v.add_child(_txt("Cera ganada: %d" % q["cera"], 24))
@@ -700,6 +719,7 @@ func _pintar() -> void:
 		"sinfin": pie = "noche sin fin"
 		"jefes": pie = "señor %d de 6" % clampi(g.asalto, 1, 6)
 		"viaje": pie = "%s, zona %d de %d" % [g.z["n"], g.etapa + 1, g.rutas.size()] if q > 0.0 else "vence al jefe para seguir"
+		"mina": pie = "%s, piso %d de %d" % [g.Minas.VETA[g.Minas.tramo(g.piso)][1], g.piso, g.Minas.HONDO]
 		"calma": pie = "paseo tranquilo"
 		"ruina": pie = "%s, sala %d de 7" % [g.Ruinas.R[g.zona][0], mini(7, g.rui.act + 1)] if g.rui != null and g.rui.act < 7 else "Cámara del tesoro"
 	if g.cap >= 0 and not g.cap_ok: pie = "%s  %d %%" % [g.Historia.CAPS[g.cap][5], int(100.0 * minf(1.0, g.Historia.lleva(g)))]
@@ -782,7 +802,8 @@ func _pintar() -> void:
 
 ## Suceso en marcha: qué hacer, cuánto queda y hacia dónde
 func _suceso(s: Vector2, y: float) -> void:
-	if g.rui != null: _plano_ruina(s)
+	if g.modo == "ruina" and g.rui != null: _plano_ruina(s)
+	if g.modo == "mina" and g.rui != null and g.rui.meta() != Vector2.INF: _flecha(s, g.rui.meta())
 	if g.mon != null and not g.mon.rodeo.is_empty():
 		var ro: Dictionary = g.mon.rodeo
 		var ud: Vector2 = (ro["d"] as Vector2).rotated(g.giro_c)
@@ -804,7 +825,10 @@ func _suceso(s: Vector2, y: float) -> void:
 	elif g.noc != null and not g.noc.bend.is_empty():
 		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.bend["n"], ceili(g.noc.bend["t"])], 18, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
 	if q.is_empty() or q["k"] in ["cerco", "estrellas"]: return
-	var v: Vector2 = q["p"] - g.pos
+	_flecha(s, q["p"])
+
+func _flecha(s: Vector2, me: Vector2) -> void:
+	var v: Vector2 = (me - g.pos).rotated(g.giro_c)
 	if v.length() < 6.0: return
 	var c := s / 2 + v.normalized() * minf(s.y * 0.36, 60.0 + v.length() * 16.0)
 	var u := v.normalized()

@@ -33,6 +33,7 @@ var _bra := []              # braseros del acertijo: {p, n, l, ok}
 var _orden := []
 var _va := 0
 var _mue := 0.0
+var nat := false            # suelo de roca en vez de losas
 var _sol := []              # círculos macizos
 
 static func datos_de(d: Dictionary) -> Dictionary:
@@ -88,12 +89,18 @@ func _construye() -> void:
 		var r: Rect2 = p["r"]
 		for x in range(floori(r.position.x + 0.5), floori(r.end.x + 0.5)):
 			for y in range(floori(r.position.y + 0.5), floori(r.end.y + 0.5)): if not F.has(Vector2i(x, y)): F[Vector2i(x, y)] = -1
+	_levanta(F)
+	for p: Dictionary in pasos: if p["llave"]: _reja(p, true)
+
+## Suelo y muros a partir de las casillas que se pisan
+func _levanta(F: Dictionary) -> void:
 	var z: Dictionary = Zonas.Z[g.zona]
 	var c0 := Art.rgb(z["suelo"][1]).lerp(Art.rgb("6a6a74"), 0.45); var c1 := Art.rgb(z["suelo"][0]).lerp(Art.rgb("5a5a66"), 0.45); var cm := Art.rgb(z["suelo"][2]).lerp(Art.rgb("4a4a58"), 0.55)
 	var a := Art.new(3)
 	for k: Vector2i in F:
 		var h := float(hash(k) % 100) / 100.0
-		var col := (c0 if (k.x + k.y) % 2 == 0 else c1) * (0.82 + 0.3 * h)
+		var man := sin(k.x * 0.55 + sin(k.y * 0.4) * 2.0) + cos(k.y * 0.5 + k.x * 0.21) if nat else 0.0
+		var col := (c0.lerp(c1, clampf(0.5 + man * 0.45, 0.0, 1.0)) if nat else c0 if (k.x + k.y) % 2 == 0 else c1) * (0.82 + 0.3 * h)
 		col.a = 0.0
 		a.cara(Vector3(k.x - 0.5, -1.0 - (0.06 if h > 0.86 else 0.0), k.y - 0.5), Vector3i.UP, Vector3.ONE, col)
 	var Mu := {}
@@ -114,7 +121,6 @@ func _construye() -> void:
 	mi.mesh = a.mesh()
 	mi.material_override = Art.mat(Art.SH_PROP, {"fijo": true})
 	add_child(mi)
-	for p: Dictionary in pasos: if p["llave"]: _reja(p, true)
 
 func _pon(id: String, p: Vector2, s := 1.0, rad := 0.0, rot := -1.0) -> MeshInstance3D:
 	var n: MeshInstance3D = g._mi(Art.archivo("d_" + id) if id != "brasero" else Art.prop(id), Art.mat(Art.SH_BODY))

@@ -132,7 +132,12 @@ func jugar() -> void:
 	var sel: Dictionary = datos["sel"]
 	var ru := []
 	if sel["modo"] == "viaje": ru = Zonas.ORDEN.filter(func(q): return Zonas.abierta(datos, q))
-	_limpiar(ru[0] if not ru.is_empty() else "")
+	var pi := 1
+	if sel["modo"] == "mina":
+		pi = int(sel.get("piso", 1)) if int(sel.get("piso", 1)) in Game.Minas.entradas(datos) else 1
+		ru = Game.Minas.VETA.map(func(q): return q[0])
+	_limpiar(ru[Game.Minas.tramo(pi)] if not ru.is_empty() else "")
+	game.piso = pi; game.etapa = Game.Minas.tramo(pi) if sel["modo"] == "mina" else 0
 	game.modo = sel["modo"]
 	game.osc = 0 if game.modo == "calma" else int(sel["osc"])
 	game.con = "" if game.modo == "calma" else sel["con"]
@@ -157,14 +162,15 @@ func _empieza() -> void:
 ## Viaje: a la zona siguiente con todo lo que llevas
 func siguiente() -> void:
 	var v := game
-	var p := {"niveles": v.niveles.duplicate(), "niv": v.niv, "xp": v.xp, "bajas": v.bajas, "ful": v.ful, "etapa": v.etapa + 1, "rutas": v.rutas, "t_ant": v.t_ant + v.t, "sin_tis": v.sin_tis, "vencidos": v.vencidos, "hp": v.hp}
-	var osc := v.osc; var con := v.con
+	var p := {"niveles": v.niveles.duplicate(), "niv": v.niv, "pend": v.pend, "xp": v.xp, "bajas": v.bajas, "ful": v.ful, "etapa": v.etapa + 1, "rutas": v.rutas, "t_ant": v.t_ant + v.t, "sin_tis": v.sin_tis, "vencidos": v.vencidos, "hp": v.hp}
+	var osc := v.osc; var con := v.con; var mo := v.modo; var pi := v.piso; var co: Dictionary = v.con_b.cogido if v.con_b != null else {}
 	(func():
 		_limpiar(p["rutas"][p["etapa"]])
-		game.modo = "viaje"; game.osc = osc; game.con = con; game.previo = p
+		game.modo = mo; game.piso = pi; game.osc = osc; game.con = con; game.previo = p
 		game.etapa = p["etapa"]
 		_empieza()
-		game.aviso.emit(game.z["n"])).call_deferred()
+		if mo == "mina": game.con_b.cogido = co
+		else: game.aviso.emit(game.z["n"])).call_deferred()
 
 func muestra_pose() -> void:
 	game.hero.final = 1
@@ -188,6 +194,16 @@ func guardar_partida(gano: bool) -> Dictionary:
 	if g.modo != "calma" and g.t + g.t_ant >= 180.0:
 		var hu: String = g.Mascotas.noche(datos)
 		if hu != "": li.append(hu)
+	if g.modo == "mina":
+		cera += 7.0 * g.piso * (1.0 if gano else 0.5)
+		Logros.maximo(datos, "hondo", g.piso - (0 if gano else 1))
+		li.append("Llegaste al piso %d de %d" % [g.piso, g.Minas.HONDO])
+		if not gano and not g.con_b.cogido.is_empty():       # la mitad de lo recogido se queda abajo
+			for k: String in g.con_b.cogido:
+				var pie: int = int(g.con_b.cogido[k]) / 2
+				g.con_b.cogido[k] = int(g.con_b.cogido[k]) - pie
+				g.Consumo.mat(datos)[k] = maxi(0, int(g.Consumo.mat(datos).get(k, 0)) - pie)
+			li.append("La mitad de lo recogido se quedó abajo")
 	if g.con_b != null and not g.con_b.cogido.is_empty():
 		li.append("Recogido: " + ", ".join(g.con_b.cogido.keys().map(func(k): return "%d %s" % [g.con_b.cogido[k], g.Consumo.MAT[k][0].to_lower()])))
 	if g.modo != "calma":

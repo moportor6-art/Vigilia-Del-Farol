@@ -79,8 +79,8 @@ func tick(d: float) -> void:
 	if _t <= 0.0:
 		_t = 1.4
 		for q in vetas:
-			if q["p"].distance_to(g.pos) > 30.0: q["v"] = -9.0
-		if vetas.size() < 9: _nace()
+			if q["p"].distance_to(g.pos) > 30.0 and not q.has("mina"): q["v"] = -9.0
+		if vetas.size() < 9 and g.modo != "mina": _nace()
 	_g -= d
 	for q: Dictionary in vetas:
 		if q["v"] > 0.0 and q["p"].distance_to(g.pos) < 1.7 + q["r"] and _g <= 0.0 and g.esq <= 0.0:
@@ -103,6 +103,9 @@ func _nace() -> void:
 	var m: String = "madera" if x < 0.24 else "piedra" if x < 0.4 else "hierba" if x < 0.58 else "seta" if x < 0.7 else "hierro" if x < 0.82 else "gema" if x < 0.87 else ZONA.get(g.zona, "gema")
 	var p: Vector2 = g.pos + Vector2.from_angle(randf() * TAU) * randf_range(11.0, 19.0)
 	if g.world.push_out(p, 1.0).distance_to(p) > 0.01 or g.pel.hay_charco(p) or g.world.y(p) < -0.1: return
+	pon(m, p, 4.0 if _de(m) == "pico" else 3.0 if m == "madera" else 1.0)
+
+func pon(m: String, p: Vector2, v: float) -> void:
 	var n: MeshInstance3D = g._mi(Art.archivo(MAT[m][1]), Art.mat(Art.SH_BODY))
 	var a: Vector3 = n.mesh.get_aabb().size
 	var e := clampf(1.25 / maxf(maxf(a.x, a.z), a.y * 0.8), 0.5, 3.0)
@@ -113,12 +116,12 @@ func _nace() -> void:
 	var b: MeshInstance3D = g._disco(2, Color(1.0, 0.9, 0.5, 0.35), 1.1)
 	b.position = Vector3(0, 0.06 / e + n.mesh.get_aabb().position.y, 0); b.scale = Vector3(1.1 / e, 1, 1.1 / e)
 	n.add_child(b)
-	vetas.append({"n": n, "p": p, "m": m, "v": 4.0 if _de(m) == "pico" else 3.0 if m == "madera" else 1.0, "r": 0.4, "e": e})
+	vetas.append({"n": n, "p": p, "m": m, "v": v, "r": 0.4, "e": e})
 
 func _coge(q: Dictionary) -> void:
 	var h := herr(g.datos, _de(q["m"]))
 	var k := (1 if q["m"] == "gema" else 2) + (1 if randf() < 0.25 * h else 0) + h / 3
-	if g.noc != null and g.noc.luna == "azul": k *= 2
+	if g.noc != null and g.noc.luna == "azul" or g.rui != null and g.modo == "mina" and g.rui.raro == "rica": k *= 2
 	mat(g.datos)[q["m"]] = int(mat(g.datos).get(q["m"], 0)) + k
 	cogido[q["m"]] = int(cogido.get(q["m"], 0)) + k
 	g.cuenta("cosecha", k)

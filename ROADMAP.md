@@ -222,7 +222,7 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ Plano de la ruina en pantalla y rejas que se cierran al pelear
 - ✅ Historia propia en diez capítulos, con escenas y meta en cada uno (casilla Historia del mapa)
 - ✅ 20 notas que aparecen en las ruinas; se releen en Misiones y logros, Historia
-- ❌ Minas profundas de 50 niveles (0.984, la siguiente)
+- ✅ Mina Honda: 50 pisos en cinco vetas, trampilla escondida, mejora por piso, guardián y elevador cada cinco, y el Corazón de la Veta al fondo (0.984)
 - ❌ Murales y escenas animadas
 
 ## 0.98 — Acabado
