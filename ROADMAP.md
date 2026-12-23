@@ -222,19 +222,78 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ Plano de la ruina en pantalla y rejas que se cierran al pelear
 - ✅ Historia propia en diez capítulos, con escenas y meta en cada uno (casilla Historia del mapa)
 - ✅ 20 notas que aparecen en las ruinas; se releen en Misiones y logros, Historia
-- ❌ Minas profundas de 50 niveles
+- ❌ Minas profundas de 50 niveles (0.984, la siguiente)
 - ❌ Murales y escenas animadas
 
 ## 0.98 — Acabado
 *Hecha en su mayor parte · Llega: actualizador*
 
+- ✅ Botón de cámara junto a la pausa (V en PC, botón de vista en mando) y sexta vista a ras de suelo, como la del Hytale (0.983)
 - ✅ Cinco cámaras: normal, lejana, desde arriba, isométrica y al hombro (esta gira contigo)
 - ✅ Tamaño del texto, tres filtros para daltonismo y opción de menos temblor
 - ✅ Mando: elige botones en los menús, enseña sus letras en pantalla y vibra
 - ✅ Entrada a cada zona con su nombre y fundido
 - ✅ La resolución 3D baja sola si caen los FPS (se apaga en Rendimiento)
-- ❌ Marcos e iconos propios en toda la interfaz
+- ❌ Marcos e iconos propios en toda la interfaz (0.985, con los de Veloren)
 - ❌ Niebla con volumen y agua con reflejos
+
+## Veloren al completo: lo que aún no se usa o lo suplo con algo mío peor
+*Añadido el 23 dic 2026, mirando su código y sus recursos. Llega: actualizador*
+
+### Animaciones (0.99)
+Hoy cada criatura tiene un paso según su cuerpo y **un solo gesto de ataque**. Veloren trae una animación por acción, y es donde más se nota la diferencia.
+- ❌ Ataque propio por cuerpo: mordisco, zarpazo en cadena, embestida, salto y caída, coletazo, pisotón con onda, giro
+- ❌ Ataques a distancia: disparar, rayo sostenido, soplar fuego o hielo, invocar, cargar fuerza
+- ❌ Aturdida: hoy se quedan quietas; en Veloren se tambalean cada una a su manera
+- ❌ Reposo vivo: respirar, mirar alrededor, pastar, picotear, rascar con la pezuña
+- ❌ Aves y guivernos: planear, batir y posarse por separado. Nadar para las de agua
+- ❌ Muerte con caída del cuerpo en vez de deshacerse sin más
+- ❌ Heroína: nadar, trepar por la pared, ir agachada, tambalearse, recoger, comer, acariciar a la mascota, sentarse, dormir, bailar, tocar música
+- ❌ Golpes por arma: combos de espada, hacha, mazo, daga, cetro, vara y arco con sus tiempos originales
+- ❌ Riendas y postura de montar de Veloren según el animal
+
+### Efectos (0.991)
+Mis efectos son discos y chispas. Veloren tiene unas 80 clases de partícula.
+- ❌ Fuego: llama, humo, ceniza, tornado, pilar y onda de fuego
+- ❌ Hielo, rayo, veneno, sangre, tinta, hojas, esporas, burbujas, vapor y espuma
+- ❌ Estela que sigue el filo del arma
+- ❌ Agua con ondas y reflejo, nubes, cielo con estrellas y luna, niebla con volumen
+- ❌ Polvo de cueva, luciérnagas, abejas y goteo según la zona
+
+### Sonido (0.992)
+- ❌ Ambiente grabado (viento, lluvia, trueno, hojas, río, cueva, pájaros, grillos, búho) en lugar del mío sintético
+- ❌ Voces de criaturas que faltan y sonido propio de cada poder, voltereta, planeador, bloqueo y subida de nivel
+
+### Modelos (0.993)
+- ❌ Los 16 faroles de Veloren, para elegir (hoy hay uno hecho por mí)
+- ❌ Los 17 planeadores permitidos, en vez de abrir la capa
+- ❌ Las especies que faltan: 110 convertidas de unas 200
+- ❌ Más armas (782 modelos, usamos unas 60), armaduras completas y escudos
+- ❌ Muñeco de entrenamiento, totems, minas, ballesta y lanzallamas como trampas
+- ❌ Muebles, huerto, puertas, ventanas y castillo para el Refugio
+- ❌ Peces: cardenal, payaso y demás para la pesca
+- ❌ Sustituir por modelos de Veloren lo que hice a mano: Bufido, Vejiga roja y parte de los árboles
+
+### Interfaz (0.985)
+- ❌ Marcos, botones, casillas de bolsa e indicadores de Veloren, con sus iconos de habilidad en lugar de los míos dibujados
+
+## De otros juegos y paquetes libres
+*Todo lo que se use llevará autor y licencia en CREDITOS.md*
+
+| Fuente | Licencia | Para qué |
+|---|---|---|
+| Voxel Dungeon Set (austin-io) | CC0 | 50 modelos de mazmorra: suelos, muros, puertas, cofres, para las minas |
+| Voxel creature pack 1 (kooow) | CC0 | Pato vampiro, gallo, piraña con patas, uro: criaturas raras de las minas |
+| Fantasy Bundle (padadu) | CC0 | Armas y dragones sueltos |
+| Voxel models (enkisoftware) | CC BY 4.0 | Escenas y miniaturas para decorar el Refugio |
+| VoxeLibre / Mineclonia | Código GPL 3.0; arte CC BY-SA y CC0 | Ideas de cultivo, animales y recetas. El arte, pieza a pieza según licencia |
+| VampireSurvivorsClone (M. Broske) | Código MIT, arte aparte | Aparición de enemigos por curvas de tiempo |
+| SurvivorsStarterKit (DarkRewar) | Código MIT | Comparar oleadas y mejoras |
+| Medieval Theme Voxels (OpenGameArt, 363 modelos) | Por confirmar | Aldea y Refugio, solo si la licencia lo permite |
+| VoxelAssets (Phyronnaz) | CC0 o CC BY según pieza, por confirmar | Escenario |
+
+- ❌ Bajar, revisar licencia por pieza, igualar escala y paleta, y meter lo que encaje
+- ❌ Oleadas por curvas de tiempo, para que el ritmo suba y respire
 
 ## 1.0 — El alba
 *Prioridad: meta · Llega: app completa*

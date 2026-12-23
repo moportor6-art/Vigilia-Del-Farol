@@ -480,11 +480,11 @@ func soltar() -> void:
 func pieza(id: String) -> Dictionary:
 	var s := lienzo.size
 	var q: Array = {"esquiva": [s - Vector2(120, 120), 66.0], "tisana": [s - Vector2(275, 95), 52.0], "fulgor": [s - Vector2(100, 275), 52.0],
-		"poder": [s - Vector2(388, 204), 52.0], "salto": [s - Vector2(92, 402), 48.0], "guardia": [s - Vector2(512, 128), 50.0], "bolsa": [s - Vector2(516, 246), 42.0], "cambia": [s - Vector2(590, 205), 27.0], "monta": [s - Vector2(206, 372), 42.0], "art1": [s - Vector2(392, 80), 44.0], "art2": [s - Vector2(262, 226), 44.0], "art3": [s - Vector2(196, 366), 44.0], "pausa": [Vector2(s.x - 51, 51), 30.0],
+		"poder": [s - Vector2(388, 204), 52.0], "salto": [s - Vector2(92, 402), 48.0], "guardia": [s - Vector2(512, 128), 50.0], "bolsa": [s - Vector2(516, 246), 42.0], "cambia": [s - Vector2(590, 205), 27.0], "monta": [s - Vector2(306, 330), 42.0], "camara": [Vector2(s.x - 122, 51), 26.0], "art1": [s - Vector2(392, 80), 44.0], "art2": [s - Vector2(262, 226), 44.0], "art3": [s - Vector2(196, 366), 44.0], "pausa": [Vector2(s.x - 51, 51), 30.0],
 		"vida": [Vector2(180, 85), 70.0], "reloj": [Vector2(s.x / 2, 52), 46.0], "palanca": [Vector2(170, s.y - 170), 82.0]}[id]
 	var d: Dictionary = Data.diseno().get(id, {"x": 0.0, "y": 0.0, "s": 1.0, "a": 1.0, "o": false})
 	var p: Vector2 = q[0] + Vector2(d["x"], d["y"])
-	if Data.aj["zurdo"] and id not in ["vida", "reloj", "pausa"]: p.x = s.x - p.x
+	if Data.aj["zurdo"] and id not in ["vida", "reloj", "pausa", "camara"]: p.x = s.x - p.x
 	return {"p": p, "r": q[1] * float(d["s"]), "s": float(d["s"]), "a": float(d["a"]), "o": bool(d["o"]), "d": Vector2(d["x"], d["y"])}
 
 func botones() -> Array:
@@ -495,6 +495,12 @@ func botones() -> Array:
 		var e := pieza(id)
 		if not e["o"]: l.append([e["p"], e["r"], id, e["a"]])
 	return l
+
+const VISTAS := ["Normal", "Lejana", "Desde arriba", "Isométrica", "Al hombro", "A ras de suelo"]
+func otra_vista() -> void:
+	Data.aj["vista"] = (int(Data.aj["vista"]) + 1) % VISTAS.size()
+	Data.save_store(main.datos)
+	g.aviso.emit("Cámara: " + VISTAS[Data.aj["vista"]])
 
 func _usar(id: String) -> void:
 	match id:
@@ -518,6 +524,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			var pz := pieza("pausa")
 			if p.distance_to(pz["p"]) < maxf(44.0, pz["r"] * 1.35):
 				ver_pausa()
+				return
+			pz = pieza("camara")
+			if not pz["o"] and p.distance_to(pz["p"]) < pz["r"] * 1.3:
+				otra_vista()
 				return
 			for b: Array in botones():
 				if p.distance_to(b[0]) < b[1] * 1.2:
@@ -567,6 +577,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_E: g.tisana()
 			KEY_F: g.saltar()
 			KEY_G: g.con_b.usa()
+			KEY_V: otra_vista()
 			KEY_H: if g.mon != null: g.mon.usa()
 			KEY_T: g.con_b.cambia()
 			KEY_Q: g.fulgor()
@@ -582,6 +593,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_UP: g.saltar()
 			JOY_BUTTON_Y: g.fulgor()
 			JOY_BUTTON_DPAD_RIGHT: g.con_b.usa()
+			JOY_BUTTON_BACK: otra_vista()
 			JOY_BUTTON_DPAD_DOWN: if g.mon != null: g.mon.usa()
 			JOY_BUTTON_DPAD_LEFT: g.con_b.cambia()
 			JOY_BUTTON_LEFT_SHOULDER: g.artefacto(0)
@@ -605,7 +617,7 @@ func _process(d: float) -> void:
 			var j := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 			if j.length() > 0.2: m = j
 		if not main.has_meta("bot"):
-			if int(Data.aj["vista"]) == 4:         # al hombro: ir de lado o la palanca derecha giran la cámara
+			if int(Data.aj["vista"]) >= 4:         # al hombro: ir de lado o la palanca derecha giran la cámara
 				var gi := m.x * 0.9 + Input.get_joy_axis(0, JOY_AXIS_RIGHT_X) * 2.6 if absf(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)) > 0.2 else m.x * 0.9
 				gi += 2.2 * (float(Input.is_physical_key_pressed(KEY_X)) - float(Input.is_physical_key_pressed(KEY_Z)))
 				g.giro_c = wrapf(g.giro_c - gi * d, -PI, PI)
@@ -732,6 +744,12 @@ func _pintar() -> void:
 		lienzo.draw_circle(pz["p"], pz["r"], Color(TINTA, 0.6 * pz["a"]))
 		for k: float in [-7.0, 7.0]:
 			lienzo.draw_rect(Rect2(pz["p"] + Vector2(k - 3.5, -12) * pz["s"], Vector2(7, 24) * pz["s"]), Color(PAPEL, pz["a"]))
+		pz = pieza("camara")
+		if not pz["o"]:
+			var e: float = pz["s"]
+			lienzo.draw_circle(pz["p"], pz["r"], Color(TINTA, 0.6 * pz["a"]))
+			lienzo.draw_rect(Rect2(pz["p"] + Vector2(-13, -8) * e, Vector2(18, 16) * e), Color(PAPEL, pz["a"]))
+			lienzo.draw_colored_polygon(PackedVector2Array([pz["p"] + Vector2(6, -1) * e, pz["p"] + Vector2(14, -8) * e, pz["p"] + Vector2(14, 8) * e, pz["p"] + Vector2(6, 1) * e]), Color(PAPEL, pz["a"]))
 		if Data.aj["fijo"] and stick_id == -99:
 			var pa := pieza("palanca")
 			lienzo.draw_arc(pa["p"], pa["r"], 0, TAU, 48, Color(PAPEL, 0.25 * pa["a"]), 3, true)

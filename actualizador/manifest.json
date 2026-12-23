@@ -1,3 +1,3 @@
-{"latest": "0.982", "app_min": "0.55",
+{"latest": "0.983", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Monturas: once, una por zona. Se doman aguantando encima y se llaman con su botón. Crianza de mascotas con generaciones y colores raros.", "layers": {"0.982": {"android": {"file": "capa-0.982-android.pck", "size": 5345112, "md5": "ca5a754c42b84510b531cfb61e8b97a0"},"windows": {"file": "capa-0.982-windows.pck", "size": 5345112, "md5": "ca5a754c42b84510b531cfb61e8b97a0"}}}}
+ "notes": "Botón de cámara junto a la pausa y vista nueva a ras de suelo. El botón de montura ya no pisa el tercer artefacto.", "layers": {"0.983": {"android": {"file": "capa-0.983-android.pck", "size": 5345992, "md5": "dea1a7adf9839895c6088cd701982d7b"},"windows": {"file": "capa-0.983-windows.pck", "size": 5345992, "md5": "dea1a7adf9839895c6088cd701982d7b"}}}}

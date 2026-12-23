@@ -142,8 +142,8 @@ func _s_audio() -> void:
 
 func _s_cam() -> void:
 	_elige("Vista", "vista", ["Normal", "Lejana", "Desde arriba"], [0, 1, 2])
-	_elige("Otras vistas", "vista", ["Isométrica", "Al hombro"], [3, 4])
-	_nota("Al hombro, la cámara va detrás de ti y gira al moverte de lado. Con mando se gira con la palanca derecha; en PC, con Z y X.")
+	_elige("Otras vistas", "vista", ["Isométrica", "Al hombro", "A ras de suelo"], [3, 4, 5])
+	_nota("Durante la noche se cambia con el botón de cámara (V en PC, botón de vista en mando). Al hombro y a ras de suelo, la cámara va detrás de ti y gira al moverte de lado. Con mando se gira con la palanca derecha; en PC, con Z y X.")
 	_barra("Apertura", "fov", -8, 12, 1, false)
 	_si("Temblor en golpes fuertes", "temblor")
 

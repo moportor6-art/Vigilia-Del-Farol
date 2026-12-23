@@ -1890,20 +1890,21 @@ func _dibujar(d: float) -> void:
 		luz.light_energy = move_toward(luz.light_energy, 0.3, d * 2.0)
 	sac = maxf(0, sac - d * 1.6)
 	var vi := int(Data.aj["vista"])
-	var o: Vector3 = [Vector3(0, 15.5, 11.5), Vector3(0, 20.5, 15.0), Vector3(0, 21.0, 4.0), Vector3(0, 14.5, 13.0), Vector3(0, 5.4, 7.6)][vi]
+	var o: Vector3 = [Vector3(0, 15.5, 11.5), Vector3(0, 20.5, 15.0), Vector3(0, 21.0, 4.0), Vector3(0, 14.5, 13.0), Vector3(0, 5.4, 7.6), Vector3(0, 3.0, 5.6)][vi]
 	if vi == 3: giro_c = PI / 4.0
-	elif vi != 4: giro_c = 0.0
+	elif vi < 4: giro_c = 0.0
 	o = o.rotated(Vector3.UP, giro_c)
 	if Data.aj["calma_luz"]: sac = minf(sac, 0.08)
 	if not Data.aj["temblor"]: sac = 0.0
-	fog_x = o.length() - 19.3 if vi != 4 else -5.0
+	fog_x = o.length() - 19.3 if vi < 4 else -5.0
 	if pel == null or pel.fuerza <= 0.0:
 		nieb = move_toward(nieb, noc.cerrada() if noc != null else 0.0, d * 0.3)
 		env.fog_depth_begin = lerpf(19.0, 13.0, nieb) + fog_x
 		env.fog_depth_end = lerpf(40.0, 29.0, nieb) + fog_x
 	var foco := Vector3(pos.x, 0.6 + base_y, pos.y)
 	cam.position = cam.position.lerp(foco + o, minf(1, d * 9)) if cam.position.distance_to(foco + o) < 8.0 else foco + o
-	cam.look_at(cam.position - o if vi != 4 else cam.position - o + Vector3(0, 0.2, -2.6).rotated(Vector3.UP, giro_c))
+	cam.look_at(cam.position - o if vi < 4 else cam.position - o + (Vector3(0, 0.2, -2.6) if vi == 4 else Vector3(0, 0.95, -3.4)).rotated(Vector3.UP, giro_c))
+	cam.fov = lerpf(cam.fov, 42.0 + float(Data.aj["fov"]) + (18.0 if vi == 5 else 0.0), minf(1.0, d * 8.0))
 	cam.h_offset = randf_range(-1, 1) * sac * 0.4
 	cam.v_offset = randf_range(-1, 1) * sac * 0.4
 	world.focus(Vector3(pos.x, 0, pos.y), cam.position)
