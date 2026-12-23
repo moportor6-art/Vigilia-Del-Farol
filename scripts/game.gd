@@ -179,6 +179,8 @@ var regue := Vector2.ZERO
 var mm_fle: MultiMesh
 var mm_fue: MultiMesh
 var mm_hie: MultiMesh
+const TP := {"hielo": "x_a_projectile_icicle_bolt", "veneno": "x_a_projectile_poison_ball", "luz": "x_a_projectile_nature_bolt", "asta": "x_a_projectile_adlet_spear"}
+var mm_tp := {}
 signal logro(titulo: String, texto: String)
 signal siguiente
 
@@ -193,6 +195,8 @@ func _bonos() -> void:
 		if m.has("b"):
 			for k: String in m["b"]: bo[k] = float(bo.get(k, 0.0)) + float(m["b"][k]) * niveles[id]
 	Items.Arsenal.suma(eq, bo)
+	Talentos.suma(datos, cl, bo)
+	maes = Talentos.nivel(datos, cl)[0]
 	pmax = float(Clases.C[cl]["pod"][2]) * maxf(0.4, 1.0 - bono("poder_cd"))
 	var v := (100.0 + 10.0 * int(taller.get("vida", 0)) + hp_eq + 20.0 * lv("abrigo") + bono("hp")) * (0.5 if con == "fragil" else 1.0)
 	if v > mhp and t > 0.0: hp += v - mhp
@@ -253,6 +257,7 @@ func _ready() -> void:
 	mh.albedo_color = Color(0.62, 0.86, 1.0, 0.45)
 	mh.emission_enabled = true; mh.emission = Color(0.3, 0.55, 0.8)
 	mm_hie = _mm(cub, mh, 60, false)
+	for q: String in TP: mm_tp[q] = _mm(Art.archivo(TP[q]), Art.mat(Art.SH_BODY), 60, false)
 	mm_esp = _mm(Art.prop("espora"), Art.mat(Art.SH_BODY), 160, false)
 	env.fog_depth_begin = 19.0
 	env.fog_depth_end = 40.0
@@ -344,10 +349,10 @@ func fx(modo: int, p: Vector2, rad: float, dur: float, col: Color, rot := 0.0, y
 
 # ---------- Valores ----------
 func lv(id: String) -> int: return int(niveles.get(id, 0))
-func m_dmg() -> float: return (1.4 if cuerno > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
+func m_dmg() -> float: return (1.4 if cuerno > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94, "boticaria": 0.82, "raizal": 0.82, "ballestero": 0.5, "lancera": 1.1}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
 func m_area() -> float: return 1.0 + 0.12 * lv("cristal")
 func m_cd() -> float: return pow(0.92, lv("mecha"))
-func m_vel() -> float: return 5.0 * (0.55 if carga >= 0.0 else 0.4 if guardia else 0.5 if rota > 0.0 else 1.45 if corre and agu > 0.0 else 1.35 if planea else 1.5 if viento > 0.0 else 1.2 if ult_t > 0.0 and cl == "lenador" else 1.0) * (1.0 + bono("vel") + 0.07 * lv("botas") + 0.03 * int(taller.get("vel", 0)) + float(Items.BASES[eq["armadura"]["b"]].get("vel", 0.0)))
+func m_vel() -> float: return 5.0 * (0.55 if carga >= 0.0 else 0.4 if guardia else 0.5 if rota > 0.0 else 1.45 if corre and agu > 0.0 else 1.35 if planea else 1.5 if viento > 0.0 else 1.65 if ult_t > 0.0 and cl == "lancera" else 1.2 if ult_t > 0.0 and cl == "lenador" else 1.0) * (1.0 + bono("vel") + 0.07 * lv("botas") + 0.03 * int(taller.get("vel", 0)) + float(Items.BASES[eq["armadura"]["b"]].get("vel", 0.0)))
 func iman() -> float: return 2.4 * (1.0 + 0.35 * lv("iman"))
 func xp_sig() -> int: return int((1 + niv * 4 + int(niv * niv * 0.42)) * (1.15 if osc >= 8 else 1.0))
 
@@ -465,6 +470,7 @@ func saltar() -> void:
 	vy = 7.6; alto = 0.01
 	sfx.play("esquiva", 0.1)
 
+func _par() -> float: return 0.42 if cl == "guardian" else 0.28
 func cubrir(si: bool) -> void:
 	if si and not guardia and rota <= 0.0 and alto <= 0.0 and esq <= 0.0 and not acabado and agu > 3.0:
 		guardia = true; g_t = 0.0; corre = false; carga = -1.0
@@ -497,7 +503,8 @@ func fulgor() -> void:
 	espor.clear()
 	aviso.emit(Clases.C[cl]["ult"][0])
 	var x := (55.0 + 5.0 * niv) * m_dmg()
-	var ex := bono("ulti_t")
+	var ex := bono("ulti_t") + (2.0 if maes >= 15 else 0.0)      # maestría 15: definitiva mayor
+	if maes >= 15: x *= 1.35
 	ult_c = 0.0; ult_n = 0
 	for i in 2: fx(0, pos, 11.0 - i * 2.5, 0.9 + i * 0.15, Color(Clases.C[cl]["col"]))
 	match cl:
@@ -513,6 +520,7 @@ func fulgor() -> void:
 			ult_t = 5.0 + ex; oculto = ult_t; rastro = pos
 			for e in cerca(pos, 5.0): herir(e, x, Vector2.ZERO)
 		"campanera": ult_t = 2.4
+		_: ofi.definitiva(x, ex)
 	ful = 0.0
 
 # ---------- Golpe cargado ----------
@@ -569,8 +577,13 @@ func poder_fin() -> void:
 			sfx.play("campana"); sfx.play("pisoton")
 			fx(0, pos, 5.2, 0.5, Color("ffe08a"))
 			for e in cerca(pos, 4.9): _aturde(e, 1.6); _toque(e, x, (e.p - pos).normalized() * 14.0, "arma")
+		_: ofi.cargado(x, dir)
 
 # ---------- Estados y suelos ----------
+const Talentos := preload("res://scripts/talentos.gd")
+const Oficios := preload("res://scripts/oficios.gd")
+var ofi := Oficios.new(self)
+var maes := 0
 var cuerno := 0.0         # artefactos con duración
 var viento := 0.0
 var roble := 0
@@ -679,6 +692,7 @@ func _clase(d: float) -> void:
 		if q[1] > q[2] + 0.4: q[0].queue_free()
 	brotes = brotes.filter(func(q): return q[1] <= q[2] + 0.4)
 	cargado = false
+	ofi.paso(d)
 	var pe := expl
 	expl = []
 	for q: Array in pe.slice(0, 6): _estalla(q[0], q[1], q[2])
@@ -715,6 +729,7 @@ func _clase(d: float) -> void:
 			sfx.play("campana"); sac = 0.5
 			fx(0, pos, 13.0, 0.8, Color("ffe08a"))
 			for e in cerca(pos, 12.5): _aturde(e, 2.0); herir(e, x * 0.75, (e.p - pos).normalized() * 8.0)
+		_: ofi.definitiva_paso(x)
 
 ## Daño del frío: no da invulnerabilidad ni mata del todo de golpe
 func helada(x: float) -> void:
@@ -742,7 +757,7 @@ func dano(x: float, de: E = null) -> void:
 			numero.emit(hero.position + Vector3(0, 2.2, 0), "Esquivado", Color("cfd6e2"))
 			return
 	if guardia and inv <= 0.0 and oculto <= 0.0 and not acabado:
-		if g_t < 0.28:                     # justo a tiempo: nada de daño y contragolpe
+		if g_t < _par():                     # justo a tiempo: nada de daño y contragolpe
 			inv = maxf(inv, 0.35); contra = 2.0
 			agu = minf(100.0, agu + 22.0)
 			cuenta("paradas")
@@ -751,7 +766,7 @@ func dano(x: float, de: E = null) -> void:
 			for e in cerca(pos, 2.6): _aturde(e, 1.3); e.kb += (e.p - pos).normalized() * 6.0
 			if de != null: _aturde(de, 1.6)
 			return
-		_gasta(9.0 + x * 0.55)
+		_gasta((9.0 + x * 0.55) * (0.5 if cl == "guardian" else 1.0))
 		x *= 0.25
 		sfx.play("golpe", 0.05)
 		if agu <= 0.0:
@@ -1269,7 +1284,7 @@ func _golpe(dir: Vector2, rad: float, n: int) -> void:
 	var fin := paso_c == 3
 	hero.cadena = paso_c
 	hero.atacar(dir, w["arc"] < -1.0)
-	var x: float = w["dmg"] * Items.mult(eq["arma"]) * (1.0 + 0.3 * (n - 1)) * (1.0 + 0.1 * enc("arma", "filo")) * m_dmg() * (1.0 + bono("dmg_arma")) * (1.25 if fam == Clases.C[cl]["arma"] else 1.0)
+	var x: float = (1.15 if cl == "lancera" and corre else 1.0) * w["dmg"] * Items.mult(eq["arma"]) * (1.0 + 0.3 * (n - 1)) * (1.0 + 0.1 * enc("arma", "filo")) * m_dmg() * (1.0 + bono("dmg_arma")) * (1.25 if fam == Clases.C[cl]["arma"] else 1.0)
 	if fin: x *= 1.45
 	if contra > 0.0:                        # contragolpe tras una parada
 		contra = 0.0; x *= 2.6
@@ -1280,7 +1295,7 @@ func _golpe(dir: Vector2, rad: float, n: int) -> void:
 	if w.has("bola"):
 		sfx.play("disparo")
 		for i in (3 if fin else 1):
-			proys.append({"p": pos + dir * 0.6, "v": dir.rotated((i - 1) * 0.3 if fin else 0.0) * 14.0, "d": x * (0.6 if fin else 1.0), "vida": 0.75, "bus": null, "pasa": 0, "hit": {}, "bola": (float(w["bola"]) + 0.1 * (n - 1)) * m_area() * (1.0 + bono("rad")), "g": 1.0, "ar": true, "fue": true})
+			proys.append({"p": pos + dir * 0.6, "v": dir.rotated((i - 1) * 0.3 if fin else 0.0) * 14.0, "d": x * (0.6 if fin else 1.0), "vida": 0.75, "bus": null, "pasa": 0, "hit": {}, "bola": (float(w["bola"]) + 0.1 * (n - 1)) * m_area() * (1.0 + bono("rad")), "g": 1.0, "ar": true, "fue": true, "tp": ofi.tipo()})
 		return
 	sfx.play("tajo")
 	var arco: float = w["arc"]
@@ -1376,6 +1391,7 @@ func _armas_clase(d: float, ar: float, dm: float) -> void:
 	n = lv("cepo")
 	if n > 0 and _listo("cepo", d, maxf(1.0, 2.6 - 0.2 * n)):
 		_suelo(pos, 0.95, 9.0, (16.0 + 7.0 * n) * dm, "cepo_e" if lv("e_cepo") > 0 else "cepo", Color("c8d8e8"))
+	ofi.armas(d, ar, dm)
 	n = lv("reguero")
 	if n > 0 and pos.distance_to(regue) > 1.3 and alto <= 0.0:
 		regue = pos
@@ -1386,7 +1402,7 @@ var brotes: Array = []
 var tum := Basis.IDENTITY    # orientación de las flechas
 func _brota(que: String, p: Vector2, r: float, dura := 0.7) -> void:
 	if brotes.size() > 24: return
-	var m: String = {"raiz": "d_cueva2", "zarza": "d_helecho2", "roca": "d_roca3"}[que]
+	var m: String = {"hielo": "x_a_projectile_icicle_spear", "raiz": "d_cueva2", "zarza": "d_helecho2", "roca": "d_roca3"}[que]
 	if not FileAccess.file_exists("res://modelos/%s.malla.res.bin" % m): return
 	for i in (3 if que == "zarza" else 1):
 		var n := _mi(Art.archivo(m), Art.mat(Art.SH_BODY))
@@ -1394,6 +1410,7 @@ func _brota(que: String, p: Vector2, r: float, dura := 0.7) -> void:
 		var a := n.mesh.get_aabb()
 		n.scale = Vector3.ONE * clampf(r * 1.1 / maxf(a.size.x, a.size.z), 0.2, 1.6)
 		n.rotation.y = randf() * TAU
+		if que == "hielo": n.rotation.x = PI / 2
 		n.position = Vector3(q.x, -2.0, q.y)
 		add_child(n)
 		brotes.append([n, 0.0, dura])
@@ -1412,7 +1429,7 @@ func _flechas(b: Dictionary) -> void:
 func _toque(e: E, x: float, kb: Vector2, ran: String) -> void:
 	if e.esc > 1.3 or e.b.has("jefe"):
 		x *= 1.0 + 0.2 * enc(ran, "caza")
-	var ti: String = "punta" if ran == "arco" else Bestias.ARMA[Items.fam(eq["arma"])]
+	var ti: String = "punta" if ran == "arco" else ofi.tipo() if Items.fam(eq["arma"]) == "baston" else Bestias.ARMA[Items.fam(eq["arma"])]
 	if e.fri[0] >= 1.0 and (cargado or ti == "impacto"):
 		_rompe(e, x)
 	if randf() < 0.3 and enc(ran, "escarcha") > 0:
@@ -1422,7 +1439,12 @@ func _toque(e: E, x: float, kb: Vector2, ran: String) -> void:
 			"espada", "hacha": _sangra(e, 6.0 + 0.8 * niv, 4.0)
 			"daga": _envenena(e, 6.0 + 0.8 * niv, 4.0)
 			"mazo": _aturde(e, 1.0)
-			"baston": _quema(e, 6.0 + 0.8 * niv, 4.0)
+			"baston":
+				match ofi.tipo():
+					"hielo": _congela(e, 0.7)
+					"veneno": _envenena(e, 6.0 + 0.8 * niv, 4.0)
+					"luz": e.mar = 4.0
+					_: _quema(e, 6.0 + 0.8 * niv, 4.0)
 			"arco": e.mar = 5.0
 	if bono("veneno") > 0.0: _envenena(e, bono("veneno") * m_dmg(), 3.0)
 	if bono("quema") > 0.0: _quema(e, bono("quema") * m_dmg(), 3.0)
@@ -1578,6 +1600,7 @@ func _proyectiles(d: float) -> void:
 					q["vida"] = 0.0
 					break
 				cargado = q.has("car")
+				if q.has("hie"): _congela(e, q["hie"])
 				if q.has("arco"): _toque(e, q["d"], (q["v"] as Vector2).normalized() * 3.0, "arco")
 				else: herir(e, q["d"], (q["v"] as Vector2).normalized() * 3.0, q.get("ti", "luz"))
 				cargado = false
@@ -1594,7 +1617,7 @@ func _proyectiles(d: float) -> void:
 		q["vida"] -= d
 		q["p"] += q["v"] * d
 		if (q["p"] as Vector2).distance_squared_to(pos) < 0.36 and esq <= 0.0 and alto < 0.9:
-			if guardia and g_t < 0.28:
+			if guardia and g_t < _par():
 				proys.append({"p": pos, "v": -q["v"] * 2.2, "d": q["d"] * 3.0, "vida": 1.5, "bus": mas_cerca(pos, 12.0), "pasa": 1, "hit": {}})
 			dano(q["d"])
 			if q.get("frena", false): frenada = 1.2
@@ -1726,17 +1749,22 @@ func _dibujar(d: float) -> void:
 	n = 0
 	var nf := 0
 	var nq := 0
+	var ntp := {}
 	for q: Dictionary in proys:
 		var ba := Basis(Vector3.UP, atan2(-q["v"].x, -q["v"].y))
 		var po := Vector3(q["p"].x, 1.05, q["p"].y)
 		if q.has("arco"):                # flecha de verdad
 			if nf < 90: mm_fle.set_instance_transform(nf, Transform3D((ba * tum).scaled(Vector3.ONE * 1.15), po)); nf += 1
+		elif q.has("tp") and mm_tp.has(q["tp"]):
+			var c: int = ntp.get(q["tp"], 0)
+			if c < 60: mm_tp[q["tp"]].set_instance_transform(c, Transform3D(ba.scaled(Vector3.ONE * 1.5 * float(q.get("g", 0.8))), po + Vector3(0, 0.25, 0))); ntp[q["tp"]] = c + 1
 		elif q.has("fue"):
 			if nq < 60: mm_fue.set_instance_transform(nq, Transform3D((ba * tum).scaled(Vector3.ONE * 1.5 * float(q.get("g", 0.8))), po)); nq += 1
 		elif n < 140:
 			mm_proy.set_instance_transform(n, Transform3D(ba.scaled(Vector3.ONE * float(q.get("g", 1.7 if q["bus"] == null else 1.0))), po))
 			n += 1
 	mm_fle.visible_instance_count = nf
+	for q: String in mm_tp: mm_tp[q].visible_instance_count = ntp.get(q, 0)
 	mm_fue.visible_instance_count = nq
 	nf = 0
 	for e in en:

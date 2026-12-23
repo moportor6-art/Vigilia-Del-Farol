@@ -20,8 +20,8 @@ func pintar() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
-	for q: Array in [["mis", "Misiones"], ["log", "Logros %d de %d" % [datos["logros"].size(), Logros.todos().size()]], ["est", "Estadísticas"], ["cri", "Criaturas"]]:
-		var b := hud._bot(q[1], func(): tab = q[0]; pintar(), 200, 22)
+	for q: Array in [["mis", "Misiones"], ["log", "Logros %d de %d" % [datos["logros"].size(), Logros.todos().size()]], ["est", "Estadísticas"], ["cri", "Criaturas"], ["mae", "Maestría"]]:
+		var b := hud._bot(q[1], func(): tab = q[0]; pintar(), 180, 20)
 		if tab == q[0]: hud.encendido(b)
 		h.add_child(b)
 	var s := Control.new(); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -75,6 +75,38 @@ func _log(l: Control) -> void:
 	for q: Dictionary in hechos: _barra(l, q["n"], q["d"], 1.0, q["titulo"], true)
 
 const Bestias := preload("res://scripts/bestias.gd")
+const Talentos := preload("res://scripts/talentos.gd")
+func _mae(l: Control) -> void:
+	var cl: String = Data.pj(datos)["clase"]
+	var n := Talentos.nivel(datos, cl)
+	_barra(l, "%s, maestría %d de %d" % [Clases.C[cl]["n"], n[0], Talentos.TOPE], "Cada nivel da un punto. En el 15, la definitiva dura 2 s más y pega un 35 % más.", float(n[1]) / n[2], "%d / %d" % [n[1], n[2]], n[0] >= Talentos.TOPE)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	l.add_child(h)
+	h.add_child(hud._txt("Puntos libres: %d" % Talentos.libres(datos, cl), 26, Hud.LLAMA))
+	var re := hud._bot("Repartir de nuevo", func(): Talentos.de(datos, cl)["t"] = {}; Data.save_store(datos); pintar(), 240, 20)
+	re.disabled = Talentos.gastados(datos, cl) == 0
+	h.add_child(re)
+	var f := HBoxContainer.new()
+	f.add_theme_constant_override("separation", 16)
+	l.add_child(f)
+	for r: String in Talentos.R:
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		f.add_child(v)
+		v.add_child(hud._txt("%s  %d" % [Talentos.R[r][0], Talentos.gastados(datos, cl, r)], 26, Color(Talentos.R[r][1]), true))
+		for i in Talentos.R[r][2].size():
+			var q: Array = Talentos.R[r][2][i]
+			var t := int(Talentos.de(datos, cl)["t"].get(q[0], 0))
+			var b := hud._bot("%s  %d/%d\n%s" % [q[1], t, q[4], q[2] if Talentos.gastados(datos, cl, r) >= 3 * i else "Pide %d puntos en esta rama" % (3 * i)], func():
+				Talentos.de(datos, cl)["t"][q[0]] = t + 1
+				Data.save_store(datos); pintar(), 300, 18)
+			b.custom_minimum_size.y = 72
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.disabled = not Talentos.puede(datos, cl, r, i)
+			if t > 0: hud.encendido(b)
+			v.add_child(b)
+
 func _cri(l: Control) -> void:
 	l.add_child(hud._txt("Combinaciones", 28, Hud.LLAMA, true))
 	for t: String in Bestias.COMBOS: l.add_child(hud._txt(t, 20))

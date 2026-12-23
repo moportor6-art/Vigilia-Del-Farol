@@ -3,7 +3,7 @@ extends RefCounted
 ## Clases: base, pasiva, golpe cargado, definitiva, requisito y ropa de partida.
 ## b = bonos permanentes de la clase (mismas claves que las mejoras con "b")
 
-const ORDEN := ["vigia", "lenador", "cazadora", "farolero", "sombra", "campanera"]
+const ORDEN := ["vigia", "lenador", "cazadora", "farolero", "sombra", "campanera", "boticaria", "raizal", "guardian", "escarcha", "lancera", "ballestero"]
 const C := {
 	"vigia": {"n": "Vigía", "d": "Espada y farol. Equilibrada y fácil de llevar.", "col": "ffb14a", "arma": "espada", "dif": 1, "icono": "farol",
 		"pas": "La definitiva se carga un 20 % antes.", "b": {"ulti": 0.2, "red": 0.03},
@@ -28,7 +28,31 @@ const C := {
 	"campanera": {"n": "Campanera", "d": "Mazo. Aturde, empuja y aguanta.", "col": "ffd76a", "arma": "mazo", "dif": 2, "icono": "campana", "req": ["zona", "marjal", 1, "Vence al jefe del Marjal Hondo"],
 		"pas": "Un 25 % de tus golpes aturde y recibes un 8 % menos.", "b": {"aturde": 0.25, "red": 0.08, "hp": 15.0, "vel": -0.03},
 		"pod": ["Mazazo", "Una onda que hiere, empuja y aturde 1,6 s.", 7.0], "ult": ["Tañido mayor", "Tres campanadas enormes que aturden todo lo que hay en pantalla."],
-		"ropa": {"pecho": "mail_bronze", "pantalon": "mail_bronze", "botas": "mail_bronze", "guantes": "mail_bronze", "cinturon": "", "hombreras": "mail_bronze", "espalda": "mail_bronze", "sombrero": ""}, "tintes": {}}}
+		"ropa": {"pecho": "mail_bronze", "pantalon": "mail_bronze", "botas": "mail_bronze", "guantes": "mail_bronze", "cinturon": "", "hombreras": "mail_bronze", "espalda": "mail_bronze", "sombrero": ""}, "tintes": {}},
+	"boticaria": {"n": "Boticaria", "d": "Cetro. Venenos, charcos y curas.", "col": "8fd060", "arma": "cetro", "dif": 2, "icono": "raicilla", "req": ["cont", "combos", 40, "Consigue 40 combinaciones de estados"],
+		"pas": "Tus golpes envenenan y cada baja cura un poco.", "b": {"veneno": 4.0, "sangre": 0.06, "hp": -5.0},
+		"pod": ["Frasco volátil", "Tres frascos que dejan charcos de veneno.", 6.5], "ult": ["Miasma", "7 s de nube a tu alrededor: envenena, frena y te cura."],
+		"ropa": {"pecho": "alchemist", "pantalon": "alchemist", "botas": "hide_leather", "guantes": "hide_leather", "cinturon": "", "hombreras": "", "espalda": "", "sombrero": ""}, "tintes": {}},
+	"raizal": {"n": "Raizal", "d": "Cetro. Brotes aliados que pelean por ti.", "col": "a8d070", "arma": "cetro", "dif": 2, "icono": "lucier", "req": ["cont", "bajas", 3000, "Vence a 3.000 criaturas en total"],
+		"pas": "Cada 5 s nace un brote que hiere a lo cercano.", "b": {"dmg_debil": 0.15, "hp": 5.0},
+		"pod": ["Raíces hondas", "Una fila de raíces hiere y sujeta.", 6.5], "ult": ["Bosque en pie", "Seis brotes mayores durante 9 s."],
+		"ropa": {"pecho": "cloth_green", "pantalon": "cloth_druid", "botas": "cloth_druid", "guantes": "cloth_druid", "cinturon": "", "hombreras": "", "espalda": "", "sombrero": ""}, "tintes": {}},
+	"guardian": {"n": "Guardián", "d": "Maza y guardia. Para golpes y los devuelve.", "col": "cfd6e2", "arma": "maza", "dif": 1, "icono": "cota", "req": ["cont", "paradas", 25, "Para 25 golpes justo a tiempo"],
+		"pas": "La parada dura un 50 % más y la guardia gasta la mitad.", "b": {"red": 0.08, "hp": 20.0, "vel": -0.03},
+		"pod": ["Embate", "Cargas con el escudo: empuja y aturde.", 6.0], "ult": ["Muralla", "6 s sin recibir daño y aturdes lo que se acerca."],
+		"ropa": {"pecho": "mail_steel", "pantalon": "mail_steel", "botas": "mail_steel", "guantes": "mail_steel", "cinturon": "", "hombreras": "mail_steel", "espalda": "", "sombrero": ""}, "tintes": {}},
+	"escarcha": {"n": "Escarcha", "d": "Bastón de hielo. Frena, congela y rompe.", "col": "9fd8ff", "arma": "baston", "dif": 2, "icono": "cristal", "req": ["zona", "cumbre", 1, "Vence al jefe de la Cumbre"],
+		"pas": "Tus golpes hielan. Lo congelado se rompe.", "b": {"hiela": 0.16, "rad": 0.05, "hp": -8.0},
+		"pod": ["Lanzas de hielo", "Cinco carámbanos que atraviesan y hielan.", 6.0], "ult": ["Noche blanca", "Congela todo lo que ves y graniza 6 s."],
+		"ropa": {"pecho": "boreal", "pantalon": "boreal", "botas": "boreal", "guantes": "boreal", "cinturon": "", "hombreras": "", "espalda": "", "sombrero": ""}, "tintes": {}},
+	"lancera": {"n": "Lancera", "d": "Lanza. Embiste en línea sin parar.", "col": "ffe08a", "arma": "lanza", "dif": 2, "icono": "astas", "req": ["cont", "alba", 1, "Llega al alba una vez"],
+		"pas": "+6 % de velocidad y de críticos. Corriendo pegas un 15 % más.", "b": {"vel": 0.06, "crit": 0.06},
+		"pod": ["Embestida", "Atraviesas siete metros hiriendo a todo.", 4.8], "ult": ["Carga del alba", "5 s de carrera: arrollas lo que tocas."],
+		"ropa": {"pecho": "ferocious", "pantalon": "ferocious", "botas": "ferocious", "guantes": "ferocious", "cinturon": "", "hombreras": "", "espalda": "", "sombrero": ""}, "tintes": {}},
+	"ballestero": {"n": "Ballestero", "d": "Ballesta y torretas. Prepara el terreno.", "col": "e0b070", "arma": "daga", "arco": "ballesta", "dif": 3, "icono": "semilla", "req": ["zona", "dunas", 1, "Vence al jefe de las Dunas"],
+		"pas": "Tus torretas duran un 25 % más. +15 % de daño con arco.", "b": {"dmg_arco": 0.15, "hp": -5.0},
+		"pod": ["Torreta", "Planta una torreta 12 s. Hasta tres a la vez.", 7.0], "ult": ["Batería", "Cinco torretas a la vez durante 9 s."],
+		"ropa": {"pecho": "miner", "pantalon": "leather_plate", "botas": "leather_plate", "guantes": "leather_plate", "cinturon": "", "hombreras": "", "espalda": "", "sombrero": ""}, "tintes": {}}}
 
 static func abierta(datos: Dictionary, id: String) -> bool:
 	if not C[id].has("req"): return true

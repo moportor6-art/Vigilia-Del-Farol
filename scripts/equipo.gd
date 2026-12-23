@@ -58,7 +58,7 @@ func pintar() -> void:
 	iz.add_child(gr)
 	for k: String in ["arma", "art1", "arco", "art2", "armadura", "art3"]:
 		if k == "arco" and not Clases.C[Data.pj(datos)["clase"]].has("arco"):
-			var no := hud._txt("Solo la Cazadora\nlleva arco", 16, Color("6b7484"))
+			var no := hud._txt("Tu clase\nno lleva arco", 16, Color("6b7484"))
 			no.custom_minimum_size = Vector2(136, 112)
 			no.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			no.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

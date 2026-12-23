@@ -12,9 +12,9 @@ Van alternando los dos juegos. Cada una se publica por el actualizador, sin APK 
 | Etapa | Juego | Versión | Qué trae | |
 |---|---|---|---|---|
 | 1 | Vigilia | 0.65 | Arsenal: 24 armas y arcos, 22 únicos, 15 conjuntos, 18 artefactos, 25 encantamientos | ✅ |
-| 2 | Hytale | 2.30 | Dificultad a elegir y enemigos que crecen con el tiempo | ❌ |
-| 3 | Vigilia | 0.7 | 6 clases más (12 en total), maestría y talentos | ❌ |
-| 4 | Hytale | 2.31 | Ruinas explorables con guardianes y tesoro | ❌ |
+| 2 | Hytale | 2.30 | Dificultad a elegir y enemigos que crecen con el tiempo | ✅ |
+| 3 | Vigilia | 0.7 | 6 clases más (12 en total), maestría y talentos | ✅ |
+| 4 | Hytale | 2.31 | Ruinas explorables con guardianes y tesoro | ✅ |
 | 5 | Vigilia | 0.75 | Recolectar de noche, consumibles y taller de recetas | ❌ |
 | 6 | Hytale | 2.32 | Eventos de partida: meteoros, mercader, altares, duende ladrón, enjambre | ❌ |
 | 7 | Vigilia | 0.8 | Mascotas que ayudan y suben de nivel, bestiario con modelo | ❌ |
@@ -38,7 +38,7 @@ Recursos externos: Vigilia usa piezas de Veloren (GPL 3.0), con su crédito en C
 | ✅ | 0.55 | Dificultades, modo sin fin, misiones, logros, evoluciones | Mucha duración con poco trabajo |
 | ✅ | 0.6 | Guardia, golpes cargados, estados | Hace que cada clase se sienta distinta |
 | ✅ | 0.65 | 14 familias de arma, conjuntos, únicos | Necesita el combate nuevo |
-| 6 | 0.7 | 6 clases más, talentos y maestría | Necesita combate y arsenal |
+| ✅ | 0.7 | 6 clases más, talentos y maestría | Necesita combate y arsenal |
 | 7 | 0.75 | Recolectar y fabricar | Da uso a todo lo que recoges |
 | 8 | 0.8 | Refugio y vecinos | Necesita materiales |
 | 9 | 0.85 | Mascotas y monturas | Viven en el refugio |
@@ -146,17 +146,17 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ❌ Mejorar artefactos (pasa a la 0.75, con el taller)
 
 ## 0.7 — Clases, segunda tanda
-*Prioridad: 6, alta · Llega: actualizador*
+*Hecha · Llega: actualizador*
 
-- ❌ **Boticaria** (frascos): venenos y curas. Definitiva: Miasma
-- ❌ **Raizal** (cetro): invoca brotes y raíces. Definitiva: Bosque en pie
-- ❌ **Guardián** (escudo y maza): bloquea y devuelve. Definitiva: Muralla
-- ❌ **Escarcha** (bastón de hielo): frena y rompe. Definitiva: Noche blanca
-- ❌ **Lancera** (lanza): embiste en línea. Definitiva: Carga del alba
-- ❌ **Ballestero** (ballesta y trampas): torretas. Definitiva: Batería
-- ❌ Maestría por clase: 30 niveles con premios y aspecto exclusivo
-- ❌ Árbol de talentos por clase: 3 ramas, reasignable
-- ❌ Segunda definitiva al llegar a maestría 15
+- ✅ **Boticaria** (frascos): venenos y curas. Definitiva: Miasma
+- ✅ **Raizal** (cetro): invoca brotes y raíces. Definitiva: Bosque en pie
+- ✅ **Guardián** (escudo y maza): bloquea y devuelve. Definitiva: Muralla
+- ✅ **Escarcha** (bastón de hielo): frena y rompe. Definitiva: Noche blanca
+- ✅ **Lancera** (lanza): embiste en línea. Definitiva: Carga del alba
+- ✅ **Ballestero** (ballesta y trampas): torretas. Definitiva: Batería
+- ✅ Maestría por clase: 30 niveles con premios y aspecto exclusivo
+- ✅ Árbol de talentos por clase: 3 ramas, reasignable
+- ✅ Definitiva mayor al llegar a maestría 15 (2 s más y 35 % más fuerte)
 
 ## 0.75 — Recolectar y fabricar
 *Prioridad: 7, media · Llega: actualizador*

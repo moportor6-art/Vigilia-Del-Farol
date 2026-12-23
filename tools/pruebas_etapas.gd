@@ -53,3 +53,20 @@ func arsenal():
 	var n := 0; for i in 300: if not A.premio("guardafaro", 5, false, 0.45).is_empty(): n += 1
 	ok("únicos de jefe: %d de 300" % n, n > 100 and n < 170)
 	var j = JSON.parse_string(JSON.stringify(eq)); ok("se guarda y vuelve igual", Items.nombre(j["arma"]) == Items.nombre(eq["arma"]) and Items.malla(j["arma"]) == Items.malla(eq["arma"]))
+func clases():
+	var T = load("res://scripts/talentos.gd")
+	for c in Clases.ORDEN.slice(6):
+		var ro = Clases.C[c]["ropa"]; var falta = ro.keys().filter(func(h): return ro[h] != "" and not ro[h] in Pjs.LISTA[h])
+		var g = juego(c); g.t = 200.0; for i in 100: g.mover = Vector2.from_angle(g.t) * 0.4; corre(g, 0.2)
+		var b0: int = g.bajas
+		g.pcd = 0.0; g.poder_ini(); corre(g, 0.9); g.poder_fin(); corre(g, 2.5); var b1: int = g.bajas - b0
+		g.t = 500.0; corre(g, 6.0); b0 = g.bajas; g.ful = 1.0; g.fulgor(); corre(g, 9.0); var b2: int = g.bajas - b0
+		for id in Data.MEJORAS: if Data.MEJORAS[id].get("cl", "") == c: g.niveles[id] = Data.MEJORAS[id]["max"]
+		for id in Data.MEJORAS: if Data.MEJORAS[id].has("evo") and Data.MEJORAS[Data.MEJORAS[id]["evo"][0]].get("cl", "") == c: g.niveles[id] = 1
+		g.equipar(); b0 = g.bajas; corre(g, 15.0)
+		ok("%s: vida %d, base %d, cargado %d, definitiva %d, con todo %d; ropa ausente %s" % [c, g.mhp, b0 - b1 - b2, b1, b2, g.bajas - b0, falta], falta.is_empty() and b2 > 5 and g.bajas - b0 > 20)
+	var g = juego("vigia"); var d = m.datos; d["maes"] = {}
+	ok("sin maestría", T.nivel(d, "vigia")[0] == 0 and not T.puede(d, "vigia", "llama", 0))
+	T.gana(d, "vigia", 15.0, 900, true, 0); var n1: int = T.nivel(d, "vigia")[0]; for i in 200: T.gana(d, "vigia", 15.0, 900, true, 3)
+	ok("una noche da %d niveles; tope %d" % [n1, T.nivel(d, "vigia")[0]], n1 >= 1 and n1 <= 4 and T.nivel(d, "vigia")[0] == 30)
+	d["maes"]["vigia"]["t"] = {"co1": 5}; g.equipar(); ok("talento: +%.0f vida; libres %d; fila 2 abierta %s, fila 3 cerrada %s" % [g.bono("hp"), T.libres(d, "vigia"), T.puede(d, "vigia", "corteza", 1), not T.puede(d, "vigia", "corteza", 2)], g.bono("hp") == 40.0 and T.libres(d, "vigia") == 25 and T.puede(d, "vigia", "corteza", 1) and not T.puede(d, "vigia", "corteza", 2))

@@ -150,6 +150,9 @@ func guardar_partida(gano: bool) -> Dictionary:
 	datos["bajas"] = int(datos["bajas"]) + g.bajas
 	Logros.suma(datos, "minutos", mi)
 	if g.modo != "calma":
+		var nm: int = g.Talentos.gana(datos, g.cl, (g.t + g.t_ant) / 60.0, g.bajas, gano, g.osc)
+		if nm > 0: li.append("%s sube a maestría %d: %d punto%s para talentos" % [Clases.C[g.cl]["n"], g.Talentos.nivel(datos, g.cl)[0], nm, "" if nm == 1 else "s"])
+	if g.modo != "calma":
 		datos["mejor"] = maxf(float(datos["mejor"]), g.t + g.t_ant)
 		for q: Array in [["max_min", mi], ["max_bajas", g.bajas], ["max_niv", g.niv]]: Logros.maximo(datos, q[0], q[1])
 	if g.modo == "sinfin": Logros.maximo(datos, "sinfin", mi)
