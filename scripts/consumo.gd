@@ -124,7 +124,7 @@ func _coge(q: Dictionary) -> void:
 	if g.noc != null and g.noc.luna == "azul" or g.rui != null and g.modo == "mina" and g.rui.raro == "rica": k *= 2
 	mat(g.datos)[q["m"]] = int(mat(g.datos).get(q["m"], 0)) + k
 	cogido[q["m"]] = int(cogido.get(q["m"], 0)) + k
-	g.cuenta("cosecha", k)
+	g.cuenta("cosecha", k); g.hero.gesto("recoge", 0.55)
 	g.fx(0, q["p"], 1.5, 0.35, Color("ffe0a0")); g.sfx.play("nivel" if q["m"] == "gema" else "ascua", 0.1)
 	g.numero.emit(Vector3(q["p"].x, 1.6, q["p"].y), "+%d %s" % [k, MAT[q["m"]][0]], Color("ffe0a0"))
 

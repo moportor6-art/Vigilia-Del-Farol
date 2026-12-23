@@ -1,3 +1,3 @@
-{"latest": "0.988", "app_min": "0.55",
+{"latest": "0.989", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "110 criaturas con sus animaciones reales de Veloren: respiran, corren, atacan según su cuerpo y se tambalean al aturdirlas", "layers": {"0.988": {"android": {"file": "capa-0.988-android.pck", "size": 10784884, "md5": "e4d2bd445a044e1b5260cab7418873a6"},"windows": {"file": "capa-0.988-windows.pck", "size": 10784884, "md5": "e4d2bd445a044e1b5260cab7418873a6"}}}}
+ "notes": "Ropa propia de cada clase, escudo del Guardián, 288 armas distintas y gestos reales: baila, toca el laúd, acaricia a la mascota", "layers": {"0.989": {"android": {"file": "capa-0.989-android.pck", "size": 12789408, "md5": "994a87a07e924b63bae4f7cbbf061e4c"},"windows": {"file": "capa-0.989-windows.pck", "size": 12789408, "md5": "994a87a07e924b63bae4f7cbbf061e4c"}}}}

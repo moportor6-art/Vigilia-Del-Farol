@@ -26,6 +26,12 @@ c('pira2', 'staff', '2', 'multi', 'staff.pyroclasm')
 for n, a in {'rayo_c': 'lifestealbeam', 'aura': 'healingaura', 'escudo_c': 'wardingaura'}.items(): c(n + '2', 'sceptre', '2', 'basic', 'sceptre.' + a)
 c('escudazo1', 'shield', '1', 'multi', 'shield.singlestrike'); c('guarda1', 'shield', '1', 'basic', 'shield.basic_guard')
 
+# gestos: clip -> (gesto, velocidad). Los de una vez llevan sus tres fases; el resto son bucles
+GES = {'corre': ('corre', 5), 'anda': ('corre', 1.6), 'baila': ('baila', 0), 'sienta': ('sienta', 0), 'duerme': ('duerme', 0), 'habla': ('habla', 0), 'acaricia': ('acaricia', 0), 'monta': ('monta', 0), 'monta_c': ('monta', 8), 'trepa': ('trepa', 2), 'nada': ('nada', 4), 'flota': ('nada', 0), 'agacha': ('agacha', 2), 'planea': ('planea', 9), 'sube': ('cae', 4), 'cae': ('cae', -6),
+ 'aturdido': ('aturdido', 0), 'tropieza': ('tropieza', 0), 'recoge': ('recoge', 0), 'bebe': ('bebe', 0), 'lanza': ('lanza', 0), 'laud': ('lute', 0), 'flauta': ('flute', 0), 'tambor': ('wildskin_drum', 0), 'lira': ('lyre', 0)}
+UNA = ('aturdido', 'tropieza', 'recoge', 'bebe', 'lanza')
+for n, (g, v) in GES.items(): C[n] = ('none', '1', 'gesto', '', 0, 1)
+
 def dur(a, i):
     p = f'{V}/assets/common/abilities/{a.replace(".", "/")}.ron'
     if not os.path.exists(p): return [0.2, 0.15, 0.3]
@@ -34,7 +40,7 @@ def dur(a, i):
         l = re.findall(q + r'_duration: ([\d.]+)', s) or (re.findall(r'(?:shoot|cast|beam|charge|action)_duration: ([\d.]+)', s) if q == 'swing' else [])
         o.append(min(1.2, float(l[min(i, len(l)-1)])) if l else 0.15)
     return o
-ent = ''.join(f'{n} {h} {m} {k} {S+a if a else "x"} {i} {t}\n' for n, (h, m, k, a, i, t) in C.items())
+ent = ''.join(f'{n} {h} {m} {k} {S+a if a else "x"} {i} {t}\n' for n, (h, m, k, a, i, t) in C.items() if k != 'gesto') + ''.join(f'{n} none 1 gesto {g} {v}\n' for n, (g, v) in GES.items())
 r = subprocess.run([G], input=ent, capture_output=True, text=True, check=True).stdout.split('\n')
 A = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.]]); Ai = A.T       # z arriba -> y arriba, frente -> -z
 E = np.diag([-1, 1, 1, 1.])
@@ -66,6 +72,20 @@ for l in it:
             if not np.isfinite(M).all(): av.append(nom); M = np.eye(4)
             fila += list(M[:3, 3]) + quat(M)
         dat.append(fila)
+    if m2 := (k == 'gesto' and nom not in UNA):      # bucle: busca dónde se repite y lo deja en 24 cuadros más el de cierre
+        W = np.array(dat[-cu:]); dat = dat[:-cu]
+        for q in range(1, cu):
+            for b in range(8):
+                if np.dot(W[q, b*7+3:b*7+7], W[q-1, b*7+3:b*7+7]) < 0: W[q, b*7+3:b*7+7] *= -1
+        if GES[nom][0] == 'corre': T = 100
+        else:
+            esc = np.tile([1/8.]*3+[1.]*4, 8); er = np.array([np.abs((W[:120] - W[x:x+120]) * esc).mean() for x in range(660)])
+            T = 30 + int(np.argmin(er[30:] * (1 + np.arange(630) / 1800))); 
+            if er.max() < 1e-4: T = 60
+            print(nom, 'bucle', T, 'error', round(er[T] / max(er.max(), 1e-9), 3))
+        x = np.arange(25) / 24 * T; i0 = np.minimum(x.astype(int), cu - 2); f = (x - i0)[:, None]; L = W[i0] * (1-f) + W[i0+1] * f
+        w = np.clip((x / T - .8) / .2, 0, 1)[:, None]; w = w*w*(3-2*w); L = L * (1-w) + (L[0] + (x[:, None] - T) * (W[1] - W[0])) * w
+        dat += [list(z) for z in L]; cu = 25; a = ''; idx[nom] = [n, cu, round(T * .02, 3), 0, 0]; n += cu; continue
     idx[nom] = [n, cu] + ([round(x, 3) for x in dur(a, i)] if a else [0, 0, 0]); n += cu
 d = np.array(dat, np.float32); d.tofile('modelos/golpes_d.bin'); json.dump(idx, open('modelos/golpes_i.bin', 'w'))
 print(len(idx), 'clips', d.shape, os.path.getsize('modelos/golpes_d.bin')//1024, 'KB; avisos', set(av))

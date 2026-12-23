@@ -199,6 +199,7 @@ static func save_load() -> Dictionary:
 static func usa_pj(d: Dictionary, i: int) -> void:
 	d["pj"] = i
 	ajusta_arco(d)
+	for q: Dictionary in d["pjs"]: Clases.estrena(q)
 	d["equipo"] = d["pjs"][i]["equipo"]
 
 ## Solo la Cazadora lleva arco. A las demás se les guarda en la mochila (o se funde si no cabe)

@@ -91,8 +91,26 @@ static func rareza(it: Dictionary) -> String: return "Único" if it.has("u") els
 static func nivel_enc(it: Dictionary, id: String) -> int: return int(it["e"].get(id, 0))
 static func coste_enc(n: int) -> int: return n + 1
 
+## Formas de Veloren por arma: cada objeto toma una según su número y el material sube con la rareza y el poder
+const FORMA := {
+	"espada": ["sword_longsword_%s_1h", "sword_ornate_%s_1h"], "sable": ["sword_sabre_%s_1h"], "katana": ["sword_katana_%s_2h"], "sierra": ["sword_sawblade_%s_1h"],
+	"espadon": ["sword_zweihander_%s_2h", "sword_greatsword_%s_2h", "sword_longsword_%s_2h", "sword_ornate_%s_2h"],
+	"hacha": ["axe_axe_%s_2h", "axe_battleaxe_%s_2h", "axe_jagged_%s_2h", "axe_labrys_%s_2h", "axe_ornate_%s_2h"], "alabarda": ["axe_poleaxe_%s_2h", "axe_greataxe_%s_2h"],
+	"mazo": ["hammer_hammer_%s_2h", "hammer_greathammer_%s_2h", "hammer_maul_%s_2h", "hammer_ornate_%s_2h", "hammer_warhammer_%s_2h", "hammer_greatmace_%s_2h"],
+	"maza": ["hammer_spikedmace_%s_1h", "hammer_hammer_%s_1h", "hammer_ornate_%s_1h", "hammer_warhammer_%s_1h"],
+	"baston": ["staff_brand_%s", "staff_grandstaff_%s", "staff_longpole_%s", "staff_ornate_%s", "staff_rod_%s", "staff_staff_%s"], "lanza": ["staff_pole_%s"],
+	"cetro": ["sceptre_ornate_%s", "sceptre_arbor_%s", "sceptre_cane_%s", "sceptre_crook_%s", "sceptre_crozier_%s", "sceptre_grandsceptre_%s", "sceptre_sceptre_%s"],
+	"arco_corto": ["bow_shortbow_%s", "bow_bow_%s"], "arco_largo": ["bow_longbow_%s"], "arco_guerra": ["bow_warbow_%s", "bow_greatbow_%s"], "arco_compuesto": ["bow_composite_%s"], "arco_ornado": ["bow_ornate_%s"]}
+const METAL := ["bronze", "iron", "steel", "cobalt", "bloodsteel", "orichalcum"]
+const MADERA := ["wood", "bamboo", "hardwood", "ironwood", "frostwood", "eldwood"]
+## 0 a 5: también se ve en la forja y en la mochila
+static func material(it: Dictionary) -> int: return mini(5, int(it["r"]) + (1 if float(it["p"]) >= 10.0 else 0) + (1 if float(it["p"]) >= 22.0 else 0))
 static func malla(it: Dictionary) -> String:
 	if it.has("u"): return Arsenal.UNICOS[it["u"]]["m"]
+	if FORMA.has(it["b"]) and it.has("id") and (int(it["r"]) > 0 or float(it["p"]) >= 3.0 or not FileAccess.file_exists("res://modelos/%s0.malla.res.bin" % it["b"])):
+		var l: Array = FORMA[it["b"]]
+		var f: String = l[int(it["id"]) % l.size()]
+		return "x_a_" + f % (MADERA if f.begins_with("s") and not f.begins_with("sword") or f.begins_with("bow") else METAL)[material(it)]
 	if BASES[it["b"]].has("m"):
 		var l: Array = BASES[it["b"]]["m"]
 		return l[mini(int(it["r"]), l.size() - 1)]

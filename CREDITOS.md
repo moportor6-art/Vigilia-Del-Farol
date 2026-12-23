@@ -21,6 +21,15 @@ Vigilia del Farol se publica bajo GPL 3.0 (ver LICENSE), porque incluye obras de
 - Interfaz 0.985: iconos de habilidad y estado (carpetas element/skills, element/de_buffs y element/weapons), ampliados y con esquinas redondeadas (tools/interfaz.py). Los marcos son propios.
 - Golpes 0.986: 138 animaciones de personaje (voxygen/anim/src/character: multi, basic, wield y stand), grabadas ejecutando ese código con tools/graba y tools/golpes.py. Modificadas: reflejadas para llevar el arma en la derecha y con otra duración.
 - Criaturas 0.988: animaciones de voxygen/anim/src (quadruped_small, quadruped_medium, quadruped_low, biped_large, golem, bird_medium, bird_large, theropod, arthropod, crustacean y dragon), grabadas ejecutando ese código con tools/graba_bestias y tools/bestias_anim.py. Modificadas: sin giro de cabeza al azar, a otra escala y con otra duración. El ataque del dragón es propio.
+- Gestos 0.989: 25 animaciones de voxygen/anim/src/character (run, jump, gliding, mount, stunned, staggered, collect, consume, throw, dance, sit, sleep, talk, pet, climb, swim, sneak, music), grabadas con tools/graba. Armas: 288 modelos de voxel/weapon; escudos wood-0 y wood-1; laúd, flauta y tambor de weapon/tool.
+- Sonidos grabados (0.99), solo los que tienen autor en assets/credits.ron:
+  - DaforLynx (CC BY 4.0): birdcall_01, birdcall_02, birdcall_03, birdcall_04, birdcall_05, birdcall_06, birdcall_07, birdcall_08, birdcall_09, birdcall_10, catch_air_1, catch_air_2, catch_air_3, crickets_1, crickets_2, crickets_3, minotaur_smash_1, minotaur_smash_2, sceptre_aura, splash_medium, stunned_1, stunned_2, stunned_3, running_water (27)
+  - Ellinia (GPL 3.0 (la del juego)): fire, shield_out, sword_dash
+  - GeekyGami (GPL 3.0 (la del juego)): wendigo_calm1, wendigo_calm3, wolf_angry1, wolf_angry3
+  - Hannibal (GPL 3.0 (la del juego)): goat_calm1, ogre_angry1, ogre_angry2
+  - Robotnik (GPL 3.0 (la del juego)): lion_hurt1
+  - floppy (GPL 3.0 (la del juego)): flute_a, flute_c, flute_c1, flute_c1a, flute_c1ag, flute_c1d1c1, flute_ceg, flute_d, flute_dac1, flute_e, flute_eg, flute_g, lute_a, lute_ac1, lute_c, lute_c1, lute_c1d1c1, lute_cdc, lute_d, lute_ded, lute_e, lute_ege, lute_g, lute_gag, wildskin_drum_a, wildskin_drum_b, wildskin_drum_c, wildskin_drum_c1, wildskin_drum_d, wildskin_drum_e, wildskin_drum_f, wildskin_drum_g
+  - riccifl0w (CC BY 4.0): fire_breath, fire_dash, flame_cloak, napalm_strike, pyroclasm_bolt, pyroclasm_charge
 - Partículas 0.987: assets/voxygen/shaders/particle-vert.glsl, convertido a Godot con tools/particulas.py (71 de 83 clases). Modificado: colores comprimidos y viento fijo.
 - Sonidos de combate 0.986, GPL 3.0: Ellinia (swing_sword, swing, separated_second_swing, separated_third_swing, fire_shot, sword_dash, sceptre_channeling), alfy (block). Recomprimidos.
 - Mascotas 0.8: las criaturas ya citadas, a otra escala; retratos hechos desde la malla.

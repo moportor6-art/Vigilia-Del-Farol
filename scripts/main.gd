@@ -263,6 +263,8 @@ func _process(d: float) -> void:
 	_calidad(d)
 	if game and game.demo:
 		giro += d * 0.12
+		game.quieta = 0.0 if vista_pj > 0 else game.quieta + d      # en la portada se entretiene
+		if game.hero.final <= 0: game.hero.hace = "" if game.quieta < 7.0 or fmod(game.quieta, 12.0) < 4.0 else ["laud", "sienta", "habla", "flauta", "baila", "tambor"][int(game.quieta / 12.0) % 6]
 		game.hero.paso(d, 0.0, PI + 0.25 + giro_pj if vista_pj > 0 else PI - 0.45 + sin(giro * 2.0) * 0.25)
 		cam.h_offset = 0.0; cam.v_offset = 0.0
 		cam.position = Vector3(-1.5 + sin(giro) * 0.4, 2.1, 6.0)

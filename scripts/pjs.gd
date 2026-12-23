@@ -13,7 +13,7 @@ const PELO := ["1c1a20", "3a2a22", "6a4228", "a0662e", "d8a848", "f0dca0", "b845
 const OJOS := ["e29632", "6a4a2a", "4a8ad0", "58b070", "9a6ad0", "d04a4a", "8a95a8", "f0e070"]
 const TELA := ["", "9e2c32", "c4842c", "d8c06a", "4a7a44", "2f7a78", "2f5a9a", "70468a", "a8587a", "6a4a34", "38404e", "8a95a8", "e4e0d4", "1e1e26"]
 const LLAMAS := ["ffbf5e", "ff7a4a", "ff5a7a", "c07aff", "6aa8ff", "6affe0", "9aff6a", "ffffff"]
-const POSES := ["Saltos", "Farol en alto", "Reverencia", "Baile"]
+const POSES := ["Saltos", "Farol en alto", "Reverencia", "Baile", "Sentarse", "Laúd", "Flauta", "Tambor", "Saludo"]
 const VOCES := ["Grave", "Media", "Clara", "Aguda"]
 const NOMBRES := ["Alda", "Bruno", "Ciro", "Dalia", "Ema", "Farid", "Gala", "Hugo", "Iria", "Jano", "Lena", "Milo", "Nerea", "Osmán", "Petra", "Quino", "Runa", "Saúl", "Tilda", "Uma", "Vera", "Yago", "Zoe"]
 

@@ -171,6 +171,7 @@ var sf_jefe := 1860.0
 var rev := 0.0
 var sin_tis := true
 const Bestias := preload("res://scripts/bestias.gd")
+var quieta := 0.0          # segundos sin hacer nada
 var agu := 100.0           # aguante
 var agu_t := 0.0
 var corre := false         # mantener esquivar
@@ -334,9 +335,12 @@ func equipar() -> void:
 	hero.base = eq["arma"]["b"]
 	hero.postura = Heroe.Golpes.ARMA.get(hero.base, ["pose_sword1"])[0]
 	hero.tira = "" if eq.get("arco") == null else "ballesta" if "ballesta" in eq["arco"]["b"] else "arco"
+	hero.con_escudo = cl == "guardian"; hero.esc_r = 1 if int(eq["arma"]["r"]) > 1 else 0
 	hero.poder_c = Heroe.Golpes.PODER.get(cl, "")
 	hero.brilla = Items.color(eq["arma"]) if int(eq["arma"]["r"]) > 0 else Color("fff0c8")
-	hero.vestir(a, Art.archivo(Items.malla(eq["arma"])), Art.archivo(Items.malla(eq["arco"] if eq.get("arco") != null else {"b": "arco_corto", "r": 0})), mat_h)
+	var ma: String = Items.malla(eq["arma"])
+	if cl == "escarcha" and hero.base == "baston" and not eq["arma"].has("u"): ma = "x_a_staff_%s_frostwood" % ["brand", "longpole", "grandstaff", "ornate"][int(eq["arma"]["r"])]
+	hero.vestir(a, Art.archivo(ma), Art.archivo(Items.malla(eq["arco"] if eq.get("arco") != null else {"b": "arco_corto", "r": 0})), mat_h)
 	if luz != null: luz.light_color = Color(a["llama"]).lerp(Color("ffb866"), 0.35)
 	for i in 3:
 		var x = eq.get("art%d" % (i + 1))
@@ -504,6 +508,9 @@ func _heroe(d: float) -> void:
 	hero.position = Vector3(pos.x, base_y + alto + si, pos.y)
 	hero.aire = alto; hero.sube = vy; hero.planea = planea; hero.guardia = guardia; hero.rota = rota > 0.0
 	hero.rueda = clampf(esq / 0.32, 0.0, 1.0)
+	quieta = 0.0 if v.length() > 0.2 or hfl > 0.0 or hero.clip != "" or guardia or acabado or carga >= 0.0 else quieta + d
+	if quieta > 3.0 and not mt and alto <= 0.0 and mas_cerca(pos, 9.0) == null: hero.hace = "acaricia" if masc != null and masc.id != "" and masc.p.distance_to(pos) < 2.6 else "sienta" if quieta > 9.0 else ""
+	else: hero.hace = ""
 	hero.paso(d, v.length() if esq <= 0.0 else 0.0, atan2(-mira.x, -mira.y))
 	luz.position = hero.position + Vector3(0, 2.4, 0)
 	luz.light_energy = 3.0 + 0.25 * sin(t * 9.0) + 0.15 * sin(t * 23.0)

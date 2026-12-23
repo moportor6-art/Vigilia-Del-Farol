@@ -19,7 +19,7 @@ const ARMA := {
 const ARCO := {"arco": ["flecha2", "flecha2", "flechon2"], "ballesta": ["salva2", "salva2", "pesada2"]}
 
 ## Golpe cargado de cada clase (se prepara mientras cargas) y guardia según el arma
-const PODER := {"vigia": "poderoso1", "lenador": "vortice2", "cazadora": "salva2", "farolero": "bola2", "sombra": "destripa1", "campanera": "temblor2", "boticaria": "aura2", "raizal": "escudo_c2", "guardian": "muralla1", "escarcha": "onda2", "lancera": "espeto2", "ballestero": "pesada2"}
+const PODER := {"vigia": "poderoso1", "lenador": "vortice2", "cazadora": "salva2", "farolero": "bola2", "sombra": "destripa1", "campanera": "temblor2", "boticaria": "lanza", "raizal": "escudo_c2", "guardian": "muralla1", "escarcha": "onda2", "lancera": "espeto2", "ballestero": "pesada2"}
 const GUARDIA := {"pose_sword1": "guarda_e1", "pose_sword2": "guarda_e2", "pose_axe2": "guarda_h2", "pose_hammer2": "guarda_m2", "pose_hammer1": "guarda1", "pose_staff2": "guarda_m2", "pose_sceptre2": "guarda_m2"}
 const SON := {"espada": "corte", "sable": "corte", "sierra": "corte", "katana": "corte", "espadon": "pesado", "hacha": "pesado", "alabarda": "pesado", "mazo": "pesado", "maza": "pesado", "daga": "corte", "lanza": "corte", "baston": "fuego", "cetro": "cetro"}
 
@@ -71,5 +71,14 @@ static func pose(c: String, x := 0.0) -> Array[Transform3D]:
 		var t := Transform3D(Basis(g), v * U)
 		l.append(t * Transform3D(Basis(), R[h] * U))
 	return l
+
+## Gestos sin arma: bucles y de una vez
+const GESTO := ["corre", "anda", "baila", "sienta", "duerme", "habla", "acaricia", "monta", "monta_c", "trepa", "nada", "flota", "agacha", "planea", "sube", "cae", "aturdido", "tropieza", "recoge", "bebe", "lanza", "laud", "flauta", "tambor", "lira"]
+## Instrumento -> malla y sitio en la mano, en vóxeles (manifiesto de Veloren)
+const TOCA := {"laud": ["x_a_tool_wooden_lute", Vector3(2, 8.5, 3.5)], "flauta": ["x_a_tool_wooden_flute", Vector3(2.5, 14, 2.5)], "tambor": ["x_a_tool_wildskin_drum", Vector3(1.5, 14, 3.5)]}
+## Bucle: segundos -> 0 a 3
+static func vuelta(c: String, t: float) -> float:
+	_carga()
+	return fposmod(t / float(idx[c][2]), 1.0) * 3.0
 
 static func una_mano(postura: String) -> bool: return postura.ends_with("1")

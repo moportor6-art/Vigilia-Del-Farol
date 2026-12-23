@@ -22,6 +22,33 @@ fn main(){
   match q[3]{
   "wield"=>{writeln!(o,"# {} 1",q[0]).unwrap(); linea(&mut o,&mats(&w));}
   "stand"=>{writeln!(o,"# {} 1",q[0]).unwrap(); linea(&mut o,&mats(&base));}
+  "gesto"=>{ let g=q[4]; let ez=Vec3::zero(); let vx:f32=q.get(5).map_or(0.0,|x|x.parse().unwrap()); let v=Vec3::new(0.0,vx,0.0); let no=(None,None);
+   let desn=CharacterSkeleton::new(false,0.0,1.0); let bs=StandAnimation::update_skeleton(&desn,(None,None,no,fr,fr,dir,0.0,v0),0.0,&mut r,&at);
+   let fases=["aturdido","tropieza","recoge","bebe","lanza"].contains(&g); let nf=if fases{31}else{800};
+   writeln!(o,"# {} {}",q[0],nf).unwrap();
+   for i in 0..nf{ let t=i as f32*0.02;
+    let (st,x)=if i<N{(StageSection::Buildup,i as f32/N as f32)}else if i<2*N{(StageSection::Action,(i-N) as f32/N as f32)}else{(StageSection::Recover,(i-2*N) as f32/N as f32)};
+    let (s2,x2)=if i<16{(StageSection::Buildup,i as f32/15.0)}else{(StageSection::Recover,(i-15) as f32/15.0)};
+    let s=match g{
+     "corre"=>{let per=std::f32::consts::TAU*at.scaler.powf(0.75)/(1.6*0.6); RunAnimation::update_skeleton(&bs,(None,None,no,v,fr,fr,fr,0.0,v,per*i as f32/100.0,None),0.0,&mut r,&at)}
+     "baila"=>DanceAnimation::update_skeleton(&bs,(None,None,0.0),t,&mut r,&at),
+     "sienta"=>SitAnimation::update_skeleton(&bs,(None,None,fr,dir,0.0),t,&mut r,&at),
+     "duerme"=>SleepAnimation::update_skeleton(&bs,(None,None,0.0),t,&mut r,&at),
+     "habla"=>TalkAnimation::update_skeleton(&bs,(None,None,0.0,0.0,dir),t,&mut r,&at),
+     "acaricia"=>PetAnimation::update_skeleton(&bs,(ez,Vec3::new(0.0,1.0,0.0),0.0),t,&mut r,&at),
+     "monta"=>MountAnimation::update_skeleton(&bs,(None,None,no,0.0,v,v,fr,fr,fr),t,&mut r,&at),
+     "trepa"=>ClimbAnimation::update_skeleton(&bs,(None,None,Vec3::new(0.0,0.0,vx),fr,0.0),t,&mut r,&at),
+     "nada"=>SwimAnimation::update_skeleton(&bs,(None,None,no,v,fr,fr,0.0,v),t,&mut r,&at),
+     "agacha"=>SneakAnimation::update_skeleton(&bs,(None,v,fr,fr,fr,0.0),t,&mut r,&at),
+     "planea"=>GlidingAnimation::update_skeleton(&bs,(v,Quaternion::identity(),Quaternion::identity(),0.0,t*vx),t,&mut r,&at),
+     "cae"=>JumpAnimation::update_skeleton(&bs,(None,None,no,Vec3::new(0.0,2.0,vx),fr,fr,dir,0.0),t,&mut r,&at),
+     "aturdido"=>StunnedAnimation::update_skeleton(&bs,(None,None,no,0.0,0.7,Some(s2),0.0,false),x2,&mut r,&at),
+     "tropieza"=>StaggeredAnimation::update_skeleton(&bs,(None,None,no,0.0,0.7,Some(s2),0.0,false),x2,&mut r,&at),
+     "recoge"=>CollectAnimation::update_skeleton(&bs,(ez,0.0,Some(st),Vec3::new(0.0,1.0,0.0),false),if i>=N&&i<2*N{x*1.2}else{x},&mut r,&at),
+     "bebe"=>ConsumeAnimation::update_skeleton(&bs,(0.0,Some(st),Some(common::states::use_item::ItemUseKind::Consumable(common::comp::item::ConsumableKind::Drink))),x,&mut r,&at),
+     "lanza"=>ThrowAnimation::update_skeleton(&bs,(Some(st),ToolKind::Throwable,HandInfo::MainHand),x,&mut r,&at),
+     _=>{let ai2=Some(AbilityInfo{hand:Some(HandInfo::TwoHanded),tool:Some(ToolKind::Instrument)}); let id=format!("common.abilities.music.{}",g); MusicAnimation::update_skeleton(&bs,(no,(ai2,t),v0,Some(&id)),t,&mut r,&at)} };
+    linea(&mut o,&mats(&s)); } }
   k=>{ let ab:&str=q[4]; let act:u32=q.get(5).map_or(0,|x|x.parse().unwrap()); let mx:u32=q.get(6).map_or(1,|x|x.parse().unwrap());
    writeln!(o,"# {} {}",q[0],N*3+1).unwrap();
    for i in 0..=N*3{ let (st,t)=if i<N{(StageSection::Buildup,i as f32/N as f32)}else if i<2*N{(StageSection::Action,(i-N) as f32/N as f32)}else{(StageSection::Recover,(i-2*N) as f32/N as f32)};

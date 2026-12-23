@@ -38,6 +38,15 @@ var cadena := 1
 var carga := -1.0          # golpe cargado, 0 a 1
 var pose := 0               # pose de victoria
 var frasco: MeshInstance3D
+var con_escudo := false
+var esc_r := 0
+var escudo: MeshInstance3D  # solo el Guardián
+var hace := ""              # gesto en bucle: baila, sienta, acaricia, laud...
+var ha := ""
+var ha_w := 0.0
+var ha_t := 0.0
+var rota_t := 0.0
+var toca: MeshInstance3D
 const Golpes := preload("res://scripts/golpes.gd")
 var base := ""              # arma que lleva (clave de Golpes.ARMA)
 var tira := ""              # "arco" o "ballesta": lo lleva siempre en la mano
@@ -133,8 +142,12 @@ func vestir(a: Dictionary, m_arma: Mesh, m_arco: Mesh, mt: Material) -> void:
 	frasco.scale = Vector3.ONE * 0.55
 	frasco.position = Vector3(0, -0.05, -0.08)
 	frasco.visible = false
+	escudo = null
+	if con_escudo and tira == "" and Golpes.una_mano(postura):
+		escudo = _malla(n["manoi"], Art.archivo("x_a_shield_wood_%d" % esc_r), mt)
+	toca = null; ha = ""; ha_w = 0.0
 	# a dos manos el farol cuelga del cinto
-	var suelta: bool = Golpes.una_mano(postura) and tira == ""
+	var suelta: bool = Golpes.una_mano(postura) and tira == "" and escudo == null
 	if farol.get_parent() != (n["manoi"] if suelta else n["cadera"]):
 		farol.get_parent().remove_child(farol)
 		(n["manoi"] if suelta else n["cadera"]).add_child(farol)
@@ -161,6 +174,13 @@ func atacar(dir: Vector2, vuelta: bool) -> void:
 	reves = cadena == 2 and not vuelta
 	g_aim = wrapf(atan2(-dir.x, -dir.y) - yaw, -PI, PI)
 
+## Gesto de una vez: recoger, lanzar
+func gesto(c: String, segundos: float) -> void:
+	if clip != "" and not clip in Golpes.GESTO: return
+	clip = c; cx = 0.0; est_p.clear(); c_arco = false
+	for i in 3: ct[i] = segundos / 3.0
+	c_dir = yaw
+
 func disparar(dir: Vector2) -> void:
 	tiro = 0.0
 	t_aim = wrapf(atan2(-dir.x, -dir.y) - yaw, -PI, PI)
@@ -177,7 +197,7 @@ func paso(d: float, vel: float, rumbo: float) -> void:
 	var vg := wrapf(yaw - antes, -PI, PI) / maxf(d, 0.001)
 	giro = lerpf(giro, clampf(vg * 0.035, -0.28, 0.28) * corre, 1.0 - exp(-d * 9.0))
 	corre = lerpf(corre, clampf(vel / 4.0, 0.0, 1.0), 1.0 - exp(-d * 11.0))
-	if vel > 0.3 and rueda <= 0.0: ph = wrapf(ph + vel * d * 2.9, 0.0, TAU)
+	if vel > 0.3 and rueda <= 0.0: ph = wrapf(ph + vel * d * (2.0 if Golpes.hay("corre") else 2.9), 0.0, TAU)
 	var k := corre
 	var s := sin(ph)
 	var c := cos(ph)
@@ -259,7 +279,7 @@ func paso(d: float, vel: float, rumbo: float) -> void:
 		mi = mi.lerp(Vector3(-0.3, 6.5 * U, -0.44), cub)
 		tor.x -= 0.1 * cub; tor.y = lerpf(tor.y, 0.25, cub); cabeza.x += 0.1 * cub
 		ca.position.y -= 0.05 * cub
-	if rota: cabeza.z += sin(t * 11.0) * 0.25; tor.z += sin(t * 9.0) * 0.12; tor.x += 0.2
+	if rota and not Golpes.hay("aturdido"): cabeza.z += sin(t * 11.0) * 0.25; tor.z += sin(t * 9.0) * 0.12; tor.x += 0.2
 	# a lomos: piernas abiertas y quietas, manos a las riendas
 	if montada:
 		for q: Array in [["piei", -1.0], ["pied", 1.0]]:
@@ -315,7 +335,7 @@ func paso(d: float, vel: float, rumbo: float) -> void:
 	var caida := 0.0
 	if final != 0: fin_t += d
 	if final > 0:
-		var br := absf(sin(fin_t * 5.0)) if pose in [0, 3] else 0.0
+		var br := absf(sin(fin_t * 5.0)) if pose == 0 else 0.0
 		ca.position.y += br * 0.2
 		for q: String in ["piei", "pied"]: n[q].position.y += br * 0.2
 		mi = mi.lerp(Vector3(-0.42, (13.0 + 2.0 * br) * U, -0.1), smoothstep(0.0, 0.3, fin_t))
@@ -330,8 +350,6 @@ func paso(d: float, vel: float, rumbo: float) -> void:
 				var q := e * (0.5 + 0.5 * sin(fin_t * 2.0))
 				tor.x = lerpf(tor.x, -0.8 * q, e); cabeza.x = -0.3 * q
 				mi = mi.lerp(Vector3(-0.62, 5.0 * U, 0.1), e); md = md.lerp(Vector3(0.05, 4.0 * U, -0.36), e)
-			3:      # baile
-				ca.rotation.y += fin_t * 6.0 * e; mi = mi.lerp(Vector3(-0.6, 8.0 * U, 0), e); md = md.lerp(Vector3(0.6, 8.0 * U, 0), e)
 	elif final < 0:
 		var ro := smoothstep(0.0, 0.35, fin_t)
 		caida = pow(clampf((fin_t - 0.45) / 0.45, 0.0, 1.0), 2.0)
@@ -344,12 +362,14 @@ func paso(d: float, vel: float, rumbo: float) -> void:
 		mi = mi.lerp(Vector3(-0.52, 3.0 * U, -0.15), ro)
 		md = md.lerp(Vector3(0.52, 3.0 * U, -0.15), ro)
 		rd = rd.lerp(Vector3(-0.8, -0.6, 0), ro)
+	hace = {3: "baila", 4: "sienta", 5: "laud", 6: "flauta", 7: "tambor", 8: "habla"}.get(pose, "") if final > 0 else "" if final < 0 or k > 0.1 or clip != "" else hace
 	n["torso"].rotation = tor
 	n["cabeza"].rotation = cabeza
 	n["cabeza"].position = Vector3(0, 9 * U, 0)
 	n["torso"].position = Vector3(0, 3 * U, 0)
 	n["manoi"].position = mi; n["manoi"].rotation = ri
 	n["manod"].position = md; n["manod"].rotation = rd
+	if escudo != null: escudo.transform = Transform3D(Basis().scaled(Vector3.ONE * U / 0.05 * 1.15), Vector3(-1.6 * U, 0.5 * U, -0.5 * U))
 	arma.transform = Transform3D(Basis(Vector3.RIGHT, -0.75), Vector3(0, -0.06, -0.06))
 	_veloren(d, k, c, resp)
 	# en reposo la hoja enseña la cara a la cámara; al golpear vuelve a cortar de filo
@@ -397,6 +417,40 @@ func _veloren(d: float, k: float, c: float, resp: float) -> void:
 	c_w = move_toward(c_w, libre, d * 9.0)
 	var to: Node3D = n["torso"]
 	var ca: Node3D = n["cadera"]
+	# carrera de Veloren: cadera, pies, torso y cabeza; las manos, solo si van libres
+	if k > 0.01 and not montada and rueda <= 0.0 and final == 0 and Golpes.hay("corre"):
+		var p := Golpes.pose("corre", ph / TAU * 3.0)
+		var w := k * (1.0 - smoothstep(0.0, 0.25, aire))
+		var inc := Transform3D(Basis(Vector3(0, 0, 1), giro * 0.7), Vector3.ZERO)
+		_mezcla(ca, inc * p[2], w)
+		_mezcla(n["piei"], p[5], w); _mezcla(n["pied"], p[6], w)
+		_mezcla(to, ca.transform.affine_inverse() * inc * p[0], w * c_w)
+		_mezcla(n["cabeza"], p[0].affine_inverse() * p[1], w * c_w)
+		_mezcla(n["manoi"], p[0].affine_inverse() * p[3], w * c_w)
+	if aire > 0.02 and not montada and Golpes.hay("cae") and final == 0:
+		var q := "planea" if planea else "sube" if sube > 0.0 else "cae"
+		_gesto(Golpes.pose(q, Golpes.vuelta(q, t)), smoothstep(0.0, 0.3, aire) * (1.0 if clip == "" else 0.0), planea)
+	elif montada and Golpes.hay("monta"):
+		var q := "monta_c" if k > 0.3 else "monta"
+		_gesto(Golpes.pose(q, Golpes.vuelta(q, t)), 1.0 if clip == "" else 0.0, false)
+	if rota and Golpes.hay("aturdido"):
+		rota_t = minf(3.0, rota_t + d * 3.0 / 1.3)
+		_gesto(Golpes.pose("aturdido", rota_t), smoothstep(0.0, 0.2, rota_t), false)
+	else: rota_t = 0.0
+	# gestos en bucle: bailar, sentarse, acariciar, tocar
+	if hace != "" and hace != ha and ha_w <= 0.0: ha = hace; ha_t = 0.0; _instrumento()
+	ha_w = move_toward(ha_w, 1.0 if hace != "" and hace == ha else 0.0, d * 5.0)
+	if ha_w > 0.0:
+		ha_t += d
+		var p := Golpes.pose(ha, Golpes.vuelta(ha, ha_t))
+		_gesto(p, ha_w, true)
+		arma.visible = tira == "" and not ha in ["laud", "flauta", "tambor", "baila", "sienta", "duerme"]
+		if toca != null:
+			toca.visible = ha_w > 0.5
+			toca.transform = p[0].affine_inverse() * p[7] * Transform3D(Basis().scaled(Vector3.ONE * U / 0.05), Golpes.TOCA[ha][1] * U)
+		return
+	elif toca != null: toca.queue_free(); toca = null
+	elif tira == "": arma.visible = true
 	if c_w > 0.001 and Golpes.hay(postura):
 		var p := Golpes.pose(postura if tira == "" else "pose_bow2")
 		var inv := p[0].affine_inverse()
@@ -412,6 +466,9 @@ func _veloren(d: float, k: float, c: float, resp: float) -> void:
 	if clip == "" and carga >= 0.0 and Golpes.hay(poder_c):      # cargar = quedarse en la preparación del golpe
 		var q := Golpes.pose(poder_c, 0.95 * smoothstep(0.0, 0.35, carga))
 		_cuerpo(q, 0.0, smoothstep(0.0, 0.12, carga), k, tira != "", not Golpes.una_mano(poder_c))
+	elif clip == "" and cub > 0.0 and escudo != null:      # el escudo por delante y la maza lista atrás
+		_escudo_al_frente(cub)
+		n["manod"].position = n["manod"].position.lerp(Vector3(0.5, 5.0 * U, 0.12), cub)
 	elif clip == "" and cub > 0.0 and tira == "" and Golpes.GUARDIA.has(postura):
 		var g: String = Golpes.GUARDIA[postura]
 		_cuerpo(Golpes.pose(g, 1.0), 0.0, cub, k, false, not Golpes.una_mano(g))
@@ -420,7 +477,25 @@ func _veloren(d: float, k: float, c: float, resp: float) -> void:
 	var w := smoothstep(0.0, 0.55, cx) * (1.0 - smoothstep(2.35, 3.0, cx))
 	var p := Golpes.pose(clip, cx)
 	c_aim = wrapf(c_dir - yaw, -PI, PI)
+	if clip in Golpes.GESTO: _gesto(p, w, true); return
 	_cuerpo(p, c_aim, w, k, c_arco, not Golpes.una_mano(clip))
+	if escudo != null and clip == "muralla1": _escudo_al_frente(w)
+
+func _escudo_al_frente(w: float) -> void:
+	_mezcla(n["manoi"], Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(-0.1, 5.0 * U, -0.52)), w)
+
+func _instrumento() -> void:
+	if toca != null: toca.queue_free(); toca = null
+	if Golpes.TOCA.has(ha): toca = _malla(n["torso"], Art.archivo(Golpes.TOCA[ha][0]), arma.material_override)
+
+## Cuerpo entero sin tocar el arma
+func _gesto(p: Array[Transform3D], w: float, manos: bool) -> void:
+	if w <= 0.0: return
+	var inv := p[0].affine_inverse()
+	for q: Array in [["cadera", 2], ["piei", 5], ["pied", 6]]: _mezcla(n[q[0]], p[q[1]], w * (1.0 - corre if clip != "" else 1.0))
+	_mezcla(n["torso"], n["cadera"].transform.affine_inverse() * p[0], w)
+	_mezcla(n["cabeza"], inv * p[1], w)
+	if manos: _mezcla(n["manoi"], inv * p[3], w); _mezcla(n["manod"], inv * p[4], w)
 
 func _cuerpo(p: Array[Transform3D], aim: float, w: float, k: float, con_arco: bool, dos: bool) -> void:
 	var gi := Transform3D(Basis(Vector3.UP, aim), Vector3.ZERO)

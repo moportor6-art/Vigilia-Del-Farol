@@ -26,6 +26,9 @@ if __name__=='__main__':
     for f in ('items','arsenal','consumo','taller','mascotas','ruinas'):
         p=f'{R}/scripts/{f}.gd'
         if os.path.exists(p): l|=set(re.findall(r'"(x_[ao]_\w+)"',open(p).read()))
+    t=open(f'{R}/scripts/items.gd').read(); t=t[t.index('const FORMA'):t.index('const METAL')]
+    for f in re.findall(r'"(\w+%s\w*)"',t):
+        l|={'x_a_'+f.replace('%s',m) for m in (('wood','bamboo','hardwood','ironwood','frostwood','eldwood') if re.match('staff|sceptre|bow',f) else ('bronze','iron','steel','cobalt','bloodsteel','orichalcum'))}
     for f in sorted(l):
         if not os.path.exists(f'{R}/modelos/{f}.malla.res.bin'): print('FALTA',f); continue
         if not os.path.exists(f'{R}/iconos/{f}.png') or '-f' in sys.argv: icono(f,f.startswith('x_a_') and 'shield' not in f and 'trap' not in f)

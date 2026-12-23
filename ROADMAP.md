@@ -8,18 +8,17 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **0.988**. Ahora toca: **Pulido con los recursos originales**.
+Versión publicada: **0.989**. Ahora toca: **Pulido con los recursos originales**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Estado |
 |---|---|---|---|
-| 1 | 0.989 | Ropa y arma que distinga a cada clase | ❌ siguiente |
-| 2 | 0.99 | Ambiente: agua, cielo, viento, lluvia y sonido grabado | ❌ |
-| 3 | 0.991 | Modelos que faltan: faroles, planeadores, especies, trampas | ❌ |
-| 4 | por fijar | Refugio del Alba, vecinos, casa, huerto y pesca | ❌ |
-| 5 | por fijar | Más de 100 recetas y hasta 150 criaturas | ❌ |
-| 6 | 1.0 | Jefe final, equilibrio e inglés | ❌ |
-| 7 | después | Cooperativo, construcción libre y temporadas | ❌ |
+| 1 | 0.99 | Ambiente: agua, cielo, viento, lluvia y sonido grabado | ❌ siguiente |
+| 2 | 0.991 | Modelos que faltan: faroles, planeadores, especies, trampas | ❌ |
+| 3 | por fijar | Refugio del Alba, vecinos, casa, huerto y pesca | ❌ |
+| 4 | por fijar | Más de 100 recetas y hasta 150 criaturas | ❌ |
+| 5 | 1.0 | Jefe final, equilibrio e inglés | ❌ |
+| 6 | después | Cooperativo, construcción libre y temporadas | ❌ |
 
 ## ✅ Terminado
 | Versión | Qué |
@@ -31,6 +30,7 @@ Versión publicada: **0.988**. Ahora toca: **Pulido con los recursos originales*
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 0.989 | Ropa propia de cada clase, escudo del Guardián, 288 armas de Veloren y 25 gestos |
 | ✅ 0.988 | 110 criaturas con sus animaciones reales de Veloren: reposo, paso, ataque, ataque especial y aturdida |
 | ✅ 0.98 | Cámaras, accesibilidad y mando |
 | ✅ 0.981 | Ríos, puentes y mesetas |
@@ -52,18 +52,18 @@ Los golpes actuales los animé yo y varias clases los comparten. Se sustituyen p
 ## Avance por clase
 | Clase | Arma | Combo (0.986) | Poder (0.987) | Definitiva (0.987) | Ropa y arma (0.989) |
 |---|---|---|---|---|---|
-| Vigía | Espada | ✅ | ✅ | ✅ | ❌ |
-| Leñador | Hacha | ✅ | ✅ | ✅ | ❌ |
-| Cazadora | Arco | ✅ | ✅ | ✅ | ❌ |
-| Farolero | Bastón de fuego | ✅ | ✅ | ✅ | ❌ |
-| Sombra | Dagas | ✅ | ✅ | ✅ | ❌ |
-| Campanera | Mazo | ✅ | ✅ | ✅ | ❌ |
-| Boticaria | Cetro | ✅ | ✅ | ✅ | ❌ |
-| Raizal | Cetro | ✅ | ✅ | ✅ | ❌ |
-| Guardián | Maza | ✅ | ✅ | ✅ | ❌ |
-| Escarcha | Bastón de hielo | ✅ | ✅ | ✅ | ❌ |
-| Lancera | Lanza | ✅ | ✅ | ✅ | ❌ |
-| Ballestero | Ballesta | ✅ | ✅ | ✅ | ❌ |
+| Vigía | Espada | ✅ | ✅ | ✅ | ✅ |
+| Leñador | Hacha | ✅ | ✅ | ✅ | ✅ |
+| Cazadora | Arco | ✅ | ✅ | ✅ | ✅ |
+| Farolero | Bastón de fuego | ✅ | ✅ | ✅ | ✅ |
+| Sombra | Dagas | ✅ | ✅ | ✅ | ✅ |
+| Campanera | Mazo | ✅ | ✅ | ✅ | ✅ |
+| Boticaria | Cetro | ✅ | ✅ | ✅ | ✅ |
+| Raizal | Cetro | ✅ | ✅ | ✅ | ✅ |
+| Guardián | Maza | ✅ | ✅ | ✅ | ✅ |
+| Escarcha | Bastón de hielo | ✅ | ✅ | ✅ | ✅ |
+| Lancera | Lanza | ✅ | ✅ | ✅ | ✅ |
+| Ballestero | Ballesta | ✅ | ✅ | ✅ | ✅ |
 
 Lanza, dagas y ballesta no tienen juego completo de animaciones en Veloren: se adapta lo más parecido.
 
@@ -79,7 +79,6 @@ Las poses no están copiadas a ojo: se ejecutó el código de animación de Velo
 - ✅ Estela que sigue el filo
 - ✅ El daño llega cuando pasa el filo, no al empezar a mover el brazo
 - ✅ Sonido por arma: corte, golpe pesado, fuego, cetro y bloqueo
-- ❌ Escudo visible en el Guardián (pasa a la 0.989)
 
 ## ✅ 0.9865 — Partidas de 30 minutos y tamaño de armas
 - ✅ La noche dura 30 minutos: jefes a los 8, 18 y 28; cuatro señores menores entre medias
@@ -96,21 +95,23 @@ Las poses no están copiadas a ojo: se ejecutó el código de animación de Velo
 - ✅ Aire propio de cada zona: hojas, luciérnagas, abejas, ceniza, esporas, burbujas y polvo
 - ❌ Sonido original de cada definitiva (pasa a la 0.99, con el resto del sonido)
 
-## 0.988 — Criaturas
-Hoy cada una tiene un paso según su cuerpo y un solo gesto de ataque.
-- ❌ Ataque por cuerpo: mordisco, zarpazo en cadena, embestida, salto y caída, coletazo, pisotón, giro
-- ❌ Ataques a distancia: disparar, rayo sostenido, soplar, invocar, cargar fuerza
-- ❌ Aturdida: cada cuerpo se tambalea a su manera
-- ❌ Reposo vivo: respirar, mirar, pastar, picotear, rascar con la pezuña
-- ❌ Aves y guivernos: planear, batir y posarse. Nadar para las de agua
-- ❌ Muerte con caída del cuerpo
-- ❌ Voces de criaturas que faltan
+## ✅ 0.988 — Criaturas
+- ✅ 110 criaturas con las animaciones de Veloren, grabadas hueso a hueso
+- ✅ Dos ataques por cuerpo: el normal y el especial (salto, soplo, coletazo, pisotón, onda, tiro)
+- ✅ Aturdida: cada cuerpo se tambalea a su manera. Reposo vivo: respiran y mueven cabeza y cola
+- ✅ Aves y guivernos baten las alas de verdad
+- ❌ Muerte con caída del cuerpo. En Veloren tampoco existe: hay que hacerla propia
+- ❌ Ataque real del dragón (en Veloren no tiene): sigue el mío
 
-## 0.989 — Ropa, armas y gestos
-- ❌ Un conjunto de Veloren por clase, reconocible de un vistazo
-- ❌ Armaduras completas, escudos y más armas (782 modelos, usamos unas 60)
-- ❌ Gestos: nadar, trepar, agacharse, tambalearse, recoger, comer, acariciar, sentarse, dormir, bailar, tocar música
-- ❌ Riendas y postura de montar según el animal
+## ✅ 0.989 — Ropa, armas y gestos
+- ✅ Un conjunto por clase, reconocible de un vistazo. Si no tocaste tu ropa, la estrenas al actualizar
+- ✅ Escudo del Guardián: al costado, y por delante al cubrirse y al embestir
+- ✅ 288 modelos de arma: la forma cambia con cada objeto y el material sube con la rareza y el poder
+- ✅ Bastón de hielo propio de Escarcha
+- ✅ Carrera, salto, caída, planeo, montar, aturdido, recoger y lanzar con sus animaciones
+- ✅ Parado y sin peligro acaricias a la mascota o te sientas. En la portada baila, toca y saluda
+- ✅ Nueve poses de victoria: sentarse, laúd, flauta, tambor, baile, saludo…
+- ❌ Nadar y trepar: están grabadas, faltan aguas hondas y paredes donde usarlas
 
 ## 0.99 — Ambiente
 - ❌ Agua con ondas, reflejo y espuma

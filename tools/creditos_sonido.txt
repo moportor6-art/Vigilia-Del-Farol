@@ -1,0 +1,7 @@
+- DaforLynx (CC BY 4.0): birdcall_01, birdcall_02, birdcall_03, birdcall_04, birdcall_05, birdcall_06, birdcall_07, birdcall_08, birdcall_09, birdcall_10, catch_air_1, catch_air_2, catch_air_3, crickets_1, crickets_2, crickets_3, minotaur_smash_1, minotaur_smash_2, sceptre_aura, splash_medium, stunned_1, stunned_2, stunned_3, running_water (27)
+- Ellinia (GPL 3.0 (la del juego)): fire, shield_out, sword_dash
+- GeekyGami (GPL 3.0 (la del juego)): wendigo_calm1, wendigo_calm3, wolf_angry1, wolf_angry3
+- Hannibal (GPL 3.0 (la del juego)): goat_calm1, ogre_angry1, ogre_angry2
+- Robotnik (GPL 3.0 (la del juego)): lion_hurt1
+- floppy (GPL 3.0 (la del juego)): flute_a, flute_c, flute_c1, flute_c1a, flute_c1ag, flute_c1d1c1, flute_ceg, flute_d, flute_dac1, flute_e, flute_eg, flute_g, lute_a, lute_ac1, lute_c, lute_c1, lute_c1d1c1, lute_cdc, lute_d, lute_ded, lute_e, lute_ege, lute_g, lute_gag, wildskin_drum_a, wildskin_drum_b, wildskin_drum_c, wildskin_drum_c1, wildskin_drum_d, wildskin_drum_e, wildskin_drum_f, wildskin_drum_g
+- riccifl0w (CC BY 4.0): fire_breath, fire_dash, flame_cloak, napalm_strike, pyroclasm_bolt, pyroclasm_charge
