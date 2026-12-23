@@ -6,49 +6,115 @@ Survivor original de cubos. Godot 4.7, Android y Windows. ✅ hecho · ❌ falta
 De Veloren (GPL 3.0) salen piezas sueltas: modelos, música y sonidos, con créditos. No se copian sus misiones,
 su mapa, sus mazmorras ni su historia.
 
-## Plan de las 15 etapas (23 dic 2026)
-Van alternando los dos juegos. Cada una se publica por el actualizador, sin APK nuevo.
+# Tablero
 
-| Etapa | Juego | Versión | Qué trae | |
-|---|---|---|---|---|
-| 1 | Vigilia | 0.65 | Arsenal: 24 armas y arcos, 22 únicos, 15 conjuntos, 18 artefactos, 25 encantamientos | ✅ |
-| 2 | Hytale | 2.30 | Dificultad a elegir y enemigos que crecen con el tiempo | ✅ |
-| 3 | Vigilia | 0.7 | 6 clases más (12 en total), maestría y talentos | ✅ |
-| 4 | Hytale | 2.31 | Ruinas explorables con guardianes y tesoro | ✅ |
-| 5 | Vigilia | 0.75 | Recolectar de noche, consumibles y taller de recetas | ✅ |
-| 6 | Hytale | 2.32 | Eventos de partida: meteoros, mercader, altares, duende ladrón, enjambre | ✅ |
-| 7 | Vigilia | 0.8 | Mascotas que ayudan y suben de nivel, bestiario con modelo | ✅ |
-| 8 | Hytale | 2.33 | Rendimiento, segunda parte: calidad que se ajusta sola | ✅ |
-| 9 | Vigilia | 0.85 | Hora, clima, luna roja y eventos de la noche | ✅ |
-| 10 | Hytale | 2.34 | Amuletos: objetos raros que cambian la partida | ✅ |
-| 11 | Vigilia | 0.9 | 4 zonas más (10 en total) con jefes gigantes | ✅ |
-| 12 | Hytale | 2.35 | Relieve en mazmorras y especiales, y antorchas dentro | ✅ |
-| 13 | Vigilia | 0.95 | Ruinas por salas e historia por capítulos | ✅ |
-| 14 | Hytale | 2.36 | Bestias legendarias y contratos de caza | ✅ |
-| 15 | Vigilia | 0.98 | Cámaras, texto, daltonismo, mando y acabado | ✅ |
+Versión publicada: **0.985**. Ahora toca: **Pulido con los recursos originales**.
 
-Recursos externos: Vigilia usa piezas de Veloren (GPL 3.0), con su crédito en CREDITOS.md. Hytale usa los del propio cliente.
-
-## Orden de trabajo
-| # | Versión | Qué cambia para ti | Por qué ahí |
+## ❌ Pendiente, en orden
+| # | Versión | Qué | Estado |
 |---|---|---|---|
-| ✅ | 0.42 | Fluidez, ajustes ordenados, HUD a tu gusto, respaldo, héroe articulado | Hecho; falta confirmar los FPS en tus equipos |
-| ✅ | 0.43 | Movimiento natural de criaturas y gestos del héroe | Hecho |
-| ✅ | 0.5 | Tu personaje y 6 clases | Lo que más motiva a jugar otra vez |
-| ✅ | 0.55 | Dificultades, modo sin fin, misiones, logros, evoluciones | Mucha duración con poco trabajo |
-| ✅ | 0.6 | Guardia, golpes cargados, estados | Hace que cada clase se sienta distinta |
-| ✅ | 0.65 | 14 familias de arma, conjuntos, únicos | Necesita el combate nuevo |
-| ✅ | 0.7 | 6 clases más, talentos y maestría | Necesita combate y arsenal |
-| ✅ | 0.75 | Recolectar y fabricar | Da uso a todo lo que recoges |
-| después | — | Refugio y vecinos | Necesita materiales |
-| ✅ | 0.8 | Mascotas y monturas | Viven en el refugio |
-| 10 | 0.9 | 4 zonas más y jefes gigantes | Multiplica lo ya hecho |
-| 11 | 0.95 | Ruinas e historia | Une las zonas |
-| 12 | 0.98 | Acabado | Al final, para no repetirlo |
+| 1 | 0.986 | Combos por arma con las poses y tiempos de Veloren | ❌ siguiente |
+| 2 | 0.987 | Poderes y definitivas de las 12 clases: animación, partículas y sonido | ❌ |
+| 3 | 0.988 | Criaturas: ataque según su cuerpo, aturdida, reposo y muerte | ❌ |
+| 4 | 0.989 | Ropa y arma que distinga a cada clase | ❌ |
+| 5 | 0.99 | Ambiente: agua, cielo, viento, lluvia y sonido grabado | ❌ |
+| 6 | 0.991 | Modelos que faltan: faroles, planeadores, especies, trampas | ❌ |
+| 7 | por fijar | Refugio del Alba, vecinos, casa, huerto y pesca | ❌ |
+| 8 | por fijar | Más de 100 recetas y hasta 150 criaturas | ❌ |
+| 9 | 1.0 | Jefe final, equilibrio e inglés | ❌ |
+| 10 | después | Cooperativo, construcción libre y temporadas | ❌ |
+
+## ✅ Terminado
+| Versión | Qué |
+|---|---|
+| ✅ 0.1 a 0.4 | Base jugable, equipo, seis zonas, peligros y jefes |
+| ✅ 0.42 y 0.43 | Fluidez, ajustes, editor del HUD y movimiento natural |
+| ✅ 0.5 y 0.55 | Creador de personaje, 6 clases, modos, misiones y logros |
+| ✅ 0.6 y 0.65 | Correr, saltar, guardia, estados y arsenal |
+| ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
+| ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
+| ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 0.98 | Cámaras, accesibilidad y mando |
+| ✅ 0.981 | Ríos, puentes y mesetas |
+| ✅ 0.982 | Once monturas y crianza |
+| ✅ 0.983 | Botón de cámara y vista a ras de suelo |
+| ✅ 0.984 | Mina Honda, 50 pisos |
+| ✅ 0.985 | Interfaz con marcos nuevos y 114 iconos de Veloren |
 
 Si algo falla o aburre en tus partidas, se arregla antes de seguir con la lista.
 
-# Pendiente, por prioridad
+# Pulido con los recursos originales
+*Lo primero ahora · Llega: actualizador*
+
+Los golpes actuales los animé yo y varias clases los comparten. Se sustituyen por los de Veloren.
+
+## Avance por clase
+| Clase | Arma | Combo (0.986) | Poder (0.987) | Definitiva (0.987) | Ropa y arma (0.989) |
+|---|---|---|---|---|---|
+| Vigía | Espada | ❌ | ❌ | ❌ | ❌ |
+| Leñador | Hacha | ❌ | ❌ | ❌ | ❌ |
+| Cazadora | Arco | ❌ | ❌ | ❌ | ❌ |
+| Farolero | Bastón de fuego | ❌ | ❌ | ❌ | ❌ |
+| Sombra | Dagas | ❌ | ❌ | ❌ | ❌ |
+| Campanera | Mazo | ❌ | ❌ | ❌ | ❌ |
+| Boticaria | Cetro | ❌ | ❌ | ❌ | ❌ |
+| Raizal | Cetro | ❌ | ❌ | ❌ | ❌ |
+| Guardián | Maza | ❌ | ❌ | ❌ | ❌ |
+| Escarcha | Bastón de hielo | ❌ | ❌ | ❌ | ❌ |
+| Lancera | Lanza | ❌ | ❌ | ❌ | ❌ |
+| Ballestero | Ballesta | ❌ | ❌ | ❌ | ❌ |
+
+Lanza, dagas y ballesta no tienen juego completo de animaciones en Veloren: se adapta lo más parecido.
+
+## 0.986 — Combos por arma
+- ❌ Espada, hacha y mazo: cadena de golpes con preparación, tajo y recogida originales
+- ❌ Arco y ballesta: tensar, soltar y recargar
+- ❌ Bastones y cetros: canalizar y lanzar
+- ❌ Lanza y dagas: adaptadas de las de espada
+- ❌ Maza y escudo: bloqueo y contragolpe
+- ❌ Estela que sigue el filo del arma
+- ❌ Sonido propio por arma: tajo, impacto y bloqueo
+
+## 0.987 — Poderes y definitivas
+- ❌ Animación propia en los 12 poderes y las 12 definitivas
+- ❌ Fuego: llama, humo, ceniza, tornado, pilar y onda
+- ❌ Hielo, rayo, veneno, sangre, tinta, hojas y esporas
+- ❌ Sonido original de cada poder, más voltereta, planeador y subida de nivel
+
+## 0.988 — Criaturas
+Hoy cada una tiene un paso según su cuerpo y un solo gesto de ataque.
+- ❌ Ataque por cuerpo: mordisco, zarpazo en cadena, embestida, salto y caída, coletazo, pisotón, giro
+- ❌ Ataques a distancia: disparar, rayo sostenido, soplar, invocar, cargar fuerza
+- ❌ Aturdida: cada cuerpo se tambalea a su manera
+- ❌ Reposo vivo: respirar, mirar, pastar, picotear, rascar con la pezuña
+- ❌ Aves y guivernos: planear, batir y posarse. Nadar para las de agua
+- ❌ Muerte con caída del cuerpo
+- ❌ Voces de criaturas que faltan
+- ❌ Iconos de estado encima: veneno, quemadura, hielo y sangre
+
+## 0.989 — Ropa, armas y gestos
+- ❌ Un conjunto de Veloren por clase, reconocible de un vistazo
+- ❌ Armaduras completas, escudos y más armas (782 modelos, usamos unas 60)
+- ❌ Gestos: nadar, trepar, agacharse, tambalearse, recoger, comer, acariciar, sentarse, dormir, bailar, tocar música
+- ❌ Riendas y postura de montar según el animal
+
+## 0.99 — Ambiente
+- ❌ Agua con ondas, reflejo y espuma
+- ❌ Nubes, estrellas, luna y niebla con volumen
+- ❌ Burbujas, vapor, polvo de cueva, luciérnagas, abejas y goteo según la zona
+- ❌ Sonido grabado: viento, lluvia, trueno, hojas, río, cueva, pájaros, grillos y búho
+
+## 0.991 — Modelos que faltan
+- ❌ Los 16 faroles, para elegir (hoy hay uno hecho por mí)
+- ❌ Los 17 planeadores permitidos, en vez de abrir la capa
+- ❌ Las especies que faltan: 110 convertidas de unas 200
+- ❌ Muñeco de entrenamiento, tótems, minas, ballesta y lanzallamas como trampas
+- ❌ Muebles, huerto, puertas, ventanas y castillo para el Refugio
+- ❌ Peces para la pesca
+- ❌ Cambiar por modelos de Veloren lo hecho a mano: Bufido, Vejiga roja y parte de los árboles
+- ❌ Cursor propio en PC
+
+# Detalle por versión
 
 ## 0.42 — Que vaya fino en tu teléfono
 *Hecha, salvo la prueba en tus equipos · Llega: actualizador*
@@ -235,48 +301,7 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ Entrada a cada zona con su nombre y fundido
 - ✅ La resolución 3D baja sola si caen los FPS (se apaga en Rendimiento)
 - ✅ Marcos de píxel propios en toda la interfaz y 114 iconos de habilidad de Veloren para mejoras, poderes y definitivas (0.985)
-- ❌ Niebla con volumen y agua con reflejos
-
-## Veloren al completo: lo que aún no se usa o lo suplo con algo mío peor
-*Añadido el 23 dic 2026, mirando su código y sus recursos. Llega: actualizador*
-
-### Animaciones (0.99)
-Hoy cada criatura tiene un paso según su cuerpo y **un solo gesto de ataque**. Veloren trae una animación por acción, y es donde más se nota la diferencia.
-- ❌ Ataque propio por cuerpo: mordisco, zarpazo en cadena, embestida, salto y caída, coletazo, pisotón con onda, giro
-- ❌ Ataques a distancia: disparar, rayo sostenido, soplar fuego o hielo, invocar, cargar fuerza
-- ❌ Aturdida: hoy se quedan quietas; en Veloren se tambalean cada una a su manera
-- ❌ Reposo vivo: respirar, mirar alrededor, pastar, picotear, rascar con la pezuña
-- ❌ Aves y guivernos: planear, batir y posarse por separado. Nadar para las de agua
-- ❌ Muerte con caída del cuerpo en vez de deshacerse sin más
-- ❌ Heroína: nadar, trepar por la pared, ir agachada, tambalearse, recoger, comer, acariciar a la mascota, sentarse, dormir, bailar, tocar música
-- ❌ Golpes por arma: combos de espada, hacha, mazo, daga, cetro, vara y arco con sus tiempos originales
-- ❌ Riendas y postura de montar de Veloren según el animal
-
-### Efectos (0.991)
-Mis efectos son discos y chispas. Veloren tiene unas 80 clases de partícula.
-- ❌ Fuego: llama, humo, ceniza, tornado, pilar y onda de fuego
-- ❌ Hielo, rayo, veneno, sangre, tinta, hojas, esporas, burbujas, vapor y espuma
-- ❌ Estela que sigue el filo del arma
-- ❌ Agua con ondas y reflejo, nubes, cielo con estrellas y luna, niebla con volumen
-- ❌ Polvo de cueva, luciérnagas, abejas y goteo según la zona
-
-### Sonido (0.992)
-- ❌ Ambiente grabado (viento, lluvia, trueno, hojas, río, cueva, pájaros, grillos, búho) en lugar del mío sintético
-- ❌ Voces de criaturas que faltan y sonido propio de cada poder, voltereta, planeador, bloqueo y subida de nivel
-
-### Modelos (0.993)
-- ❌ Los 16 faroles de Veloren, para elegir (hoy hay uno hecho por mí)
-- ❌ Los 17 planeadores permitidos, en vez de abrir la capa
-- ❌ Las especies que faltan: 110 convertidas de unas 200
-- ❌ Más armas (782 modelos, usamos unas 60), armaduras completas y escudos
-- ❌ Muñeco de entrenamiento, totems, minas, ballesta y lanzallamas como trampas
-- ❌ Muebles, huerto, puertas, ventanas y castillo para el Refugio
-- ❌ Peces: cardenal, payaso y demás para la pesca
-- ❌ Sustituir por modelos de Veloren lo que hice a mano: Bufido, Vejiga roja y parte de los árboles
-
-### Interfaz (0.985)
-- ✅ Iconos de habilidad de Veloren en lugar de los míos dibujados; marcos, botones, casillas y barras nuevos
-- ❌ Iconos de estado sobre las criaturas (veneno, quemadura, hielo, sangre) y cursor propio en PC
+- ❌ Niebla con volumen y agua con reflejos (pasa a la 0.99)
 
 ## De otros juegos y paquetes libres
 *Todo lo que se use llevará autor y licencia en CREDITOS.md*
@@ -311,7 +336,7 @@ Mis efectos son discos y chispas. Veloren tiene unas 80 clases de partícula.
 - ❌ Temporadas con criaturas, zona y clase nuevas
 
 ---
-# Hecho
+# Las primeras versiones
 
 ## 0.1 — Base jugable
 - ✅ Mundo de cubos sin fin, heroína, 5 criaturas y jefe con 3 apariciones
@@ -344,6 +369,47 @@ Mis efectos son discos y chispas. Veloren tiene unas 80 clases de partícula.
 - ✅ Clima por zona: ascuas, lluvia, arena, nieve, motas de luz, llovizna
 - ✅ Ambiente sonoro propio y pasos según el suelo
 - ✅ 0.41: heroína nueva con cuerpo, cara, pelo y tres ropas visibles
+
+---
+## Plan de las 15 etapas (23 dic 2026)
+Van alternando los dos juegos. Cada una se publica por el actualizador, sin APK nuevo.
+
+| Etapa | Juego | Versión | Qué trae | |
+|---|---|---|---|---|
+| 1 | Vigilia | 0.65 | Arsenal: 24 armas y arcos, 22 únicos, 15 conjuntos, 18 artefactos, 25 encantamientos | ✅ |
+| 2 | Hytale | 2.30 | Dificultad a elegir y enemigos que crecen con el tiempo | ✅ |
+| 3 | Vigilia | 0.7 | 6 clases más (12 en total), maestría y talentos | ✅ |
+| 4 | Hytale | 2.31 | Ruinas explorables con guardianes y tesoro | ✅ |
+| 5 | Vigilia | 0.75 | Recolectar de noche, consumibles y taller de recetas | ✅ |
+| 6 | Hytale | 2.32 | Eventos de partida: meteoros, mercader, altares, duende ladrón, enjambre | ✅ |
+| 7 | Vigilia | 0.8 | Mascotas que ayudan y suben de nivel, bestiario con modelo | ✅ |
+| 8 | Hytale | 2.33 | Rendimiento, segunda parte: calidad que se ajusta sola | ✅ |
+| 9 | Vigilia | 0.85 | Hora, clima, luna roja y eventos de la noche | ✅ |
+| 10 | Hytale | 2.34 | Amuletos: objetos raros que cambian la partida | ✅ |
+| 11 | Vigilia | 0.9 | 4 zonas más (10 en total) con jefes gigantes | ✅ |
+| 12 | Hytale | 2.35 | Relieve en mazmorras y especiales, y antorchas dentro | ✅ |
+| 13 | Vigilia | 0.95 | Ruinas por salas e historia por capítulos | ✅ |
+| 14 | Hytale | 2.36 | Bestias legendarias y contratos de caza | ✅ |
+| 15 | Vigilia | 0.98 | Cámaras, texto, daltonismo, mando y acabado | ✅ |
+
+Recursos externos: Vigilia usa piezas de Veloren (GPL 3.0), con su crédito en CREDITOS.md. Hytale usa los del propio cliente.
+
+## Orden de trabajo
+| # | Versión | Qué cambia para ti | Por qué ahí |
+|---|---|---|---|
+| ✅ | 0.42 | Fluidez, ajustes ordenados, HUD a tu gusto, respaldo, héroe articulado | Hecho; falta confirmar los FPS en tus equipos |
+| ✅ | 0.43 | Movimiento natural de criaturas y gestos del héroe | Hecho |
+| ✅ | 0.5 | Tu personaje y 6 clases | Lo que más motiva a jugar otra vez |
+| ✅ | 0.55 | Dificultades, modo sin fin, misiones, logros, evoluciones | Mucha duración con poco trabajo |
+| ✅ | 0.6 | Guardia, golpes cargados, estados | Hace que cada clase se sienta distinta |
+| ✅ | 0.65 | 14 familias de arma, conjuntos, únicos | Necesita el combate nuevo |
+| ✅ | 0.7 | 6 clases más, talentos y maestría | Necesita combate y arsenal |
+| ✅ | 0.75 | Recolectar y fabricar | Da uso a todo lo que recoges |
+| después | — | Refugio y vecinos | Necesita materiales |
+| ✅ | 0.8 | Mascotas y monturas | Viven en el refugio |
+| ✅ | 0.9 | 4 zonas más y jefes gigantes | Multiplica lo ya hecho |
+| ✅ | 0.95 | Ruinas e historia | Une las zonas |
+| ✅ | 0.98 | Acabado | Al final, para no repetirlo |
 
 ---
 ## Qué hay disponible (Veloren, copia del 18 dic 2026)
