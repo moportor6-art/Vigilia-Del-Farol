@@ -11,16 +11,19 @@ su mapa, sus mazmorras ni su historia.
 Versión publicada: **1.3**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
-| # | Qué | Estado |
-|---|---|---|
-| 1 | Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | ❌ siguiente |
-| 2 | Afinar la dureza de las zonas 3 a 10 con partidas de verdad | ❌ |
-| 3 | Nadar en aguas hondas y trepar paredes (animaciones ya grabadas) | ❌ |
-| 4 | Muerte con caída del cuerpo y ataque propio del dragón | ❌ |
-| 5 | Lluvia, viento y trueno grabados (los de Veloren no dicen autor: siguen los míos) | ❌ |
-| 6 | Cursor propio en PC, riendas al montar | ❌ |
-| 7 | Traducción al inglés | ❌ |
-| 8 | Cooperativo, construcción libre y temporadas | ❌ |
+| # | Versión | Qué | Viene de |
+|---|---|---|---|
+| 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
+| 2 | 1.4 | ❌ **Partida cómoda:** guardar y salir, barajar y descartar mejoras, minimapa, daño por fuente, actualizador que se repara | One Piece, Brechas, Hytale, Pathogenic |
+| 3 | 1.5 | ❌ **Botón AUTO:** mejoras, tisana y equipo solos, según tu clase | Magicraft, Wizards and Guns, Ragnarok |
+| 4 | 1.6 | ❌ **Más reto:** criaturas con atributo, amuletos, maldiciones, bestias legendarias, jefes que no caen en segundos. Aquí se afinan las zonas 3 a 10 | Hytale, Brechas, Magicraft |
+| 5 | 1.7 | ❌ **Mundo vivo:** objetos que se rompen, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Magicraft, Brechas, Hytale |
+| 6 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
+| 7 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
+| 8 | 2.0 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
+| 9 | 2.1 | ❌ Inglés, construcción libre y temporadas | — |
+
+El detalle de cada una está en «Ideas de los otros juegos».
 
 ## ✅ Terminado
 | Versión | Qué |
@@ -102,7 +105,7 @@ Las poses no están copiadas a ojo: se ejecutó el código de animación de Velo
 - ✅ 71 clases de partícula con sus mismas fórmulas: fuego, humo, ceniza, hielo, rayo, veneno, sangre, hojas, polvo, energía
 - ✅ Estados visibles sobre cada criatura: arde, sangra, se envenena o gotea
 - ✅ Aire propio de cada zona: hojas, luciérnagas, abejas, ceniza, esporas, burbujas y polvo
-- ❌ Sonido original de cada definitiva (pasa a la 0.99, con el resto del sonido)
+- ✅ Sonido grabado de cada definitiva (hecho en la 0.99)
 
 ## ✅ 0.988 — Criaturas
 - ✅ 110 criaturas con las animaciones de Veloren, grabadas hueso a hueso
@@ -158,6 +161,76 @@ Las poses no están copiadas a ojo: se ejecutó el código de animación de Velo
 - ✅ También en Equipo, con chispas
 - ✅ Si falla pierdes materiales y esencias, nunca el nivel ni el arma. Cada fallo seguido suma un 5 %
 - ✅ Esencias de alba: +10 % cada una, hasta 95 %. Las sueltan los jefes; las demás criaturas, muy rara vez
+
+# Ideas de los otros juegos
+Revisados 20 repositorios el 23 de diciembre de 2026. Solo se toma la **mecánica**, hecha de nuevo aquí. Ni su arte, ni sus nombres, ni su música:
+Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que Vigilia ya tiene.
+
+## 1.4 — Partida cómoda
+- ❌ **Guardar y salir** a mitad de noche y **Continuar** en el menú. También al cerrar la app de golpe. Con 30 minutos por partida, es lo más urgente *(Hytale, One Piece, Ragnarok, Brechas)*
+- ❌ **Barajar, saltar y desterrar** al subir de nivel: dos barajadas, dos saltos que curan y un destierro por noche *(Brechas)*
+- ❌ **Antes → después** en cada mejora, con sus números *(Magicraft)*
+- ❌ **Confirmar la mejora** en táctil, para no elegir sin querer. Se puede apagar *(Pathogenic)*
+- ❌ **Daño por fuente** en la pausa y al terminar: arma, arco, mejoras, mascota y estados *(One Piece, Brechas)*
+- ❌ **Minimapa** con jefes, cofres, vetas y sucesos; se mueve en el editor del HUD *(One Piece, Brechas)*
+- ❌ **Exportar e importar** la partida guardada, con copia automática *(Ragnarok, Magicraft)*
+- ❌ **Actualizador que se repara:** si una versión no arranca dos veces, vuelve sola a la anterior *(Pathogenic)*
+
+## 1.5 — Botón AUTO
+- ❌ Botón flotante AUTO: elige mejoras según tu clase, sin pausar *(Magicraft, Wizards and Guns, One Piece)*
+- ❌ Tisana y consumibles solos según la situación *(Magicraft)*
+- ❌ **Equipar lo mejor** y **fundir lo que sobra** de un toque, sin tocar únicos ni lo encantado *(Ragnarok)*
+- ❌ Estilo que se adapta: defensa con poca vida, ataque con jefe *(Wizards and Guns)*
+
+## 1.6 — Más reto
+- ❌ **Jefes con duración mínima:** un tope de daño por segundo para que enseñen sus ataques *(Magicraft, Animon)*
+- ❌ **Veteranas con atributo:** Veloz, Blindada, Vampírica o Explosiva, visibles por su color *(Brechas)*
+- ❌ **Amuletos:** objetos raros que cambian las reglas de la noche *(Hytale)*
+- ❌ **Bestias legendarias** con rastro y contrato de caza; buena fuente de esencias de alba *(Hytale)*
+- ❌ **Cofres y altares malditos:** gran premio a cambio de una pega para toda la noche *(Magicraft)*
+- ❌ **Oleadas por curva:** que el ritmo suba y respire *(Magicraft, Ragnarok)*
+- ❌ **La que no se cansa:** perseguidora que aparece si te pasas de la hora en noche sin fin *(Ragnarok, Magicraft)*
+- ❌ Dureza de las zonas 3 a 10 medida con partidas reales
+
+## 1.7 — Mundo vivo
+- ❌ **Objetos que se rompen** con premio: barriles, cajas, vasijas, cristales *(Magicraft)*
+- ❌ **Invasión:** si dejas abierta una grieta, su zona entra en la tuya con sus criaturas *(Brechas)*
+- ❌ **Eco del caído:** tu última derrota vuelve como señor menor, con tu clase y tus mejoras *(Brechas)*
+- ❌ **Ladrona de cera** que huye con tu botín, y lluvia de meteoros *(Hytale)*
+- ❌ Nadar en aguas hondas y trepar (animaciones ya grabadas)
+- ❌ Caída del cuerpo al morir y ataque propio del dragón
+- ❌ Lluvia, viento y trueno grabados; cursor propio en PC; riendas al montar
+
+## 1.8 — Largo plazo
+- ❌ **Segunda clase:** al llegar a maestría alta eliges otra y heredas parte de sus talentos *(Lineage 2)*
+- ❌ **Renacer:** volver a empezar una clase a cambio de un bono para siempre, hasta tres veces *(Ragnarok)*
+- ❌ **Desafío diario:** misma zona, clase, clima y semilla para todos ese día *(One Piece)*
+- ❌ **Jefe del día** y rango semanal con aura propia mientras lo defiendas *(Lineage 2)*
+- ❌ **Descanso:** la experiencia sube un rato si llevas tiempo sin jugar *(Lineage 2)*
+- ❌ **Historial** de tus últimas 30 noches con gráfica *(One Piece)*
+
+## 1.9 — Refugio que crece
+- ❌ Diez niveles del Refugio que abren sitio, vecinos y servicios
+- ❌ **Compañeros contratables** que salen contigo una noche *(Ragnarok)*
+- ❌ **Expediciones:** mandas vecinos por materiales mientras no juegas
+- ❌ Corral para criaturas mansas y vecinos que pasean *(Ragnarok)*
+- ❌ **Consejos** cortos la primera vez que pasa cada cosa *(Brechas)*
+
+## 2.0 — Cooperativo
+- ❌ **Primero en la misma pantalla**, con dos mandos: no depende de la red *(Brechas)*
+- ❌ **Por wifi:** quien crea la sala la anuncia y los demás la ven *(PokéIsaac)*
+- ❌ **Por código de cinco letras**, con internet *(Pokesurvivor)*. Hace falta un servidor que presente a los jugadores; hay uno sencillo para dos en Invocador
+- Es la más grande y la de más riesgo: el juego se escribió para una sola heroína
+
+## Lo que vi y no meto
+| Qué | De dónde | Por qué no |
+|---|---|---|
+| Casino, ruleta y gacha | Ragnarok, PokéIsaac | No pega con la historia y vicia la economía |
+| Generador `worldgen` | worldgen | Hace mapas planos. Vigilia ya genera su terreno; sirve su idea de comprobar que todo sea alcanzable |
+| Rotura de armas al encantar | Lineage 2 | Quedamos en que fallar cuesta materiales, no el arma |
+| Runas y palabras rúnicas | Diablo II | Se pisan con los 44 encantamientos |
+| Editor de varitas por ranuras | Magicraft | Es otro juego: cambiaría todo el combate |
+| Sprites, voces, música y nombres | Todos | Son de otras franquicias |
 
 # Detalle por versión
 
@@ -277,19 +350,18 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ 11 consumibles: vida, furia, corteza, viento, bomba, trampa, tótem, escarcha, rayos, cebo y rescoldo (te levanta una vez)
 - ✅ Bolsa con botón propio para usar y cambiar (G y T en PC); se mueve en el editor del HUD
 - ✅ Forja: subir el poder de lo que llevas, también los artefactos, y cambiar encantamientos
-- ❌ Más de 100 recetas y equipo fabricado desde cero
+- ✅ Más de 100 recetas y equipo fabricado desde cero (hecho en la 0.992)
 - ❌ Explosiones que rompen el decorado
-- ❌ Elegir mejoras solas según tu plan
+- ❌ Elegir mejoras solas según tu plan (va en la 1.5)
 
 ## Más adelante — Refugio del Alba
 *Prioridad: 8, media · Llega: actualizador*
 
-- ❌ Refugio recorrible que crece en 10 niveles
-- ❌ Vecinos rescatados con historia y oficio: herrera, sastre, cocinera, boticario, bibliotecaria, mercader
-- ❌ Casa decorable con más de 100 muebles
-- ❌ Huerto, corral y pesca
-- ❌ Muñeco de entrenamiento con medidor de daño
-- ❌ Expediciones: mandas vecinos por materiales mientras no juegas
+- ✅ Refugio recorrible (0.992). Que crezca en diez niveles va en la 1.9
+- ✅ Ocho vecinos con oficio (0.992). Ideas que siguen:  herrera, sastre, cocinera, boticario, bibliotecaria, mercader
+- ✅ Casa decorable con 45 muebles (0.992)
+- ✅ Huerto y pesca (0.992). El corral va en la 1.9
+- ✅ Muñeco de entrenamiento con medidor de daño (hecho en la 0.992)
 
 ## 0.8 — Compañía
 *Hecha · Llega: actualizador*
@@ -323,7 +395,7 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - 🔶 Las zonas nuevas usan la música de otras: la suya iría en un repositorio público y el permiso es de uso privado
 - ✅ Ríos en seis zonas (helado en la Cumbre), puentes de tablas y mesetas de uno y dos bloques que se saltan o se trepan (0.981)
 - ✅ Las zonas altas aflojan: menos vida y daño por zona (0.981)
-- ❌ Hasta 150 criaturas
+- ✅ Más de 150 criaturas (hecho en la 0.991)
 
 ## 0.95 — Ruinas e historia
 *Hecha · Llega: actualizador*
@@ -346,7 +418,7 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ Entrada a cada zona con su nombre y fundido
 - ✅ La resolución 3D baja sola si caen los FPS (se apaga en Rendimiento)
 - ✅ Marcos de píxel propios en toda la interfaz y 114 iconos de habilidad de Veloren para mejoras, poderes y definitivas (0.985)
-- ❌ Niebla con volumen y agua con reflejos (pasa a la 0.99)
+- ✅ Bruma y agua con reflejos (hecho en la 0.99)
 
 ## De otros juegos y paquetes libres
 *Todo lo que se use llevará autor y licencia en CREDITOS.md*
@@ -369,7 +441,7 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 ## 1.0 — El alba
 *Prioridad: meta · Llega: app completa*
 
-- ❌ Jefe final, desenlace y créditos
+- ✅ Jefe final y desenlace (hecho en la 1.0)
 - ❌ 12 clases, 10 zonas y 150 criaturas equilibradas con partidas reales
 - ❌ Inglés además de español
 
