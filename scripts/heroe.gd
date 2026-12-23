@@ -38,6 +38,23 @@ var cadena := 1
 var carga := -1.0          # golpe cargado, 0 a 1
 var pose := 0               # pose de victoria
 var frasco: MeshInstance3D
+const Golpes := preload("res://scripts/golpes.gd")
+var base := ""              # arma que lleva (clave de Golpes.ARMA)
+var tira := ""              # "arco" o "ballesta": lo lleva siempre en la mano
+var postura := "pose_sword1"
+var clip := ""              # golpe de Veloren en marcha
+var cx := 0.0               # 0 a 3
+var ct := [0.15, 0.1, 0.2]  # segundos de cada fase
+var c_aim := 0.0
+var c_arco := false
+var c_w := 0.0
+var c_dir := 0.0            # rumbo del golpe en el mundo
+var poder_c := ""
+var brilla := Color("fff0c8")
+var est: MeshInstance3D     # estela del filo
+var est_p := []
+var aj_arma := Transform3D()
+var aj_arco := Transform3D()
 var cap := 0.0
 var cap_v := 0.0
 
@@ -106,15 +123,36 @@ func vestir(a: Dictionary, m_arma: Mesh, m_arco: Mesh, mt: Material) -> void:
 	f.scale = Vector3.ONE * 0.6
 	f.position = Vector3(0, -0.72, 0.24)     # cuelga del asa
 	arma = _malla(n["manod"], m_arma, mt)
+	aj_arma = Golpes.ajuste(base, m_arma)
+	var alt := m_arco.get_aabb().size.y
+	aj_arco = Transform3D(Basis().scaled(Vector3.ONE * maxf(1.0, 1.4 / alt)), Vector3.ZERO)
 	arma.rotation.x = -0.75
 	arma.position = Vector3(0, -0.06, -0.06)
 	frasco = _malla(n["manoi"], Art.prop("frasco"), mt)
 	frasco.scale = Vector3.ONE * 0.55
 	frasco.position = Vector3(0, -0.05, -0.08)
 	frasco.visible = false
+	# a dos manos el farol cuelga del cinto
+	var suelta: bool = Golpes.una_mano(postura) and tira == ""
+	if farol.get_parent() != (n["manoi"] if suelta else n["cadera"]):
+		farol.get_parent().remove_child(farol)
+		(n["manoi"] if suelta else n["cadera"]).add_child(farol)
+	farol.position = Vector3(0, -0.04, 0) if suelta else Vector3(-6.2 * U, 1.0 * U, 1.0 * U)
+	f.scale = Vector3.ONE * (0.6 if suelta else 0.45); f.position = Vector3(0, -0.72, 0.24) * (1.0 if suelta else 0.75)
 	arco = _malla(n["manoi"], m_arco, mt)
 	arco.position.y = -m_arco.get_aabb().get_center().y     # se agarra por el centro
 	arco.visible = false
+
+## Golpe de Veloren: devuelve los segundos que tarda en llegar
+func lanza_clip(c: String, dir: Vector2, tope: float, con_arco := false, desde := 0.0) -> float:
+	if not Golpes.hay(c): return 0.0
+	clip = c; cx = desde; est_p.clear(); c_arco = con_arco
+	ct = Golpes.tiempos(c)
+	ct[0] = clampf(ct[0], 0.08, 0.16); ct[1] = clampf(ct[1] * 1.3, 0.1, 0.32); ct[2] = clampf(ct[2], 0.12, 0.4)
+	var k := minf(1.0, tope / (ct[0] + ct[1] + ct[2]))
+	for i in 3: ct[i] *= k
+	c_dir = atan2(-dir.x, -dir.y)
+	return ct[0] * (1.0 - desde) + ct[1] * 0.35
 
 func atacar(dir: Vector2, vuelta: bool) -> void:
 	golpe = 0.0
@@ -129,6 +167,9 @@ func disparar(dir: Vector2) -> void:
 ## d: segundos, vel: velocidad en metros por segundo, rumbo: ángulo al que mira
 func paso(d: float, vel: float, rumbo: float) -> void:
 	t += d
+	if clip != "":
+		cx += d / maxf(0.01, ct[mini(2, int(cx))])
+		if cx >= 3.0: clip = ""
 	var antes := yaw
 	yaw = lerp_angle(yaw, rumbo, 1.0 - exp(-d * 13.0))
 	rotation.y = yaw
@@ -304,8 +345,15 @@ func paso(d: float, vel: float, rumbo: float) -> void:
 		rd = rd.lerp(Vector3(-0.8, -0.6, 0), ro)
 	n["torso"].rotation = tor
 	n["cabeza"].rotation = cabeza
+	n["cabeza"].position = Vector3(0, 9 * U, 0)
+	n["torso"].position = Vector3(0, 3 * U, 0)
 	n["manoi"].position = mi; n["manoi"].rotation = ri
 	n["manod"].position = md; n["manod"].rotation = rd
+	arma.transform = Transform3D(Basis(Vector3.RIGHT, -0.75), Vector3(0, -0.06, -0.06))
+	_veloren(d, k, c, resp)
+	arma.transform = arma.transform * aj_arma
+	if arco.visible: arco.transform = arco.transform * aj_arco
+	_estela(d)
 	# capa y farol: siguen con retraso
 	cap_v += ((0.5 * k + 0.08 * absf(s) * k + 0.03 * resp) - cap) * 90.0 * d - cap_v * 9.0 * d
 	cap += cap_v * d
@@ -332,3 +380,95 @@ func paso(d: float, vel: float, rumbo: float) -> void:
 		for q: String in ["manoi", "manod"]: n[q].position = n[q].position.lerp(Vector3(signf(n[q].position.x) * 0.3, 1.5 * U, -0.36), enc)
 	else:
 		r.transform = Transform3D(Basis(Vector3.RIGHT, -1.5 * caida), Vector3(0, 0.2 * caida, 0.5 * caida))
+
+## Postura y golpes de Veloren por encima del paso
+func _veloren(d: float, k: float, c: float, resp: float) -> void:
+	# gestos que mandan sobre la postura
+	var libre := 1.0
+	if final != 0 or planea: libre = 0.0
+	elif carga >= 0.0: libre = 0.0
+	elif bebe < 1.0 or alza < 1.0: libre = 0.0
+	elif guardia or cub > 0.0: libre = 1.0 - cub
+	elif montada and clip == "": libre = 0.0
+	c_w = move_toward(c_w, libre, d * 9.0)
+	var to: Node3D = n["torso"]
+	var ca: Node3D = n["cadera"]
+	if c_w > 0.001 and Golpes.hay(postura):
+		var p := Golpes.pose(postura if tira == "" else "pose_bow2")
+		var inv := p[0].affine_inverse()
+		var bam := Vector3(0, 0.02 * absf(c) * k + resp * 0.012, 0)
+		_mezcla(n["manod"], Transform3D(Basis(), bam) * inv * p[4], c_w)
+		if tira != "" or not Golpes.una_mano(postura): _mezcla(n["manoi"], Transform3D(Basis(), bam) * inv * p[3], c_w)
+		if tira == "": _mezcla(arma, (inv * p[4]).affine_inverse() * inv * p[7], c_w)
+		else: _mezcla(arco, (inv * p[3]).affine_inverse() * inv * p[7] * _centro_arco(), c_w)
+	if tira != "":
+		arco.visible = bebe >= 1.0 and final == 0
+		arco.scale = Vector3.ONE
+		arma.visible = clip != "" and not c_arco
+	if clip == "" and carga >= 0.0 and Golpes.hay(poder_c):      # cargar = quedarse en la preparación del golpe
+		var q := Golpes.pose(poder_c, 0.95 * smoothstep(0.0, 0.35, carga))
+		_cuerpo(q, 0.0, smoothstep(0.0, 0.12, carga), k, tira != "", not Golpes.una_mano(poder_c))
+	elif clip == "" and cub > 0.0 and tira == "" and Golpes.GUARDIA.has(postura):
+		var g: String = Golpes.GUARDIA[postura]
+		_cuerpo(Golpes.pose(g, 1.0), 0.0, cub, k, false, not Golpes.una_mano(g))
+	if clip == "": return
+	# entra rápido, se va al recoger; el cuerpo apunta al enemigo
+	var w := smoothstep(0.0, 0.55, cx) * (1.0 - smoothstep(2.35, 3.0, cx))
+	var p := Golpes.pose(clip, cx)
+	c_aim = wrapf(c_dir - yaw, -PI, PI)
+	_cuerpo(p, c_aim, w, k, c_arco, not Golpes.una_mano(clip))
+
+func _cuerpo(p: Array[Transform3D], aim: float, w: float, k: float, con_arco: bool, dos: bool) -> void:
+	var gi := Transform3D(Basis(Vector3.UP, aim), Vector3.ZERO)
+	var inv := p[0].affine_inverse()
+	var ca: Node3D = n["cadera"]
+	if not montada:
+		for q: Array in [["cadera", 2], ["piei", 5], ["pied", 6]]:      # parada, todo el cuerpo; andando, solo de cintura para arriba
+			_mezcla(n[q[0]], gi * p[q[1]], w * (1.0 - k) * (1.0 - smoothstep(0.0, 0.3, aire)))
+	_mezcla(n["torso"], ca.transform.affine_inverse() * gi * p[0], w)
+	_mezcla(n["cabeza"], inv * p[1], w)
+	_mezcla(n["manod"], inv * p[4], w)
+	if dos: _mezcla(n["manoi"], inv * p[3], w)
+	if con_arco: _mezcla(arco, (inv * p[3]).affine_inverse() * inv * p[7] * _centro_arco(), w)
+	else: _mezcla(arma, (inv * p[4]).affine_inverse() * inv * p[7], w)
+
+## Cinta de luz que sigue el filo mientras dura el golpe
+func _estela(d: float) -> void:
+	if est == null:
+		est = MeshInstance3D.new(); est.mesh = ImmediateMesh.new(); est.top_level = true
+		est.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.vertex_color_use_as_albedo = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		est.material_override = m
+		add_child(est)
+	for q: Array in est_p: q[2] -= d
+	est_p = est_p.filter(func(q): return q[2] > 0.0)
+	if clip != "" and not c_arco and cx > 0.75 and cx < 2.05 and is_inside_tree():
+		var a: AABB = arma.mesh.get_aabb()
+		var g: Transform3D = global_transform * n["raiz"].transform * n["cadera"].transform * n["torso"].transform * n["manod"].transform * arma.transform
+		var pu := g * Vector3(0, a.end.y, 0); var me := g * Vector3(0, a.end.y * 0.35, 0)
+		if not est_p.is_empty():           # puntos intermedios en arco: la cinta sale curva aunque vaya a pocos FPS
+			var o: Vector3 = global_transform * Vector3(0, 0.6, 0)
+			var u: Array = est_p[-1]
+			for i in [0.25, 0.5, 0.75]:
+				var l := []
+				for q: Array in [[u[0], pu], [u[1], me]]:
+					var v0: Vector3 = q[0] - o; var v1: Vector3 = q[1] - o
+					l.append(o + v0.lerp(v1, i).normalized() * lerpf(v0.length(), v1.length(), i))
+				est_p.append([l[0], l[1], lerpf(u[2], 0.14, i)])
+		est_p.append([pu, me, 0.14])
+	var im: ImmediateMesh = est.mesh
+	im.clear_surfaces()
+	if est_p.size() < 2: return
+	est.global_transform = Transform3D.IDENTITY
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in est_p.size():
+		var al: float = est_p[i][2] / 0.14 * (float(i) / est_p.size())
+		im.surface_set_color(Color(brilla, 0.6 * al)); im.surface_add_vertex(est_p[i][0])
+		im.surface_set_color(Color(brilla, 0.0)); im.surface_add_vertex(est_p[i][1])
+	im.surface_end()
+
+func _centro_arco() -> Transform3D: return Transform3D(Basis(), Vector3(0, -arco.mesh.get_aabb().get_center().y, 0))
+func _mezcla(x: Node3D, a: Transform3D, w: float) -> void:
+	x.transform = Transform3D(Basis(x.transform.basis.get_rotation_quaternion().slerp(a.basis.get_rotation_quaternion(), w)), x.transform.origin.lerp(a.origin, w))

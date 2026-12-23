@@ -19,6 +19,8 @@ Vigilia del Farol se publica bajo GPL 3.0 (ver LICENSE), porque incluye obras de
 - Ruinas 0.95: Harvester, Strigoi, HaniwaGeneral, Gigasfrost, Mindflayer, SeaBishop, Gravewarden, Forgemaster, Dullahan, Cultistwarlord; castle/drop_gate_bars-0 y misc/iron_spike. Modificados: malla, escala y animación propias. Textos de la historia: propios.
 - Monturas 0.982: caballo, cocodrilo, corredor, lobo_hielo, lagarto_sol, foca, tigre, sabueso, guiverno_nube, akhlut y ciervo, a otra escala. Postura de montar propia.
 - Interfaz 0.985: iconos de habilidad y estado (carpetas element/skills, element/de_buffs y element/weapons), ampliados y con esquinas redondeadas (tools/interfaz.py). Los marcos son propios.
+- Golpes 0.986: 138 animaciones de personaje (voxygen/anim/src/character: multi, basic, wield y stand), grabadas ejecutando ese código con tools/graba y tools/golpes.py. Modificadas: reflejadas para llevar el arma en la derecha y con otra duración.
+- Sonidos de combate 0.986, GPL 3.0: Ellinia (swing_sword, swing, separated_second_swing, separated_third_swing, fire_shot, sword_dash, sceptre_channeling), alfy (block). Recomprimidos.
 - Mascotas 0.8: las criaturas ya citadas, a otra escala; retratos hechos desde la malla.
 - Música (recomprimida, sin otros cambios): "Into The Dark Forest", "Vast Onslaught", "Mineral Deposits" y "Ruination" (Aeronic), "Travel By Night" (Oolnokk),
   "Desert At Night" (Federico Orfanó), "Winter Falls" (DaforLynx), "Oceania" (Eden), "Thrumming Waters" (Jeremiah Sweeney).

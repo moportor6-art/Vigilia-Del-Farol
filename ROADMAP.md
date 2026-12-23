@@ -8,12 +8,12 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **0.985**. Ahora toca: **Pulido con los recursos originales**.
+Versión publicada: **0.986**. Ahora toca: **Pulido con los recursos originales**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Estado |
 |---|---|---|---|
-| 1 | 0.986 | Combos por arma con las poses y tiempos de Veloren | ❌ siguiente |
+| 1 | 0.9865 | **Partidas de 30 minutos** en vez de 15 | ❌ siguiente |
 | 2 | 0.987 | Poderes y definitivas de las 12 clases: animación, partículas y sonido | ❌ |
 | 3 | 0.988 | Criaturas: ataque según su cuerpo, aturdida, reposo y muerte | ❌ |
 | 4 | 0.989 | Ropa y arma que distinga a cada clase | ❌ |
@@ -40,6 +40,7 @@ Versión publicada: **0.985**. Ahora toca: **Pulido con los recursos originales*
 | ✅ 0.983 | Botón de cámara y vista a ras de suelo |
 | ✅ 0.984 | Mina Honda, 50 pisos |
 | ✅ 0.985 | Interfaz con marcos nuevos y 114 iconos de Veloren |
+| ✅ 0.986 | Combos por arma con las animaciones reales de Veloren en las 12 clases |
 
 Si algo falla o aburre en tus partidas, se arregla antes de seguir con la lista.
 
@@ -51,29 +52,42 @@ Los golpes actuales los animé yo y varias clases los comparten. Se sustituyen p
 ## Avance por clase
 | Clase | Arma | Combo (0.986) | Poder (0.987) | Definitiva (0.987) | Ropa y arma (0.989) |
 |---|---|---|---|---|---|
-| Vigía | Espada | ❌ | ❌ | ❌ | ❌ |
-| Leñador | Hacha | ❌ | ❌ | ❌ | ❌ |
-| Cazadora | Arco | ❌ | ❌ | ❌ | ❌ |
-| Farolero | Bastón de fuego | ❌ | ❌ | ❌ | ❌ |
-| Sombra | Dagas | ❌ | ❌ | ❌ | ❌ |
-| Campanera | Mazo | ❌ | ❌ | ❌ | ❌ |
-| Boticaria | Cetro | ❌ | ❌ | ❌ | ❌ |
-| Raizal | Cetro | ❌ | ❌ | ❌ | ❌ |
-| Guardián | Maza | ❌ | ❌ | ❌ | ❌ |
-| Escarcha | Bastón de hielo | ❌ | ❌ | ❌ | ❌ |
-| Lancera | Lanza | ❌ | ❌ | ❌ | ❌ |
-| Ballestero | Ballesta | ❌ | ❌ | ❌ | ❌ |
+| Vigía | Espada | ✅ | ❌ | ❌ | ❌ |
+| Leñador | Hacha | ✅ | ❌ | ❌ | ❌ |
+| Cazadora | Arco | ✅ | ❌ | ❌ | ❌ |
+| Farolero | Bastón de fuego | ✅ | ❌ | ❌ | ❌ |
+| Sombra | Dagas | ✅ | ❌ | ❌ | ❌ |
+| Campanera | Mazo | ✅ | ❌ | ❌ | ❌ |
+| Boticaria | Cetro | ✅ | ❌ | ❌ | ❌ |
+| Raizal | Cetro | ✅ | ❌ | ❌ | ❌ |
+| Guardián | Maza | ✅ | ❌ | ❌ | ❌ |
+| Escarcha | Bastón de hielo | ✅ | ❌ | ❌ | ❌ |
+| Lancera | Lanza | ✅ | ❌ | ❌ | ❌ |
+| Ballestero | Ballesta | ✅ | ❌ | ❌ | ❌ |
 
 Lanza, dagas y ballesta no tienen juego completo de animaciones en Veloren: se adapta lo más parecido.
 
-## 0.986 — Combos por arma
-- ❌ Espada, hacha y mazo: cadena de golpes con preparación, tajo y recogida originales
-- ❌ Arco y ballesta: tensar, soltar y recargar
-- ❌ Bastones y cetros: canalizar y lanzar
-- ❌ Lanza y dagas: adaptadas de las de espada
-- ❌ Maza y escudo: bloqueo y contragolpe
-- ❌ Estela que sigue el filo del arma
-- ❌ Sonido propio por arma: tajo, impacto y bloqueo
+## ✅ 0.986 — Combos por arma
+Las poses no están copiadas a ojo: se ejecutó el código de animación de Veloren y se grabaron 138 golpes.
+- ✅ Espada, hacha y mazo: cadena de golpes con preparación, tajo y recogida originales
+- ✅ Arco y ballesta: el arco va en la mano, se tensa y se suelta. La daga sale solo de cerca
+- ✅ Bastones y cetros: canalizar y lanzar
+- ✅ Lanza y dagas: adaptadas de las de espada
+- ✅ Guardia con la pose de cada arma, y golpe cargado que se prepara mientras mantienes el botón
+- ✅ Postura de reposo propia por arma; a dos manos, el farol cuelga del cinto
+- ✅ Armas a su tamaño original y cogidas por su sitio
+- ✅ Estela que sigue el filo
+- ✅ El daño llega cuando pasa el filo, no al empezar a mover el brazo
+- ✅ Sonido por arma: corte, golpe pesado, fuego, cetro y bloqueo
+- ❌ Escudo visible en el Guardián (pasa a la 0.989)
+
+## 0.9865 — Partidas de 30 minutos
+Pedido del 23 de diciembre. Hoy la noche dura 15.
+- ❌ Noche de 30 minutos hasta el alba, con el reloj de 20:00 a 6:00 repartido en ese tiempo
+- ❌ Jefes, señores menores y luna roja repartidos por toda la partida, sin huecos vacíos
+- ❌ Más escalones de mejora y evolución, para que siga habiendo algo que elegir pasado el minuto 15
+- ❌ Dificultad que suba hasta el final sin volverse imposible a la mitad
+- ❌ Retos, misiones, viaje e historia ajustados a la nueva duración
 
 ## 0.987 — Poderes y definitivas
 - ❌ Animación propia en los 12 poderes y las 12 definitivas

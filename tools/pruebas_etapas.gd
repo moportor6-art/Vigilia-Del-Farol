@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos"]:
+		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -322,3 +322,24 @@ func marcos():
 	ok("iconos: %d mejoras y %d clases, faltan %s" % [Data.MEJORAS.size(), Clases.C.size(), sin], sin.is_empty())
 	for n in ["normal", "hover", "pressed", "disabled", "focus", "on", "panel", "casilla", "casilla_on"]: if MA.caja(n).texture == null: ok(n, false)
 	ok("marcos", true)
+func combos():
+	var G = load("res://scripts/golpes.gd"); var mal := []
+	for a in G.ARMA: for c in G.ARMA[a][1] + [G.ARMA[a][0]]: if not G.hay(c): mal.append(c)
+	for c in G.PODER.values() + G.GUARDIA.values() + G.ARCO["arco"] + G.ARCO["ballesta"]: if not G.hay(c): mal.append(c)
+	for b in Items.BASES: if Items.BASES[b]["t"] == "arma" and not G.ARMA.has(b): mal.append(b)
+	ok("clips y armas completos: %s" % [mal], mal.is_empty())
+	for cl in Clases.C:
+		var g = juego(cl); g.t = 60.0; g.niveles = {"farol": 1}; var clips := {}; var dmg := 0.0; var pr := 0; var lej := 0.0
+		for i in 240:
+			g.hp = g.mhp; g.inv = 1.0
+			if g.en.size() < 4: var e = g.crear("lobo", g.pos + Vector2.from_angle(i) * 1.8, 40.0); e.vel = 0.5
+			g.spawn = 9.0; g.mover = Vector2.from_angle(g.t) * (1.0 if i % 80 < 40 else 0.0)
+			g._process(1.0 / 30); if g.hero.clip != "": clips[g.hero.clip] = 1
+			for id in ["manod", "manoi", "torso", "cabeza", "pied"]:
+				var tr: Transform3D = g.hero.n[id].transform; if not tr.is_finite(): mal.append(id)
+				lej = maxf(lej, tr.origin.length())
+			if g.proys.size() > 0: pr = 1
+		for e in g.en: dmg += e.mhp - e.hp
+		g.pcd = 0.0; g.poder_ini(); for i in 20: g._process(1.0 / 30)
+		var car: bool = g.hero.carga > 0.0; g.poder_fin(); var po: String = g.hero.clip
+		ok("%s: %s, daño %.0f, proyectil %d, poder %s, mano a %.2f m" % [cl, clips.keys(), dmg + g.bajas * 100, pr, po, lej], clips.size() >= 1 and mal.is_empty() and lej < 2.2 and car and po == G.PODER[cl] and (dmg > 0.0 or g.bajas > 0))

@@ -17,7 +17,7 @@ func _ready() -> void:
 		voces.append(p)
 	for n: String in ["tajo", "golpe", "muerte", "ascua", "disparo", "campana", "nivel", "herida", "esquiva", "fulgor", "tisana", "jefe", "boton", "estallido"]:
 		cache[n] = load("res://audio/%s.ogg" % n)
-	for q: Array in [["tajo", 3], ["golpe", 4], ["disparo", 4, "flecha"], ["estallido", 1], ["esquiva", 2], ["pisoton", 2], ["trol", 2], ["reptil", 2], ["vibora", 2], ["seta", 1], ["ave", 1], ["fiera", 3], ["tragona", 1], ["antilope", 2], ["yak", 1], ["tierra", 3], ["nieve", 3], ["piedra", 3], ["agua", 3], ["voz", 1]]:
+	for q: Array in [["tajo", 3], ["golpe", 4], ["disparo", 4, "flecha"], ["estallido", 1], ["esquiva", 2], ["pisoton", 2], ["trol", 2], ["reptil", 2], ["vibora", 2], ["seta", 1], ["ave", 1], ["fiera", 3], ["tragona", 1], ["antilope", 2], ["yak", 1], ["corte", 3], ["pesado", 1], ["fuego", 2], ["cetro", 1], ["embate", 1], ["bloqueo", 3], ["tierra", 3], ["nieve", 3], ["piedra", 3], ["agua", 3], ["voz", 1]]:
 		var l := []
 		for k in q[1]: l.append(load("res://audio/v_%s_%d.ogg" % [q[2] if q.size() > 2 else q[0], k + 1]))
 		cache[q[0]] = l
@@ -51,7 +51,7 @@ func play(n: String, sep := 0.03) -> void:
 	var p := voces[i]
 	i = (i + 1) % voces.size()
 	p.stream = cache[n].pick_random() if cache[n] is Array else cache[n]
-	p.volume_db = -14.0 if n in ["tierra", "nieve", "piedra", "agua", "golpe", "ascua", "muerte", "tajo", "disparo"] else -7.0
+	p.volume_db = -14.0 if n in ["tierra", "nieve", "piedra", "agua", "golpe", "ascua", "muerte", "tajo", "disparo", "corte", "pesado", "fuego", "cetro"] else -7.0
 	p.volume_db += linear_to_db(maxf(0.0001, Data.aj["v_gen"] * Data.aj["v_efe"]))
 	p.pitch_scale = randf_range(0.92, 1.08)
 	p.play()

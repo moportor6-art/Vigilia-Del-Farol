@@ -327,6 +327,11 @@ func equipar() -> void:
 		for h: String in ["pecho", "pantalon", "botas", "guantes", "hombreras", "espalda"]:
 			a["ropa"][h] = q[0] if q[0] in Pjs.LISTA[h] else q[1]
 	hero.scale = Vector3.ONE * 1.18 * float(a["alto"])
+	hero.base = eq["arma"]["b"]
+	hero.postura = Heroe.Golpes.ARMA.get(hero.base, ["pose_sword1"])[0]
+	hero.tira = "" if eq.get("arco") == null else "ballesta" if "ballesta" in eq["arco"]["b"] else "arco"
+	hero.poder_c = Heroe.Golpes.PODER.get(cl, "")
+	hero.brilla = Items.color(eq["arma"]) if int(eq["arma"]["r"]) > 0 else Color("fff0c8")
 	hero.vestir(a, Art.archivo(Items.malla(eq["arma"])), Art.archivo(Items.malla(eq["arco"] if eq.get("arco") != null else {"b": "arco_corto", "r": 0})), mat_h)
 	if luz != null: luz.light_color = Color(a["llama"]).lerp(Color("ffb866"), 0.35)
 	for i in 3:
@@ -600,7 +605,7 @@ func poder_fin() -> void:
 	mira = dir
 	var x := (22.0 + 3.0 * niv) * Items.mult(eq["arma"]) * m_dmg() * (1.0 + bono("dmg_arma")) * k
 	cargado = true
-	hero.atacar(dir, cl == "lenador")
+	hero.lanza_clip(Heroe.Golpes.PODER.get(cl, "poderoso1"), dir, 0.8, cl in ["cazadora", "ballestero"], 0.85)
 	sac = maxf(sac, 0.15 + 0.15 * k)
 	match cl:
 		"vigia":
@@ -616,7 +621,6 @@ func poder_fin() -> void:
 			if n > 0: curar(minf(mhp * 0.05, 0.8 * n))
 		"cazadora":
 			sfx.play("disparo")
-			hero.disparar(dir)
 			for i in 7:
 				proys.append({"p": pos, "v": dir.rotated((i - 3) * 0.14) * 21.0, "d": x * 0.55, "vida": 0.8, "bus": null, "pasa": 6, "hit": {}, "arco": true, "car": true})
 			esq = 0.2; esq_dir = -dir; inv = maxf(inv, 0.35)
@@ -770,6 +774,7 @@ func _clase(d: float) -> void:
 	cargado = false
 	ofi.paso(d)
 	if con_b != null and not acabado: con_b.tick(d)
+	if not pegas.is_empty(): _pegas(d)
 	if masc != null: masc.tick(d)
 	if mon != null: mon.tick(d)
 	if noc != null and not acabado: noc.tick(d)
@@ -783,7 +788,7 @@ func _clase(d: float) -> void:
 	match cl:
 		"lenador":
 			ult_c = 0.3
-			hero.atacar(mira, true)
+			if hero.clip != "torbellino2" or hero.cx > 2.0: hero.lanza_clip("torbellino2", mira, 0.55, false, 0.7)
 			sfx.play("tajo", 0.1)
 			fx(0, pos, 3.9, 0.28, Color("c8f0a0"), 0.0, 0.7)
 			for e in cerca(pos, 3.7): _toque(e, x * 0.3, (e.p - pos).normalized() * 3.0, "arma")
@@ -1384,7 +1389,8 @@ func _golpe(dir: Vector2, rad: float, n: int) -> void:
 	var fam: String = Items.fam(eq["arma"])
 	var fin := paso_c == 3
 	hero.cadena = paso_c
-	hero.atacar(dir, w["arc"] < -1.0)
+	var gol: Array = Heroe.Golpes.ARMA.get(eq["arma"]["b"], Heroe.Golpes.ARMA["espada"])[1]
+	var tarda: float = hero.lanza_clip(gol[paso_c - 1], dir, minf(0.62, float(w["cd"]) * m_cd() * maxf(0.4, 1.0 - bono("cd_arma")) * 0.92))
 	var x: float = (1.15 if cl == "lancera" and corre else 1.0) * w["dmg"] * Items.mult(eq["arma"]) * (1.0 + 0.3 * (n - 1)) * (1.0 + 0.1 * enc("arma", "filo")) * m_dmg() * (1.0 + bono("dmg_arma")) * (1.25 if fam == Clases.C[cl]["arma"] else 1.0)
 	if fin: x *= 1.45
 	if contra > 0.0:                        # contragolpe tras una parada
@@ -1393,12 +1399,25 @@ func _golpe(dir: Vector2, rad: float, n: int) -> void:
 	if lv("e_farol") > 0:
 		fx(0, pos, 4.4, 0.35, Color("ffe6b0"))
 		for e in cerca(pos, 4.2): herir(e, x * 0.45, Vector2.ZERO, "luz")
+	# el daño llega con el filo, no al empezar a mover el brazo
+	pegas.append([tarda, dir, rad, n, x, fin, fam])
+	if tarda <= 0.0: _pegas(0.0)
+
+var pegas := []
+func _pegas(d: float) -> void:
+	for q: Array in pegas:
+		q[0] -= d
+		if q[0] <= 0.0 and not acabado: _pega(q[1], q[2], q[3], q[4], q[5], q[6])
+	pegas = pegas.filter(func(q): return q[0] > 0.0)
+
+func _pega(dir: Vector2, rad: float, n: int, x: float, fin: bool, fam: String) -> void:
+	var son: String = Heroe.Golpes.SON.get(eq["arma"]["b"], "tajo")
 	if w.has("bola"):
-		sfx.play("disparo")
+		sfx.play(son)
 		for i in (3 if fin else 1):
 			proys.append({"p": pos + dir * 0.6, "v": dir.rotated((i - 1) * 0.3 if fin else 0.0) * 14.0, "d": x * (0.6 if fin else 1.0), "vida": 0.75, "bus": null, "pasa": 0, "hit": {}, "bola": (float(w["bola"]) + 0.1 * (n - 1)) * m_area() * (1.0 + bono("rad")), "g": 1.0, "ar": true, "fue": true, "tp": ofi.tipo()})
 		return
-	sfx.play("tajo")
+	sfx.play(son)
 	var arco: float = w["arc"]
 	if fin:
 		rad *= 1.25
@@ -1407,9 +1426,9 @@ func _golpe(dir: Vector2, rad: float, n: int) -> void:
 			"mazo": arco = -2.0; sfx.play("pisoton", 0.1); sac = maxf(sac, 0.18)
 			"daga": pos = world.push_out(pos + dir * 0.9, 0.4)
 	if arco < -1.0:
-		fx(0, pos, rad * 1.1, 0.28, Color("ffe0a0") if fin else Color("ffc067"), 0.0, 0.7)
+		fx(0, pos, rad * 1.1, 0.28, Color("ffe0a0") if fin else Color("ffc067"), 0.0, 0.4)
 	else:
-		fx(1, pos, rad, 0.26, Color("fff0c8") if fin else Color("ffc067"), atan2(-dir.x, -dir.y), 0.8)
+		fx(1, pos, rad, 0.26, Color("fff0c8") if fin else Color("ffc067"), atan2(-dir.x, -dir.y), 0.42)
 	if w["kb"] > 10.0:
 		fx(0, pos + dir * 1.4, rad * 0.8, 0.35, Color("ffe0a0")); sac = maxf(sac, 0.12)
 	for e in cerca(pos, rad):
@@ -1521,7 +1540,7 @@ func _flechas(b: Dictionary) -> void:
 	if ob == null: return
 	sfx.play("disparo")
 	var dir := (ob.p - pos).normalized()
-	hero.disparar(dir)
+	if hero.clip == "" or hero.c_arco: hero.lanza_clip(Heroe.Golpes.ARCO[hero.tira if hero.tira != "" else "arco"][0], dir, 0.5, true, 0.95)
 	var k: int = b["num"] + enc("arco", "lluvia") + int(bono("flechas"))
 	for i in k:
 		proys.append({"p": pos, "v": dir.rotated((i - (k - 1) / 2.0) * 0.17) * 19.0, "d": b["dmg"] * Items.mult(eq["arco"]) * (1.0 + 0.1 * enc("arco", "filo")) * (1.0 + 0.05 * niv) * m_dmg() * (1.0 + bono("dmg_arco")), "vida": 0.8, "bus": null, "pasa": b["pasa"] + int(bono("pasa")), "hit": {}, "arco": true})
