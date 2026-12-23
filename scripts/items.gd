@@ -23,7 +23,7 @@ const BASES := {
 	"sierra": {"n": "Sierra", "t": "arma", "fam": "espada", "d": "Dientes que abren heridas.", "dmg": 13.0, "cd": 0.8, "rad": 2.5, "arc": 0.05, "kb": 4.0, "ras": {"sangra": 0.3}, "m": ["x_a_sword_sawblade_bronze_2h", "x_a_sword_sawblade_steel_2h", "x_a_sword_sawblade_cobalt_2h", "x_a_sword_sawblade_orichalcum_2h"]},
 	"alabarda": {"n": "Alabarda", "t": "arma", "fam": "hacha", "d": "Gira como el hacha y llega más lejos.", "dmg": 17.0, "cd": 1.35, "rad": 3.4, "arc": -2.0, "kb": 6.0, "ras": {}, "m": ["x_a_axe_poleaxe_bronze_2h", "x_a_axe_poleaxe_steel_2h", "x_a_axe_poleaxe_cobalt_2h", "x_a_axe_poleaxe_orichalcum_2h"]},
 	"maza": {"n": "Maza de púas", "t": "arma", "fam": "mazo", "d": "Más ligera que el mazo. Hace sangrar.", "dmg": 24.0, "cd": 1.15, "rad": 2.7, "arc": 0.0, "kb": 10.0, "ras": {"sangra": 0.2}, "m": ["x_a_hammer_spikedmace_bronze_2h", "x_a_hammer_spikedmace_steel_2h", "x_a_hammer_spikedmace_cobalt_2h", "x_a_hammer_spikedmace_orichalcum_2h"]},
-	"lanza": {"n": "Lanza", "t": "arma", "fam": "daga", "d": "Alcance largo y estrecho.", "dmg": 19.0, "cd": 0.85, "rad": 4.2, "arc": 0.72, "kb": 5.0, "ras": {"dmg_debil": 0.1}, "m": ["x_a_staff_pole_bamboo", "x_a_staff_pole_hardwood", "x_a_staff_pole_ironwood", "x_a_staff_pole_eldwood"]},
+	"lanza": {"n": "Lanza", "t": "arma", "fam": "daga", "d": "Alcance largo y estrecho.", "dmg": 19.0, "cd": 0.85, "rad": 4.2, "arc": 0.72, "kb": 5.0, "ras": {"dmg_debil": 0.1}, "m": ["x_a_spear_hoja_bronze", "x_a_spear_hoja_steel", "x_a_spear_ala_cobalt", "x_a_spear_ala_orichalcum"]},
 	"cetro": {"n": "Cetro", "t": "arma", "fam": "baston", "d": "Lanza luz y cada baja te cura un poco.", "dmg": 11.0, "cd": 1.0, "rad": 8.0, "arc": 0.0, "kb": 3.0, "bola": 1.7, "ras": {"sangre": 0.12}, "m": ["x_a_sceptre_ornate_wood", "x_a_sceptre_ornate_bamboo", "x_a_sceptre_ornate_frostwood", "x_a_sceptre_ornate_eldwood"]},
 	"arco_guerra": {"n": "Arco de guerra", "t": "arco", "d": "Una flecha fuerte cada poco.", "dmg": 14.0, "cd": 1.25, "num": 1, "pasa": 1, "m": ["x_a_bow_warbow_wood", "x_a_bow_warbow_bamboo", "x_a_bow_warbow_frostwood", "x_a_bow_warbow_eldwood"]},
 	"arco_compuesto": {"n": "Arco compuesto", "t": "arco", "d": "Dos flechas rápidas.", "dmg": 7.0, "cd": 1.05, "num": 2, "pasa": 0, "m": ["x_a_bow_composite_wood", "x_a_bow_composite_bamboo", "x_a_bow_composite_frostwood", "x_a_bow_composite_eldwood"]},
@@ -56,7 +56,7 @@ const ENC := {
 	"filo": {"n": "Filo", "d": "+10 % de daño", "por": ["arma", "arco"]},
 	"sed": {"n": "Sed", "d": "Cada baja cura 0,6", "por": ["arma", "armadura"]},
 	"chispa": {"n": "Chispa", "d": "+8 % de saltar a 3 cercanos", "por": ["arma", "arco"]},
-	"escarcha": {"n": "Escarcha", "d": "+12 % de frenar al golpear", "por": ["arma", "arco"]},
+	"escarcha": {"n": "Escarcha", "d": "30 % de helar al golpear; cada nivel hiela más fuerte", "por": ["arma", "arco"]},
 	"eco": {"n": "Eco", "d": "+9 % de repetir el golpe", "por": ["arma", "arco"]},
 	"caza": {"n": "Caza mayor", "d": "+20 % a jefes y veteranas", "por": ["arma", "arco"]},
 	"lluvia": {"n": "Lluvia", "d": "Una flecha más", "por": ["arco"]},
@@ -77,6 +77,25 @@ const ENC := {
 	"m_furia": {"n": "Maldición: Furia", "d": "+14 % de daño, −5 % de defensa", "por": ["arma"], "mal": true, "b": {"dmg_arma": 0.14, "red": -0.05}},
 	"m_cristal": {"n": "Maldición: Cristal", "d": "+9 % de críticos, −14 de vida", "por": ["arma", "armadura"], "mal": true, "b": {"crit": 0.09, "hp": -14.0}},
 	"m_plomo": {"n": "Maldición: Plomo", "d": "+6 % de defensa, −4 % de velocidad", "por": ["armadura"], "mal": true, "b": {"red": 0.06, "vel": -0.04}},
+	"azote": {"n": "Azote", "d": "+15 % a moles y duras", "por": ["arma", "arco"]},
+	"insectos": {"n": "Matabichos", "d": "+20 % a insectos y crustáceos, y los frena", "por": ["arma", "arco"]},
+	"embate": {"n": "Retroceso", "d": "Empujas un 30 % más", "por": ["arma", "arco"]},
+	"barrido": {"n": "Barrido", "d": "+5 % de área", "por": ["arma"], "b": {"rad": 0.05}},
+	"saqueo": {"n": "Saqueo", "d": "+2 % de que una baja suelte un material", "por": ["arma", "arco"]},
+	"caida": {"n": "Densidad", "d": "+12 % de daño en el aire", "por": ["arma"]},
+	"brecha": {"n": "Brecha", "d": "+8 % a quien tiene más de media vida", "por": ["arma", "arco"]},
+	"canal": {"n": "Canalización", "d": "+15 % a mojadas y 3 % de que caiga un rayo", "por": ["arma", "arco"]},
+	"carga": {"n": "Carga rápida", "d": "Disparas un 5 % antes", "por": ["arco"], "b": {"cd_arco": 0.05}},
+	"aislante": {"n": "Aislante", "d": "8 % menos de daño de suelo, trampas y proyectiles", "por": ["armadura"]},
+	"helada": {"n": "Paso helado", "d": "15 % de helar a quien te toca", "por": ["armadura"]},
+	"pluma": {"n": "Caída de pluma", "d": "Planear cansa un 12 % menos", "por": ["armadura"]},
+	"respira": {"n": "Respiración", "d": "Frío y falta de aire un 12 % más lentos", "por": ["armadura"]},
+	"zancada": {"n": "Zancada de agua", "d": "El agua te frena un 18 % menos", "por": ["armadura"]},
+	"irrompible": {"n": "Irrompible", "d": "Cubrirte cansa un 10 % menos", "por": ["armadura"]},
+	"reparacion": {"n": "Reparación", "d": "Cada ascua de experiencia cura 0,1", "por": ["armadura"]},
+	"alma": {"n": "Velocidad del alma", "d": "+2 % de velocidad", "por": ["armadura"], "b": {"vel": 0.02}},
+	"sigilo": {"n": "Paso firme", "d": "Te mueves un 20 % más rápido cubriéndote", "por": ["armadura"]},
+	"m_olvido": {"n": "Maldición: Olvido", "d": "+12 % de experiencia, −3 % de velocidad", "por": ["armadura"], "mal": true, "b": {"xp": 0.12, "vel": -0.03}},
 	"suerte": {"n": "Suerte", "d": "Mejor botín", "por": ["armadura"]},
 }
 
@@ -98,7 +117,7 @@ const FORMA := {
 	"hacha": ["axe_axe_%s_2h", "axe_battleaxe_%s_2h", "axe_jagged_%s_2h", "axe_labrys_%s_2h", "axe_ornate_%s_2h"], "alabarda": ["axe_poleaxe_%s_2h", "axe_greataxe_%s_2h"],
 	"mazo": ["hammer_hammer_%s_2h", "hammer_greathammer_%s_2h", "hammer_maul_%s_2h", "hammer_ornate_%s_2h", "hammer_warhammer_%s_2h", "hammer_greatmace_%s_2h"],
 	"maza": ["hammer_spikedmace_%s_1h", "hammer_hammer_%s_1h", "hammer_ornate_%s_1h", "hammer_warhammer_%s_1h"],
-	"baston": ["staff_brand_%s", "staff_grandstaff_%s", "staff_longpole_%s", "staff_ornate_%s", "staff_rod_%s", "staff_staff_%s"], "lanza": ["staff_pole_%s"],
+	"baston": ["staff_brand_%s", "staff_grandstaff_%s", "staff_longpole_%s", "staff_ornate_%s", "staff_rod_%s", "staff_staff_%s"], "lanza": ["spear_hoja_%s", "spear_ala_%s", "spear_gancho_%s"],
 	"cetro": ["sceptre_ornate_%s", "sceptre_arbor_%s", "sceptre_cane_%s", "sceptre_crook_%s", "sceptre_crozier_%s", "sceptre_grandsceptre_%s", "sceptre_sceptre_%s"],
 	"arco_corto": ["bow_shortbow_%s", "bow_bow_%s"], "arco_largo": ["bow_longbow_%s"], "arco_guerra": ["bow_warbow_%s", "bow_greatbow_%s"], "arco_compuesto": ["bow_composite_%s"], "arco_ornado": ["bow_ornate_%s"]}
 const METAL := ["bronze", "iron", "steel", "cobalt", "bloodsteel", "orichalcum"]
@@ -110,7 +129,7 @@ static func malla(it: Dictionary) -> String:
 	if FORMA.has(it["b"]) and it.has("id") and (int(it["r"]) > 0 or float(it["p"]) >= 3.0 or not FileAccess.file_exists("res://modelos/%s0.malla.res.bin" % it["b"])):
 		var l: Array = FORMA[it["b"]]
 		var f: String = l[int(it["id"]) % l.size()]
-		return "x_a_" + f % (MADERA if f.begins_with("s") and not f.begins_with("sword") or f.begins_with("bow") else METAL)[material(it)]
+		return "x_a_" + f % (MADERA if f.begins_with("s") and not f.begins_with("sword") and not f.begins_with("spear") or f.begins_with("bow") else METAL)[material(it)]
 	if BASES[it["b"]].has("m"):
 		var l: Array = BASES[it["b"]]["m"]
 		return l[mini(int(it["r"]), l.size() - 1)]
@@ -164,7 +183,7 @@ static func enc_total(eq: Dictionary, id: String) -> int:
 static func fundir(it: Dictionary) -> Array:
 	var ch := 0
 	for id: String in it["e"]:
-		for i in int(it["e"][id]): ch += coste_enc(i)
+		for i in int(it["e"][id]) - (int(it["fo"].get(id, 0)) if it.get("fo") is Dictionary else 0): ch += coste_enc(i)
 	return [8 * (int(it["r"]) + 1) + 3 * int(it["p"]), ch]
 
 ## Filas para comparar: [nombre, valor, texto, más es mejor]

@@ -8,7 +8,7 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.0**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.1**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Qué | Estado |
@@ -32,6 +32,7 @@ Versión publicada: **1.0**. Ahora toca: **tus pruebas y los arreglos que salgan
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.1 | Mesa de encantar: 44 encantamientos, cinco por pieza, niveles I a V, quitar y halos de color. Lanzas con punta de metal |
 | ✅ 1.0 | Jefe final en tres formas, El Taller de Vidrio, y un solo anuncio a la vez |
 | ✅ 0.992 | Refugio del Alba: casa, 45 muebles, huerto, pesca, ocho vecinos, cocina, forja y muñecos. 113 recetas |
 | ✅ 0.991 | 76 criaturas nuevas (172 puestos de fauna), 16 faroles y 17 planeadores |
@@ -141,6 +142,14 @@ Las poses no están copiadas a ojo: se ejecutó el código de animación de Velo
 ## ✅ 1.0 — El Taller de Vidrio
 - ✅ Se abre al terminar los diez capítulos. Tres formas, con escena final y título
 - ✅ Los anuncios ya no se enciman: uno a la vez y sin nombres repetidos
+
+## ✅ 1.1 — Mesa de encantar
+- ✅ 19 encantamientos nuevos: 44 en total. Hasta cinco por pieza y cinco niveles, con materiales de cada zona
+- ✅ Grupos que chocan: daño, repetición, ritmo, flechas, protección, contacto y maldición
+- ✅ Quitar cuando quieras: devuelve la mitad de los materiales
+- ✅ Halo en el arma: el color según el encantamiento más alto y la fuerza según el nivel. Se ajusta en Gráficos
+- ✅ 18 lanzas propias con punta de metal
+- ❌ Estocadas propias para la lanza: usa las de espada
 
 # Detalle por versión
 

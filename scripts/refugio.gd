@@ -174,6 +174,8 @@ func _cosas() -> void:
 	ptos.append({"p": Vector2(12.0, 6.5), "r": 2.2, "t": "Pescar", "fn": _pesca})
 	ptos.append({"p": Vector2(-1.6, -11.2), "r": 1.9, "t": "Cocinar", "fn": _cocina})
 	ptos.append({"p": Vector2(10.4, -8.0), "r": 1.9, "t": "Forjar", "fn": _forja})
+	_x("x_o_wizard_magical_seal", Vector2(14.6, -5.0), 0.7); _x("x_o_furniture_smith_table_0", Vector2(14.6, -5.0), 1.0, 0.6); _x("x_o_wizard_candle", Vector2(14.6, -5.0), 1.0, 0.0, 0.0, 0.9); _luz(Vector2(14.6, -4.4), Color("a65aff"), 2.4, 5.0)
+	ptos.append({"p": Vector2(14.6, -4.4), "r": 1.8, "t": "Encantar", "fn": _encanta})
 	for i in 10: ptos.append({"p": _surco(i), "r": 1.05, "t": "", "fn": _huerto.bind(i), "h": i})
 	for h: String in Rec.MUEBLES: ptos.append({"p": HUECO[h][0], "r": 1.25, "t": "", "fn": _hueco_casa.bind(h), "m": h})
 
@@ -303,6 +305,12 @@ func _cocina() -> void:
 				else: Consumo2.mat(d)[k] = _hay(k) - int(q[1][k])
 			ref["plato"] = id; g.sfx.play("tisana"); g.cuenta("platos"); _guarda(); _cocina())
 
+const Encantos := preload("res://scripts/encantos.gd")
+func _encanta() -> void:
+	_abre("Mesa de encantar", "Hasta cinco por pieza y cinco niveles. Los del mismo grupo chocan: hay que elegir. Quitar devuelve la mitad.")
+	Encantos.pinta(_lista, hud, d, func(hecho := false):
+		if hecho: g.sfx.play("nivel"); g.equipar(); _guarda()
+		_encanta())
 func _forja() -> void:
 	_abre("Forja de Bruno", "Sale con el poder que llevas puesto. La rareza la decide el fuego.")
 	var po := Items.poder(d["equipo"])
@@ -340,7 +348,7 @@ func _habla(id: String) -> void:
 		"nela": _fila("x_o_carrot_5", "El huerto", "Llevas %d albas. %s" % [int(ref["albas"]), "Cada cultivo pide las suyas."], "Entendido", true, _cierra)
 		"marga": _fila("x_o_crafting_station_cooking_pot", "Cocinar", "36 platos. Uno por noche.", "Ver platos", true, _cocina)
 		"iria": for h: String in Rec.MUEBLES: _fila("", NOMH[h].capitalize(), "%d modelos" % Rec.MUEBLES[h].size(), "Ver", true, _hueco_casa.bind(h))
-		"bruno": _fila("x_o_crafting_station_anvil", "Forjar", "22 armas y armaduras.", "Ver", true, _forja)
+		"bruno": _fila("x_o_crafting_station_anvil", "Forjar", "22 armas y armaduras.", "Ver", true, _forja); _fila("", "Encantar", "44 encantamientos para lo que llevas puesto.", "Ver", true, _encanta)
 		"sol":
 			var hoy := int(Time.get_unix_time_from_system() / 86400.0)
 			_fila("", "Un regalo al día", "60 de cera y dos gemas", "Gracias" if int(ref["dia"]) != hoy else "Mañana más", int(ref["dia"]) != hoy, func():

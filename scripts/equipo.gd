@@ -9,6 +9,7 @@ var sel := {}
 var sel_ran := ""      # ranura si lo elegido está puesto
 var destino := "art1"
 
+const Encantos := preload("res://scripts/encantos.gd")
 const NOM := {"arma": "Arma", "arco": "Arco", "armadura": "Armadura", "art1": "Artefacto 1", "art2": "Artefacto 2", "art3": "Artefacto 3"}
 
 func _ready() -> void:
@@ -138,19 +139,22 @@ func _detalle(de: VBoxContainer) -> void:
 		for k: int in [2, 3, 5]: de.add_child(hud._txt("%d: %s" % [k, Items.Arsenal.texto(cj[k])], 17, Color("8df08a") if pu2 >= k else Color("8a95a8")))
 	if Items.tipo(sel) != "art":
 		de.add_child(hud._txt("Encantamientos", 24, Hud.LLAMA))
+		var otros: Array = Encantos.puestos(sel).filter(func(x): return not x in sel["of"])
+		if not otros.is_empty(): de.add_child(hud._txt("De la mesa: " + ", ".join(otros.map(func(x): return "%s %d" % [Items.ENC[x]["n"], int(sel["e"][x])])), 18, Color("c9a8ff")))
 		for id: String in sel["of"]:
 			var n := Items.nivel_enc(sel, id)
+			var tr := Encantos.traba(sel, id)
 			var cu := Items.coste_enc(n)
 			var fila := HBoxContainer.new()
-			var l := hud._txt("%s %d/3\n%s" % [Items.ENC[id]["n"], n, Items.ENC[id]["d"]], 19)
+			var l := hud._txt("%s %d\n%s" % [Items.ENC[id]["n"], n, tr if tr != "" else Items.ENC[id]["d"]], 19)
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			fila.add_child(l)
-			var b := hud._bot("Máximo" if n >= 3 else "%d chispa%s" % [cu, "" if cu == 1 else "s"], func():
+			var b := hud._bot("Máximo" if n >= 5 else "En la mesa" if n >= 3 else "%d chispa%s" % [cu, "" if cu == 1 else "s"], func():
 				datos["chispas"] = int(datos["chispas"]) - cu
 				sel["e"][id] = n + 1
 				_hecho(), 130, 19)
 			b.custom_minimum_size.y = 48
-			b.disabled = n >= 3 or int(datos["chispas"]) < cu
+			b.disabled = n >= 3 or int(datos["chispas"]) < cu or Encantos.traba(sel, id) != ""
 			fila.add_child(b)
 			de.add_child(fila)
 	var sp := Control.new()

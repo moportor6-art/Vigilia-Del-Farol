@@ -1,3 +1,3 @@
-{"latest": "1.0", "app_min": "0.55",
+{"latest": "1.1", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Refugio del Alba, jefe final, 76 criaturas nuevas, agua y cielo nuevos, faroles y planeadores, y un solo anuncio a la vez", "layers": {"1.0": {"android": {"file": "capa-1.0-android.pck", "size": 18672628, "md5": "35616b5bc5335c916db22d892917d86c"},"windows": {"file": "capa-1.0-windows.pck", "size": 18672628, "md5": "35616b5bc5335c916db22d892917d86c"}}}}
+ "notes": "Mesa de encantar: 44 encantamientos, hasta cinco por pieza, niveles I a V, se quitan, y halo de color en el arma. Lanzas nuevas", "layers": {"1.1": {"android": {"file": "capa-1.1-android.pck", "size": 18783384, "md5": "a1f4457d105ea68943b91a94c294fa0d"},"windows": {"file": "capa-1.1-windows.pck", "size": 18783384, "md5": "a1f4457d105ea68943b91a94c294fa0d"}}}}

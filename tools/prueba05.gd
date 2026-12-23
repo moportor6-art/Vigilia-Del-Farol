@@ -108,7 +108,7 @@ func logica() -> void:
 		for e in g.en: if (e.b.has("jefe") or e.b.has("menor")) and e.est != 6: g.herir(e, e.mhp * 0.3)
 	ok("asalto: 6 señores y fin (%d s, con oscuridad 10)" % ti, g.acabado and g.asalto == 6)
 	var c0 := int(m.datos["cera"]); var r = m.guardar_partida(true); ok("contrato cobrado %s" % [r["lineas"]], r["lineas"].any(func(x): return x.begins_with("Contrato")) and int(m.datos["cera"]) > c0)
-	m.datos["sel"] = {"modo": "sinfin", "osc": 9, "con": ""}; m.jugar(); g = prepara(); g.t = 1855.0; g.jefe_i = 3; g.menor_i = 2; corre(g, 330.0)
+	m.datos["sel"] = {"modo": "sinfin", "osc": 9, "con": ""}; m.jugar(); g = prepara(); g.t = 1855.0; g.jefe_i = 3; g.menor_i = 2; g.inv = 1e9; corre(g, 330.0)
 	ok("sin fin: siguen saliendo jefes, %d" % g.jefe_i, g.jefe_i >= 5 and not g.acabado)
 	m.datos["sel"] = {"modo": "viaje", "osc": 2, "con": ""}; m.jugar(); var vis := []
 	for et in 10:

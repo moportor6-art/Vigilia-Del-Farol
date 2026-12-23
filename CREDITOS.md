@@ -51,3 +51,4 @@ Grenze Gotisch y Alegreya Sans (textos en fonts/).
 
 ## Propio
 Farol, artefactos, Bufido, Vejiga roja, árboles, suelo, efectos, iconos, sonidos, música del menú y código.
+- Lanzas 1.1 (spear_hoja, spear_ala, spear_gancho): propias; el color del metal sale de las espadas de Veloren. Halos y mesa de encantar: propios.

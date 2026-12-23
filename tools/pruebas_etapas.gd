@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios"]:
+		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -415,3 +415,34 @@ func anuncios():
 			if h.suc[2] > 0.0: n[h.suc[0]] = h.suc[1]
 			if h.banner_t > 0.0 and h.suc[2] > 0.0: doble += 1
 	ok("anuncios a la vez: %d. Salieron %s" % [doble, n], doble == 0 and n.size() > 5)
+
+func encantos():
+	var E = load("res://scripts/encantos.gd"); var CO = load("res://scripts/consumo.gd"); var mal := []
+	for id in Items.ENC:
+		if "arma" in Items.ENC[id]["por"] or "arco" in Items.ENC[id]["por"]: if not E.DE.has(id): mal.append(id)
+		elif not E.PIDE_A.has(id) and not E.DE.has(id): mal.append(id)
+		for n in 5: for k in E.coste(id, n): if not CO.MAT.has(k): mal.append(k)
+	ok("%d encantamientos, fallos %s" % [Items.ENC.size(), mal], mal.is_empty() and Items.ENC.size() == 44)
+	var g = juego("vigia"); for k in CO.MAT: CO.mat(m.datos)[k] = 500
+	var it: Dictionary = m.datos["equipo"]["arma"]; it["e"] = {}; it.erase("fo"); it["r"] = 3
+	for i in 7: E.sube(m.datos, it, "ascua")
+	ok("tope V: %s" % [it["e"]], it["e"]["ascua"] == 5)
+	E.sube(m.datos, it, "filo"); ok("choque: %s" % E.traba(it, "azote"), E.traba(it, "azote") != "" and not E.sube(m.datos, it, "azote"))
+	for x in ["ojo", "presteza", "sed", "trueno", "brecha"]: E.sube(m.datos, it, x)
+	ok("máximo cinco: %s" % [it["e"].keys()], it["e"].size() == 5)
+	ok("fundir no regala chispas: %s" % [Items.fundir(it)], Items.fundir(it)[1] == 0)
+	var a: int = CO.mat(m.datos)["savia"]; E.quita(m.datos, it, "ascua"); ok("quitar devuelve %d savia, quedan %s" % [CO.mat(m.datos)["savia"] - a, it["e"].keys()], CO.mat(m.datos)["savia"] > a and it["e"].size() == 4)
+	it["e"] = {"ojo": 2}; it.erase("fo"); var c: int = m.datos["chispas"]; E.quita(m.datos, it, "ojo"); ok("chispas devueltas %d" % (m.datos["chispas"] - c), m.datos["chispas"] - c == 3)
+	for id in Items.ENC:           # cada uno, puesto al V, en partida
+		var ran: String = Items.ENC[id]["por"][0]
+		g = juego("cazadora" if ran == "arco" else "lancera", "costa"); m.datos["equipo"][ran]["e"] = {id: 5.0}; g.equipar(); g.t = 200.0
+		for k in 8: g.crear(["cangrejo", "foca", "guiverno_mar"][k % 3] if g.fichas.has(["cangrejo", "foca", "guiverno_mar"][k % 3]) else g.z["esp"]["andar"][0], g.pos + Vector2.from_angle(k) * 3.0, 2.0)
+		g.pos = g.pos; corre(g, 2.5, false)
+		if not is_finite(g.hp) or not is_finite(g.agu): mal.append(id)
+		var h = E.halo(m.datos["equipo"][ran]); var me = g.hero.arco if ran == "arco" else g.hero.arma
+		if ran != "armadura" and (h.is_empty() or me.material_overlay == null): mal.append("halo " + id)
+	ok("los 44 en partida: %s" % [mal], mal.is_empty())
+	var an = juego("vigia"); an.equipar(); var D := {}
+	for q in [["nada", {}], ["filo V", {"filo": 5}], ["eco V", {"eco": 5}], ["presteza V", {"presteza": 5}], ["ojo+verdugo V", {"ojo": 5, "verdugo": 5}], ["ascua V", {"ascua": 5}], ["ponzona V", {"ponzona": 5}], ["chispa V", {"chispa": 5}], ["brecha V", {"brecha": 5}], ["furia V", {"m_furia": 5}]]:
+		m.datos["equipo"]["arma"]["e"] = q[1]; m.refugio(); g = m.game; g.set_process(false); g.pos = Vector2(8.6, 9.9); seed(5); corre(g, 14); D[q[0]] = g.rui._txt3.text.to_int()
+	ok("daño por segundo en muñecos: %s" % [D], D["filo V"] > D["nada"])

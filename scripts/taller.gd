@@ -22,8 +22,8 @@ func pintar() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
-	for q: Array in [["mej", "Mejoras"], ["fab", "Fabricar"], ["for", "Forja"], ["her", "Herramientas"]]:
-		var b: Button = hud._bot(q[1], func(): tab = q[0]; pintar(), 200, 22)
+	for q: Array in [["mej", "Mejoras"], ["fab", "Fabricar"], ["for", "Forja"], ["enc", "Encantar"], ["her", "Herramientas"]]:
+		var b: Button = hud._bot(q[1], func(): tab = q[0]; pintar(), 170, 21)
 		if tab == q[0]: hud.encendido(b)
 		h.add_child(b)
 	var s := Control.new(); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -120,9 +120,12 @@ func _for(l: Control) -> void:
 			_fila(l, "", "   Cambiar encantamientos de %s" % Items.nombre(it).to_lower(), "Devuelve las chispas gastadas. Pide %s" % Consumo.pide(c2), "Cambiar", Consumo.puede(d, c2), func():
 				Consumo.paga(d, c2)
 				d["chispas"] = int(d["chispas"]) + Items.fundir(it)[1]
-				it["e"] = {}
+				it["e"] = {}; it.erase("fo")
 				it["of"] = Items.crear(it["b"], int(it["r"]), 1)["of"]
 				_guarda())
+
+const Encantos := preload("res://scripts/encantos.gd")
+func _enc(l: Control) -> void: Encantos.pinta(l, hud, d, func(hecho := false): if hecho: hud.main.sfx.play("nivel"); hud.main.game.equipar(); _guarda() else: pintar())
 
 func _her(l: Control) -> void:
 	l.add_child(hud._txt("Cada nivel recoge más rápido y da más material.", 20, Color("b9c3d6")))

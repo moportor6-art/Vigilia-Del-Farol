@@ -3,7 +3,7 @@ extends Control
 ## (Sin class_name: llega por el actualizador.)
 
 const SEC := [["rend", "Rendimiento y FPS"], ["graf", "Gráficos"], ["audio", "Audio"], ["cam", "Cámara"], ["ctrl", "Controles"], ["ui", "Interfaz"], ["datos", "Datos y versión"]]
-const CLAVES := {"rend": ["perfil", "fps", "vsync", "ver_fps", "escala", "detalle", "auto"], "graf": ["sombras", "msaa", "particulas", "t_arma", "resplandor", "brillo", "pantalla"],
+const CLAVES := {"rend": ["perfil", "fps", "vsync", "ver_fps", "escala", "detalle", "auto"], "graf": ["sombras", "msaa", "particulas", "t_arma", "halo", "resplandor", "brillo", "pantalla"],
 	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "ui": ["ui", "texto", "dalton", "calma_luz", "numeros"]}
 static var sec := "rend"
 var hud
@@ -128,6 +128,7 @@ func _s_graf() -> void:
 	_elige("Suavizado de bordes", "msaa", ["No", "2x", "4x"], [0, 1, 2])
 	_elige("Partículas del clima", "particulas", ["No", "Pocas", "Normales", "Muchas"], [0.0, 0.4, 1.0, 1.8])
 	_elige("Tamaño de las armas", "t_arma", ["Original", "Grande", "Enorme"], [0, 1, 2], func(i): pon("t_arma", i); hud.main.game.equipar())
+	_elige("Halo del arma", "halo", ["No", "Suave", "Completo"], [0, 1, 2], func(i): pon("halo", i); hud.main.game.equipar())
 	_si("Resplandor de las luces", "resplandor")
 	_barra("Brillo", "brillo", 0.6, 1.6, 0.05)
 	if not OS.has_feature("mobile"): _si("Pantalla completa", "pantalla")

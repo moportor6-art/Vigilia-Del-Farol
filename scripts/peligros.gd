@@ -218,7 +218,7 @@ func _frio(d: float) -> void:
 		if celdas[k]["p"].distance_to(g.pos) < 4.6: calor = true
 	for z: Dictionary in g.zonas:
 		if tipo == "frio" and z["p"].distance_to(g.pos) < 3.4: calor = true      # el brasero también calienta
-	frio = clampf(frio + (-0.4 if calor and tipo == "aire" else -0.28 if calor else 1.0 / 42.0) * d, 0.0, 1.0)
+	frio = clampf(frio + (-0.4 if calor and tipo == "aire" else -0.28 if calor else (1.0 - 0.12 * g.enc("armadura", "respira")) / 42.0) * d, 0.0, 1.0)
 	if frio >= 1.0:
 		tic -= d
 		if tic <= 0.0:
