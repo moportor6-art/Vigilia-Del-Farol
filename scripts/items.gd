@@ -102,6 +102,9 @@ static func malla(it: Dictionary) -> String:
 	return ""
 
 static var _ico := {}     # se guardan: si no, se liberan antes de dibujarse
+static func dibujo(m: String) -> Texture2D:
+	if not _ico.has(m): _ico[m] = load("res://iconos/%s.png" % m)
+	return _ico[m]
 static func icono(it: Dictionary) -> Texture2D:
 	var m := malla(it)
 	if m == "": return null

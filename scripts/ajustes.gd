@@ -151,7 +151,7 @@ func _s_ctrl() -> void:
 	_barra("Zona muerta", "muerta", 0.0, 0.4, 0.02)
 	_nota("Mantén Esquivar para correr. Salta y vuelve a pulsar para abrir la capa. Sube la Guardia justo antes del golpe: lo paras y tu siguiente golpe pega 2,6 veces más.")
 	if OS.has_feature("mobile"): _si("Vibrar al recibir daño", "vibra")
-	_nota("PC: WASD mover, Espacio esquivar (mantener: correr), F saltar (otra vez: abrir la capa), C guardia, E tisana, Q definitiva, R o clic derecho (mantener) golpe cargado, 1 a 3 artefactos, Esc pausa.")
+	_nota("PC: WASD mover, Espacio esquivar (mantener: correr), F saltar (otra vez: abrir la capa), C guardia, G usar la bolsa, T cambiarla, E tisana, Q definitiva, R o clic derecho (mantener) golpe cargado, 1 a 3 artefactos, Esc pausa.")
 
 func _s_ui() -> void:
 	_elige("Tamaño de la interfaz", "ui", ["80 %", "90 %", "100 %", "110 %", "125 %"], [0.8, 0.9, 1.0, 1.1, 1.25])

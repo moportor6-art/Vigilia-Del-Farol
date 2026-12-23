@@ -13,7 +13,7 @@ func _process(_d):
 		quit()
 	return false
 func juego(c := "vigia", z := "bosque"):
-	m.datos["pjs"] = [Clases.nuevo(c)]; Data.usa_pj(m.datos, 0); m.datos["zona"] = z; m.jugar(); var g = m.game; g.set_process(false)
+	m.datos["pjs"] = [Clases.nuevo(c)]; Data.usa_pj(m.datos, 0); m.datos["zonas"] = {"bosque": 3, "marjal": 3, "dunas": 3, "cumbre": 3, "galerias": 3, "costa": 3}; m.datos["zona"] = z; m.jugar(); var g = m.game; g.set_process(false)
 	for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
 	g.menor_i = 2; g.jefe_i = 3; return g
 func corre(g, seg, dios := true):
@@ -70,3 +70,26 @@ func clases():
 	T.gana(d, "vigia", 15.0, 900, true, 0); var n1: int = T.nivel(d, "vigia")[0]; for i in 200: T.gana(d, "vigia", 15.0, 900, true, 3)
 	ok("una noche da %d niveles; tope %d" % [n1, T.nivel(d, "vigia")[0]], n1 >= 1 and n1 <= 4 and T.nivel(d, "vigia")[0] == 30)
 	d["maes"]["vigia"]["t"] = {"co1": 5}; g.equipar(); ok("talento: +%.0f vida; libres %d; fila 2 abierta %s, fila 3 cerrada %s" % [g.bono("hp"), T.libres(d, "vigia"), T.puede(d, "vigia", "corteza", 1), not T.puede(d, "vigia", "corteza", 2)], g.bono("hp") == 40.0 and T.libres(d, "vigia") == 25 and T.puede(d, "vigia", "corteza", 1) and not T.puede(d, "vigia", "corteza", 2))
+func fabrica():
+	var C = load("res://scripts/consumo.gd"); var d = m.datos
+	d["mat"] = {}; d["bolsa"] = {}; d["herr"] = {}
+	for z in Zonas.ORDEN:
+		var g = juego("vigia", z); g.t = 60.0; g.spawn = 999.0
+		for i in 900:
+			g.inv = 9.0; g.hp = g.mhp; g.en.clear()
+			var q = null
+			for v in g.con_b.vetas: if q == null or v["p"].distance_to(g.pos) < q["p"].distance_to(g.pos): q = v
+			g.mover = (q["p"] - g.pos).normalized() if q != null and q["p"].distance_to(g.pos) > 1.6 else Vector2.ZERO
+			g._process(1.0 / 30)
+		ok("%s, 30 s: %s, vetas vivas %d" % [z, g.con_b.cogido, g.con_b.vetas.size()], g.con_b.cogido.size() >= 2)
+	var falta = C.CONS.keys().filter(func(c): return not ResourceLoader.exists("res://iconos/%s.png" % C.CONS[c][2])) + C.MAT.keys().filter(func(c): return not ResourceLoader.exists("res://iconos/%s.png" % C.MAT[c][1]))
+	ok("iconos que faltan: %s" % [falta], falta.is_empty())
+	for c in C.CONS: for k in C.CONS[c][3]: if not C.MAT.has(k): ok("receta de " + c, false)
+	var g = juego(); g.t = 240.0; corre(g, 14.0)
+	for c in C.CONS: d["bolsa"][c] = 1
+	var n := 0
+	while g.con_b.elegido() != "" and n < 20: g.con_b.usa(); corre(g, 1.0); n += 1
+	ok("se usan %d consumibles" % n, n == C.CONS.size() - 1)
+	g.cuerno = 0.0; var a: float = g.m_dmg(); g.con_b.furia = 0.0; ok("furia sube el daño", a > g.m_dmg() * 1.2)
+	g.inv = 0.0; g.hp = 1.0; g.guardia = false; g.roble = 0; g.dano(9999.0); ok("rescoldo: vuelve con %.0f de vida" % g.hp, not g.acabado and g.hp > 20.0); g.inv = 0.0; g.hp = 1.0; g.dano(9999.0); ok("la segunda vez cae", g.acabado)
+	d["mat"] = {"hierro": 99, "madera": 99, "gema": 99, "seta": 99}; var it = d["equipo"]["arma"]; var p0 := int(it["p"]); C.paga(d, C.coste_poder(it)); ok("forjar cuesta %s" % C.pide(C.coste_poder(it)), int(d["mat"]["hierro"]) < 99)

@@ -279,28 +279,12 @@ func ver_equipo() -> void:
 		ver_pausa()
 	p.add_child(e)
 
+const Taller := preload("res://scripts/taller.gd")
 func ver_taller() -> void:
-	var v := _caja(_panel(0.72), true)
-	v.add_child(_txt("Taller", 60, LLAMA, true))
-	v.add_child(_txt("Cera: %d. Lo que mejoras aquí se queda para siempre." % main.datos["cera"], 22))
-	for id: String in Data.TALLER:
-		var m: Dictionary = Data.TALLER[id]
-		var n := int(main.datos["taller"].get(id, 0))
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 18)
-		var l := _txt("%s  %d/%d\n%s por nivel" % [m["n"], n, m["max"], m["d"]], 22)
-		l.custom_minimum_size.x = 380
-		h.add_child(l)
-		var c := Data.coste(id, n)
-		var b := _bot("Al máximo" if n >= m["max"] else "Mejorar: %d" % c, func():
-			main.datos["cera"] = int(main.datos["cera"]) - c
-			main.datos["taller"][id] = n + 1
-			Data.save_store(main.datos)
-			ver_taller(), 220, 22)
-		b.disabled = n >= m["max"] or int(main.datos["cera"]) < c
-		h.add_child(b)
-		v.add_child(h)
-	v.add_child(_bot("Volver", ver_menu))
+	var p := _panel(0.78)
+	var t := Taller.new()
+	t.hud = self; t.d = main.datos
+	p.add_child(t)
 
 const Ajustes := preload("res://scripts/ajustes.gd")
 const Editor := preload("res://scripts/editor_hud.gd")
@@ -419,7 +403,7 @@ func soltar() -> void:
 func pieza(id: String) -> Dictionary:
 	var s := lienzo.size
 	var q: Array = {"esquiva": [s - Vector2(120, 120), 66.0], "tisana": [s - Vector2(275, 95), 52.0], "fulgor": [s - Vector2(100, 275), 52.0],
-		"poder": [s - Vector2(388, 204), 52.0], "salto": [s - Vector2(92, 402), 48.0], "guardia": [s - Vector2(512, 128), 50.0], "art1": [s - Vector2(392, 80), 44.0], "art2": [s - Vector2(262, 226), 44.0], "art3": [s - Vector2(196, 366), 44.0], "pausa": [Vector2(s.x - 51, 51), 30.0],
+		"poder": [s - Vector2(388, 204), 52.0], "salto": [s - Vector2(92, 402), 48.0], "guardia": [s - Vector2(512, 128), 50.0], "bolsa": [s - Vector2(516, 246), 42.0], "cambia": [s - Vector2(590, 205), 27.0], "art1": [s - Vector2(392, 80), 44.0], "art2": [s - Vector2(262, 226), 44.0], "art3": [s - Vector2(196, 366), 44.0], "pausa": [Vector2(s.x - 51, 51), 30.0],
 		"vida": [Vector2(180, 85), 70.0], "reloj": [Vector2(s.x / 2, 52), 46.0], "palanca": [Vector2(170, s.y - 170), 82.0]}[id]
 	var d: Dictionary = Data.diseno().get(id, {"x": 0.0, "y": 0.0, "s": 1.0, "a": 1.0, "o": false})
 	var p: Vector2 = q[0] + Vector2(d["x"], d["y"])
@@ -428,7 +412,8 @@ func pieza(id: String) -> Dictionary:
 
 func botones() -> Array:
 	var l := []
-	for id: String in ["esquiva", "tisana", "fulgor", "poder", "salto", "guardia", "art1", "art2", "art3"]:
+	for id: String in ["esquiva", "tisana", "fulgor", "poder", "salto", "guardia", "art1", "art2", "art3", "bolsa", "cambia"]:
+		if g != null and g.con_b != null and (id == "bolsa" and g.con_b.elegido() == "" or id == "cambia" and g.con_b.hay().size() < 2): continue
 		var e := pieza(id)
 		if not e["o"]: l.append([e["p"], e["r"], id, e["a"]])
 	return l
@@ -439,6 +424,8 @@ func _usar(id: String) -> void:
 		"tisana": g.tisana()
 		"fulgor": g.fulgor()
 		"salto": g.saltar()
+		"bolsa": g.con_b.usa()
+		"cambia": g.con_b.cambia()
 		"art1": g.artefacto(0)
 		"art2": g.artefacto(1)
 		"art3": g.artefacto(2)
@@ -500,6 +487,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_SPACE: g.esquivar()
 			KEY_E: g.tisana()
 			KEY_F: g.saltar()
+			KEY_G: g.con_b.usa()
+			KEY_T: g.con_b.cambia()
 			KEY_Q: g.fulgor()
 			KEY_1: g.artefacto(0)
 			KEY_2: g.artefacto(1)
@@ -512,6 +501,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			JOY_BUTTON_X: g.tisana()
 			JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_UP: g.saltar()
 			JOY_BUTTON_Y: g.fulgor()
+			JOY_BUTTON_DPAD_RIGHT: g.con_b.usa()
+			JOY_BUTTON_DPAD_LEFT: g.con_b.cambia()
 			JOY_BUTTON_LEFT_SHOULDER: g.artefacto(0)
 			JOY_BUTTON_RIGHT_SHOULDER: g.artefacto(1)
 			JOY_BUTTON_B: g.artefacto(2)
@@ -660,16 +651,21 @@ func _pintar() -> void:
 		var r: float = b[1]
 		var ai := int(str(b[2]).right(1)) - 1 if str(b[2]).begins_with("art") else -1
 		if ai >= 0 and g.eq.get(b[2]) == null: continue
-		var k: float = 1.0 - g.acd[ai] / g.amax[ai] if ai >= 0 else {"esquiva": minf(1.0 - g.esq_cd / 0.75, g.agu / 30.0), "salto": 1.0 if g.alto > 0.0 else g.agu / 14.0, "guardia": 0.0 if g.rota > 0.0 else g.agu / 25.0, "tisana": 1.0 - g.tis_cd / g.tis_max, "fulgor": g.ful, "poder": 1.0 - g.pcd / g.pmax}[b[2]]
+		var k: float = 1.0 - g.acd[ai] / g.amax[ai] if ai >= 0 else {"bolsa": 1.0, "cambia": 1.0, "esquiva": minf(1.0 - g.esq_cd / 0.75, g.agu / 30.0), "salto": 1.0 if g.alto > 0.0 else g.agu / 14.0, "guardia": 0.0 if g.rota > 0.0 else g.agu / 25.0, "tisana": 1.0 - g.tis_cd / g.tis_max, "fulgor": g.ful, "poder": 1.0 - g.pcd / g.pmax}[b[2]]
 		var op: float = b[3]
 		lienzo.draw_circle(c, r, Color(TINTA, 0.62 * op))
 		if b[2] == "poder" and g.carga >= 0.0: lienzo.draw_circle(c, r * minf(1.0, g.carga), Color(LLAMA, 0.55 * op))
 		if b[2] == "guardia" and g.guardia or b[2] == "salto" and g.planea or b[2] == "esquiva" and g.corre: lienzo.draw_circle(c, r, Color(LLAMA, 0.4 * op))
 		if b[2] == "fulgor" and g.ult_t > 0.0: lienzo.draw_circle(c, r, Color(LLAMA, 0.3 * op))
-		icono(lienzo, g.eq[b[2]]["b"] if ai >= 0 else Clases.C[g.cl]["icono"] if b[2] == "poder" else b[2], c, r * 0.5, (1.0 if k >= 1.0 else 0.4) * op)
+		var tx: Texture2D = Items.icono(g.eq[b[2]]) if ai >= 0 else Items.dibujo(g.Consumo.CONS[g.con_b.elegido()][2]) if b[2] == "bolsa" else null
+		if tx != null: lienzo.draw_texture_rect(tx, Rect2(c - Vector2.ONE * r * 0.62, Vector2.ONE * r * 1.24), false, Color(1, 1, 1, (1.0 if k >= 1.0 else 0.45) * op))
+		elif b[2] == "cambia":
+			lienzo.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.3, -0.45) * r, c + Vector2(0.45, 0) * r, c + Vector2(-0.3, 0.45) * r]), Color(PAPEL, op))
+		else: icono(lienzo, g.eq[b[2]]["b"] if ai >= 0 else Clases.C[g.cl]["icono"] if b[2] == "poder" else b[2], c, r * 0.5, (1.0 if k >= 1.0 else 0.4) * op)
 		lienzo.draw_arc(c, r - 4, -PI / 2, -PI / 2 + TAU * clampf(k, 0, 1), 48, Color(LLAMA, op) if k >= 1.0 else Color(PAPEL, 0.6 * op), 5, true)
+		if b[2] == "bolsa": _t(c + Vector2(r * 0.35, r * 0.9), str(int(g.Consumo.bolsa(g.datos).get(g.con_b.elegido(), 0))), 21, PAPEL)
 		if not tactil:
-			_t(c + Vector2(-40, r + 6), {"esquiva": "Espacio", "tisana": "E", "fulgor": "Q", "poder": "R", "salto": "F", "guardia": "C", "art1": "1", "art2": "2", "art3": "3"}[b[2]], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
+			_t(c + Vector2(-40, r + 6), {"bolsa": "G", "cambia": "T", "esquiva": "Espacio", "tisana": "E", "fulgor": "Q", "poder": "R", "salto": "F", "guardia": "C", "art1": "1", "art2": "2", "art3": "3"}[b[2]], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
 
 func icono_obj(o: Control, it: Dictionary, q: Rect2) -> void:
 	var tx := Items.icono(it)

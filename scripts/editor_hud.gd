@@ -1,7 +1,7 @@
 extends Control
 ## Editor del HUD: arrastra cada pieza, cambia tamaño y opacidad, ocúltala. Tres diseños guardados.
 
-const NOM := {"esquiva": "Esquivar", "tisana": "Tisana", "fulgor": "Definitiva", "poder": "Golpe cargado", "salto": "Saltar", "guardia": "Guardia", "art1": "Artefacto 1", "art2": "Artefacto 2", "art3": "Artefacto 3", "pausa": "Pausa", "vida": "Vida y mejoras", "reloj": "Reloj", "palanca": "Palanca fija"}
+const NOM := {"esquiva": "Esquivar", "tisana": "Tisana", "fulgor": "Definitiva", "poder": "Golpe cargado", "salto": "Saltar", "guardia": "Guardia", "bolsa": "Bolsa", "cambia": "Cambiar de bolsa", "art1": "Artefacto 1", "art2": "Artefacto 2", "art3": "Artefacto 3", "pausa": "Pausa", "vida": "Vida y mejoras", "reloj": "Reloj", "palanca": "Palanca fija"}
 var hud
 var volver: Callable
 var sel := "esquiva"

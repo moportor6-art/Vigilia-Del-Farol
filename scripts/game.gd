@@ -262,6 +262,7 @@ func _ready() -> void:
 	env.fog_depth_begin = 19.0
 	env.fog_depth_end = 40.0
 	if not demo:
+		con_b = Consumo.new(self)
 		pel = Peligros.new()
 		pel.g = self
 		add_child(pel)
@@ -349,10 +350,10 @@ func fx(modo: int, p: Vector2, rad: float, dur: float, col: Color, rot := 0.0, y
 
 # ---------- Valores ----------
 func lv(id: String) -> int: return int(niveles.get(id, 0))
-func m_dmg() -> float: return (1.4 if cuerno > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94, "boticaria": 0.82, "raizal": 0.82, "ballestero": 0.5, "lancera": 1.1}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
+func m_dmg() -> float: return (1.4 if cuerno > 0.0 else 1.0) * (1.3 if con_b != null and con_b.furia > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94, "boticaria": 0.82, "raizal": 0.82, "ballestero": 0.5, "lancera": 1.1}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
 func m_area() -> float: return 1.0 + 0.12 * lv("cristal")
 func m_cd() -> float: return pow(0.92, lv("mecha"))
-func m_vel() -> float: return 5.0 * (0.55 if carga >= 0.0 else 0.4 if guardia else 0.5 if rota > 0.0 else 1.45 if corre and agu > 0.0 else 1.35 if planea else 1.5 if viento > 0.0 else 1.65 if ult_t > 0.0 and cl == "lancera" else 1.2 if ult_t > 0.0 and cl == "lenador" else 1.0) * (1.0 + bono("vel") + 0.07 * lv("botas") + 0.03 * int(taller.get("vel", 0)) + float(Items.BASES[eq["armadura"]["b"]].get("vel", 0.0)))
+func m_vel() -> float: return 5.0 * (0.55 if carga >= 0.0 else 0.4 if guardia else 0.5 if rota > 0.0 else 1.45 if corre and agu > 0.0 else 1.35 if planea else 1.5 if viento > 0.0 else 1.3 if con_b != null and con_b.paso_v > 0.0 else 1.65 if ult_t > 0.0 and cl == "lancera" else 1.2 if ult_t > 0.0 and cl == "lenador" else 1.0) * (1.0 + bono("vel") + 0.07 * lv("botas") + 0.03 * int(taller.get("vel", 0)) + float(Items.BASES[eq["armadura"]["b"]].get("vel", 0.0)))
 func iman() -> float: return 2.4 * (1.0 + 0.35 * lv("iman"))
 func xp_sig() -> int: return int((1 + niv * 4 + int(niv * niv * 0.42)) * (1.15 if osc >= 8 else 1.0))
 
@@ -393,6 +394,7 @@ func _logros() -> void:
 	for q: Array in Logros.revisa(datos): logro.emit(q[0], q[1])
 
 func _acabar(g: bool) -> void:
+	if not g and con_b != null and con_b.revive(): return
 	acabado = true
 	carga = -1.0
 	hero.carga = -1.0
@@ -580,6 +582,8 @@ func poder_fin() -> void:
 		_: ofi.cargado(x, dir)
 
 # ---------- Estados y suelos ----------
+const Consumo := preload("res://scripts/consumo.gd")
+var con_b: RefCounted
 const Talentos := preload("res://scripts/talentos.gd")
 const Oficios := preload("res://scripts/oficios.gd")
 var ofi := Oficios.new(self)
@@ -693,6 +697,7 @@ func _clase(d: float) -> void:
 	brotes = brotes.filter(func(q): return q[1] <= q[2] + 0.4)
 	cargado = false
 	ofi.paso(d)
+	if con_b != null and not acabado: con_b.tick(d)
 	var pe := expl
 	expl = []
 	for q: Array in pe.slice(0, 6): _estalla(q[0], q[1], q[2])
@@ -774,6 +779,7 @@ func dano(x: float, de: E = null) -> void:
 			numero.emit(hero.position + Vector3(0, 2.3, 0), "Guardia rota", Color("ff9a6a"))
 	if inv > 0.0 or acabado or oculto > 0.0:
 		return
+	if con_b != null and con_b.piel > 0.0: x *= 0.7
 	x *= 1.0 - minf(0.7, red + bono("red") + (0.3 if ult_t > 0.0 and cl == "lenador" else 0.0))
 	if modo == "calma": x = clampf(x * 0.5, 0.0, hp - 1.0)
 	cuenta("tocadas")

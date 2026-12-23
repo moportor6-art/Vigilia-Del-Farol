@@ -27,6 +27,9 @@ const L := {
 	"fundidas": ["A la fragua", "Funde %d piezas", [5, 50, 200, 600], "Fundidor"],
 	"paradas": ["Justo a tiempo", "Para %d golpes en el momento justo", [5, 60, 300, 1200], "Muro de bronce"],
 	"combos": ["Química", "Consigue %d combinaciones de estados", [10, 150, 800, 3000], "Alquimista"],
+	"cosecha": ["Manos de tierra", "Recoge %d materiales", [40, 400, 2000, 8000], "Recolectora"],
+	"fabricados": ["Alquimia casera", "Fabrica %d consumibles", [3, 30, 150, 600], "Alquimista de campo"],
+	"forjados": ["Al rojo vivo", "Forja %d veces", [2, 15, 60, 200], "Herrera"],
 	"saltos": ["Con la capa abierta", "Salta %d veces", [30, 300, 1500, 5000], "Hoja de otoño"],
 	"evos": ["Algo más", "Consigue %d evoluciones", [1, 10, 40, 120], "El que transforma"],
 	"tocadas": ["Piel dura", "Recibe %d golpes", [50, 500, 2500, 10000], "Cicatrices"],
@@ -104,7 +107,7 @@ static func sing(t: String) -> String:
 const MIS := {"bajas": ["Vence a %d criaturas", 600, 6000], "jefes": ["Vence a %d jefes", 1, 8], "veteranas": ["Vence a %d veteranas", 4, 30], "gigantes": ["Vence a %d gigantes", 3, 25],
 	"cofres": ["Abre %d cofres", 4, 30], "niveles": ["Sube %d niveles", 25, 200], "criticos": ["Da %d críticos", 150, 1500], "esquivas": ["Esquiva %d veces", 40, 300], "poderes": ["Usa %d golpes cargados", 25, 180],
 	"definitivas": ["Usa %d definitivas", 5, 40], "artefactos": ["Usa %d artefactos", 12, 90], "minutos": ["Aguanta %d minutos", 15, 100], "equipo": ["Encuentra %d piezas", 4, 30], "fundidas": ["Funde %d piezas", 3, 20],
-	"ascuas": ["Recoge %d ascuas", 500, 5000], "menores": ["Vence a %d señores menores", 2, 12], "paradas": ["Para %d golpes justo a tiempo", 10, 80], "combos": ["Consigue %d combinaciones", 25, 200], "evos": ["Consigue %d evoluciones", 1, 6]}
+	"ascuas": ["Recoge %d ascuas", 500, 5000], "menores": ["Vence a %d señores menores", 2, 12], "paradas": ["Para %d golpes justo a tiempo", 10, 80], "cosecha": ["Recoge %d materiales", 30, 220], "combos": ["Consigue %d combinaciones", 25, 200], "evos": ["Consigue %d evoluciones", 1, 6]}
 
 static func hoy() -> int:
 	return int((Time.get_unix_time_from_system() + float(Time.get_time_zone_from_system()["bias"]) * 60.0) / 86400.0)

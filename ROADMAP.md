@@ -15,7 +15,7 @@ Van alternando los dos juegos. Cada una se publica por el actualizador, sin APK 
 | 2 | Hytale | 2.30 | Dificultad a elegir y enemigos que crecen con el tiempo | ✅ |
 | 3 | Vigilia | 0.7 | 6 clases más (12 en total), maestría y talentos | ✅ |
 | 4 | Hytale | 2.31 | Ruinas explorables con guardianes y tesoro | ✅ |
-| 5 | Vigilia | 0.75 | Recolectar de noche, consumibles y taller de recetas | ❌ |
+| 5 | Vigilia | 0.75 | Recolectar de noche, consumibles y taller de recetas | ✅ |
 | 6 | Hytale | 2.32 | Eventos de partida: meteoros, mercader, altares, duende ladrón, enjambre | ❌ |
 | 7 | Vigilia | 0.8 | Mascotas que ayudan y suben de nivel, bestiario con modelo | ❌ |
 | 8 | Hytale | 2.33 | Rendimiento, segunda parte: calidad que se ajusta sola | ❌ |
@@ -39,7 +39,7 @@ Recursos externos: Vigilia usa piezas de Veloren (GPL 3.0), con su crédito en C
 | ✅ | 0.6 | Guardia, golpes cargados, estados | Hace que cada clase se sienta distinta |
 | ✅ | 0.65 | 14 familias de arma, conjuntos, únicos | Necesita el combate nuevo |
 | ✅ | 0.7 | 6 clases más, talentos y maestría | Necesita combate y arsenal |
-| 7 | 0.75 | Recolectar y fabricar | Da uso a todo lo que recoges |
+| ✅ | 0.75 | Recolectar y fabricar | Da uso a todo lo que recoges |
 | 8 | 0.8 | Refugio y vecinos | Necesita materiales |
 | 9 | 0.85 | Mascotas y monturas | Viven en el refugio |
 | 10 | 0.9 | 4 zonas más y jefes gigantes | Multiplica lo ya hecho |
@@ -159,16 +159,16 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ Definitiva mayor al llegar a maestría 15 (2 s más y 35 % más fuerte)
 
 ## 0.75 — Recolectar y fabricar
-*Prioridad: 7, media · Llega: actualizador*
+*Hecha · Llega: actualizador*
 
-- ❌ Talar, picar y cosechar en mitad de la noche: árboles, vetas, gemas y plantas rompibles
-- ❌ Herramientas con niveles: pico, hacha, hoz y pala
-- ❌ Más de 30 materiales por zona y rareza
-- ❌ Forja, telar, alambique, cocina y mesa de encantar, con 5 niveles cada una
-- ❌ Más de 100 recetas · reparar, reciclar y cambiar encantamientos
-- ❌ Barra de consumibles: pociones, comida, bombas, trampas y tótems
+- ✅ Materiales por el suelo durante la noche: 12 distintos, uno propio de cada zona
+- ✅ Hacha, pico y hoz con 6 niveles
+- ✅ 11 consumibles: vida, furia, corteza, viento, bomba, trampa, tótem, escarcha, rayos, cebo y rescoldo (te levanta una vez)
+- ✅ Bolsa con botón propio para usar y cambiar (G y T en PC); se mueve en el editor del HUD
+- ✅ Forja: subir el poder de lo que llevas, también los artefactos, y cambiar encantamientos
+- ❌ Más de 100 recetas y equipo fabricado desde cero
 - ❌ Explosiones que rompen el decorado
-- ❌ Automatizar: elegir mejoras según tu plan, equipar, reparar y fundir. Todo opcional
+- ❌ Elegir mejoras solas según tu plan
 
 ## 0.8 — Refugio del Alba
 *Prioridad: 8, media · Llega: actualizador*

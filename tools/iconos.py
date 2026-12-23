@@ -23,10 +23,10 @@ def icono(f,arma):
 LIN=True
 if __name__=='__main__':
     l=set()
-    for f in ('items','arsenal','consumo'):
+    for f in ('items','arsenal','consumo','taller','mascotas','ruinas'):
         p=f'{R}/scripts/{f}.gd'
         if os.path.exists(p): l|=set(re.findall(r'"(x_[ao]_\w+)"',open(p).read()))
     for f in sorted(l):
         if not os.path.exists(f'{R}/modelos/{f}.malla.res.bin'): print('FALTA',f); continue
-        if not os.path.exists(f'{R}/iconos/{f}.png') or '-f' in sys.argv: icono(f,f.startswith('x_a_') and 'shield' not in f)
+        if not os.path.exists(f'{R}/iconos/{f}.png') or '-f' in sys.argv: icono(f,f.startswith('x_a_') and 'shield' not in f and 'trap' not in f)
     print(len(l),'iconos')
