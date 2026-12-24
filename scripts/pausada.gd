@@ -6,7 +6,7 @@ const RUTA := "user://noche.dat"
 const VER := 1
 ## Valores sueltos de la partida que se copian tal cual
 const SUELTOS := ["zona", "modo", "osc", "con", "piso", "cap", "cap_ok", "etapa", "rutas", "t_ant", "t", "niv", "xp", "bajas", "niveles", "ful", "tis_cd", "pcd", "acd", "sin_tis", "vencidos",
-	"jefe_i", "menor_i", "asalto", "asalto_c", "sf_jefe", "media", "plato", "agu", "drop_cd", "pos", "mira", "barajas", "saltos", "destierros", "vetadas", "hecho", "criticos", "golpes"]
+	"jefe_i", "menor_i", "asalto", "asalto_c", "sf_jefe", "media", "plato", "agu", "drop_cd", "pos", "mira", "barajas", "saltos", "destierros", "vetadas", "hecho", "criticos", "golpes", "esp", "dia_n", "prest", "deseo", "av_vuelta"]
 const NOCHE := ["luna", "roja", "roja_c", "tiempo", "cam_t", "prox", "bend", "hechos", "ult"]
 const BOLSA := ["furia", "piel", "paso_v", "sel", "cogido", "_ya"]
 const BICHO := ["id", "p", "hp", "mhp", "vel", "dmg", "r", "esc", "xp", "titulo", "fase", "rot", "ph", "atr"]
@@ -32,12 +32,12 @@ static func resumen(d: Dictionary) -> String:
 	return "%s, nivel %d, %d:%02d" % [que, s["niv"], x / 60, x % 60]
 
 static func se_puede(g) -> bool:
-	return g != null and is_instance_valid(g) and not g.demo and not g.acabado and g.modo != "refugio" and g.hp > 0.0 and g.t > 0.5
+	return g != null and is_instance_valid(g) and not g.demo and not g.acabado and g.modo != "refugio" and g.av == null and g.hp > 0.0 and g.t > 0.5
 
 static func guarda(main) -> bool:
 	var g = main.game
 	if not se_puede(g): return false
-	var d := {"ver": VER, "pj": int(main.datos["pj"]), "clase": g.cl, "seed": main.world.seed_, "s": {}, "hp": g.hp, "pend": g.pend + (1 if g.eligiendo else 0)}
+	var d := {"ver": VER, "pj": int(main.datos["pj"]), "clase": Data.pj(main.datos)["clase"], "seed": main.world.seed_, "s": {}, "hp": g.hp, "pend": g.pend + (1 if g.eligiendo else 0)}
 	for k: String in SUELTOS: d["s"][k] = g.get(k)
 	var bi := []
 	for e in g.en:
@@ -90,7 +90,8 @@ static func retoma(main) -> String:
 	main._limpiar(s["zona"])
 	main.semilla = -1
 	var g = main.game
-	for k: String in ["modo", "osc", "con", "piso", "cap", "etapa", "rutas"]: g.set(k, s[k])
+	for k: String in ["modo", "osc", "con", "piso", "cap", "etapa", "rutas", "esp", "dia_n", "prest"]: if s.has(k): g.set(k, s[k])
+	if not g.prest.is_empty(): g.taller = {}
 	g.previo = {"niveles": s["niveles"], "hp": d["hp"]}
 	g.vuelve = d
 	main._plato = s["plato"]

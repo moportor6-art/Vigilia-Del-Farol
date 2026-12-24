@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -898,3 +898,165 @@ func vivo():
 	g = juego(); quieto(g); m.datos["mont"] = m.datos.get("mont", {}); g.mon.pon("caballo"); g.mon.cd = 0.0; g.mon.usa(); g.mover = Vector2.RIGHT; anda(g, 0.6); ok("riendas: montada %s, largo %.2f" % [g.mon.va, g.mon.rie[0].scale.z if g.mon.rie.size() > 0 else 0.0], g.mon.va and g.mon.rie.size() == 2 and g.mon.rie[0].scale.z > 0.2 and g.mon.rie[0].scale.z < 2.5)
 	for x in ["lluvia", "tormenta", "viento", "nevada", "claro"]: g.noc.pon_tiempo(x)
 	ok("clima con sonido", not g.sfx.cli.playing)
+func largo():
+	var L = load("res://scripts/largo.gd"); var T = load("res://scripts/talentos.gd"); var P = load("res://scripts/pausada.gd")
+	var d: Dictionary = m.datos
+	# bonos
+	d.erase("largo"); var g = juego("vigia"); quieto(g); var b0: Dictionary = g.bo.duplicate(); var h0: float = g.mhp
+	T.de(d, "vigia")["xp"] = 999999; ok("maestría 30 y renacer", T.nivel(d, "vigia")[0] == 30 and L.renace(d, "vigia") and T.nivel(d, "vigia")[0] == 0 and T.libres(d, "vigia") == 3)
+	L.de(d)["seg"]["vigia"] = "raizal"; L.de(d)["post"]["vigia"] = "pesada"; g = juego("vigia"); quieto(g)
+	ok("bonos: daño %.2f -> %.2f, vida %.0f -> %.0f, segunda %s" % [b0.get("dmg_arma", 0.0), g.bono("dmg_arma"), h0, g.mhp, g.cl2], g.bono("dmg_arma") > float(b0.get("dmg_arma", 0.0)) + 0.18 and g.mhp > h0 and g.cl2 == "raizal")
+	var sal := {}; for i in 300: for x in g.opciones(): sal[x] = 1
+	ok("salen mejoras de la segunda clase", sal.has("abono") and sal.has("drena") and not sal.has("ponzona"))
+	# armas de cada segunda clase funcionan en otra
+	for c in Clases.ORDEN:
+		if c == "vigia": continue
+		L.de(d)["seg"]["vigia"] = c; g = juego("vigia"); quieto(g); g.t = 200.0; var ar := []
+		for x in Data.MEJORAS: if Data.MEJORAS[x].get("cl", "") == c and Data.MEJORAS[x].has("arma"): g.niveles[x] = 5; ar.append(x)
+		for i in 8: g.crear(g.z["esp"]["andar"][0], g.pos + Vector2.from_angle(i) * 3.0, 400.0)
+		anda(g, 9.0); var no: Array = ar.filter(func(x): return float(g.hecho.get(x, 0.0)) <= 0.0 and x not in ["aura_v", "reguero", "brotes_a"])
+		if not no.is_empty(): ok("segunda %s: sin daño %s" % [c, no], false)
+	ok("armas heredadas de once clases", true); L.de(d)["seg"].clear(); L.de(d)["post"].clear()
+	# cetro
+	g = juego("raizal"); quieto(g); g.t = 200.0; g.niveles["drena"] = 7; g.niveles["aura_v"] = 7; g.niveles["e_drena"] = 1; g.niveles["e_aura_v"] = 1
+	for i in 6: g.crear(g.z["esp"]["andar"][0], g.pos + Vector2.from_angle(i) * 3.0, 300.0)
+	g.mal.pon("maldita"); anda(g, 6.0); ok("rayo y aura: %.0f y %.0f, hilos %d, males %d" % [g.hecho.get("drena", 0.0), g.hecho.get("aura_v", 0.0), g.hez.hilos.size(), g.mal.l.size()], g.hecho.get("drena", 0.0) > 100 and g.hecho.get("aura_v", 0.0) > 50 and g.mal.l.is_empty())
+	# males
+	g = juego("vigia"); quieto(g); g.t = 200.0; for k in g.mal.M: g.mal.pon(k)
+	g.mal.tick(0.01); var c0: Array = [g.mal.l.size(), g.hero.visible, g._listo("farol", 9.0, 1.0)]; anda(g, 10.0); ok("males: %s y se pasan %d, se ve %s" % [c0, g.mal.l.size(), g.hero.visible], c0 == [4, false, false] and g.mal.l.is_empty() and g.hero.visible)
+	# desafío: igual dos veces, guardado, cierre
+	var q1: Dictionary = L.desafio(); ok("desafío estable %s" % q1, q1 == L.desafio() and q1 != L.desafio(q1["n"] + 1))
+	m.jugar_dia("diario"); g = m.game; g.set_process(false); anda(g, 3.0); var s1: int = m.world.seed_; var cl1: String = g.cl; g.t = 300.0; g.bajas = 400
+	ok("desafío con %s en %s, clima %s, dura %.0f" % [g.cl, g.zona, g.noc.tiempo, g.dur], g.cl == q1["cl"] and g.zona == q1["zona"] and g.dur == 720.0 and s1 == q1["seed"] and g.noc.tiempo == q1["tiempo"])
+	ok("se guarda y se retoma", P.guarda(m) and P.retoma(m) == "" and m.game.esp == "diario" and m.game.cl == cl1); g = m.game; g.set_process(false); anda(g, 0.5)
+	var vi: int = int(d["victorias"]); var r: Dictionary = m.guardar_partida(true); ok("cierre %s" % [r["lineas"]], int(L.de(d)["dia"]["p"]) > 400 and int(d["victorias"]) == vi and L.de(d)["hist"].size() > 0)
+	# señor
+	for n in 10:
+		var se: Dictionary = L.senor(L.semana() * 7 + n); m._limpiar(se["zona"]); g = m.game; g.esp = "duelo"; g.dia_n = se["n"]; g.modo = "jefes"; m._empieza(); g.set_process(false); g.xp = -99999
+		for i in 120: g.hp = g.mhp; g._process(1.0 / 30)
+		var ha: bool = g.jefe != null; var at: Array = g.jefe.atr if ha else []; var vv: float = g.jefe.mhp if ha else 0.0
+		for i in 200: if ha and not g.acabado: g.herir(g.jefe, 1e6); g.hp = g.mhp; g._process(1.0 / 30)
+		if not (ha and g.acabado and not at.is_empty()): ok("señor %d en %s: %s %s vida %.0f" % [n, se["zona"], ha, at, vv], false)
+	ok("diez señores del día", true)
+	m.jugar_dia("duelo"); g = m.game; g.set_process(false); for i in 100: g.hp = g.mhp; g._process(1.0 / 30)
+	g.t = 60.0; for i in 200: if not g.acabado: g.herir(g.jefe, 1e6); g._process(1.0 / 30)
+	r = m.guardar_partida(true); ok("rango %s con %d puntos. %s" % [L.RANGOS[L.rango(d)][0], L.pts_sem(d), r["lineas"]], L.rango(d) >= 1)
+	d["largo"]["visto"] = Time.get_unix_time_from_system() - 36000.0; L.abre(d); g = juego("vigia"); ok("descanso %.0f s, xp %.2f" % [d["largo"]["desc"], g.bono("xp")], absf(d["largo"]["desc"] - 720.0) < 5.0 and g.bono("xp") >= 0.5)
+	var t := JSON.stringify(d); var d2: Dictionary = JSON.parse_string(t); ok("sobrevive al guardado", L.ren(d2, "vigia") == 1 and L.rango(d2) == L.rango(d))
+	P.borra()
+
+func aldea():
+	var d: Dictionary = m.datos; var A = load("res://scripts/aldea.gd"); var K = load("res://scripts/companero.gd"); var P = load("res://scripts/pausada.gd")
+	d.erase("ref"); for z in Zonas.ORDEN: d["zonas"][z] = 3
+	for k in load("res://scripts/mascotas.gd").M.keys().slice(0, 9): load("res://scripts/mascotas.gd").de(d)["mias"][k] = 100
+	d["cera"] = 999999; var Co = load("res://scripts/consumo.gd"); for k in Co.MAT: Co.mat(d)[k] = 9999
+	m.refugio(); var g = m.game; g.set_process(false); var r = g.rui; r.set_process(false)
+	for i in 9:
+		r.al.sube(); for k in 5: g._process(1.0 / 30); r._process(1.0 / 30)
+	ok("refugio a nivel %d, %d mascotas, %d puntos, huerto %d" % [r.al.n(), r.al.bich.size(), r.ptos.size(), d["ref"]["huerto"].size()], r.al.n() == 10 and r.al.bich.size() == 8 and d["ref"]["huerto"].size() == 15)
+	var ma := []
+	for q in r.ptos:                 # a todo se llega andando
+		var p: Vector2 = q["p"]; var lib := false
+		for k in 24:
+			var a: Vector2 = p + Vector2.from_angle(TAU * k / 24.0) * (float(q["r"]) - 0.25)
+			if r.F.has(Vector2i(a.round())) and g.world.push_out(a, 0.4).distance_to(a) < 0.3: lib = true; break
+		if not lib: ma.append(q["t"] + str(p))
+	ok("sitios sin acceso: %s" % [ma], ma.is_empty())
+	for f in ["tablon", "meson", "pozo", "corral", "expediciones"]: r.al.call(f); ok("pantalla %s con %d filas" % [f, r._lista.get_child_count()], r._lista.get_child_count() > 0); r._cierra()
+	r.al.manda("nela", "bosque", 8); r.al.manda("teo", "cumbre", 1); r.al.manda("iria", "costa", 4); r.al.manda("bruno", "costa", 4)
+	var e = d["ref"]["exp"][0]; r.al.recoge(e); var an: int = d["ref"]["exp"].size(); e["fin"] = 0; r.al.recoge(e); ok("expediciones: tope 3 (%d), antes de tiempo no, luego sí (%d)" % [an, d["ref"]["exp"].size()], an == 3 and d["ref"]["exp"].size() == 2)
+	var p0 := {}; for k in r.gente: p0[k] = r.gente[k].position
+	g.pos = Vector2(20, 0); for i in 30 * 60: r._process(1.0 / 30)
+	var mov: Array = r.gente.keys().filter(func(k): return r.gente[k].position.distance_to(p0[k]) > 0.3); var lej: float = 0.0; for k in r.gente: lej = maxf(lej, r.gente[k].position.distance_to(p0[k]))
+	ok("pasean %s, como mucho a %.1f m" % [mov, lej], mov.size() >= 2 and lej < 7.0)
+	# compañeros
+	for k in K.C:
+		d["ref"]["comp"] = k; d["ref"]["deseo"] = "filo"; g = juego("vigia"); quieto(g); g.t = 200.0; g.niveles.clear(); g.w = Items.BASES["daga"]
+		if k == "yara": g.hp = g.mhp * 0.4
+		for i in 10: g.crear(g.z["esp"]["andar"][0], g.pos + Vector2.from_angle(i) * 4.0, 9.0)
+		for i in 300: g.spawn = 9.0; g.hp = maxf(g.hp, 20.0); g.xp = -9999; g._process(1.0 / 30)
+		var x: float = g.hecho.get("companero", 0.0); if x < (30.0 if k == "yara" else 60.0) or g.comp == null: ok("%s hace %.0f" % [k, x], false)
+	ok("seis compañeros pelean; deseo %.2f y farol" % g.bono("dmg_arma"), g.bono("dmg_arma") >= 0.12)
+	g.comp.hp = -5.0; g.comp.tick(0.1); g.t = 1.0; var ca: float = g.comp.cae; for i in 30 * 20: g.comp.tick(1.0 / 30)
+	ok("cae %.0f s y se levanta" % ca, ca > 10.0 and g.comp.cae <= 0.0)
+	var gu: bool = P.guarda(m) and P.retoma(m) == ""; g = m.game; g.set_process(false); ok("retoma con compañero y deseo '%s'" % g.deseo, gu and g.comp != null and g.deseo == "filo")
+	g.t = 400.0; m.guardar_partida(false); ok("solo vale una noche", d["ref"]["comp"] == "" and d["ref"]["deseo"] == "")
+	# consejos
+	d["cons"] = []; var vi := []; g = juego("vigia"); quieto(g); g.t = 100.0; g.suceso.connect(func(a, _b): vi.append(a)); g.hp = 10.0; g.ful = 1.0; g.tis_cd = 0.0; g.crear_jefe(1.0)
+	for i in 60: g.cons.tick(1.0)
+	ok("consejos: %s" % [d["cons"]], d["cons"].size() >= 3 and d["cons"].size() < 9); var n0: int = d["cons"].size(); for i in 60: g.cons.tick(1.0)
+	ok("no repite", d["cons"].size() == n0); P.borra()
+
+func paseo():
+	m.datos.erase("av"); m.aventura(); var g = m.game; g.set_process(false); g.av.manual = false; var l := []; g.hp = g.mhp
+	for i in 30 * 90:
+		g.hp = g.mhp; g.xp = -9999; g.pos.x += 5.0 / 30; g.mover = Vector2(1, 0); var u := Time.get_ticks_usec(); g._process(1.0 / 30); l.append((Time.get_ticks_usec() - u) / 1000.0)
+	l.sort(); ok("paseo de 90 s hasta %s (%.0f m): media %.1f ms, p99 %.0f, peor %.0f" % [g.zona, g.pos.x, l[l.size() / 2], l[int(l.size() * 0.99)], l[-1]], g.pos.x > 120.0)
+func avbot():
+	for c in ["vigia", "cazadora", "farolero"]:
+		m.datos.erase("av"); m.datos["pjs"] = [Clases.nuevo(c)]; Data.usa_pj(m.datos, 0); Data.aj["av_auto"] = true; m.aventura(); var g = m.game; g.set_process(false); var ca := 0; var u0: float = 1e9; var l := []; g.pos = g.av._aldea("bosque")["p"] + Vector2(28, 0)
+		for i in 30 * 60 * 10:
+			var o = g.mas_cerca(g.pos, 34.0); var h := Vector2.ZERO
+			if o != null: h = (o.p - g.pos); h = h.normalized() if h.length() > (5.0 if g.eq.get("arco") != null else 1.6) else -h.normalized() * 0.4
+			else: h = (g.av._aldea("bosque")["p"] + Vector2.from_angle(i * 0.0007) * 45.0 - g.pos).normalized()
+			if g.hp < g.mhp * 0.4: g.tisana()
+			g.mover = h; var p0: Vector2 = g.pos; g._process(1.0 / 30)
+			if p0.distance_to(g.pos) > 15.0: ca += 1; g.pos = g.av._aldea("bosque")["p"] + Vector2(28, 0)
+			if g.pend > 0: g.pend -= 1; g.elegir(g.opciones()[0])
+			if i % 3600 == 3599: l.append(g.niv)
+		ok("%s: niveles cada 2 min %s, bajas %d, caídas %d" % [c, l, g.bajas, ca], l[-1] > 5)
+func av():
+	var d: Dictionary = m.datos; d.erase("av"); var A = load("res://scripts/aventura.gd"); m.aventura(); var g = m.game; g.set_process(false); var a = g.av; a.manual = false
+	ok("arranca en %s con %d sitios, %d sendas" % [g.zona, a.sit.size(), g.world.sendas.size()], g.zona == "bosque" and a.sit.size() == 51)
+	# cada tierra sale en su sitio y se llega andando por las sendas
+	var ma := []
+	for z in A.T: if g.world.bioma(a._aldea(z)["p"]) != z: ma.append(z)
+	var fu := []; for q in a.sit: if g.world.bioma(q["p"]) != q["z"] and q["k"] in ["senor", "campo"]: fu.append(q["i"])
+	ok("aldeas fuera de su tierra %s; sitios en otra %s" % [ma, fu], ma.is_empty() and fu.is_empty())
+	var jun := []; for i in a.sit.size(): for k in range(i + 1, a.sit.size()): if a.sit[i]["p"].distance_to(a.sit[k]["p"]) < a.sit[i]["r"] + a.sit[k]["r"] - 2.0: jun.append(a.sit[i]["i"] + "/" + a.sit[k]["i"])
+	ok("sitios encimados %s" % [jun], jun.is_empty())
+	g.hp = g.mhp; g.xp = -99999
+	# caminata: por cada tierra 20 s, con todo cargado
+	var tot := {}
+	for z in A.T:
+		var q = a._aldea(z); g.pos = q["p"] + Vector2(30, 6); var t0 := Time.get_ticks_msec(); var mx := 0.0; var vi := 0; var al := 0
+		for i in 30 * 20:
+			g.hp = g.mhp; g.mover = Vector2.from_angle(i * 0.004); var u := Time.get_ticks_usec(); g._process(1.0 / 30); mx = maxf(mx, (Time.get_ticks_usec() - u) / 1000.0)
+			vi = maxi(vi, g.en.filter(func(e): return e.b.has("av")).size()); al = maxi(al, g.en.filter(func(e): return e.b.has("av") and not e.b["av"]).size())
+		tot[z] = [g.zona, vi, al, int((Time.get_ticks_msec() - t0) / 600.0), int(mx)]
+		if g.zona != z or vi < 6: ok("%s: %s" % [z, tot[z]], false)
+	ok("tierra: [zona, vivas, te ven, ms de media, ms el peor] %s" % tot, true)
+	# aldea segura y casas que paran
+	g.pos = a._aldea("bosque")["p"] + Vector2(0, 3); anda(g, 1.0); var ch := 0; for s in a._sol: if g.world.push_out(s[0], 0.4).distance_to(s[0]) > float(s[1]): ch += 1
+	ok("aldea hecha: %d topes, %d puntos" % [a._sol.size(), a.ptos.size()], ch >= 12 and a.ptos.size() >= 6)
+	for f in [["_farol", "bosque"], ["_tienda", "dunas"], ["_tablon", "bosque"]]: a.call(f[0], f[1]); ok("pantalla %s: %d filas" % [f[0], a._lista.get_child_count()], a._lista.get_child_count() > 0); a._cierra()
+	# encargos: aceptar, cumplir y cobrar
+	a.d["enc"].clear(); d["cera"] = 100; for z in A.T: for q in a.ofertas(z): if a.texto(q) == "" or a.paga(q) < 20: ok("oferta rara %s" % q, false)
+	var q0: Dictionary = a.ofertas("bosque")[0]; a.d["enc"].append(q0); for i in q0["n"]: var e = g.crear("lobo", Vector2.ZERO, 1.0) if false else null; a.cae({"id": q0["id"]})
+	ok("encargo %s listo %s" % [a.texto(q0), a.listo(q0, "bosque")], a.listo(q0, "bosque")); a.cobra(q0, "bosque"); ok("cobrado: %d de cera" % d["cera"], int(d["cera"]) > 140 and a.d["enc"].is_empty())
+	a.d["enc"] = [{"k": "carta", "z": "dunas", "de": "bosque", "n": 1, "v": 0, "id_": "x"}, {"k": "senor", "z": "bosque", "n": 1, "v": 0, "id_": "y"}, {"k": "campo", "z": "bosque", "n": 1, "v": 0, "id_": "w"}]; ok("guía: %s" % a.guia(), a.guia()["p"].distance_to(a._aldea("dunas")["p"]) < 1.0)
+	# campamentos en las diez
+	for z in A.T:
+		var c = a.sit.filter(func(q): return q["k"] == "campo" and q["z"] == z)[0]; a.d["camp"].clear(); a.viaja(z); anda(g, 3.0); g.pos = c["p"] + Vector2(0, 20); g.mover = Vector2.ZERO; g.oculto = 9.0; anda(g, 2.0); g.oculto = 0.0
+		if a._camp.is_empty(): ok("%s sin campamento (%s, cola %d)" % [z, g.zona, a.cola.size()], false); continue
+		var b = a._camp["b"]; var n: int = b["m"].size(); for i in 60: for x in b["m"].duplicate(): g.herir(x, 1e7)
+		anda(g, 0.5); if n < 6 or not a.d["camp"].has(c["i"]): ok("%s campamento %d" % [z, n], false)
+	ok("diez campamentos", true)
+	# señores
+	for z in A.T:
+		var s = a.sit.filter(func(q): return q["k"] == "senor" and q["z"] == z)[0]; a.viaja(z); g.pos = s["p"] + Vector2(0, 5); a._cerca_al = Vector2(1e5, 0); anda(g, 0.3); a._senor(s); anda(g, 3.0); var v: float = g.jefe.mhp if g.jefe != null else 0.0
+		for i in 200: if g.jefe != null and g.jefe.hp > 0.0: g.herir(g.jefe, 1e7); g._process(1.0 / 30)
+		anda(g, 0.3); tot[z] = int(v); if not a.d["senor"].has(z): ok("%s: señor no cuenta, vida %.0f" % [z, v], false)
+		if m.get_tree().paused: m.get_tree().paused = false
+	ok("diez señores, vida %s" % tot, a.d["senor"].size() == 10)
+	# caer y seguir
+	a.viaja("bosque"); g.pos = a._aldea("bosque")["p"] + Vector2(60, 0); g.hp = 1.0; g.inv = 0.0; g.xp = 0; g.dano(999.0); ok("despierta en la aldea: %.0f m, vida %.0f, viva %s" % [g.pos.distance_to(a._aldea("bosque")["p"]), g.hp, not g.acabado], g.pos.distance_to(a._aldea("bosque")["p"]) < 5.0 and g.hp > 1.0 and not g.acabado)
+	# guardar y volver
+	g.niv = 12; g.niveles["halo"] = 3; a.guarda(); m.menu(); var d2 = JSON.parse_string(JSON.stringify(d)); m.datos = d2; m.aventura(); g = m.game; g.set_process(false); ok("vuelve igual: nivel %d, halo %d, señores %d" % [g.niv, g.lv("halo"), g.av.d["senor"].size()], g.niv == 12 and g.lv("halo") == 3 and g.av.d["senor"].size() == 10)
+	m.sala("ruina", "bosque"); g = m.game; g.set_process(false); anda(g, 1.0); ok("baja a la ruina con nivel %d y halo %d" % [g.niv, g.lv("halo")], g.niv == 12 and g.lv("halo") == 3 and g.av_vuelta and g.rui != null)
+	m.sala("mina", "galerias"); g = m.game; g.set_process(false); anda(g, 1.0); ok("baja a la mina", g.rui != null and g.modo == "mina")
+	m.aventura(); g = m.game; g.set_process(false); g.av.manual = true; g.en.clear(); var e2 = g.crear(g.z["esp"]["andar"][0], g.pos + Vector2(1.2, 0), 500.0); g.mover = Vector2.ZERO; g.niveles = {"farol": 3}
+	var h0: float = e2.hp; anda(g, 1.5)
+	var h1: float = e2.hp; g.av.pide = true; anda(g, 2.0)
+	ok("a mano: quieta %.0f, golpeando %.0f" % [h0 - h1, h1 - e2.hp], (h0 - h1) * 2.0 < h1 - e2.hp)
+	var ti := Time.get_ticks_msec(); g.av._img = null; g.av.imagen(); ok("mapa en %d ms" % (Time.get_ticks_msec() - ti), true)

@@ -25,7 +25,7 @@ static func gastados(d: Dictionary, cl: String, rama := "") -> int:
 		if rama != "" and r != rama: continue
 		for q: Array in R[r][2]: s += int(de(d, cl)["t"].get(q[0], 0))
 	return s
-static func libres(d: Dictionary, cl: String) -> int: return nivel(d, cl)[0] - gastados(d, cl)
+static func libres(d: Dictionary, cl: String) -> int: return nivel(d, cl)[0] + 3 * (int(d["largo"]["ren"].get(cl, 0)) if d.get("largo") is Dictionary and d["largo"].has("ren") else 0) - gastados(d, cl)
 static func puede(d: Dictionary, cl: String, r: String, i: int) -> bool:
 	var q: Array = R[r][2][i]
 	return libres(d, cl) > 0 and int(de(d, cl)["t"].get(q[0], 0)) < q[4] and gastados(d, cl, r) >= 3 * i

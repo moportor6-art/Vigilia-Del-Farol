@@ -81,7 +81,7 @@ static func lineas(g, id: String) -> Array:
 	return out
 
 # ---------- De dónde sale el daño ----------
-const FUENTE := {"arma": ["Tu arma", "farol"], "arco": ["Tu arco", "astas"], "poder": ["Golpe cargado", "poder"], "ulti": ["Definitiva", "fulgor"], "torres": ["Torretas y brotes", "semilla"], "mascota": ["Mascota", "raicilla"], "montura": ["Montura", "botas"],
+const FUENTE := {"arma": ["Tu arma", "farol"], "arco": ["Tu arco", "astas"], "poder": ["Golpe cargado", "poder"], "ulti": ["Definitiva", "fulgor"], "torres": ["Torretas y brotes", "semilla"], "mascota": ["Mascota", "raicilla"], "companero": ["Compañero", "farol"], "montura": ["Montura", "botas"],
 	"arte": ["Artefactos", "espejo"], "bolsa": ["Bolsa", "bolsa"], "veneno": ["Veneno", "raicilla"], "fuego": ["Quemaduras", "ascuas"], "sangre": ["Sangrado", "farol"], "estalla": ["Estallidos", "semilla"], "chispa": ["Descargas", "halo"], "armadura": ["Púas y contraataques", "guardia"], "esquiva": ["Rastro al esquivar", "esquiva"], "entorno": ["El terreno y los sucesos", "campana"]}
 
 ## [[nombre, icono, daño, parte del total]] de mayor a menor

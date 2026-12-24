@@ -83,6 +83,52 @@ void fragment(){
 		ALPHA = mix(0.74, 0.93, max(max(es, cre * 0.6), fr));
 	}
 }"""
+# --- 2.0: modo Aventura. Las diez zonas en un solo mundo, cada una con su suelo, su decorado y su agua ---
+var av := false
+var av_n = null            # la Aventura: sus casas y piedras también paran
+const S_AV := 190.0
+const BIO := {Vector2i(-1, -1): "cielo", Vector2i(0, -1): "cumbre", Vector2i(1, -1): "galerias", Vector2i(-1, 0): "costa", Vector2i(0, 0): "bosque", Vector2i(1, 0): "dunas", Vector2i(2, 0): "quemada", Vector2i(-1, 1): "fondo", Vector2i(0, 1): "marjal", Vector2i(1, 1): "selva"}
+const RIO_AV := {"dunas": "3a90a8", "cielo": "8ab8e8", "fondo": "2a5a8a"}
+var n5 := FastNoiseLite.new()
+var llanos := []            # [centro, radio]: aldeas, guaridas y campamentos
+var sendas := []            # [a, b]
+var _col := {}              # bioma -> colores
+var _mr := {}               # bioma -> material del agua
+static func borde_av() -> Rect2: return Rect2(-1.5 * S_AV + 4.0, -1.5 * S_AV + 4.0, 4.0 * S_AV - 8.0, 3.0 * S_AV - 8.0)
+static func centro_av(b: String) -> Vector2:
+	for k: Vector2i in BIO: if BIO[k] == b: return Vector2(k) * S_AV
+	return Vector2.ZERO
+func bioma(p: Vector2) -> String:
+	var q := p + Vector2(n5.get_noise_2dv(p), n5.get_noise_2d(p.x + 700.0, p.y - 300.0)) * 34.0
+	var y_ := clampi(floori(q.y / S_AV + 0.5), -1, 1)
+	return BIO[Vector2i(clampi(floori(q.x / S_AV + 0.5), -1, 2 if y_ == 0 else 1), y_)]
+func en(p: Vector2) -> String: return bioma(p) if av else zona
+func _cau(b: String) -> float: return cauce if not av else 0.034 if b == "quemada" else CAUCE
+func _rio(b: String) -> bool: return RIOS.has(b) or av
+func _prepara_bio(b: String) -> void:
+	if _col.has(b): return
+	_col[b] = Zonas.Z[b]["suelo"].map(func(h): return Art.rgb(h))
+	var sh := Shader.new(); sh.code = SH_LAVA if b in LAVA else SH_RIO
+	var m := ShaderMaterial.new(); m.shader = sh
+	if not b in LAVA: m.set_shader_parameter("col", Color(RIOS.get(b, RIO_AV.get(b, "3a7a9a")))); m.set_shader_parameter("hielo", b == "cumbre")
+	_mr[b] = m
+	for id: String in Zonas.Z[b]["deco"]:
+		if meshes.has(id): continue
+		var md := Art.mat(Art.SH_PROP, {"wind": 0.12 if Zonas.Z[b]["deco"][id][2] == 0 else 0.01})
+		mats.append(md)
+		meshes[id] = (Art.prop("hito") if id == "hito" else Art.archivo("d_" + id)).duplicate()
+		meshes[id].surface_set_material(0, md)
+## Distancia a la senda más cercana de una lista
+static func _a_senda(p: Vector2, l: Array) -> float:
+	var m := 1e9
+	for q: Array in l:
+		var ab: Vector2 = q[1] - q[0]; var u: float = clampf((p - q[0]).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var f: Vector2 = q[0] + ab * u + ab.orthogonal().normalized() * sin(u * float(q[2])) * 5.0 * sin(u * PI)
+		m = minf(m, p.distance_to(f))
+	return m
+func _llano(p: Vector2, mas := 0.0) -> bool:
+	for q: Array in llanos: if p.distance_squared_to(q[0]) < (float(q[1]) + mas) * (float(q[1]) + mas): return true
+	return false
 var solids := {}      # celda -> [[Vector2, radio]]
 
 func _ready() -> void:
@@ -98,6 +144,7 @@ func _ready() -> void:
 	for q: FastNoiseLite in [n3, n4]: q.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH; q.fractal_type = FastNoiseLite.FRACTAL_NONE
 	n3.seed = seed_ + 19; n3.frequency = 0.0095
 	n4.seed = seed_ + 31; n4.frequency = 0.045
+	n5.seed = seed_ + 53; n5.frequency = 0.02
 	if RIOS.has(zona):
 		var sh := Shader.new(); sh.code = SH_LAVA if zona in LAVA else SH_RIO
 		if zona == "quemada": cauce = 0.034            # ríos más estrechos: se saltan planeando
@@ -105,7 +152,8 @@ func _ready() -> void:
 		if not zona in LAVA: mat_r.set_shader_parameter("col", Color(RIOS[zona])); mat_r.set_shader_parameter("hielo", zona == "cumbre")
 	mat_s = Art.mat(Art.SH_PROP, {"fijo": true})
 	z = Zonas.Z[zona]
-	if FileAccess.file_exists("res://modelos/mapa_%s.bin" % zona): mapa = Mapas.new(); mapa.world = self; add_child(mapa)
+	if av: _prepara_bio(zona)
+	if not av and FileAccess.file_exists("res://modelos/mapa_%s.bin" % zona): mapa = Mapas.new(); mapa.world = self; add_child(mapa)
 	for h: String in z["suelo"]: cs.append(Art.rgb(h))
 	for id: String in z["deco"]:
 		var blando: bool = z["deco"][id][2] == 0
@@ -144,12 +192,16 @@ func _make(k: Vector2i) -> void:
 	node.position = Vector3(k.x * SZ, 0, k.y * SZ)
 	add_child(node)
 	chunks[k] = node
+	var bi := bioma(Vector2(k) * SZ + Vector2(8, 8)) if av else zona
+	if av: _prepara_bio(bi)
+	var zb: Dictionary = Zonas.Z[bi] if av else z
 	var su := _suelo(k)
 	_puente(k, node)
 	node.add_child(su)
 	var list := []
-	for id: String in z["deco"]:
-		var q: Array = z["deco"][id]
+	var sen: Array = sendas.filter(func(q): return _a_senda(Vector2(k) * SZ + Vector2(8, 8), [q]) < 15.0) if av else []
+	for id: String in zb["deco"]:
+		var q: Array = zb["deco"][id]
 		var n := r.randi_range(q[0], q[1])
 		if q.size() > 3 and r.randf() > q[3]: n = 0
 		var xs: Array[Transform3D] = []
@@ -158,10 +210,11 @@ func _make(k: Vector2i) -> void:
 			var s := r.randf_range(0.8, 1.25)
 			var w := p + Vector2(k) * SZ
 			var rad: float = q[2] * s
+			if av and (_llano(w, 0.6 if rad > 0.0 else -3.0) or rad > 0.0 and not sen.is_empty() and _a_senda(w, sen) < 2.6): continue
 			if rad > 0.0:
 				if w.length() < 5.0 or list.any(func(o): return o[0].distance_to(w) < 2.6):
 					continue
-				if y(w) < -0.1 or absf(n3.get_noise_2dv(w)) < cauce + 0.02 and RIOS.has(zona): continue
+				if y(w) < -0.1 or absf(n3.get_noise_2dv(w)) < _cau(bi) + 0.02 and _rio(bi): continue
 				list.append([w, rad, null, xs.size(), id])        # malla e índice, por si se tala
 			elif y(w) < -0.1: continue
 			xs.append(Transform3D(Basis(Vector3.UP, r.randf() * TAU if id != "hito" else PI).scaled(Vector3.ONE * s), Vector3(p.x, -0.12 + maxf(0.0, y(w)), p.y)))
@@ -176,20 +229,25 @@ func _make(k: Vector2i) -> void:
 			mm.set_instance_transform(i, xs[i])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
-		if z["deco"][id][2] == 0:
+		if zb["deco"][id][2] == 0:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(mi)
 	solids[k] = list
 
 ## Altura de la casilla (de medio metro): meseta 1 o 2, agua -0.5
-func _nivel(x: int, z_: int) -> float:
+func _nivel(x: int, z_: int, b := "", sen = null) -> float:
 	var p := Vector2(x + 0.5, z_ + 0.5) * 0.5
+	if av:
+		if b == "": b = bioma(p)
+		if _llano(p) or _a_senda(p, sendas if sen == null else sen) < 1.6: return 0.0
+	else: b = zona
 	if p.length_squared() < 64.0: return 0.0
 	var r := 1.0
-	if RIOS.has(zona):
+	var ca := _cau(b)
+	if _rio(b):
 		r = absf(n3.get_noise_2dv(p))
-		if r < cauce: return -1.0 if r < cauce * 0.42 and zona not in ["cumbre", "quemada"] and not LAVA.has(zona) else -0.5
-	if r < cauce * 1.9: return 0.0
+		if r < ca: return -1.0 if r < ca * 0.42 and b not in ["cumbre", "quemada"] and not LAVA.has(b) else -0.5
+	if r < ca * 1.9: return 0.0
 	var m := n4.get_noise_2d(floorf(p.x) + 0.5, floorf(p.y) + 0.5)
 	return 2.0 if m > 0.74 else 1.0 if m > 0.56 else 0.0
 
@@ -199,21 +257,21 @@ func y(p: Vector2) -> float:
 	var k := Vector2i(floori(p.x / SZ), floori(p.y / SZ))
 	var h: float = alts[k][clampi(floori(p.y * 2.0 - k.y * 32.0), 0, 31) * 32 + clampi(floori(p.x * 2.0 - k.x * 32.0), 0, 31)] if alts.has(k) else _nivel(floori(p.x * 2.0), floori(p.y * 2.0))
 	if h < 0.0:
-		if zona == "cumbre": return -0.12
+		if en(p) == "cumbre": return -0.12
 		if en_puente(p): return 0.16
 	return h
 ## Para discos y marcas: nunca bajo el agua
 func ras(p: Vector2) -> float: return maxf(-0.12, y(p))
 func agua(p: Vector2) -> bool:
 	if mapa != null: return mapa.liq(p) == 1
-	return zona not in ["cumbre", "quemada"] and y(p) < -0.3
+	return y(p) < -0.3 and en(p) not in ["cumbre", "quemada"]
 ## Lava bajo un punto (ríos de la Tierra Quemada y fosos de ruinas y minas)
 func lava(p: Vector2) -> bool:
 	if rui != null: return rui.fosos.any(func(q): return q[0].distance_to(p) < q[1] * 0.9) if "fosos" in rui else false
 	if mapa != null: return mapa.liq(p) == 2
-	return zona == "quemada" and y(p) < -0.3
-func hay_lava() -> bool: return zona in LAVA or rui != null and "fosos" in rui and not rui.fosos.is_empty()
-func hielo(p: Vector2) -> bool: return zona == "cumbre" and rui == null and y(p) < -0.1
+	return y(p) < -0.3 and en(p) == "quemada"
+func hay_lava() -> bool: return zona in LAVA or av or rui != null and "fosos" in rui and not rui.fosos.is_empty()
+func hielo(p: Vector2) -> bool: return rui == null and y(p) < -0.1 and en(p) == "cumbre"
 
 func en_puente(p: Vector2) -> bool:
 	for q: Array in puentes.values():
@@ -223,10 +281,12 @@ func en_puente(p: Vector2) -> bool:
 
 ## Un puente de tablas donde el río cruza por el medio del trozo
 func _puente(k: Vector2i, node: Node3D) -> void:
-	if not RIOS.has(zona) or zona == "cumbre" or hash(Vector3i(k.x, 5, k.y)) % 5 > (4 if zona == "quemada" else 2): return
+	var zo := en(Vector2(k) * SZ + Vector2(8, 8)); var cauce := _cau(zo)
+	if not _rio(zo) or zo == "cumbre" or hash(Vector3i(k.x, 5, k.y)) % 5 > (4 if zo == "quemada" else 2): return
 	for i in 36:
 		var p := Vector2(k) * SZ + Vector2(3.0 + (i % 6) * 2.0, 3.0 + (i / 6) * 2.0)
 		if absf(n3.get_noise_2dv(p)) > 0.012: continue
+		if av and (_llano(p, 8.0) or _a_senda(p, sendas) < 9.0): continue
 		var u := Vector2(n3.get_noise_2d(p.x + 1.0, p.y) - n3.get_noise_2d(p.x - 1.0, p.y), n3.get_noise_2d(p.x, p.y + 1.0) - n3.get_noise_2d(p.x, p.y - 1.0)).normalized()
 		var a := 0.0; var b := 0.0
 		while a < 9.0 and absf(n3.get_noise_2dv(p + u * a)) < cauce: a += 0.5
@@ -238,7 +298,7 @@ func _puente(k: Vector2i, node: Node3D) -> void:
 		var ar := Art.new()
 		var n := int(l * 2.0 / 0.5)
 		for t in n:
-			var co := Art.rgb("8a6238" if zona != "quemada" else "4a4248") * (0.8 + 0.25 * float(hash(Vector2i(t, k.x)) % 100) / 100.0); co.a = 0.0
+			var co := Art.rgb("8a6238" if zo != "quemada" else "4a4248") * (0.8 + 0.25 * float(hash(Vector2i(t, k.x)) % 100) / 100.0); co.a = 0.0
 			for d: Vector3i in Art.DIRS: ar.cara(Vector3(-l + t * 0.5, 0.0, -1.5), d, Vector3(0.44, 0.16, 3.0), co)
 		for e in 2:
 			var z0 := -1.62 if e == 0 else 1.5
@@ -263,6 +323,7 @@ func push_out(p: Vector2, rad: float) -> Vector2:
 				var m: float = s[1] + rad
 				if d.length_squared() < m * m:
 					p = s[0] + (d.normalized() if d.length_squared() > 0.0001 else Vector2.RIGHT) * m
+	if av_n != null: p = av_n.fuera(p, rad)
 	return p
 
 ## Suelo de cubos de medio metro: escalones, mesetas y cauces
@@ -270,13 +331,22 @@ func _suelo(k: Vector2i) -> MeshInstance3D:
 	var a := Art.new()
 	var ag := Art.new()
 	var c0 := cs[0]; var c1 := cs[1]; var c2 := cs[2]; var c3 := cs[3]
+	var o0 := Vector2(k) * SZ
+	var uno := zona; var varios := false; var ags := {}; var sen := []; var Bc := {}
+	if av:
+		uno = bioma(o0 + Vector2(8, 8)); _prepara_bio(uno)
+		for q: Vector2 in [Vector2(-0.5, -0.5), Vector2(16.5, -0.5), Vector2(-0.5, 16.5), Vector2(16.5, 16.5), Vector2(8, 0), Vector2(8, 16), Vector2(0, 8), Vector2(16, 8)]: if bioma(o0 + q) != uno: varios = true
+		sen = sendas.filter(func(q): return _a_senda(o0 + Vector2(8, 8), [q]) < 20.0)
+		var c: Array = _col[uno]; c0 = c[0]; c1 = c[1]; c2 = c[2]; c3 = c[3]
 	# alturas con un borde de más, para no preguntar cada casilla cinco veces
 	var A := PackedFloat32Array(); A.resize(34 * 34)
 	var N := PackedFloat32Array(); N.resize(1024)
 	for j in 34:
 		for i in 34:
 			var x := k.x * 32 + i - 1; var z_ := k.y * 32 + j - 1
-			var nv := _nivel(x, z_)
+			var bb := uno
+			if varios: bb = bioma(Vector2(x + 0.5, z_ + 0.5) * 0.5); Bc[j * 34 + i] = bb
+			var nv := _nivel(x, z_, bb, sen) if av else _nivel(x, z_)
 			A[j * 34 + i] = (nv if nv >= 0.0 else -0.75) - 0.1 * floorf((n1.get_noise_2d(x * 2.2, z_ * 2.2) + 1.0) * 1.6 + (hash(Vector2i(x, z_)) % 100) * 0.004)
 			if i > 0 and j > 0 and i < 33 and j < 33: N[(j - 1) * 32 + i - 1] = nv
 	alts[k] = N
@@ -286,12 +356,17 @@ func _suelo(k: Vector2i) -> MeshInstance3D:
 			var x := k.x * 32 + i
 			var z := k.y * 32 + j
 			var h := A[(j + 1) * 34 + i + 1]
+			var bq := uno
+			if varios:
+				bq = Bc[(j + 1) * 34 + i + 1]; _prepara_bio(bq)
+				var c: Array = _col[bq]; c0 = c[0]; c1 = c[1]; c2 = c[2]; c3 = c[3]
 			var nv := N[j * 32 + i]
 			var r := float(hash(Vector2i(z, x)) % 1000) / 1000.0
 			var m := n1.get_noise_2d(x * 0.8, z * 0.8)
 			var col := c0 if m < 0.02 + r * 0.1 else c1
 			if n1.get_noise_2d(x * 3.0 + 400, z * 3.0) > 0.3: col = c2
 			if absf(n2.get_noise_2d(x * 0.8, z * 0.8)) < 0.045: col = c3
+			if av and not sen.is_empty() and _a_senda(Vector2(x + 0.5, z + 0.5) * 0.5, sen) < 1.3 + r * 0.5: col = c3.lerp(Art.rgb("a08a68"), 0.55)
 			if nv >= 1.0: col = col.lerp(c2, 0.35) * (1.0 + 0.1 * nv)
 			col = col * (0.86 + 0.24 * r)
 			col.a = 0.0
@@ -305,12 +380,20 @@ func _suelo(k: Vector2i) -> MeshInstance3D:
 				var q := j * 34 + i           # esquina de la ventana de 3 x 3
 				var ori := 0.0
 				for w in [0, 1, 2, 34, 36, 68, 69, 70]: if A[q + w] > -0.5: ori = 1.0
-				ag.cara(Vector3(i * 0.5, -0.62, j * 0.5), Vector3i.UP, s, Color(ori, 0, 0))
+				if av:
+					if not ags.has(bq): ags[bq] = Art.new()
+					ags[bq].cara(Vector3(i * 0.5, -0.62, j * 0.5), Vector3i.UP, s, Color(ori, 0, 0))
+				else: ag.cara(Vector3(i * 0.5, -0.62, j * 0.5), Vector3i.UP, s, Color(ori, 0, 0))
 	var mi := MeshInstance3D.new()
 	mi.mesh = a.mesh()
 	mi.material_override = mat_s
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if hay:
+	for bq: String in ags:
+		var w := MeshInstance3D.new()
+		w.mesh = ags[bq].mesh(); w.material_override = _mr[bq]
+		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.add_child(w)
+	if hay and not av:
 		var w := MeshInstance3D.new()
 		w.mesh = ag.mesh(); w.material_override = mat_r
 		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

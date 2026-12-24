@@ -20,13 +20,13 @@ func pintar() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
-	for q: Array in [["mis", "Misiones"], ["log", "Logros %d de %d" % [datos["logros"].size(), Logros.todos().size()]], ["est", "Estadísticas"], ["cri", "Criaturas"], ["mae", "Maestría"], ["mas", "Mascotas"], ["his", "Historia"]]:
-		var b := hud._bot(q[1], func(): tab = q[0]; pintar(), 134, 17)
+	for q: Array in [["mis", "Misiones"], ["log", "Logros %d/%d" % [datos["logros"].size(), Logros.todos().size()]], ["est", "Estadísticas"], ["cri", "Criaturas"], ["mae", "Maestría"], ["noc", "Noches"], ["mas", "Mascotas"], ["his", "Historia"]]:
+		var b := hud._bot(q[1], func(): tab = q[0]; pintar(), 112, 15)
 		if tab == q[0]: hud.encendido(b)
 		h.add_child(b)
 	var s := Control.new(); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(s)
-	h.add_child(hud._bot("Volver", hud.ver_menu, 160))
+	h.add_child(hud._bot("Volver", hud.ver_menu, 126))
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -157,6 +157,7 @@ func _mae(l: Control) -> void:
 	var cl: String = Data.pj(datos)["clase"]
 	var n := Talentos.nivel(datos, cl)
 	_barra(l, "%s, maestría %d de %d" % [Clases.C[cl]["n"], n[0], Talentos.TOPE], "Cada nivel da un punto. En el 15, la definitiva dura 2 s más y pega un 35 % más.", float(n[1]) / n[2], "%d / %d" % [n[1], n[2]], n[0] >= Talentos.TOPE)
+	_largo(l, cl, n[0])
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	l.add_child(h)
@@ -183,6 +184,69 @@ func _mae(l: Control) -> void:
 			b.disabled = not Talentos.puede(datos, cl, r, i)
 			if t > 0: hud.encendido(b)
 			v.add_child(b)
+
+const Largo := preload("res://scripts/largo.gd")
+var _abre := ""
+var _segura := false
+## 1.8: postura, segunda clase y renacer
+func _largo(l: Control, cl: String, m: int) -> void:
+	var f := HBoxContainer.new(); f.add_theme_constant_override("separation", 10); l.add_child(f)
+	var po: String = Largo.post(datos, cl, m); var se: String = Largo.seg(datos, cl); var re: int = Largo.ren(datos, cl)
+	for q: Array in [["post", "Postura: " + Largo.POST[po][0]], ["seg", "Segunda clase: " + (Clases.C[se]["n"] if se != "" else "ninguna")], ["ren", "Renacer  %d de %d" % [re, Largo.REN]]]:
+		var b := hud._bot(q[1], func(): _abre = "" if _abre == q[0] else q[0]; _segura = false; pintar(), 300, 19)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if _abre == q[0]: hud.encendido(b)
+		f.add_child(b)
+	match _abre:
+		"post":
+			var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8); l.add_child(g)
+			for k: String in Largo.POST:
+				var p: Array = Largo.POST[k]; var ok: bool = m >= int(p[3]) or re > 0
+				var b := hud._bot("%s\n%s" % [p[0], p[1] if ok else "Pide maestría %d" % p[3]], func(): Largo.de(datos)["post"][cl] = k; Data.save_store(datos); pintar(), 380, 17)
+				b.custom_minimum_size.y = 74; b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; b.disabled = not ok
+				if k == po: hud.encendido(b)
+				g.add_child(b)
+		"seg":
+			hud._parrafo(l, "Heredas el 40 %% de lo bueno de esa clase y de sus talentos, y sus mejoras salen al subir de nivel. Pide maestría %d." % Largo.PIDE_SEG, 19, Color("b9c3d6"))
+			var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8); l.add_child(g)
+			for k: String in [""] + Clases.ORDEN:
+				if k == cl: continue
+				var b := hud._bot("Ninguna" if k == "" else Clases.C[k]["n"], func(): Largo.de(datos)["seg"][cl] = k; Data.save_store(datos); pintar(), 270, 19)
+				b.disabled = not Largo.puede_seg(datos, cl, m) or k != "" and not Clases.abierta(datos, k)
+				if k == se: hud.encendido(b)
+				g.add_child(b)
+		"ren":
+			hud._parrafo(l, "La maestría de %s vuelve a 0 y pierdes sus talentos. A cambio, para siempre: +5 %% de daño, +12 de vida, +6 %% de experiencia y 3 puntos de talento. Pide maestría %d. Conservas equipo, segunda clase y posturas." % [Clases.C[cl]["n"], Talentos.TOPE], 19, Color("b9c3d6"))
+			var b := hud._bot("Renacer" if not _segura else "Sí, volver a empezar", func():
+				if not _segura: _segura = true; pintar(); return
+				_segura = false; Largo.renace(datos, cl); Data.save_store(datos); pintar(), 360, 22)
+			b.disabled = m < Talentos.TOPE or re >= Largo.REN
+			l.add_child(b)
+
+## Tus últimas 30 noches: gráfica de minutos y lista
+func _noc(l: Control) -> void:
+	var hs: Array = Largo.de(datos)["hist"]
+	if hs.is_empty(): l.add_child(hud._txt("Aún no hay noches apuntadas. Juega una y aparecerá aquí.", 22)); return
+	var c := Control.new(); c.custom_minimum_size = Vector2(0, 200); c.mouse_filter = Control.MOUSE_FILTER_PASS; l.add_child(c)
+	c.draw.connect(func():
+		var w: float = c.size.x; var mx := 600.0
+		for q: Dictionary in hs: mx = maxf(mx, float(q["t"]))
+		c.draw_rect(Rect2(0, 0, w, 190), Color("222a38"))
+		for i in 4:
+			var y: float = 170.0 - 150.0 * i / 3.0
+			c.draw_line(Vector2(56, y), Vector2(w - 10, y), Color(1, 1, 1, 0.12)); c.draw_string(hud.f_txt, Vector2(8, y + 5), "%d min" % int(mx * i / 180.0), HORIZONTAL_ALIGNMENT_LEFT, 46, 13, Color("b9c3d6"))
+		var an: float = (w - 76.0) / 30.0
+		for i in hs.size():
+			var q: Dictionary = hs[i]; var al: float = 150.0 * float(q["t"]) / mx
+			c.draw_rect(Rect2(62.0 + an * i, 170.0 - al, an - 5.0, maxf(2.0, al)), Color("8df08a") if q["g"] else Hud.LLAMA)
+		c.draw_string(hud.f_txt, Vector2(56, 187), "Minutos por noche. En verde, las que ganaste", HORIZONTAL_ALIGNMENT_LEFT, w - 70, 13, Color("b9c3d6")))
+	var g := 0; var b := 0
+	for q: Dictionary in hs: g += 1 if q["g"] else 0; b += int(q["b"])
+	l.add_child(hud._txt("%d noches, %d ganadas, %d bajas de media" % [hs.size(), g, b / hs.size()], 22, Hud.LLAMA))
+	for i in range(hs.size() - 1, -1, -1):
+		var q: Dictionary = hs[i]; var f: Dictionary = Time.get_datetime_dict_from_unix_time(int(q["f"]) + int(Time.get_time_zone_from_system()["bias"]) * 60)
+		var mo: String = {"diario": "Desafío", "duelo": "Señor del día", "aventura": "Aventura"}.get(q["m"], Logros.MODOS[q["m"]][0] if Logros.MODOS.has(q["m"]) else q["m"])
+		_barra(l, "%s en %s" % [mo, Zonas.Z[q["z"]]["n"] if Zonas.Z.has(q["z"]) else q["z"]], "%s, nivel %d, %d bajas, oscuridad %d" % [Clases.C[q["cl"]]["n"], q["n"], q["b"], q["o"]], 1.0 if q["g"] else 0.0, "%d/%d  %d:%02d  +%d de cera" % [f["day"], f["month"], int(q["t"]) / 60, int(q["t"]) % 60, q["c"]], q["g"])
 
 func _cri(l: Control) -> void:
 	if ver_c != "": _modelo(l)

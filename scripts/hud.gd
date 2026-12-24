@@ -34,6 +34,7 @@ var suc := ["", "", 0.0]
 var avisos: Array = []      # logros y misiones [título, texto, tiempo]
 var poder_id := -99
 var guar_id := -99
+var golpe_id := -99
 var corre_id := -99
 const Bestias := preload("res://scripts/bestias.gd")
 const Pausada := preload("res://scripts/pausada.gd")
@@ -213,7 +214,8 @@ func ver_menu() -> void:
 	var li: int = main.datos["mis"]["dia"].filter(func(x): return not x["ok"]).size()
 	var lo := _bot("Misiones y logros%s" % (" (%d hoy)" % li if li > 0 else ""), ver_registro, 330, 23)
 	var nt := _bot("Novedades de la %s" % Notas.ultima(), Notas.pinta.bind(self), 330, 23)
-	var bs := [j, rf, pe, e, t, lo, a]
+	var avb := _bot("Modo Aventura", func(): _seguro(main.aventura), 330)
+	var bs := [j, avb, rf, pe, e, t, lo, a]
 	if Notas.ultima() != "": bs.append(nt)
 	if Updater.pending != "":
 		bs.push_front(_bot("Actualizar a la %s" % Updater.pending, Updater.restart, 330))
@@ -328,7 +330,9 @@ func ver_mapa() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	h.add_child(v)
-	v.add_child(_txt("¿Adónde llevas la luz?", 46, LLAMA, true))
+	var ht := HBoxContainer.new(); v.add_child(ht)
+	var tt := _txt("¿Adónde llevas la luz?", 46 if float(Data.aj["texto"]) <= 1.0 else 38, LLAMA, true); tt.size_flags_horizontal = Control.SIZE_EXPAND_FILL; ht.add_child(tt)
+	var bh2 := _bot("De hoy", ver_hoy, 170, 24); bh2.custom_minimum_size.y = 48; bh2.size_flags_vertical = Control.SIZE_SHRINK_CENTER; ht.add_child(bh2)
 	var gr := GridContainer.new()
 	gr.columns = 4
 	gr.add_theme_constant_override("h_separation", 10); gr.add_theme_constant_override("v_separation", 10)
@@ -457,6 +461,11 @@ func ver_mapa() -> void:
 	f.add_child(ir)
 	ir.grab_focus.call_deferred()
 
+const Hoy := preload("res://scripts/hoy.gd")
+func ver_hoy() -> void:
+	var h: Control = Hoy.new(); h.hud = self; h.datos = main.datos
+	_panel(0.86).add_child(h)
+
 func _parrafo(v: Control, t: String, tam: int, col: Color) -> void:
 	var l := _txt(t, tam, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -540,6 +549,7 @@ func conectar(x: Game) -> void:
 	g.aviso.connect(func(s: String): anuncia(s, "", true))
 	if g.modo == "ruina": _telon(g.Ruinas.R[g.zona][0], "Siete salas y una llave")
 	elif g.modo == "final": _telon("El Taller de Vidrio", "Aquí se hizo tu farol.")
+	elif g.modo == "aventura": _telon(g.z["n"], "Día %d, %s" % [int(g.av.d["dia"]), g.av.reloj()])
 	elif g.modo == "refugio": _telon("Refugio del Alba", "Donde siempre amanece.")
 	elif g.modo == "mina": _telon(g.Minas.VETA[g.Minas.tramo(g.piso)][1], "Piso %d de la Mina Honda" % g.piso)
 	else: _telon(g.z["n"], g.z["d"])
@@ -687,6 +697,11 @@ func _reparto(tope: int) -> Control:
 		v.add_child(f)
 	return v
 
+func ver_mundo() -> void:
+	if g == null or g.av == null or get_tree().paused or g.av.hoja != null: return
+	get_tree().paused = true; soltar(); g.av.pide = false
+	g.av.ver_mapa(func(): panel.queue_free(); get_tree().paused = false)
+
 func ver_pausa() -> void:
 	if g == null or g.acabado or get_tree().paused: return
 	get_tree().paused = true
@@ -702,6 +717,11 @@ func ver_pausa() -> void:
 	h.add_child(v)
 	v.add_child(_txt("En pausa", 60, LLAMA, true))
 	v.add_child(_bot("Seguir", func(): panel.queue_free(); get_tree().paused = false))
+	if g.av != null:
+		v.add_child(_bot("Mapa", func(): g.av.ver_mapa(_a_pausa)))
+		var mb := _bot("Golpe: %s" % ("a mano" if g.av.manual else "solo"), func(): pass)
+		mb.pressed.connect(func(): g.av.manual = not g.av.manual; Data.aj["av_auto"] = not g.av.manual; Data.save_store(main.datos); mb.text = "Golpe: %s" % ("a mano" if g.av.manual else "solo"))
+		v.add_child(mb)
 	v.add_child(_bot("Equipo", ver_equipo))
 	v.add_child(_bot("Ajustes", ver_ajustes))
 	if no: v.add_child(_bot("Volver al menú", func(): main.guardar_partida(false); main.menu()))
@@ -709,6 +729,7 @@ func ver_pausa() -> void:
 		var gs := _bot("Guardar y salir", func(): if main.guarda_noche(): main.menu())
 		gs.disabled = not gu
 		v.add_child(gs)
+		if g.av != null: return
 		var ab := _bot("Abandonar", func(): pass)
 		ab.pressed.connect(func():
 			if ab.text == "Abandonar": ab.text = "¿Terminar la noche? Sí"; return
@@ -751,7 +772,8 @@ func _fin(gano: bool, q: Dictionary) -> void:
 	v.add_child(_txt("Aguantaste %d:%02d y venciste a %d criaturas." % [tt / 60, tt % 60, g.bajas], 24))
 	v.add_child(_txt("Cera ganada: %d" % q["cera"], 24))
 	for x: String in q["lineas"]: v.add_child(_txt(x, 21, Color("8df08a")))
-	v.add_child(_bot("Otra vigilia", main.jugar))
+	if g.av_vuelta: v.add_child(_bot("Volver a la aventura", main.aventura))
+	else: v.add_child(_bot("Otra vigilia", main.repite))
 	v.add_child(_bot("Cambiar de zona o modo", func(): main.menu(); ver_mapa(), 300, 21))
 	v.add_child(_bot("Volver al menú", main.menu))
 
@@ -764,7 +786,7 @@ func soltar() -> void:
 func pieza(id: String) -> Dictionary:
 	var s := lienzo.size
 	var q: Array = {"esquiva": [s - Vector2(120, 120), 66.0], "tisana": [s - Vector2(275, 95), 52.0], "fulgor": [s - Vector2(100, 275), 52.0],
-		"poder": [s - Vector2(388, 204), 52.0], "salto": [s - Vector2(92, 402), 48.0], "guardia": [s - Vector2(512, 128), 50.0], "bolsa": [s - Vector2(516, 246), 42.0], "cambia": [s - Vector2(590, 205), 27.0], "monta": [s - Vector2(306, 330), 42.0], "camara": [Vector2(s.x - 122, 51), 26.0], "art1": [s - Vector2(392, 80), 44.0], "art2": [s - Vector2(262, 226), 44.0], "art3": [s - Vector2(196, 366), 44.0], "pausa": [Vector2(s.x - 51, 51), 30.0],
+		"golpe": [s - Vector2(252, 226), 56.0], "poder": [s - Vector2(388, 204), 52.0], "salto": [s - Vector2(92, 402), 48.0], "guardia": [s - Vector2(512, 128), 50.0], "bolsa": [s - Vector2(516, 246), 42.0], "cambia": [s - Vector2(590, 205), 27.0], "monta": [s - Vector2(306, 330), 42.0], "camara": [Vector2(s.x - 122, 51), 26.0], "art1": [s - Vector2(392, 80), 44.0], "art2": [s - Vector2(262, 226), 44.0], "art3": [s - Vector2(196, 366), 44.0], "pausa": [Vector2(s.x - 51, 51), 30.0],
 		"mapa": [Vector2(s.x - 150, 190), 72.0], "auto": [Vector2(s.x - 262, 128), 32.0], "vida": [Vector2(180, 85), 70.0], "reloj": [Vector2(s.x / 2, 52), 46.0], "palanca": [Vector2(170, s.y - 170), 82.0]}[id]
 	var d: Dictionary = Data.diseno().get(id, {"x": 0.0, "y": 0.0, "s": 1.0, "a": 1.0, "o": false})
 	var p: Vector2 = q[0] + Vector2(d["x"], d["y"])
@@ -773,7 +795,8 @@ func pieza(id: String) -> Dictionary:
 
 func botones() -> Array:
 	var l := []
-	for id: String in ["esquiva", "tisana", "fulgor", "poder", "salto", "guardia", "art1", "art2", "art3", "bolsa", "cambia", "monta"]:
+	for id: String in ["golpe", "esquiva", "tisana", "fulgor", "poder", "salto", "guardia", "art1", "art2", "art3", "bolsa", "cambia", "monta"]:
+		if id == "golpe" and (g == null or g.av == null or not g.av.manual): continue
 		if g != null and id == "monta" and (g.mon == null or g.mon.id == "" or g.rui != null): continue
 		if g != null and g.con_b != null and (id == "bolsa" and g.con_b.elegido() == "" or id == "cambia" and g.con_b.hay().size() < 2): continue
 		var e := pieza(id)
@@ -819,6 +842,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if not pz["o"] and p.distance_to(pz["p"]) < pz["r"] * 1.3:
 				otra_vista()
 				return
+			if g.av != null and not pieza("mapa")["o"] and p.distance_to(pieza("mapa")["p"]) < pieza("mapa")["r"]:
+				ver_mundo()
+				return
 			pz = pieza("auto")
 			if not pz["o"] and g.modo != "refugio" and p.distance_to(pz["p"]) < pz["r"] * 1.25:
 				otro_auto()
@@ -827,6 +853,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 				if p.distance_to(b[0]) < b[1] * 1.2:
 					if b[2] == "poder":
 						g.poder_ini(); poder_id = ev.index
+						return
+					if b[2] == "golpe":
+						g.av.pide = true; golpe_id = ev.index
 						return
 					if b[2] == "guardia":
 						g.cubrir(true); guar_id = ev.index
@@ -841,6 +870,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 				stick_id = ev.index; stick_o = pa["p"] if Data.aj["fijo"] else p; stick_p = p
 		else:
 			if ev.index == stick_id: stick_id = -99
+			if ev.index == golpe_id:
+				golpe_id = -99
+				if g.av != null: g.av.pide = false
 			if ev.index == poder_id: poder_id = -99; g.poder_fin()
 			if ev.index == guar_id: guar_id = -99; g.cubrir(false)
 			if ev.index == corre_id: corre_id = -99; g.corre = false
@@ -858,6 +890,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		g.cubrir(ev.pressed)
 	elif ev is InputEventJoypadMotion and ev.axis == JOY_AXIS_TRIGGER_LEFT:
 		g.cubrir(ev.axis_value > 0.5)
+	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not tactil and g.av != null: g.av.pide = ev.pressed
+	elif ev is InputEventKey and ev.physical_keycode == KEY_J and g.av != null: g.av.pide = ev.pressed
+	elif ev is InputEventJoypadButton and ev.button_index == JOY_BUTTON_RIGHT_SHOULDER and g.av != null and g.av.manual: mando = true; g.av.pide = ev.pressed
 	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_RIGHT:
 		if ev.pressed: g.poder_ini()
 		else: g.poder_fin()
@@ -872,6 +907,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_F: g.saltar()
 			KEY_G: g.con_b.usa()
 			KEY_V: otra_vista()
+			KEY_M: if g.av != null: ver_mundo()
 			KEY_B: otro_auto()
 			KEY_H: if g.mon != null: g.mon.usa()
 			KEY_T: g.con_b.cambia()
@@ -891,7 +927,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			JOY_BUTTON_BACK: otra_vista()
 			JOY_BUTTON_LEFT_STICK: otro_auto()
 			JOY_BUTTON_DPAD_DOWN: if g.mon != null: g.mon.usa()
-			JOY_BUTTON_DPAD_LEFT: g.con_b.cambia()
+			JOY_BUTTON_DPAD_LEFT: if g.av != null and g.av.manual: g.artefacto(1)
+			else: g.con_b.cambia()
 			JOY_BUTTON_LEFT_SHOULDER: g.artefacto(0)
 			JOY_BUTTON_RIGHT_SHOULDER: g.artefacto(1)
 			JOY_BUTTON_B: g.artefacto(2)
@@ -984,20 +1021,23 @@ func _marcadores(s: Vector2) -> void:
 	lienzo.draw_set_transform(pr["d"] + Vector2(s.x / 2, 30) * (1.0 - pr["s"]), 0.0, Vector2.ONE * (pr["s"] if not pr["o"] else 0.001))
 	var q := maxf(0, g.dur - g.t) if g.dur < 1e8 else g.t
 	var pie := "para el alba"
+	if g.av != null: q = floorf(g.av.hora())
 	match g.modo:
 		"sinfin": pie = "noche sin fin"
+		"jefes" when g.esp == "duelo": pie = "señor del día"
 		"jefes": pie = "señor %d de 6" % clampi(g.asalto, 1, 6)
 		"viaje": pie = "%s, zona %d de %d" % [g.z["n"], g.etapa + 1, g.rutas.size()] if q > 0.0 else "vence al jefe para seguir"
 		"mina": pie = "%s, piso %d de %d" % [g.Minas.VETA[g.Minas.tramo(g.piso)][1], g.piso, g.Minas.HONDO]
 		"final": pie = "forma %d de 3" % mini(3, g.rui.va + 1) if g.rui != null else ""
 		"calma": pie = "paseo tranquilo"
+		"aventura": pie = "%s, nivel %d. Día %d" % [g.z["n"], g.av.nivel_z(g.zona), int(g.av.d["dia"])]
 		"ruina": pie = "%s, sala %d de 7" % [g.Ruinas.R[g.zona][0], mini(7, g.rui.act + 1)] if g.rui != null and g.rui.act < 7 else "Cámara del tesoro"
 	if g.cap >= 0 and not g.cap_ok: pie = "%s  %d %%" % [g.Historia.CAPS[g.cap][5], int(100.0 * minf(1.0, g.Historia.lleva(g)))]
 	if g.osc > 0: pie += ", " + Dific.N[Dific.de(g.osc)].to_lower() + (" +%d" % (g.osc - Dific.OSC[Dific.de(g.osc)]) if g.osc > Dific.OSC[Dific.de(g.osc)] else "")
 	_t(Vector2(s.x / 2 - 150, 60), "%d:%02d" % [int(q) / 60, int(q) % 60], 46, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 300, true)
 	_t(Vector2(s.x / 2 - 200, 84), pie, 18, Color("b9c3d6"), HORIZONTAL_ALIGNMENT_CENTER, 400)
 	if g.noc != null:
-		var ho: String = "%s, %s" % [g.noc.hora(), "luna roja" if g.noc.roja > 0.0 else g.noc.LUNAS[g.noc.luna][0].to_lower()]
+		var ho: String = "%s%s" % [g.noc.hora() + ", " if g.av == null else "", "luna roja" if g.noc.roja > 0.0 else g.noc.LUNAS[g.noc.luna][0].to_lower()]
 		if g.noc.tiempo != "claro": ho += ", " + g.noc.TIEMPOS[g.noc.tiempo][0].to_lower()
 		_t(Vector2(s.x / 2 - 250, 104), ho, 17, Color("ff8a7a") if g.noc.roja > 0.0 else Color("9fb4d8"), HORIZONTAL_ALIGNMENT_CENTER, 500)
 
@@ -1061,6 +1101,12 @@ func _pintar() -> void:
 			if not tactil: _t(pa["p"] + Vector2(-60, pa["r"] + 16), "L3" if mando else "B", 17, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 120)
 		if g.au.dice_t > 0.0: _t(Vector2(0, s.y - 34), g.au.dice, 22, Color(PAPEL, minf(1.0, g.au.dice_t)), HORIZONTAL_ALIGNMENT_CENTER, s.x)
 	_suceso(s, yb)
+	if g.mal != null:
+		var xm: float = s.x / 2.0 - 90.0 * g.mal.l.size()
+		for k: String in g.mal.l:
+			var q: Array = g.mal.M[k]
+			lienzo.draw_rect(Rect2(xm + 4, s.y - 92, 172, 30), Color(TINTA, 0.8)); lienzo.draw_rect(Rect2(xm + 4, s.y - 65, 172.0 * clampf(float(g.mal.l[k]) / float(q[3]), 0.0, 1.0), 3), Color(q[2]))
+			_t(Vector2(xm + 4, s.y - 71), q[0], 18, Color(q[2]), HORIZONTAL_ALIGNMENT_CENTER, 172); xm += 180.0
 	if banner_t > 0.0 and not get_tree().paused and not g.acabado:
 		var yt := maxf(s.y * 0.34, yb + 105.0)
 		_t(Vector2(0, yt), banner, 72, Color(LLAMA, minf(1, banner_t)), HORIZONTAL_ALIGNMENT_CENTER, s.x, true)
@@ -1105,7 +1151,7 @@ func _pintar() -> void:
 		var r: float = b[1]
 		var ai := int(str(b[2]).right(1)) - 1 if str(b[2]).begins_with("art") else -1
 		if ai >= 0 and g.eq.get(b[2]) == null: continue
-		var k: float = 1.0 - g.acd[ai] / g.amax[ai] if ai >= 0 else {"bolsa": 1.0, "monta": g.mon.lista() if g.mon != null else 1.0, "cambia": 1.0, "esquiva": minf(1.0 - g.esq_cd / 0.75, g.agu / 30.0), "salto": 1.0 if g.alto > 0.0 else g.agu / 14.0, "guardia": 0.0 if g.rota > 0.0 else g.agu / 25.0, "tisana": 1.0 - g.tis_cd / g.tis_max, "fulgor": g.ful, "poder": 1.0 - g.pcd / g.pmax}[b[2]]
+		var k: float = 1.0 - g.acd[ai] / g.amax[ai] if ai >= 0 else {"golpe": 1.0, "bolsa": 1.0, "monta": g.mon.lista() if g.mon != null else 1.0, "cambia": 1.0, "esquiva": minf(1.0 - g.esq_cd / 0.75, g.agu / 30.0), "salto": 1.0 if g.alto > 0.0 else g.agu / 14.0, "guardia": 0.0 if g.rota > 0.0 else g.agu / 25.0, "tisana": 1.0 - g.tis_cd / g.tis_max, "fulgor": g.ful, "poder": 1.0 - g.pcd / g.pmax}[b[2]]
 		var op: float = b[3]
 		lienzo.draw_circle(c, r, Color(TINTA, 0.62 * op))
 		if b[2] == "poder" and g.carga >= 0.0: lienzo.draw_circle(c, r * minf(1.0, g.carga), Color(LLAMA, 0.55 * op))
@@ -1116,14 +1162,19 @@ func _pintar() -> void:
 		if tx != null: lienzo.draw_texture_rect(tx, Rect2(c - Vector2.ONE * r * 0.62, Vector2.ONE * r * 1.24), false, Color(1, 1, 1, (1.0 if k >= 1.0 else 0.45) * op))
 		elif b[2] == "cambia":
 			lienzo.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.3, -0.45) * r, c + Vector2(0.45, 0) * r, c + Vector2(-0.3, 0.45) * r]), Color(PAPEL, op))
-		else: icono(lienzo, g.eq[b[2]]["b"] if ai >= 0 else "pod_" + g.cl if b[2] == "poder" else "ult_" + g.cl if b[2] == "fulgor" else b[2], c, r * 0.54, (1.0 if k >= 1.0 else 0.4) * op)
+		else: icono(lienzo, g.eq[b[2]]["b"] if ai >= 0 else "farol" if b[2] == "golpe" else "pod_" + g.cl if b[2] == "poder" else "ult_" + g.cl if b[2] == "fulgor" else b[2], c, r * 0.54, (1.0 if k >= 1.0 else 0.4) * op)
 		lienzo.draw_arc(c, r - 4, -PI / 2, -PI / 2 + TAU * clampf(k, 0, 1), 48, Color(LLAMA, op) if k >= 1.0 else Color(PAPEL, 0.6 * op), 5, true)
 		if b[2] == "bolsa": _t(c + Vector2(r * 0.35, r * 0.9), str(int(g.Consumo.bolsa(g.datos).get(g.con_b.elegido(), 0))), 21, PAPEL)
 		if not tactil:
-			_t(c + Vector2(-40, r + 6), {"bolsa": "G", "monta": "H", "cambia": "T", "esquiva": "Espacio", "tisana": "E", "fulgor": "Q", "poder": "R", "salto": "F", "guardia": "C", "art1": "1", "art2": "2", "art3": "3"}[b[2]] if not mando else {"bolsa": "Derecha", "monta": "Abajo", "cambia": "Izq.", "esquiva": "A", "tisana": "X", "fulgor": "Y", "poder": "RT", "salto": "Arriba", "guardia": "LT", "art1": "LB", "art2": "RB", "art3": "B"}[b[2]], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
+			_t(c + Vector2(-40, r + 6), {"golpe": "Clic, J", "bolsa": "G", "monta": "H", "cambia": "T", "esquiva": "Espacio", "tisana": "E", "fulgor": "Q", "poder": "R", "salto": "F", "guardia": "C", "art1": "1", "art2": "2", "art3": "3"}[b[2]] if not mando else {"bolsa": "Derecha", "monta": "Abajo", "cambia": "Izq.", "esquiva": "A", "tisana": "X", "fulgor": "Y", "poder": "RT", "salto": "Arriba", "guardia": "LT", "art1": "LB", "art2": "RB", "art3": "B"}[b[2]], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
 
 ## Suceso en marcha: qué hacer, cuánto queda y hacia dónde
 func _suceso(s: Vector2, y: float) -> void:
+	if g.av != null and (g.noc == null or g.noc.s.is_empty()) and (g.jefe == null or g.jefe.hp <= 0.0):
+		var gu: Dictionary = g.av.guia()
+		if not gu.is_empty():
+			_t(Vector2(s.x / 2 - 260, y), gu["t"], 20, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
+			if gu["p"] != Vector2.INF: _flecha(s, gu["p"])
 	if g.modo == "ruina" and g.rui != null: _plano_ruina(s)
 	if g.modo == "mina" and g.rui != null and g.rui.meta() != Vector2.INF: _flecha(s, g.rui.meta())
 	if g.mon != null and not g.mon.rodeo.is_empty():
@@ -1180,6 +1231,7 @@ func _mapa() -> void:
 			var v: Vector2 = (q["p"] - g.pos).rotated(g.giro_c)
 			if v.length() < ALC * 0.93: lienzo.draw_rect(Rect2(c + v * k - Vector2(1.5, 1.5), Vector2(3, 3)), Color("7fd0a0", 0.8 * a))
 	for x: Array in g.extras: _marca(c, r, k, x[1], Color(Items.color(x[3]) if x[2] == "equipo" else Color("ffb0b0") if x[2] == "frasco" else Color("ffd76a"), a), 4.0, x[2] != "frasco")
+	if g.av != null: for q: Dictionary in g.av.sit: if q["p"].distance_to(g.pos) < 90.0: _marca(c, r, k, q["p"], Color(Color({"aldea": "ffd76a", "senor": "c48aff", "campo": "ff7a5a", "ruina": "8fe6ff", "mina": "ffb060"}[q["k"]]), a), 5.0, g.av.d["cam_vis"].has(q["i"]))
 	if g.masc != null and g.masc.salvaje.has("mm"): _marca(c, r, k, g.masc.salvaje["p"], Color("8df08a", a), 4.0, true)
 	if g.noc != null and not g.noc.s.is_empty() and g.noc.s["k"] not in ["cerco", "estrellas", "meteoros"]: _marca(c, r, k, g.noc.s["p"], Color("8fe6ff", a), 5.0, true)
 	if g.modo == "mina" and g.rui != null and g.rui.meta() != Vector2.INF: _marca(c, r, k, g.rui.meta(), Color("8fe6ff", a), 5.0, true)

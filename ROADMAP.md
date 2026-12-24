@@ -8,17 +8,14 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.74**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **2.0**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
-| 3 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
-| 4 | 2.0 | ❌ **Modo Aventura:** el Veloren clásico a nuestra medida: explorar sin reloj, aldeas, encargos y mazmorras | Veloren |
-| 5 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
-| 6 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
+| 2 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
+| 3 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
 
 El detalle de cada una está en «Ideas de los otros juegos».
 
@@ -32,6 +29,9 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 2.0 | Modo Aventura: las diez tierras unidas, aldeas, encargos, señores, campamentos y golpe a mano |
+| ✅ 1.9 | Refugio que crece: diez niveles, compañeros a sueldo, expediciones, corral, pozo y consejos |
+| ✅ 1.8 | Largo plazo: segunda clase, renacer, posturas, desafío y señor del día, rango, descanso, historial y males nuevos |
 | ✅ 1.74 | Mundo vivo: encargos, eco del caído, invasiones, ladrona de cera, meteoros, nadar y sonidos del clima |
 | ✅ 1.72 | Pueblos pequeños: bandas con escudos y chamán, y campamentos que se asaltan |
 | ✅ 1.717 | Cuatro mapas: Guarida del Culto, Capilla del Mar, Corazón de Brasa y Nido de la Viuda |
@@ -223,6 +223,36 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
 
+## ✅ 2.0 — Modo Aventura
+- ✅ **Las diez tierras unidas** en un solo mundo que recorres sin cargas, con sendas entre aldeas, mapa que se va descubriendo, día y noche
+- ✅ **Sin reloj ni oleadas:** las criaturas viven en el mapa, solas o en grupo. Si no te ven, no te siguen; si te alejas, lo dejan. El primer golpe por sorpresa vale el doble
+- ✅ **Diez aldeas** con casas al estilo de su tierra, vecinos, tienda, tablón de encargos y farol para descansar y viajar de una a otra
+- ✅ **Diez señores** en círculos de piedras, dos campamentos por tierra, entrada a las ruinas de cada zona y boca de la Mina Honda
+- ✅ **Golpe a mano** con su botón (clic o J en PC, RB en mando), o solo, a elegir en la pausa
+- ✅ Tu clase, equipo, mascota, montura, compañero y Refugio son los mismos. El nivel y las mejoras de la Aventura se guardan aparte
+- ✅ Si caes, despiertas en la última aldea
+
+## ✅ 1.9 — Refugio que crece
+- ✅ **Diez niveles del Refugio:** el tablón junto al fuego dice qué pide cada uno. Cada nivel se ve en el claro y abre algo
+- ✅ **Compañeros a sueldo:** seis, con su manera de pelear: leñador, arquera, curandera, guardia, hechicera y sombra. Salen contigo una noche; si caen, se levantan al rato
+- ✅ **Expediciones:** mandas vecinos por materiales 1, 4 u 8 horas, y siguen aunque cierres el juego. Hasta tres a la vez
+- ✅ **Corral:** tus mascotas pasean; con una comida al día aprenden y te traen materiales
+- ✅ **Pozo de los deseos:** un favor al día para la próxima noche. **Gran Farol** en el nivel 10: ventaja para siempre
+- ✅ Cinco surcos más en el huerto, y los vecinos ya se dan sus paseos
+- ✅ **Consejos** cortos la primera vez que pasa cada cosa. Se apagan en Ajustes, Interfaz
+
+## ✅ 1.8 — Largo plazo
+- ✅ **Segunda clase:** con maestría 20 eliges otra. Heredas el 40 % de lo bueno de ella y de sus talentos, y sus mejoras te salen al subir de nivel
+- ✅ **Renacer:** con maestría 30 vuelves a empezar la clase, hasta tres veces. Cada una deja para siempre +5 % de daño, +12 de vida, +6 % de experiencia y 3 puntos de talento
+- ✅ **Cinco posturas** además de la neutra: ágil, amplia, defensiva, incapacitante y pesada. Se abren con la maestría
+- ✅ **Desafío del día** (botón «De hoy» en el mapa): misma zona, clase, clima y equipo para todos, 12 minutos y puntuación
+- ✅ **Señor del día y rango semanal:** uno contra uno; cuanto antes caiga, más puntos. El rango pone un aura en tus pies y sube la cera, y baja un escalón si no lo defiendes
+- ✅ **Descanso:** el tiempo sin jugar guarda hasta 20 minutos con +50 % de experiencia
+- ✅ **Historial** de tus últimas 30 noches con gráfica (Misiones y logros, pestaña Noches)
+- ✅ **Cuatro males nuevos:** maldición, amnesia, golpe de calor y convertirte en rana. La tisana los quita
+- ✅ **Raizal** gana el rayo de savia, que roba vida, y el aura de savia, que cura y limpia; cada uno con su evolución
+- ✅ Cada complexión del personaje tiene su rasgo
+
 ## ✅ 1.74 — Mundo vivo
 - ✅ **Encargos durante la noche:** un vecino te llama y te pide escoltarlo, traerle su zurrón, llevar un recado o cazar a una criatura con mote. Aceptar es acercarse; pasar de largo no cuesta nada. Tres seguidos dan cofre y equipo
 - ✅ **Eco del caído:** donde perdiste te espera tu sombra, con tu clase, tu aspecto y tu arma. Al vencerla te devuelve cera y equipo
@@ -293,29 +323,6 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ Techos que se quitan al entrar, puertas ensanchadas, criaturas que rodean los muros y plano en el minimapa
 - ❌ Por probar: aldeas, ciudad del desierto, mina enana, poblado gnarling y escondite pirata
 
-## 1.8 — Largo plazo
-- ❌ **Segunda clase:** al llegar a maestría alta eliges otra y heredas parte de sus talentos *(Lineage 2)*
-- ❌ **Renacer:** volver a empezar una clase a cambio de un bono para siempre, hasta tres veces *(Ragnarok)*
-- ❌ **Desafío diario:** misma zona, clase, clima y semilla para todos ese día *(One Piece)*
-- ❌ **Jefe del día** y rango semanal con aura propia mientras lo defiendas *(Lineage 2)*
-- ❌ **Descanso:** la experiencia sube un rato si llevas tiempo sin jugar *(Lineage 2)*
-- ❌ **Historial** de tus últimas 30 noches con gráfica *(One Piece)*
-
-## 1.9 — Refugio que crece
-- ❌ Diez niveles del Refugio que abren sitio, vecinos y servicios
-- ❌ **Compañeros contratables** que salen contigo una noche *(Ragnarok)*
-- ❌ **Expediciones:** mandas vecinos por materiales mientras no juegas
-- ❌ Corral para criaturas mansas y vecinos que pasean *(Ragnarok)*
-- ❌ **Consejos** cortos la primera vez que pasa cada cosa *(Brechas)*
-
-## 2.0 — Modo Aventura
-- ❌ **Sin reloj ni oleadas:** las criaturas viven en el mapa, solas o en grupo, y puedes huir de ellas
-- ❌ **Las diez zonas unidas** en un mapa que se va descubriendo, con día y noche
-- ❌ **Aldeas** con vecinos que comercian y dan encargos; campamentos enemigos; entradas a ruinas y a la mina
-- ❌ **Ataque a mano:** golpe y combo con botón, en vez de automático (con opción de dejarlo automático)
-- ❌ Tu clase, equipo, mascotas, monturas y Refugio son los mismos en los dos modos
-- No será el Veloren completo: ni su mundo gigante con economía simulada ni su servidor con cientos de jugadores
-
 ## 2.1 — Cooperativo
 - ❌ **Primero en la misma pantalla**, con dos mandos: no depende de la red *(Brechas)*
 - ❌ **Por wifi:** quien crea la sala la anuncia y los demás la ven *(PokéIsaac)*
@@ -324,13 +331,14 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 
 ## Lo que queda por aprovechar de Veloren
 Inventario del 23 de diciembre de 2026, comparando sus archivos con lo que usa el juego.
-- ❌ **Los pueblos pequeños** (más de 25, ninguno usado): duendes, gnarling, gnolls, gnomos, soldados haniwa, kappas, jiangshi, sahagin, vampiros y arlequín, enanos de hierro, limos legoom, momias, adlets… Andan a dos patas y llevan arma: serían bandas con jefe, arqueros y chamán. Hay que grabar sus animaciones. *Va en la 1.72*
-- ❌ **Razas para tu personaje:** humano, elfo, enano, orco, danari y draugr, con sus cabezas, pelos y barbas. *Propuesta: 1.8*
+- ✅ **Los pueblos pequeños** (hechos en la 1.72): duendes, gnarling, gnolls, gnomos, soldados haniwa, kappas, jiangshi, sahagin, vampiros y arlequín, enanos de hierro, limos legoom, momias, adlets… Andan a dos patas y llevan arma: serían bandas con jefe, arqueros y chamán. 
+- ✅ **Razas para tu personaje:** sus seis cabezas ya estaban en el creador; desde la 1.8 cada una tiene rasgo
 - ✅ **Más trampas suyas:** telaraña y enredadera que atrapan, bloque de fuego, púas de hielo (hechas en la 1.7)
-- ❌ **Cinco posturas de espada** (ágil, amplia, pesada, defensiva, incapacitante) y decenas de técnicas de hacha, mazo y arco. *Propuesta: 1.8, con la segunda clase*
-- ❌ **Rayo que roba vida y aura curativa** del cetro. *Propuesta: 1.8*
-- ❌ **Aldeas:** puertas, ventanas, ruecas, telares y muebles para casas que se vean por fuera. *Propuesta: 1.9*
-- ❌ **Estados que faltan:** maldición, golpe de calor, amnesia y transformarte en criatura. *Propuesta: 1.8*
+- ✅ **Cinco posturas** (1.8)
+- ❌ Decenas de técnicas de hacha, mazo y arco
+- ✅ **Rayo que roba vida y aura curativa** del cetro (1.8)
+- ✅ **Aldeas** con casas por fuera (2.0, hechas con cubos propios)
+- ✅ **Maldición, golpe de calor, amnesia y transformarte en criatura** (1.8)
 
 ## Lo que vi y no meto
 | Qué | De dónde | Por qué no |
@@ -490,7 +498,7 @@ Al empezar, el juego te pide crear personaje. Se puede cambiar cuando quieras de
 - ✅ Luna roja: un minuto de furia con cofre al final
 - ✅ Diez sucesos: campana, campamento, estrellas, la marcada, altar, buhonera, luces, tótems, cerco y grieta
 - ✅ Flecha y distancia al suceso, con lo que hay que hacer escrito
-- ❌ Aldeanos que se mueven por el mapa
+- ✅ Aldeanos que se mueven por el mapa (2.0)
 
 ## 0.9 — Mundo vivo
 *Hecha en su mayor parte · Llega: actualizador*

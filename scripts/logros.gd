@@ -59,6 +59,15 @@ const L := {
 	"monturas": ["A lomos", "Doma %d monturas", [1, 4, 8, 11], "Jinete del alba"],
 	"atropelladas": ["Paso, por favor", "Atropella a %d criaturas", [50, 500, 3000, 15000], "Sin frenos"],
 	"crias": ["Nido lleno", "Cría %d mascotas", [1, 5, 15, 40], "Madre de colores"],
+	"desafios": ["Misma noche para todos", "Cumple %d desafíos del día", [1, 7, 30, 100], "Puntual"],
+	"senores": ["Audiencia", "Vence a %d señores del día", [1, 7, 30, 100], "Quien no se inclina"],
+	"renacidas": ["Otra vez desde el principio", "Renace %d veces", [1, 3, 8], "Tres veces nacida"],
+	"refugio": ["Un sitio al que volver", "Sube el Refugio a nivel %d", [2, 5, 8, 10], "Quien encendió el claro"],
+	"expediciones": ["Buen viaje", "Recoge %d expediciones", [1, 10, 50, 200], "Capataz de caminos"],
+	"aldeas": ["De farol en farol", "Enciende %d faroles de aldea", [2, 5, 9], "Quien conoce los caminos"],
+	"av_enc": ["Buena mano", "Cobra %d encargos de tablón", [1, 10, 40, 150], "De confianza"],
+	"av_senores": ["Diez silencios", "Vence a %d señores en la Aventura", [1, 5, 10], "Quien vio salir el sol"],
+	"campamentos": ["Visita sorpresa", "Limpia %d campamentos", [1, 10, 40], "Pesadilla de tiendas"],
 	"cera_t": ["Colmena", "Gana %d de cera", [500, 5000, 25000, 100000], "Cerero mayor"]}
 const ROM := ["I", "II", "III", "IV", "V"]
 

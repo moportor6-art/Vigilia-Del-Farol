@@ -82,6 +82,7 @@ func suma(bo: Dictionary) -> void:
 ## La noche va de las ocho de la tarde a las seis de la mañana
 func hora() -> String:
 	var x: float = (g.t / g.dur if g.dur < 1e8 else fmod(g.t / Data.DURACION, 1.0)) * 600.0 + 1200.0
+	if g.av != null: x = g.av.hora()
 	if g.modo == "viaje": x = 1200.0 + 600.0 * (float(g.etapa) + minf(1.0, g.t / g.dur)) / maxf(1.0, g.rutas.size())
 	var m := int(x) % 1440
 	return "%02d:%02d" % [m / 60, m % 60]
@@ -101,7 +102,7 @@ func tick(d: float) -> void:
 	if s.is_empty():
 		prox -= d * (0.0 if g.jefe != null and g.jefe.hp > 0.0 else 1.0)
 		if prox <= 0.0:
-			var l := SUCESOS.keys().filter(func(k): return k != ult and (k != "buhonero" or int(g.datos["cera"]) >= 60) and (k != "maldito" or g.t > 200.0 and g.ret.mald.size() < 3) and (k != "asalto" or g.t > 60.0 and g.modo != "calma" and g.zona in g.Bandas.CON_CAMPO and not g.ban.activa()) and (k != "ladrona" or int(g.datos["cera"]) >= 20) and (k != "meteoros" or g.world.mapa == null))
+			var l := SUCESOS.keys().filter(func(k): return k != ult and (k != "buhonero" or int(g.datos["cera"]) >= 60) and (k != "maldito" or g.t > 200.0 and g.ret.mald.size() < 3) and (k != "asalto" or g.t > 60.0 and g.modo != "calma" and g.zona in g.Bandas.CON_CAMPO and not g.ban.activa() and g.av == null) and (k != "ladrona" or int(g.datos["cera"]) >= 20) and (k != "meteoros" or g.world.mapa == null))
 			empieza(l.pick_random())
 	else: _suceso(d)
 

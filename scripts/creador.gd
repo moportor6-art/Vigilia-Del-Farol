@@ -263,6 +263,7 @@ func _t_cuerpo(l: Control) -> void:
 		if a["acc"] != "" and not a["acc"].begins_with(q): a["acc"] = ""
 	_flechas(l, "Tipo", [0, 1], a["cuerpo"], func(x): cam.call("cuerpo", x), ["Primero", "Segundo"])
 	_flechas(l, "Complexión", [0, 1, 2, 3, 4, 5], a["cab"], func(x): cam.call("cab", x), Pjs.CAB)
+	l.add_child(hud._txt("Rasgo: " + preload("res://scripts/largo.gd").RAZA[clampi(int(a["cab"]), 0, 5)][0], 17, Color("b9c3d6")))
 	var al := [0.88, 0.92, 0.96, 1.0, 1.04, 1.08, 1.12]
 	var cerca: float = al.reduce(func(m, x): return x if absf(x - a["alto"]) < absf(m - a["alto"]) else m)
 	_flechas(l, "Estatura", al, cerca, func(x): a["alto"] = x, ["Muy baja", "Baja", "Algo baja", "Media", "Algo alta", "Alta", "Muy alta"])

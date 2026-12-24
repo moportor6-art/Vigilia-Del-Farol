@@ -20,6 +20,7 @@ var _plato := {}
 var semilla := -1           # mundo de una noche guardada
 var _aut := 0.0
 var _sana := 0.0
+const Largo := preload("res://scripts/largo.gd")
 const Pausada := preload("res://scripts/pausada.gd")
 const Arranque := preload("res://scripts/arranque.gd")
 var vis_a := Transform3D.IDENTITY
@@ -119,6 +120,7 @@ func _calidad(d: float) -> void:
 		_bien += 1
 		if _bien >= 6: _bien = 0; baja = minf(1.0, baja + 0.12); get_window().scaling_3d_scale = float(Data.aj["escala"]) * baja
 
+var av_d := {}            # datos de la Aventura mientras se prepara su mundo
 func _limpiar(zona := "") -> void:
 	get_tree().paused = false
 	if game: game.free()
@@ -130,6 +132,7 @@ func _limpiar(zona := "") -> void:
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	world.seed_ = semilla if semilla >= 0 else randi() % 100000
 	world.zona = zona if zona != "" else datos["zona"] if Zonas.abierta(datos, datos["zona"]) else "bosque"
+	if not av_d.is_empty(): Game.Aventura.mundo(world, av_d); av_d = {}
 	add_child(world)
 	game = Game.new()
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -138,7 +141,44 @@ func _limpiar(zona := "") -> void:
 	game.datos = datos
 	game.zona = world.zona
 
+## Desafío del día ("diario") o señor del día ("duelo")
+func jugar_dia(k: String) -> void:
+	var q: Dictionary = Largo.desafio() if k == "diario" else Largo.senor()
+	semilla = int(q.get("seed", -1))
+	_limpiar(q["zona"]); semilla = -1
+	game.esp = k; game.dia_n = q["n"]; game.modo = "noche" if k == "diario" else "jefes"
+	if k == "diario":
+		game.osc = q["osc"]; game.prest = Largo.prestado(datos, q); game.taller = {}
+		seed(int(q["seed"]))
+	_empieza()
+	game.suceso.emit("Desafío del día" if k == "diario" else "Señor del día", "%s, 12 minutos. Bajas, tiempo y jefe dan puntos" % Clases.C[q["cl"]]["n"] if k == "diario" else "Cuanto antes caiga, más puntos de rango")
+
+## 2.0: el mundo unido
+func aventura() -> void:
+	var a: Dictionary = Game.Aventura.de(datos)
+	av_d = a
+	_limpiar(str(a.get("ult_z", "bosque")))
+	game.modo = "aventura"
+	_empieza()
+
+## Ruina o mina a la que se baja desde la Aventura, con lo que llevas
+func sala(que: String, z: String) -> void:
+	var a: Dictionary = Game.Aventura.de(datos)
+	var pi := 1
+	var ru := []
+	if que == "mina": ru = Game.Minas.VETA.map(func(q): return q[0])
+	_limpiar(ru[0] if que == "mina" else z)
+	game.modo = que; game.piso = pi; game.etapa = 0; game.rutas = ru; game.av_vuelta = true
+	game.osc = clampi(int(a["niv"]) / 7, 0, 8)
+	game.previo = {"niveles": (a["niveles"] as Dictionary).duplicate(), "niv": int(a["niv"]), "hp": 999.0}
+	_empieza()
+
+func repite() -> void:
+	if game != null and game.esp != "": jugar_dia(game.esp)
+	else: jugar()
+
 func menu() -> void:
+	Largo.abre(datos)
 	if paq != null and is_inside_tree(): paq.mira()
 	_limpiar()
 	game.demo = true
@@ -194,7 +234,7 @@ func _empieza() -> void:
 ## Viaje: a la zona siguiente con todo lo que llevas
 func siguiente() -> void:
 	var v := game
-	var p := {"niveles": v.niveles.duplicate(), "niv": v.niv, "pend": v.pend, "xp": v.xp, "bajas": v.bajas, "ful": v.ful, "etapa": v.etapa + 1, "rutas": v.rutas, "t_ant": v.t_ant + v.t, "sin_tis": v.sin_tis, "vencidos": v.vencidos, "hp": v.hp, "barajas": v.barajas, "saltos": v.saltos, "destierros": v.destierros, "vetadas": v.vetadas, "hecho": v.hecho, "golpes": v.golpes, "criticos": v.criticos}
+	var p := {"niveles": v.niveles.duplicate(), "niv": v.niv, "pend": v.pend, "xp": v.xp, "bajas": v.bajas, "ful": v.ful, "etapa": v.etapa + 1, "rutas": v.rutas, "t_ant": v.t_ant + v.t, "sin_tis": v.sin_tis, "vencidos": v.vencidos, "hp": v.hp, "barajas": v.barajas, "saltos": v.saltos, "destierros": v.destierros, "vetadas": v.vetadas, "hecho": v.hecho, "golpes": v.golpes, "criticos": v.criticos, "deseo": v.deseo}
 	var osc := v.osc; var con := v.con; var mo := v.modo; var pi := v.piso; var co: Dictionary = v.con_b.cogido if v.con_b != null else {}
 	(func():
 		_limpiar(p["rutas"][p["etapa"]])
@@ -219,12 +259,13 @@ func muestra_pose() -> void:
 ## Cierra la noche: cera, contadores, contrato, retos y oscuridad. Devuelve {cera, lineas}
 func guardar_partida(gano: bool) -> Dictionary:
 	var g := game
+	if g.av != null: g.av.guarda(); return {"cera": 0, "lineas": []}
 	if g.modo == "refugio": Data.save_store(datos); return {"cera": 0, "lineas": []}
 	Pausada.borra()
 	Game.Refugio.crece(datos, 2 if gano else 1 if g.t + g.t_ant > 90.0 else 0, g.bajas)
 	var mi := int((g.t + g.t_ant) / 60.0)
 	var li := []
-	var cera := g.bajas * 0.25 + (g.t + g.t_ant) / 10.0 + (150.0 if gano else 0.0) + (90.0 if gano and g.modo == "ruina" else 0.0) + (60.0 * g.vencidos if g.modo in ["jefes", "viaje"] else 0.0)
+	var cera := g.bajas * 0.25 + (g.t + g.t_ant) / 10.0 + (150.0 if gano else 0.0) + (90.0 if gano and g.modo == "ruina" else 0.0) + (60.0 * g.vencidos if g.esp == "" and g.modo in ["jefes", "viaje"] else 0.0)
 	cera *= (1.0 + 0.2 * g.osc) * (0.35 if g.modo == "calma" else 1.0)
 	datos["bajas"] = int(datos["bajas"]) + g.bajas
 	Logros.suma(datos, "minutos", mi)
@@ -247,14 +288,17 @@ func guardar_partida(gano: bool) -> Dictionary:
 			li.append("La mitad de lo recogido se quedó abajo")
 	if g.con_b != null and not g.con_b.cogido.is_empty():
 		li.append("Recogido: " + ", ".join(g.con_b.cogido.keys().map(func(k): return "%d %s" % [g.con_b.cogido[k], g.Consumo.MAT[k][0].to_lower()])))
-	if g.modo != "calma":
+	var ex: Array = []
+	if g.esp != "":
+		ex = Largo.cierra(datos, g, gano)
+	if g.modo != "calma" and g.prest.is_empty():
 		var nm: int = g.Talentos.gana(datos, g.cl, (g.t + g.t_ant) / 60.0, g.bajas, gano, g.osc)
 		if nm > 0: li.append("%s sube a maestría %d: %d punto%s para talentos" % [Clases.C[g.cl]["n"], g.Talentos.nivel(datos, g.cl)[0], nm, "" if nm == 1 else "s"])
 	if g.modo != "calma":
 		datos["mejor"] = maxf(float(datos["mejor"]), g.t + g.t_ant)
 		for q: Array in [["max_min", mi], ["max_bajas", g.bajas], ["max_niv", g.niv]]: Logros.maximo(datos, q[0], q[1])
 	if g.modo == "sinfin": Logros.maximo(datos, "sinfin", mi)
-	if g.modo in ["noche", "sinfin"]:
+	if g.modo in ["noche", "sinfin"] and g.esp == "":
 		datos["zonas"][g.zona] = maxi(int(datos["zonas"].get(g.zona, 0)), mini(3, g.vencidos))
 		var re: Array = datos["retos"].get(g.zona, [])
 		for q: Array in [["min8", mi >= 15], ["jefe3", g.vencidos >= 3], ["b1200", g.bajas >= 2500], ["seco", gano and g.sin_tis], ["osc3", gano and g.osc >= 3]]:
@@ -279,7 +323,7 @@ func guardar_partida(gano: bool) -> Dictionary:
 		Logros.suma(datos, "capitulos"); Logros.premio(datos, 120 + 40 * g.cap, 4)
 		datos["zonas"][g.zona] = maxi(int(datos["zonas"].get(g.zona, 0)), 2)
 		li.push_front("Capítulo %d cumplido. +%d de cera y 4 chispas" % [g.cap + 1, 120 + 40 * g.cap])
-	if gano and g.modo == "noche" and g.cap < 0:
+	if gano and g.modo == "noche" and g.cap < 0 and g.esp == "":
 		datos["victorias"] = int(datos["victorias"]) + 1
 		for k: String in ["alba", "alba_" + g.zona, "alba_" + g.cl]: Logros.suma(datos, k)
 		Logros.maximo(datos, "osc_max", g.osc)
@@ -295,6 +339,9 @@ func guardar_partida(gano: bool) -> Dictionary:
 			Logros.premio(datos, q[2], q[3]); Logros.suma(datos, "contratos")
 			li.append("Contrato cumplido: %s. +%d de cera y %d chispas" % [q[0], q[2], q[3]])
 		datos["sel"]["con"] = ""
+	cera *= 1.0 + 0.04 * Largo.rango(datos)
+	if g.modo != "calma": Largo.apunta(datos, g, gano, int(cera))
+	for q: String in ex: li.push_front(q)
 	datos["cera"] = int(datos["cera"]) + int(cera)
 	Logros.suma(datos, "cera_t", int(cera))
 	for c: String in Clases.ORDEN:
@@ -308,6 +355,7 @@ func guardar_partida(gano: bool) -> Dictionary:
 
 ## Guarda la noche en marcha y el progreso. La llaman la pausa, el autoguardado y el sistema al minimizar
 func guarda_noche() -> bool:
+	if game != null and game.av != null: game.av.guarda(); return true
 	if not Pausada.se_puede(game): return false
 	Data.save_store(datos)
 	return Pausada.guarda(self)

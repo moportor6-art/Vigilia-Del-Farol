@@ -20,6 +20,9 @@ const VEC := {
 	"ona": ["Ona, música", Vector2(-2.6, 2.8), 2, "laud", "cazadora", ["Esta la aprendí de un búho ciego.", "Si bailas mal, baila más fuerte.", "Las criaturas se callan un poco cuando toco. Un poco."]],
 	"fermin": ["Fermín, guardabosque", Vector2(3.0, 11.4), 3, "", "ballestero", ["Pégales sin miedo, son de paja. Te digo lo que haces por segundo.", "Yo entreno con el lado malo. Por si acaso.", "¿Ves ese muñeco? Lleva mi cara. Fue idea de Ona."]]}
 
+const Aldea := preload("res://scripts/aldea.gd")
+var al
+var pas := {}                # vecinos que pasean: {m, t}
 var d: Dictionary
 var ref: Dictionary
 var ptos := []               # {p, r, t, fn}
@@ -51,6 +54,7 @@ static func de(dd: Dictionary) -> Dictionary:
 static func crece(dd: Dictionary, n: int, bajas: int) -> void:
 	var r := de(dd)
 	r["albas"] = int(r["albas"]) + n
+	if n > 0: r["comp"] = ""; r["deseo"] = ""         # valían para una noche
 	for q: Dictionary in r["huerto"]: if q["c"] != "": q["e"] = int(q["e"]) + n
 	r["manz"] = mini(6, int(r["manz"]) + n); r["miel"] = mini(4, int(r["miel"]) + n)
 	var c := mini(4, bajas / 150)
@@ -75,10 +79,11 @@ func _ready() -> void:
 	_casa(Rect2i(-4, -14, 9, 7), 0, Color("6a5a50"), Color("9a7a54"))
 	_casa(Rect2i(8, -12, 9, 7), 12, Color("5a5a66"), Color("77706a"))
 	_cosas()
-	for i in ref["huerto"].size(): _hu.append(null); _planta(i)
+	for i in 10: _hu.append(null); _planta(i)
 	for h: String in Rec.MUEBLES: _mueble(h)
 	_vecinos()
 	_interfaz()
+	al = Aldea.new(self)
 	g.pos = Vector2(0, 5.0)
 	g.con = ""; g.modo = "refugio"
 	for i in 3:
@@ -179,7 +184,7 @@ func _cosas() -> void:
 	for i in 10: ptos.append({"p": _surco(i), "r": 1.05, "t": "", "fn": _huerto.bind(i), "h": i})
 	for h: String in Rec.MUEBLES: ptos.append({"p": HUECO[h][0], "r": 1.25, "t": "", "fn": _hueco_casa.bind(h), "m": h})
 
-func _surco(i: int) -> Vector2: return Vector2(-17.0 + (i % 5) * 2.0, 8.0 + (i / 5) * 2.4)
+func _surco(i: int) -> Vector2: return Vector2(-17.0 + (i % 5) * 2.0, 7.4 + (i / 5) * 2.2)
 
 # ---------- Casa ----------
 const HUECO := {"cama": [Vector2(-15.0, -8.6), 0.0], "mesa": [Vector2(-11.6, -6.6), 0.0], "silla": [Vector2(-9.9, -6.4), 1.57], "armario": [Vector2(-12.6, -9.5), 0.0], "libros": [Vector2(-10.4, -9.5), 0.0], "luz": [Vector2(-8.7, -9.0), 0.0], "planta": [Vector2(-15.2, -5.0), 0.0], "trofeo": [Vector2(-13.8, -9.8), 0.0], "cofre": [Vector2(-8.7, -5.0), 0.0], "rincon": [Vector2(-19.6, -3.0), 0.0]}
@@ -414,8 +419,10 @@ func meta() -> Vector2: return Vector2.INF
 func hechas() -> int: return 0
 
 func _process(dt: float) -> void:
+	if al != null: al.paso(dt)
 	for id: String in gente:
 		var h: Node3D = gente[id]
+		if VEC[id][3] in ["", "habla"] and _pasea(id, h, dt): continue
 		var lej: float = Vector2(h.position.x, h.position.z).distance_to(g.pos)
 		var ang: float = atan2(-(g.pos.x - h.position.x), -(g.pos.y - h.position.z))
 		var ge: String = VEC[id][3]
@@ -424,6 +431,26 @@ func _process(dt: float) -> void:
 		h.arma.visible = false; h.farol.visible = false
 	_nota -= dt
 	if gente.has("ona") and _nota <= 0.0 and g.pos.distance_to(VEC["ona"][1]) < 11.0 and hoja == null: _nota = 1.0; g.sfx.play(_yo if _yo in ["laud", "flauta", "tambor"] else "laud", 0.3)
+
+## Cada tanto dan una vuelta y vuelven a lo suyo. Si te acercas, se paran a esperarte
+func _pasea(id: String, h: Node3D, dt: float) -> bool:
+	var p := Vector2(h.position.x, h.position.z)
+	if not pas.has(id): pas[id] = {"m": p, "t": randf_range(6.0, 24.0), "c": VEC[id][1]}
+	var q: Dictionary = pas[id]
+	q["t"] -= dt
+	if q["t"] <= 0.0:
+		q["t"] = randf_range(9.0, 26.0)
+		var a: Vector2 = q["c"] + Vector2.from_angle(randf() * TAU) * randf_range(1.5, 4.0)
+		q["m"] = q["c"] if randf() < 0.4 or not F.has(Vector2i(a.round())) or a.length() < 2.0 else a
+	var v: Vector2 = q["m"] - p
+	if v.length() < 0.12 or p.distance_to(g.pos) < 2.8: return false
+	var np: Vector2 = p + v.normalized() * minf(v.length(), 1.25 * dt)
+	if not F.has(Vector2i(np.round())) or _sol.any(func(s): return s[0].distance_to(np) < float(s[1]) + 0.25 and not s[0].is_equal_approx(q.get("s", VEC[id][1]))): q["m"] = p; return false
+	for s: Array in _sol: if s[0].is_equal_approx(q.get("s", VEC[id][1])) and is_equal_approx(float(s[1]), 0.45): s[0] = np; break
+	q["s"] = np
+	for t: Dictionary in ptos: if t["t"] == "Hablar con %s" % VEC[id][0].split(",")[0]: t["p"] = np
+	h.position = Vector3(np.x, 0, np.y); h.hace = ""; h.paso(dt, 1.25, atan2(-v.x, -v.y)); h.arma.visible = false; h.farol.visible = false
+	return true
 
 func paso(dt: float) -> void:
 	g.hp = g.mhp

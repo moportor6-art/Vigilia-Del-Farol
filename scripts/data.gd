@@ -142,6 +142,11 @@ const MEJORAS := {
 	"e_burbujas": {"n": "Hervidero", "max": 1, "evo": ["burbujas", "destilado"], "d": "Dos burbujas más y estallidos un 40 % mayores.", "s": "Dos burbujas más y estallidos un 40 % mayores.", "i": "burbujas"},
 	"e_tormenta": {"n": "Tempestad", "max": 1, "evo": ["tormenta", "autopsia"], "d": "Tres saltos más y cada rayo aturde.", "s": "Tres saltos más y cada rayo aturde.", "i": "tormenta"},
 	"e_hojas": {"n": "Otoño furioso", "max": 1, "evo": ["hojas", "polen"], "d": "Las hojas salen casi sin pausa.", "s": "Las hojas salen casi sin pausa.", "i": "hojas"},
+	# --- 1.8: la luz del cetro ---
+	"drena": {"n": "Rayo de savia", "max": 7, "arma": true, "mag": true, "cl": "raizal", "d": "Un rayo se engancha a una criatura, la seca y te cura.", "s": "Más daño, más lejos y más cura.", "i": "drena"},
+	"aura_v": {"n": "Aura de savia", "max": 7, "arma": true, "mag": true, "cl": "raizal", "d": "Un pulso verde te cura y te quita maldiciones.", "s": "Más cura y más a menudo.", "i": "aura_v"},
+	"e_drena": {"n": "Raíz sedienta", "max": 1, "evo": ["drena", "raigal"], "d": "El rayo se reparte entre tres criaturas.", "s": "El rayo se reparte entre tres criaturas.", "i": "drena"},
+	"e_aura_v": {"n": "Primavera", "max": 1, "evo": ["aura_v", "abono"], "d": "El pulso también hiere y sujeta a las que tienes cerca.", "s": "El pulso también hiere y sujeta a las que tienes cerca.", "i": "aura_v"},
 	"e_flor": {"n": "Jardín del alba", "max": 1, "evo": ["flor", "corteza2"], "d": "Flor un 35 % más ancha que cura la mitad más.", "s": "Flor un 35 % más ancha que cura la mitad más.", "i": "flor"},
 	# --- evoluciones: arma al máximo + su pasiva ---
 	"e_farol": {"n": "Golpe solar", "max": 1, "evo": ["farol", "aceite"], "d": "Cada golpe suelta además un estallido de luz a tu alrededor.", "s": "Cada golpe suelta además un estallido de luz a tu alrededor.", "i": "farol"},
@@ -163,7 +168,7 @@ const AJ_DEF := {"perfil": 1, "fps": 60, "vsync": true, "ver_fps": false, "escal
 	"resplandor": true, "brillo": 1.0, "pantalla": false, "v_gen": 1.0, "v_mus": 0.8, "v_efe": 1.0, "v_amb": 0.8, "vista": 0, "t_arma": 1, "halo": 2, "fov": 0.0, "temblor": true,
 	"zurdo": false, "fijo": false, "palanca": 1.0, "muerta": 0.12, "vibra": true, "ui": 1.0, "numeros": true, "diseno": 0,
 	"texto": 1.0, "dalton": 0, "auto": true, "vib_m": true, "calma_luz": false, "confirma": false, "mapa": true,
-	"au_on": false, "au_mej": true, "au_tis": true, "au_bolsa": true, "au_def": true, "au_art": true, "au_eq": true, "au_est": 0}
+	"consejos": true, "av_auto": false, "au_on": false, "au_mej": true, "au_tis": true, "au_bolsa": true, "au_def": true, "au_art": true, "au_eq": true, "au_est": 0}
 static var aj := AJ_DEF.duplicate()
 
 static func perfil(i: int) -> void:

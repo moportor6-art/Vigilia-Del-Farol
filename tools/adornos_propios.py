@@ -87,3 +87,22 @@ for x in (0,1):
     for y in (0,1):
         for z in range(35,39): v[x,y,z]=(226,220,200)
 hace('d_estandarte',v,1.15)
+# 2.0: piedras hincadas con runas, para los círculos de los señores y las bocas de las ruinas
+def menhir(h,w,sem,runa):
+    import random; q=random.Random(sem); v={}
+    for z in range(h):
+        k=1-0.45*(z/h)**2; inc=int(z*0.06*q.choice([-1,1])) if False else 0
+        for x in range(-w,w+1):
+            for y in range(-w+1,w):
+                r=((x/(w*k))**2+(y/((w-1)*k))**2)
+                if r<=1+0.12*math.sin(x*1.7+z*.6+sem) and z<h-abs(x)*(sem%3):
+                    b=96+int(18*math.sin(z*.5+x))+q.randint(-7,7); m=q.random()<max(0,.35-z/h)
+                    v[x,y,z]=(b-30,b+6,b-36) if m else (b,b-2,b+8)
+    F=[(0,0),(0,1),(0,2),(0,3),(0,4),(-1,4),(1,3),(-2,3),(1,1),(2,2)] if sem%2 else [(0,0),(1,1),(2,2),(1,3),(0,4),(-1,3),(-2,2),(-1,1),(0,2)]
+    for a,b in F:
+        z=int(h*.42)+b*2
+        for dz in (0,1):
+            ys=[y for (x,y,zz) in v if x==a and zz==z+dz]
+            if ys: v[a,min(ys),z+dz]=runa
+    return v
+for i in range(3): hace('d_menhir%d'%(i+1),menhir(26+i*5,6+i%2,i+1,(170,130,255)),1.0)

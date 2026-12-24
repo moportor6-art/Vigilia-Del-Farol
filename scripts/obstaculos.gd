@@ -136,7 +136,7 @@ func limpia() -> void:
 	l.clear(); cel.clear(); pozas.clear()
 
 func _hueco(p: Vector2, r: float) -> bool:
-	if p.length() < 7.0: return false
+	if p.length() < 7.0 or g.world.av and (g.world._llano(p, 2.0) or g.world._a_senda(p, g.world.sendas) < 2.2): return false
 	for v: Vector2 in [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]: if absf(g.world.y(p + v)) > 0.1: return false
 	return g.world.push_out(p, r + 0.2).distance_to(p) < 0.02 and not g.pel.hay_charco(p) and not g.pel._en_celda(p)
 
@@ -152,7 +152,7 @@ func _siembra() -> void:
 			r.seed = hash(Vector3i(x, y, g.world.seed_ + 170))
 			var di: int = Dific.de(g.osc)              # más difícil: más cosas, y más de ellas muerden
 			if r.randf() > [0.6, 0.7, 0.78, 0.86][di]: continue
-			var t: Dictionary = ZON[g.zona]
+			var t: Dictionary = ZON[g.world.en(Vector2(x + 0.5, y + 0.5) * CEL)]
 			if di > 0:
 				t = t.duplicate()
 				for z: String in t: if z not in ROMPE and z != "alijo": t[z] *= [1.0, 1.5, 1.8, 2.3][di]

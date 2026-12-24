@@ -4,7 +4,7 @@ extends Control
 
 const SEC := [["rend", "Rendimiento y FPS"], ["graf", "Gráficos"], ["audio", "Audio"], ["cam", "Cámara"], ["ctrl", "Controles"], ["piloto", "AUTO"], ["ui", "Interfaz"], ["datos", "Datos y versión"]]
 const CLAVES := {"rend": ["perfil", "fps", "vsync", "ver_fps", "escala", "detalle", "auto"], "graf": ["sombras", "msaa", "particulas", "t_arma", "halo", "resplandor", "brillo", "pantalla"],
-	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "piloto": ["au_on", "au_mej", "au_est", "au_tis", "au_bolsa", "au_def", "au_art", "au_eq"], "ui": ["ui", "texto", "dalton", "calma_luz", "numeros", "mapa", "confirma"]}
+	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "piloto": ["au_on", "au_mej", "au_est", "au_tis", "au_bolsa", "au_def", "au_art", "au_eq"], "ui": ["consejos", "ui", "texto", "dalton", "calma_luz", "numeros", "mapa", "confirma"]}
 static var sec := "rend"
 var hud
 var volver: Callable
@@ -170,6 +170,7 @@ func _s_piloto() -> void:
 	_nota("El reto de llegar al alba sin tisana no se cumple si AUTO la bebe: apágala aquí antes.")
 
 func _s_ui() -> void:
+	_si("Consejos la primera vez", "consejos")
 	_elige("Tamaño de la interfaz", "ui", ["80 %", "90 %", "100 %", "110 %", "125 %"], [0.8, 0.9, 1.0, 1.1, 1.25])
 	_elige("Tamaño del texto", "texto", ["90 %", "100 %", "110 %", "120 %"], [0.9, 1.0, 1.1, 1.2])
 	_elige("Colores para daltonismo", "dalton", ["No", "Rojo", "Verde", "Azul"], [0, 1, 2, 3])

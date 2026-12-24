@@ -16,11 +16,12 @@ func armas(d: float, ar: float, dm: float) -> void:
 		q[1] -= d
 		if q[1] <= 0.0: q[0].queue_free()
 	ray = ray.filter(func(q): return q[1] > 0.0)
-	match g.cl:
-		"farolero": _meteoro(d, ar, dm); _llamarada(d, ar, dm)
-		"escarcha": _nova(d, ar, dm); _orbe(d, ar, dm)
-		"boticaria": _burbujas(d, ar, dm); _tormenta(d, ar, dm)
-		"raizal": _hojas(d, ar, dm); _flor(d, ar, dm)
+	for c: String in [g.cl, g.cl2]:
+		match c:
+			"farolero": _meteoro(d, ar, dm); _llamarada(d, ar, dm)
+			"escarcha": _nova(d, ar, dm); _orbe(d, ar, dm)
+			"boticaria": _burbujas(d, ar, dm); _tormenta(d, ar, dm)
+			"raizal": _hojas(d, ar, dm); _flor(d, ar, dm); _drena(d, ar, dm); _aura(d, ar, dm)
 
 ## La criatura con más compañía: los hechizos de área no se gastan en una suelta
 func _grupo(r: float, junto: float):
@@ -194,3 +195,43 @@ func _flor(d: float, ar: float, dm: float) -> void:
 	no.scale = Vector3.ONE * (5.0 if ev else 4.0) / (su["n"] as Node3D).scale
 	(su["n"] as Node3D).add_child(no)
 	su["cura"] = g.mhp * (0.006 + 0.0012 * n) * (1.5 if ev else 1.0)
+
+# ---------- 1.8: rayo de savia y aura ----------
+var hilos := []            # [nodo, criatura]
+func _drena(d: float, ar: float, dm: float) -> void:
+	var n: int = g.lv("drena")
+	if n <= 0: return
+	g.fte = "drena"
+	var r := (5.0 + 0.35 * n) * ar
+	hilos = hilos.filter(func(h):
+		if h[1].hp > 0.0 and not h[1].fuera and h[1].p.distance_to(g.pos) < r + 1.0: return true
+		h[0].queue_free(); return false)
+	var quiere := 3 if g.lv("e_drena") > 0 else 1
+	if hilos.size() < quiere:
+		var ya := {}
+		for h: Array in hilos: ya[h[1]] = 1
+		var e = g.mas_cerca(g.pos, r, ya)
+		if e != null:
+			var bm := BoxMesh.new(); bm.size = Vector3(0.13, 0.13, 1.0)
+			var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.albedo_color = Color(0.55, 1.0, 0.5, 0.75)
+			var no: MeshInstance3D = g._mi(bm, mt); g.add_child(no); hilos.append([no, e])
+	var pega: bool = g._listo("drena", d, 0.35)
+	for h: Array in hilos:
+		var e = h[1]
+		var a := Vector3(g.pos.x, g.base_y + g.alto + 1.2, g.pos.y); var b := Vector3(e.p.x, e.y + 0.7 * e.esc, e.p.y)
+		if a.distance_to(b) > 0.1: h[0].look_at_from_position((a + b) * 0.5, b, Vector3.UP); h[0].scale = Vector3.ONE * (1.0 + 0.4 * sin(g.t * 20.0)); h[0].scale.z = a.distance_to(b)
+		if pega:
+			g.herir(e, (6.0 + 2.4 * n) * dm, Vector2.ZERO, "luz")
+			if not g.acabado: g.hp = minf(g.mhp, g.hp + (0.18 + 0.05 * n) * (0.5 if g.mal != null and g.mal.hay("maldita") else 1.0))
+			g.ef.echa("LEAF", e.p, 1, 0.5, 0.3, 0.7)
+
+func _aura(d: float, ar: float, dm: float) -> void:
+	var n: int = g.lv("aura_v")
+	if n <= 0 or not g._listo("aura_v", d, 6.5 - 0.35 * n): return
+	g.fte = "aura_v"
+	var r := (3.0 + 0.2 * n) * ar
+	g.fx(0, g.pos, r, 0.7, Color("7fe88a")); g.sfx.play("tisana", 0.2)
+	if g.mal != null and not g.mal.l.is_empty(): g.mal.quita()
+	if g.hp < g.mhp: g.curar(g.mhp * (0.02 + 0.004 * n))
+	if g.lv("e_aura_v") > 0:
+		for e in g.cerca(g.pos, r): e.lento = maxf(e.lento, 1.5); g.herir(e, (14.0 + 6.0 * n) * dm, Vector2.ZERO, "luz")
