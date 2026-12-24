@@ -8,13 +8,13 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.71**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.711**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.711 a 1.715 | ❌ **Más mapas:** Templo haniwa, Guarida del culto, Capilla del mar, Corazón de Brasa y Nido de la Viuda | idea tuya |
+| 2 | 1.712 a 1.716 | ❌ **Más mapas:** Templo haniwa, Guarida del culto, Capilla del mar, Corazón de Brasa y Nido de la Viuda | idea tuya |
 | 3 | 1.72 | ❌ **Pueblos pequeños:** duendes, gnarling, gnolls, vampiros y más, en bandas con jefe, arqueros y chamán | Veloren |
 | 4 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
 | 5 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
@@ -35,6 +35,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.711 | Logo del juego, notas del parche en cada actualización y descarga más ligera |
 | ✅ 1.71 | Cuatro dificultades por mapa y el Castillo de la Luna Roja, con sirvientas, arlequines y la Heredera |
 | ✅ 1.7 | Terreno vivo: ríos de lava, 14 trampas, objetos que se rompen, pólvora, árboles que caen y tumbas que se cavan |
 | ✅ 1.6 | Veteranas con atributo, 12 amuletos, 10 bestias legendarias, cofres malditos, jefes que duran y armas flojas al día |
@@ -219,6 +220,15 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Jefes que cambian el suelo,** como en Veloren: púas de hierro, púas de hielo, charcos de lava y telarañas
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
+
+## ✅ 1.711 — Logo y notas del parche (idea tuya)
+- ✅ **Logo del juego** al abrir y en el menú
+- ✅ **Notas del parche:** al actualizar se abre solo un resumen con todo lo que cambió desde tu versión anterior. Se repasa cuando quieras desde el menú, con el historial completo
+- ✅ Las notas salen de este roadmap y del historial, así que ninguna versión se queda sin explicar
+- ✅ **Lo que más te hirió**, en la pausa y al terminar la noche
+- ✅ En el castillo, los muros paran los disparos y nadie te tira sin verte
+- ✅ La actualización pesa menos: de 22 a 17 MB
+- ✅ Corregido: líneas negras en el suelo, al pie de los muros
 
 ## 1.71 — Mapas y dificultades (idea tuya)
 **Cuatro dificultades en cada mapa,** a la vista al elegirlo. Agrupan la Oscuridad de ahora (0 a 10), que casi no se ve:

@@ -2,7 +2,7 @@
 # tools/publica.sh VERSION "Notas": arma la capa, la prueba como instalada, la sube a los dos sitios y verifica
 set -e
 V=$1; N=$2; C=/home/claude/cubos; O=/tmp/pub_$V; NV=/home/claude/vigilia-del-farol; VI=/home/claude/mcdungeon2-survivor-actualizador
-cd $C; mkdir -p $O; bash tools/publicar_capa.sh "$V" "$N" $O | tail -3
+cd $C; mkdir -p $O; python3 tools/notas.py . notas.json "$V" "$N"; python3 tools/aprieta.py builds/base/base-0.55-android.pck; bash tools/publicar_capa.sh "$V" "$N" $O | tail -3
 for d in $NV/actualizador $VI/vigilia; do mkdir -p $d /tmp/viejas; for f in $d/capa-*.pck; do [ -f "$f" ] && mv "$f" /tmp/viejas/; done; cp $O/capa-$V-*.pck $O/manifest.json $d/; done
 cd $NV; git ls-files -z | grep -zv '^actualizador/' | xargs -0 -r git rm -q --cached --; cd $C
 tar --exclude=./.git --exclude=./.godot --exclude=./keys --exclude=./build --exclude=./builds --exclude='./audio/m_*' --exclude=__pycache__ -cf - . | tar -xf - -C $NV

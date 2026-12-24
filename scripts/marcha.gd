@@ -34,7 +34,7 @@ static func real(id: String) -> bool:
 	return _info.has(id)
 static func _tex(id: String) -> ImageTexture:
 	if not _t.has(id):
-		var d := FileAccess.get_file_as_bytes("res://modelos/an_%s.bin" % id).decompress(85 * 48 * 8, FileAccess.COMPRESSION_DEFLATE)
+		var d := Art.infla(FileAccess.get_file_as_bytes("res://modelos/an_%s.bin" % id), 85 * 48 * 8)
 		_t[id] = ImageTexture.create_from_image(Image.create_from_data(48, 85, false, Image.FORMAT_RGBAH, d))
 	return _t[id]
 ## Radianes por metro con el ciclo real; las que en Veloren son más grandes no se quedan a cámara lenta

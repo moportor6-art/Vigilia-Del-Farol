@@ -86,7 +86,7 @@ func _malla(q: String) -> ArrayMesh:
 	if not _ix.has(q): return null
 	_f.seek(_o + int(_ix[q][0]))
 	var m := _f.get_32(); var tam := _f.get_32()
-	var d := _f.get_buffer(int(_ix[q][1]) - 8).decompress(tam, FileAccess.COMPRESSION_DEFLATE)
+	var d := Art.infla(_f.get_buffer(int(_ix[q][1]) - 8), tam)
 	var a := Art.new()
 	a.v = d.slice(0, m * 12).to_vector3_array(); a.n = d.slice(m * 12, m * 24).to_vector3_array()
 	a.c = d.slice(m * 24, m * 40).to_color_array(); a.uv = d.slice(m * 40, m * 48).to_vector2_array(); a.uv2 = d.slice(m * 48, m * 56).to_vector2_array()

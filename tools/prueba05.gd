@@ -141,7 +141,7 @@ func seis() -> void:
 		var fl := false; var fin: float = h.t + 25.0; var bm := 0
 		while h.t < fin:
 			h.hp = h.mhp; h.mover = Vector2.from_angle(h.t * 0.5) * 0.5; h._process(1.0 / 30)
-			for q in h.proys: if q.has("arco") or not q.has("ar") and h.lv("ascuas") + h.lv("astas") == 0: fl = true
+			for q in h.proys: if q.get("f", "") != "entorno" and (q.has("arco") or not q.has("ar") and h.lv("ascuas") + h.lv("astas") == 0): fl = true      # las abejas de una colmena no cuentan
 		ok("%s: %s, 25 s con %d bajas" % [c, "dispara flechas" if fl else "sin proyectiles", h.bajas], fl == (c in ["cazadora", "ballestero"]) and h.bajas > 2)
 		for id in Data.MEJORAS: if Data.MEJORAS[id].get("cl", "") == c and Data.MEJORAS[id].has("arma"): h.niveles[id] = 7
 		for id in Data.MEJORAS: if Data.MEJORAS[id].has("evo") and h.lv(Data.MEJORAS[id]["evo"][0]) == 7 and Data.MEJORAS[Data.MEJORAS[id]["evo"][0]].has("cl"): h.niveles[id] = 1

@@ -96,7 +96,7 @@ static func archivo(id: String) -> ArrayMesh:
 	var f := FileAccess.open("res://modelos/%s.malla.res.bin" % id, FileAccess.READ)
 	var m := f.get_32()
 	var tam := f.get_32()
-	var d := f.get_buffer(f.get_length() - 8).decompress(tam, FileAccess.COMPRESSION_DEFLATE)
+	var d := infla(f.get_buffer(f.get_length() - 8), tam)
 	var a := Art.new()
 	a.v = d.slice(0, m * 12).to_vector3_array()
 	a.n = d.slice(m * 12, m * 24).to_vector3_array()
@@ -510,6 +510,9 @@ void fragment(){
 	ALPHA = clamp(a * tint.a, 0.0, 1.0);
 }"""
 
+## Los modelos van en deflate o, desde la 1.71, en zstd, que pesa menos
+static func infla(b: PackedByteArray, tam: int) -> PackedByteArray:
+	return b.decompress(tam, FileAccess.COMPRESSION_ZSTD if b.size() > 4 and b.decode_u32(0) == 0xFD2FB528 else FileAccess.COMPRESSION_DEFLATE)
 static var _sh := {}       # un solo sombreador por código: crear uno por efecto daba tirones
 static func mat(code: String, params := {}) -> ShaderMaterial:
 	if not _sh.has(code):

@@ -194,6 +194,10 @@ func _s_datos() -> void:
 			if is_inside_tree() and (Updater.pending != "" or hud.act_url != ""): pintar(), 420, 23)
 	bu.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	filas.add_child(bu)
+	if hud.g == null:
+		var bn: Button = hud._bot("Notas del parche", hud.Notas.pinta.bind(hud), 420, 23)
+		bn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		filas.add_child(bn)
 	_nota("Respaldo: tu progreso como un código de texto. Guárdalo en tus notas; sirve aunque desinstales o cambies de teléfono.")
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)

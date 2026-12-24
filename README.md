@@ -1,3 +1,5 @@
+<p align="center"><img src="iconos/logo.png" width="340" alt="Vigilia del Farol"></p>
+
 # Vigilia del Farol
 
 Survivor original de cubos: lleva la llama por el bosque y aguanta 30 minutos hasta el alba.

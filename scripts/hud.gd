@@ -2,6 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Interfaz completa: menú, taller, actualizador, HUD de partida, controles táctiles, niveles y resultado
 
+const Notas := preload("res://scripts/notas.gd")
 const Dific := preload("res://scripts/dificultad.gd")
 const TINTA := Color("141821")
 const PAPEL := Color("f1e3c6")
@@ -180,20 +181,29 @@ func _caja(p: Control, centro: bool, sep := 14) -> VBoxContainer:
 	return v
 
 # ---------- Menú ----------
+var _pres := false
 func ver_menu() -> void:
 	g = null
+	var real := get_tree().current_scene != null           # las pruebas entran sin escena y van directas
+	if real and not _pres: _presenta()
 	if not main.datos["creado"]:
 		ver_personajes(true)
 		return
+	if real and Notas.toca(self): return
 	var p := _panel()
 	en_menu = true
 	var v := _caja(p, false, 12)
 	v.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	v.offset_left = 80
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(_txt("Vigilia del Farol", 80, LLAMA, true))
 	var pj: Dictionary = Data.pj(main.datos)
-	v.add_child(_txt("%s, %s%s" % [pj["nombre"], Clases.C[pj["clase"]]["n"], ". " + main.datos["titulo"] if main.datos["titulo"] != "" else ""], 24, Color(Clases.C[pj["clase"]]["col"])))
+	var ca := HBoxContainer.new()
+	ca.add_theme_constant_override("separation", 18); v.add_child(ca)
+	ca.add_child(_logo(156))
+	var cv := VBoxContainer.new()
+	cv.alignment = BoxContainer.ALIGNMENT_CENTER; ca.add_child(cv)
+	cv.add_child(_txt("Vigilia del Farol", 56, LLAMA, true))
+	cv.add_child(_txt("%s, %s%s" % [pj["nombre"], Clases.C[pj["clase"]]["n"], ". " + main.datos["titulo"] if main.datos["titulo"] != "" else ""], 24, Color(Clases.C[pj["clase"]]["col"])))
 	var j := _bot("Salir a la noche", ver_mapa, 330, 30)
 	var t := _bot("Taller", ver_taller, 330)
 	var rf := _bot("Refugio del Alba", main.refugio, 330)
@@ -202,7 +212,9 @@ func ver_menu() -> void:
 	var pe := _bot("Personajes", ver_personajes, 330)
 	var li: int = main.datos["mis"]["dia"].filter(func(x): return not x["ok"]).size()
 	var lo := _bot("Misiones y logros%s" % (" (%d hoy)" % li if li > 0 else ""), ver_registro, 330, 23)
+	var nt := _bot("Novedades de la %s" % Notas.ultima(), Notas.pinta.bind(self), 330, 23)
 	var bs := [j, rf, pe, e, t, lo, a]
+	if Notas.ultima() != "": bs.append(nt)
 	if Updater.pending != "":
 		bs.push_front(_bot("Actualizar a la %s" % Updater.pending, Updater.restart, 330))
 	elif act_url.begins_with("https://"):
@@ -219,13 +231,37 @@ func ver_menu() -> void:
 		bs.erase(j)
 		j.custom_minimum_size.y = 52
 		fi.add_child(j)
+	var de := bs.slice(-4)                         # lo de menos uso, en dos columnas: así cabe con el logo
+	var gd := GridContainer.new(); gd.columns = 2
+	gd.add_theme_constant_override("h_separation", 12); gd.add_theme_constant_override("v_separation", 12)
 	for b: Button in bs:
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.custom_minimum_size.y = 52
-		v.add_child(b)
+		if b in de: gd.add_child(b)
+		else: v.add_child(b)
+	v.add_child(gd)
 	var m: float = main.datos["mejor"]
 	v.add_child(_txt("Mejor vigilia %d:%02d    Cera %d" % [int(m) / 60, int(m) % 60, main.datos["cera"]], 20, Color("b9c3d6")))
 	j.grab_focus()
+
+func _logo(t: float) -> TextureRect:
+	var l := TextureRect.new()
+	l.texture = load("res://iconos/logo.png")
+	l.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; l.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	l.custom_minimum_size = Vector2(t, t); l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return l
+
+## El logo al abrir el juego. Se salta con un toque
+func _presenta() -> void:
+	_pres = true
+	if OS.get_name() == "Windows": DisplayServer.set_icon((load("res://iconos/logo.png") as Texture2D).get_image())
+	var c := CanvasLayer.new(); c.layer = 90; add_child(c)
+	var f := ColorRect.new(); f.color = Color("07080d"); f.set_anchors_preset(Control.PRESET_FULL_RECT); c.add_child(f)
+	var l := _logo(100); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.offset_top = 60; l.offset_bottom = -60; f.add_child(l)
+	l.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(l, "modulate:a", 1.0, 0.45); tw.tween_interval(1.3); tw.tween_property(f, "modulate:a", 0.0, 0.5); tw.tween_callback(c.queue_free)
+	f.gui_input.connect(func(e): if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed: tw.kill(); c.queue_free())
 
 ## Aviso suelto, por encima de cualquier pantalla
 func avisa(t: String) -> void:

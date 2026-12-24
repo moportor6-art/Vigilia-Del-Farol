@@ -52,8 +52,8 @@ al=np.where(cam|S,0,-.12*np.floor(g*2.2))          # el camino, liso; la tierra,
 MALLAS={}
 def mal(P,N,Co,fi):
     if len(P)==0: return 0
-    n=len(P); P=P.reshape(-1,3); N=np.repeat(N,6,0); L=np.concatenate([(np.repeat(Co,6,0)/255)**2.2*1.2+.012,np.zeros((n*6,1))],1); T=np.tile([.5,0,0,.5],(n*6,1))
-    b=b''.join(np.asarray(k,'<f4').tobytes() for k in (P,N,L,T[:,:2],T[:,2:])); MALLAS[fi.split(f'mapa_{nom}_')[1][:-4]]=struct.pack('<II',n*6,len(b))+zlib.compress(b,9); return n
+    n=len(P); P=P.reshape(-1,3); Co=np.round(np.clip(Co,0,255)/10)*10; N=np.repeat(N,6,0); L=np.concatenate([(np.repeat(Co,6,0)/255)**2.2*1.2+.012,np.zeros((n*6,1))],1); T=np.tile([.5,0,0,.5],(n*6,1))
+    b=b''.join(np.round(np.asarray(k,'<f4'),4).astype('<f4').tobytes() for k in (P,N,L,T[:,:2],T[:,2:])); MALLAS[fi.split(f'mapa_{nom}_')[1][:-4]]=struct.pack('<II',n*6,len(b))+zlib.compress(b,9); return n
 D=[((1,0,0),(0,1,0),(0,0,1)),((-1,0,0),(0,0,1),(0,1,0)),((0,1,0),(0,0,1),(1,0,0)),((0,-1,0),(1,0,0),(0,0,1)),((0,0,1),(1,0,0),(0,1,0))]
 def caras(B,z0,ox,oy,tapa=None):
     """caras vistas de un bloque de vóxeles (sin las de abajo)"""
@@ -81,9 +81,9 @@ bajo=V&(zz>=1)&(zz<=BAJO)|(ani[...,None]&V&(zz>=1)); tp=np.zeros_like(V); tp[:,:
 nt=[(X+TR-1)//TR,(Y+TR-1)//TR]
 PB,NB,CB=caras(bajo,1,0,0,tp)
 # el suelo, como losetas con su altura
-PL=[];NL=[];CL=[]
+PL=[];NL=[];CL=[]; al=np.where(mur&~ani|ani,0,al); G=np.where(mur[...,None],C[:,:,1],G)       # el zócalo del muro baja hasta la tierra
 for n,(a,b_) in (((1,0),((1,0),(1,1))),((-1,0),((0,1),(0,0))),((0,1),((1,1),(0,1))),((0,-1),((0,0),(1,0)))):
-    v=np.roll(al,(-n[0],-n[1]),(0,1)); i,j=np.where((al>v+.01)&~mur); t=1+al[i,j]/U; w=1+v[i,j]/U
+    v=np.roll(al,(-n[0],-n[1]),(0,1)); i,j=np.where(al>v+.01); t=1+al[i,j]/U; w=1+v[i,j]/U
     q=[np.stack([i+a[0],j+a[1],w],1),np.stack([i+b_[0],j+b_[1],w],1),np.stack([i+b_[0],j+b_[1],t],1),np.stack([i+a[0],j+a[1],t],1)]
     T=np.stack([q[k] for k in (2,1,0,3,2,0)],1).astype(float); T=(T-[cx,cy,1])*U; PL.append(np.stack([T[...,0],T[...,2],-T[...,1]],-1)); NL.append(np.tile([n[0],0.,-n[1]],(len(i),1))); CL.append(G[i,j]*.7)
 x,y=np.where(~mur|True); keep=~(mur&~ani)[x,y]; x,y=x[keep],y[keep]; h=al[x,y]; q=[np.stack([x+i,y+j,1+h/U],1) for i,j in ((0,0),(1,0),(1,1),(0,1))]
