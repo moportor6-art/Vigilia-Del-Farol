@@ -1215,13 +1215,13 @@ func _pintar() -> void:
 
 ## Suceso en marcha: qué hacer, cuánto queda y hacia dónde
 func _suceso(s: Vector2, y: float) -> void:
-	if g.av != null and (g.noc == null or g.noc.s.is_empty()) and (g.jefe == null or g.jefe.hp <= 0.0):
-		var gu: Dictionary = g.av.guia()
-		if not gu.is_empty():
-			_t(Vector2(s.x / 2 - 260, y), gu["t"], 20, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
-			if gu["p"] != Vector2.INF: _flecha(s, gu["p"])
+	var gh: bool = g.gui != null and Data.aj["guia"]           # con el halo, las flechas van en el suelo
+	var gu: Dictionary = g.gui.q if gh else g.av.guia() if g.av != null else {}
+	if not gu.is_empty() and gu["t"] != "" and (g.noc == null or g.noc.s.is_empty()):
+		_t(Vector2(s.x / 2 - 260, y), gu["t"] + ("  %d m" % int(g.pos.distance_to(gu["p"])) if gu["p"] != Vector2.INF else ""), 20, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
+		if not gh and gu["p"] != Vector2.INF: _flecha(s, gu["p"])
 	if g.modo == "ruina" and g.rui != null: _plano_ruina(s)
-	if g.modo == "mina" and g.rui != null and g.rui.meta() != Vector2.INF: _flecha(s, g.rui.meta())
+	if not gh and g.modo == "mina" and g.rui != null and g.rui.meta() != Vector2.INF: _flecha(s, g.rui.meta())
 	if g.mon != null and not g.mon.rodeo.is_empty():
 		var ro: Dictionary = g.mon.rodeo
 		var ud: Vector2 = (ro["d"] as Vector2).rotated(g.giro_c)
@@ -1242,9 +1242,9 @@ func _suceso(s: Vector2, y: float) -> void:
 		_barra(Rect2(s.x / 2 - 110, y + 22, 220, 7), clampf(q["q"], 0.0, 1.0), LLAMA)
 	elif g.noc != null and not g.noc.bend.is_empty():
 		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.bend["n"], ceili(g.noc.bend["t"])], 18, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
-	if not g.ret.ras.is_empty() and int(g.ret.ras["i"]) < 3: _flecha(s, g.ret.ras["p"])
+	if not gh and not g.ret.ras.is_empty() and int(g.ret.ras["i"]) < 3: _flecha(s, g.ret.ras["p"])
 	if q.is_empty() or q["k"] in ["cerco", "estrellas", "meteoros"]: return
-	_flecha(s, q["p"])
+	if not gh: _flecha(s, q["p"])
 
 ## Minimapa: tú en el centro; señores, cofres, sucesos y piedras. Lo que cae fuera se queda en el borde
 const ALC := 34.0

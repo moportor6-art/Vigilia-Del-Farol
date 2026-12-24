@@ -121,7 +121,7 @@ func _nodos_de(o: Dictionary, ce: Vector2) -> void:
 	while not pila.is_empty():
 		var p: Node = pila.pop_back()
 		for c: Node in p.get_children():
-			if fu.has(c) or c is Node3D and not c.visible: continue
+			if fu.has(c) or c.is_in_group("propio") or c is Node3D and not c.visible: continue
 			if c.get_child_count() > 0: pila.append(c)
 			var uno := false
 			if c is MultiMeshInstance3D:
@@ -188,7 +188,7 @@ func _ajustes(m: Material, so: Array) -> Array:
 # ---------- La que dibuja ----------
 func limpia() -> void:
 	for c: Node in g.get_children():
-		if c == g.hero or c == g.duo.B["hero"] or c == g.luz or c == g.duo.B["luz"] or c is MultiMeshInstance3D or c == g.ef.p or c == g.cie: continue
+		if c == g.hero or c == g.duo.B["hero"] or c == g.luz or c == g.duo.B["luz"] or c is MultiMeshInstance3D or c == g.ef.p or c == g.cie or c == g.gui: continue
 		if c is Node3D: c.visible = false
 	g.masc = null; g.mon = null; g.comp = null; g.con_b = null; g.ban = null; g.viv = null
 	raiz = Node3D.new(); g.add_child(raiz)

@@ -4,7 +4,7 @@ extends Control
 
 const SEC := [["rend", "Rendimiento y FPS"], ["graf", "Gráficos"], ["audio", "Audio"], ["cam", "Cámara"], ["ctrl", "Controles"], ["piloto", "AUTO"], ["ui", "Interfaz"], ["datos", "Datos y versión"]]
 const CLAVES := {"rend": ["perfil", "fps", "vsync", "ver_fps", "escala", "detalle", "auto"], "graf": ["sombras", "msaa", "particulas", "t_arma", "halo", "resplandor", "brillo", "pantalla"],
-	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "piloto": ["au_on", "au_mej", "au_est", "au_tis", "au_bolsa", "au_def", "au_art", "au_eq"], "ui": ["consejos", "ui", "texto", "dalton", "calma_luz", "numeros", "mapa", "confirma"]}
+	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["guia", "vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "piloto": ["au_on", "au_mej", "au_est", "au_tis", "au_bolsa", "au_def", "au_art", "au_eq"], "ui": ["consejos", "ui", "texto", "dalton", "calma_luz", "numeros", "mapa", "confirma"]}
 static var sec := "rend"
 var hud
 var volver: Callable
@@ -143,6 +143,7 @@ func _s_cam() -> void:
 	_elige("Otras vistas", "vista", ["Isométrica", "Al hombro", "A ras de suelo"], [3, 4, 5])
 	_nota("Durante la noche se cambia con el botón de cámara (V en PC, botón de vista en mando). Al hombro y a ras de suelo, la cámara va detrás de ti y gira al moverte de lado. Con mando se gira con la palanca derecha; en PC, con Z y X.")
 	_barra("Apertura", "fov", -8, 12, 1, false)
+	_si("Halo que guía al objetivo", "guia")
 	_si("Temblor en golpes fuertes", "temblor")
 
 func _s_ctrl() -> void:

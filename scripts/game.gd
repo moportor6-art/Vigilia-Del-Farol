@@ -361,6 +361,7 @@ func _ready() -> void:
 	var ra: int = Largo.rango(datos) if not demo else 0
 	if ra > 0:
 		var au_r := _disco(2, Color(Color(Largo.RANGOS[ra][2]), 0.55), 0.62 + 0.05 * ra); au_r.position.y = 0.06; hero.add_child(au_r)
+	if not demo and modo != "refugio": gui = preload("res://scripts/guia.gd").new(); gui.g = self; add_child(gui)
 	halo = _disco(2, Color("ffb050"), 1.0)
 	halo.visible = false
 	add_child(halo)
@@ -811,6 +812,7 @@ const Duo := preload("res://scripts/duo.gd")
 var duo                    # cooperativo de dos
 var duo_pj := {}
 var duo_red = null
+var gui                    # halo de guía
 const Temporada := preload("res://scripts/temporada.gd")
 var tem
 var reg = null             # manda la partida por la red
@@ -1603,11 +1605,15 @@ func _armas(d: float) -> void:
 	var dm := m_dmg()
 	var n := lv("farol")
 	fte = "arma"
+	# 2.21: un toque suelto espera a que el brazo esté libre, y el brazo descansa aunque no pulses
+	var mano: bool = av != null and av.manual and not au.activo("au_mej")
+	var pi: bool = mano and (av.pide or av.toque > 0.0)
+	var c_a: float = cds.get("farol", 0.0); var c_o: float = cds.get("arco", 0.0)
 	if n > 0:
 		var rad: float = (float(w["rad"]) + 0.14 * (n - 1)) * (1.0 if w.has("bola") else ar * (1.0 + bono("rad")))
 		var ob := mas_cerca(pos, rad + 1.2)
-		if av != null and av.manual and not au.activo("au_mej"):         # Aventura: el golpe lo das tú
-			if not av.pide: ob = null
+		if mano:                          # Aventura: el golpe lo das tú
+			if not pi: ob = null
 			elif ob == null and carga < 0.0 and not guardia and _listo("farol", d, w["cd"] * maxf(0.4, 1.0 - bono("cd_arma"))): _golpe(mira, rad, n)
 		if ob != null and carga < 0.0 and not guardia and not (ult_t > 0.0 and cl == "lenador") and _listo("farol", d, w["cd"] * maxf(0.4, 1.0 - bono("cd_arma"))):
 			var dir := (ob.p - pos).normalized()
@@ -1618,10 +1624,15 @@ func _armas(d: float) -> void:
 	fte = "arco"
 	if eq.get("arco") != null:          # solo la Cazadora
 		var bw: Dictionary = Items.BASES[eq["arco"]["b"]]
-		if carga < 0.0 and not guardia and mas_cerca(pos, 12.0) != null and (av == null or not av.manual or av.pide) and _listo("arco", d, bw["cd"] * maxf(0.4, 1.0 - bono("cd_arco"))):
+		if carga < 0.0 and not guardia and mas_cerca(pos, 12.0) != null and (not mano or pi) and _listo("arco", d, bw["cd"] * maxf(0.4, 1.0 - bono("cd_arco"))):
 			_flechas(bw)
 			if randf() < minf(0.4, 0.09 * enc("arco", "eco")):
 				get_tree().create_timer(0.14, false).timeout.connect(func(): if not acabado: fte = "arco"; _flechas(bw))
+	if av != null:
+		av.toque = maxf(0.0, av.toque - d)
+		if mano and (float(cds.get("arco", 0.0)) > c_o if eq.get("arco") != null and mas_cerca(pos, 12.0) != null else float(cds.get("farol", 0.0)) > c_a): av.toque = 0.0
+	if cds.get("farol", 0.0) == c_a and c_a > 0.0: cds["farol"] = maxf(0.0, c_a - d)
+	if cds.get("arco", 0.0) == c_o and c_o > 0.0: cds["arco"] = maxf(0.0, c_o - d)
 	_armas_clase(d, ar, dm * {"cazadora": 1.0, "sombra": 0.8, "lenador": 0.5}.get(cl, 0.6))
 	n = lv("ascuas")
 	fte = "ascuas"
@@ -1690,7 +1701,7 @@ func _golpe(dir: Vector2, rad: float, n: int) -> void:
 	var fin := paso_c == 3
 	hero.cadena = paso_c
 	var gol: Array = Heroe.Golpes.ARMA.get(eq["arma"]["b"], Heroe.Golpes.ARMA["espada"])[1]
-	var tarda: float = hero.lanza_clip(gol[paso_c - 1], dir, minf(0.62, float(w["cd"]) * m_cd() * maxf(0.4, 1.0 - bono("cd_arma")) * 0.92))
+	var tarda: float = hero.lanza_clip(gol[paso_c - 1], dir, minf(0.62, float(w["cd"]) * m_cd() * maxf(0.4, 1.0 - bono("cd_arma")) * 0.92), false, 0.55 if av != null and av.manual else 0.0)       # a mano, el brazo ya sale a medio camino
 	var x: float = (1.15 if cl == "lancera" and corre else 1.0) * w["dmg"] * Items.mult(eq["arma"]) * (1.0 + 0.3 * (n - 1)) * (1.0 + 0.1 * enc("arma", "filo")) * m_dmg() * (1.0 + bono("dmg_arma")) * (1.25 if fam == Clases.C[cl]["arma"] else 1.0)
 	if fin: x *= 1.45
 	if contra > 0.0:                        # contragolpe tras una parada
@@ -2311,6 +2322,7 @@ func _dibujar(d: float) -> void:
 	cam.v_offset = randf_range(-1, 1) * sac * 0.4
 	if duo != null and cli == null: ojo = duo.medio()
 	world.focus(Vector3(ojo.x, 0, ojo.y), cam.position)
+	if gui != null: gui.tick(d)
 	# La noche se cierra y al final amanece
 	var x := t / dur if modo in ["noche", "calma"] else 1.0 if modo == "refugio" else minf(0.9, t / Data.DURACION) if modo == "sinfin" else 0.45
 	var alba := smoothstep(0.93, 1.0, x)

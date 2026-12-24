@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot", "duo", "obra", "temp"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot", "duo", "obra", "temp", "guia"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -1160,3 +1160,66 @@ func temp():
 	g.t = 1800.0; g.bajas = 1500; g.vencidos = 3; ok("una noche entera: %s" % [Te.noche(d, g, true)], t["p"] > 150 and t["p"] < 400)
 	m.menu(); for s in ["ver_temp", "ver_hoy", "ver_duo"]: m.hud.call(s)
 	ok("pantallas", true)
+
+func _sigue(g, seg: float, fin: Callable) -> float:      # anda hacia donde dicen las flechas
+	var t0: float = g.t
+	for i in int(seg * 30):
+		g.hp = g.mhp; g.inv = 1.0; g.pend = 0; g.xp = -9999
+		g.mover = (g.gui.ir - g.pos).normalized() if not g.gui.q.is_empty() and g.gui.q["p"] != Vector2.INF else Vector2.ZERO
+		g._process(1.0 / 30)
+		if fin.call(): return g.t - t0
+	return -1.0
+func guia():
+	# respuesta del golpe a mano: del toque al daño, con el brazo recién usado y tras un descanso
+	for b in ["espada", "hacha", "mazo", "daga"]:
+		m.datos["pjs"] = [Clases.nuevo("vigia")]; Data.usa_pj(m.datos, 0); m.datos["equipo"]["arma"] = Items.crear(b, 0, 1); m.datos["av"] = {}; Data.aj["av_auto"] = false; Data.aj["au_on"] = false; m.aventura()
+		var g = m.game; g.set_process(false); g.niveles = {"farol": 1}; for i in 20: g._process(1.0 / 60)
+		var tj := []
+		for des in [2.0, 0.0]:
+			g.en.clear(); g.cds["farol"] = float(g.w["cd"]) if des > 0.0 else 0.0
+			for i in int(des * 60): g._process(1.0 / 60)
+			g.en.clear(); var e = g.crear("lobo", g.pos + Vector2(0, -1.2), 500.0); e.vel = 0.0; var h: float = e.hp; g.mira = Vector2(0, -1); var n := 0
+			g.av.pide = true; g._process(1.0 / 60); g.av.pide = false; n = 1
+			while e.hp >= h and n < 200: g._process(1.0 / 60); n += 1
+			tj.append(n * 1000 / 60)
+		# tocar justo después de pegar: sale solo en cuanto el brazo vuelve
+		var e2 = g.crear("lobo", g.pos + Vector2(0, -1.2), 500.0); e2.vel = 0.0; var ce: float = g.cds["farol"]; var go: int = g.paso_c; g.cds["farol"] = 0.5; g.av.pide = true; g._process(1.0 / 60); g.av.pide = false; var k := 0; while g.paso_c == go and k < 90: g._process(1.0 / 60); k += 1
+		ok("%s: del toque al daño %d ms descansado, %d ms sin espera; toque guardado sale a los %d ms (faltaban 500)" % [b, tj[0], tj[1], k * 1000 / 60], tj[0] < 200 and tj[1] < 200 and k < 36)
+	m.datos["pjs"] = [Clases.nuevo("cazadora")]; Data.usa_pj(m.datos, 0); m.datos["av"] = {}; m.aventura(); var gc = m.game; gc.set_process(false); for i in 60: gc._process(1.0 / 60)
+	gc.en.clear(); gc.crear("lobo", gc.pos + Vector2(0, -8), 500.0).vel = 0.0; gc.proys.clear(); gc.cds["arco"] = 0.3; gc.av.pide = true; gc._process(1.0 / 60); gc.av.pide = false; var kk := 0; while gc.proys.is_empty() and kk < 90: gc._process(1.0 / 60); kk += 1
+	ok("cazadora: la flecha sale a los %d ms (faltaban 300)" % (kk * 1000 / 60), kk < 24)
+	# aventura
+	m.datos["pjs"] = [Clases.nuevo("vigia")]; Data.usa_pj(m.datos, 0); m.datos["av"] = {}; m.aventura(); var g = m.game; g.set_process(false); g._process(0.03); var a = g.av; a.d["ald"] = {}
+	var q: Dictionary = a.guia(); ok("al empezar: %s" % q["t"], q["p"] != Vector2.INF)
+	a.d["ald"] = {"bosque": 1}; g.niv = 1; q = a.guia(); ok("con aldea: %s" % q["t"], q["c"] == "meta")
+	a.d["senor"] = {"bosque": 1}; ok("nivel corto: %s" % a.guia()["t"], "conviene" in a.guia()["t"])
+	g.pos = a._aldea("bosque")["p"] + Vector2(3, 0); a.d["enc"] = [{"k": "carta", "z": "marjal", "de": "bosque", "n": 1, "v": 0, "id_": "x"}]; var ti: float = _sigue(g, 200.0, func(): return g.pos.distance_to(a._aldea("marjal")["p"]) < 10.0)
+	if ti < 0.0: printerr("   parada en ", g.pos, " a ", g.pos.distance_to(a._aldea("marjal")["p"]), " m; rumbo ", g.gui.ir - g.pos, " alto ", g.world.y(g.pos), " topes ", g.world.push_out(g.pos + (g.gui.ir - g.pos).normalized() * 0.3, 0.4) - g.pos, " obs ", g.obs.fuera(g.pos + (g.gui.ir - g.pos).normalized() * 0.3, 0.35) - g.pos)
+	ok("siguiendo el halo llega a Juncal en %.0f s, zona %s, halo visible %s" % [ti, g.zona, g.gui.visible], ti > 0.0)
+	a.d["enc"] = [{"k": "mata", "z": g.zona, "id": "rana", "n": 5, "v": 5, "id_": "y"}]; ok("cobrar: %s" % a.guia()["t"], a.guia()["c"] == "cobro")
+	a.d["marca"] = [g.pos.x + 30.0, g.pos.y]; ok("marca %s" % a.guia()["t"], a.guia()["c"] == "marca"); ti = _sigue(g, 40.0, func(): return not a.d.has("marca")); ok("llega a la marca en %.0f s y se quita" % ti, ti > 0.0)
+	m.hud.ver_mundo(); m.get_tree().paused = false
+	for z in Zonas.ORDEN: a.d["senor"][z] = 1
+	a.d["enc"] = []; ok("todo hecho: %s" % [a.guia()], a.guia().is_empty())
+	# ruinas: seguir las flechas y vaciar salas
+	for z in ["bosque", "cumbre", "galerias"]:
+		m._limpiar(z); g = m.game; g.modo = "ruina"; m._empieza(); g.set_process(false); var r = g.rui; var ord := []; var atas := 0
+		for paso in 9:
+			ti = _sigue(g, 40.0, func(): return r.salas[r.act]["est"] == 1 or r.salas.filter(func(s): return s["est"] == 0).is_empty() or r.act != (ord[-1] if not ord.is_empty() else 0) and r.salas[r.act]["est"] == 2)
+			if ti < 0.0: atas += 1; break
+			ord.append(r.act)
+			if r.salas[r.act]["tipo"] == "guardia" and r.salas[r.act]["est"] == 1: r.llave = true
+			if r.salas[r.act]["tipo"] == "jefe": break
+			if r.salas[r.act]["est"] == 1: for e in g.en: e.hp = 0.0; e.fuera = true
+			if r.salas[r.act]["est"] == 1: g.menor = null; r._ola = 0; r._hecha()
+			g.en.clear()
+		ok("ruina de %s: salas %s de %d" % [z, ord.map(func(i): return r.salas[i]["tipo"]), r.salas.size()], atas == 0 and ord.size() == r.salas.size() - 1)
+	for pi in [3, 12, 27]:
+		m.datos["sel"] = {"modo": "mina", "osc": 0, "con": ""}; m._limpiar(m.game.Minas.VETA[m.game.Minas.tramo(pi)][0]); g = m.game; g.modo = "mina"; g.piso = pi; g.etapa = g.Minas.tramo(pi); g.rutas = g.Minas.VETA.map(func(x): return x[0]); m._empieza(); g.set_process(false); g.rui.pide = 0; g.rui.raro = ""; g._process(0.03); for i in 30: g._process(0.03)
+		if not g.rui.vista_t: g.rui._descubre()
+		var di: float = g.pos.distance_to(g.rui.tramp); ti = _sigue(g, 90.0, func(): return g.pos.distance_to(g.rui.tramp) < 2.0 or g.rui.fin >= 0.0 or m.game != g)
+		ok("mina, piso %d: a %.0f m de la trampilla, %.0f s" % [pi, di, ti], ti > 0.0)
+	m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
+	m._limpiar("castillo"); g = m.game; g.modo = "noche"; m._empieza(); g.set_process(false); quieto(g); g._process(0.03); g.crear_jefe(1.0); g.jefe.p = g.world.mapa.sitio(g.pos + Vector2(-45, -40)); g.jefe.vel = 0.0; var jp: Vector2 = g.jefe.p
+	var pe := 0; for i in 40: var u := Time.get_ticks_usec(); g.gui.tick(0.03); pe = maxi(pe, Time.get_ticks_usec() - u)
+	ti = _sigue(g, 80.0, func(): g.jefe.p = jp; g.jefe.est = 0; g.jefe.t = 0.0; return g.pos.distance_to(jp) < 13.0); ok("castillo: al jefe entre muros en %.0f s (%.0f m); peor cuenta %.1f ms" % [ti, jp.length(), pe / 1000.0], ti > 0.0)

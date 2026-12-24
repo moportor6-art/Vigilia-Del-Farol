@@ -1,3 +1,3 @@
-{"latest": "2.2", "app_min": "0.55",
+{"latest": "2.21", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Jugar a dos en la misma pantalla o por wifi. Construcción libre con seis obras y paseo por dentro. Doce temporadas, una por mes, con premios, encargos, visitante y estelas.", "layers": {"2.2": {"android": {"file": "capa-2.2-android.pck", "size": 17481212, "md5": "79aa7bdb1d2238f3750bf0cd96ca8a20"},"windows": {"file": "capa-2.2-windows.pck", "size": 17481212, "md5": "79aa7bdb1d2238f3750bf0cd96ca8a20"}}}}
+ "notes": "Halo que te guía hacia el objetivo y marca en el mapa de la Aventura. El golpe a mano responde al momento y ya no se pierden toques.", "layers": {"2.21": {"android": {"file": "capa-2.21-android.pck", "size": 17494404, "md5": "ddd96078eaf8aea550e224bf1da1baf0"},"windows": {"file": "capa-2.21-windows.pck", "size": 17494404, "md5": "ddd96078eaf8aea550e224bf1da1baf0"}}}}

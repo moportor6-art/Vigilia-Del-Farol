@@ -27,7 +27,11 @@ var hud
 var d: Dictionary            # datos["av"]
 var sit := []                # {k, z, p, r, n (nodo), i}
 var manual := true
-var pide := false            # botón de golpe apretado
+var toque := 0.0             # un toque se guarda un momento: no se pierde si el brazo aún vuelve
+var pide := false:           # botón de golpe apretado
+	set(v):
+		if v and not pide: toque = 0.6
+		pide = v
 var cola := []               # especies por cargar
 var ptos := []
 var _cual := {}
@@ -548,19 +552,46 @@ func _tablon(z: String) -> void:
 		if q["id_"] in d.get("cob", []) or d["enc"].any(func(x): return x["id_"] == q["id_"]): continue
 		_fila("", texto(q), "Nuevo. %d de cera y experiencia" % paga(q), "Aceptar", d["enc"].size() < 3, func(): d["enc"].append(q); g.sfx.play("boton"); guarda(); _tablon(z))
 
-## Hacia dónde ir para el primer encargo: {p, t} o vacío
+## Hacia dónde ir: tu marca del mapa, el encargo que toque o, sin encargos, lo siguiente. {p, t, c, cerca} o vacío
+func _mejor_aldea(solo_vistas: bool) -> Dictionary:
+	var m := {}
+	for q: Dictionary in sit:
+		if q["k"] == "aldea" and (not solo_vistas or q["z"] in d["ald"]) and (m.is_empty() or q["p"].distance_to(g.pos) < m["p"].distance_to(g.pos)): m = q
+	return m
 func guia() -> Dictionary:
-	for q: Dictionary in d["enc"]:
+	if _rey != "" and g.jefe != null: return {"p": g.jefe.p, "t": "", "c": "jefe", "cerca": 11.0}
+	if d.get("marca") is Array and d["marca"].size() == 2:
+		var mp := Vector2(d["marca"][0], d["marca"][1])
+		if mp.distance_to(g.pos) > 6.0: return {"p": mp, "t": "Tu marca del mapa", "c": "marca"}
+		d.erase("marca"); g.sfx.play("boton")
+	var enc: Array = d["enc"].duplicate(); enc.sort_custom(func(a, b): return int(a["k"] != "carta" and listo(a, "")) > int(b["k"] != "carta" and listo(b, "")))
+	for q: Dictionary in enc:
 		var t := texto(q)
-		if q["k"] == "carta": return {"p": _aldea(q["z"])["p"], "t": t}
-		if listo(q, "") or q["k"] == "mat" and listo(q, ""): 
-			var m := {}; for a: String in d["ald"]: if m.is_empty() or _aldea(a)["p"].distance_to(g.pos) < m["p"].distance_to(g.pos): m = _aldea(a)
-			return {"p": m["p"], "t": "Cobra el encargo en %s" % T[m["z"]][1]}
+		if q["k"] == "carta": return {"p": _aldea(q["z"])["p"], "t": t, "c": "encargo", "cerca": 9.0}
+		if listo(q, ""):
+			var m := _mejor_aldea(true); if m.is_empty(): m = _mejor_aldea(false)
+			return {"p": m["p"], "t": "Cobra el encargo en %s" % T[m["z"]][1], "c": "cobro", "cerca": 9.0}
 		if q["k"] in ["campo", "senor"]:
 			var l: Array = sit.filter(func(s): return s["z"] == q["z"] and s["k"] == q["k"] and (q["k"] == "senor" or int(d["camp"].get(s["i"], -9)) + 1 < int(d["dia"])))
-			if not l.is_empty(): return {"p": l[0]["p"], "t": t}
-		if g.zona != q["z"]: return {"p": World.centro_av(q["z"]), "t": t}
-		return {"p": Vector2.INF, "t": t}
+			l.sort_custom(func(a, b): return a["p"].distance_squared_to(g.pos) < b["p"].distance_squared_to(g.pos))
+			if not l.is_empty(): return {"p": l[0]["p"], "t": t, "c": "encargo"}
+		if g.zona != q["z"]: return {"p": World.centro_av(q["z"]), "t": t, "c": "encargo"}
+		if q["k"] == "mata":
+			var r: Dictionary = g.gui._mas_cerca(func(e): return e.id == q["id"], t) if g.gui != null else {}
+			return r if not r.is_empty() else {"p": Vector2.INF, "t": t + ". Salen por aquí"}
+		if q["k"] == "mat" and g.con_b != null:
+			var v = null
+			for x: Dictionary in g.con_b.vetas: if x["m"] == q["m"] and (v == null or x["p"].distance_squared_to(g.pos) < v.distance_squared_to(g.pos)): v = x["p"]
+			if v != null: return {"p": v, "t": t, "c": "encargo", "cerca": 2.0}
+		return {"p": Vector2.INF, "t": t + ". Salen por aquí"}
+	if d["ald"].is_empty():
+		var a := _mejor_aldea(false); return {"p": a["p"], "t": "Ve a %s y mira el tablón de encargos" % T[a["z"]][1], "c": "meta", "cerca": 9.0}
+	for z: String in T:
+		if d["senor"].has(z): continue
+		if g.niv >= nivel_z(z): return {"p": sit.filter(func(s): return s["k"] == "senor" and s["z"] == z)[0]["p"], "t": "Vence a %s, señor de %s" % [Zonas.Z[z]["jefes"][0], Zonas.Z[z]["n"]], "c": "meta"}
+		var a := _mejor_aldea(true)
+		if g.pos.distance_to(a["p"]) < 14.0: return {"p": Vector2.INF, "t": "Coge encargos en el tablón. Para el siguiente señor conviene el nivel %d" % nivel_z(z)}
+		return {"p": a["p"], "t": "Coge encargos en %s. Para el siguiente señor conviene el nivel %d" % [T[a["z"]][1], nivel_z(z)], "c": "meta", "cerca": 9.0}
 	return {}
 
 # ---------- Mapa ----------
@@ -582,6 +613,17 @@ func ver_mapa(volver: Callable) -> void:
 	var p: Control = hud._panel(0.9)
 	var c := Control.new(); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); p.add_child(c)
 	var im := imagen(); var b := World.borde_av().grow(4.0)
+	# tocar el mapa pone o quita la marca que sigue el halo
+	c.gui_input.connect(func(ev: InputEvent):
+		if not (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT): return
+		var k := minf((c.size.x - 340.0) / b.size.x, (c.size.y - 60.0) / b.size.y); var o := Vector2(30, (c.size.y - b.size.y * k) / 2.0)
+		if not Rect2(o, b.size * k).has_point(ev.position): return
+		var w: Vector2 = (ev.position - o) / k + b.position
+		if d.get("marca") is Array and Vector2(d["marca"][0], d["marca"][1]).distance_to(w) < 22.0 / k: d.erase("marca")
+		else:
+			for q: Dictionary in sit: if d["cam_vis"].has(q["i"]) and q["p"].distance_to(w) < 20.0 / k: w = q["p"]; break
+			w = w.clamp(World.borde_av().position + Vector2.ONE * 6.0, World.borde_av().end - Vector2.ONE * 6.0); d["marca"] = [w.x, w.y]
+		g.sfx.play("boton"); c.queue_redraw())
 	c.draw.connect(func():
 		var s: Vector2 = c.size; var k := minf((s.x - 340.0) / b.size.x, (s.y - 60.0) / b.size.y); var o := Vector2(30, (s.y - b.size.y * k) / 2.0)
 		c.draw_rect(Rect2(o - Vector2(4, 4), b.size * k + Vector2(8, 8)), Color("c8b080")); c.draw_texture_rect(im, Rect2(o, b.size * k), false)
@@ -596,6 +638,8 @@ func ver_mapa(volver: Callable) -> void:
 			c.draw_circle(a, 9.0 if q["k"] == "aldea" else 7.0, Color("141821")); c.draw_circle(a, 6.5 if q["k"] == "aldea" else 5.0, co)
 		var gu := guia()
 		if not gu.is_empty() and gu["p"] != Vector2.INF: c.draw_arc(o + (gu["p"] - b.position) * k, 14.0, 0, TAU, 24, Color.WHITE, 2.5)
+		if d.get("marca") is Array: var ma: Vector2 = o + (Vector2(d["marca"][0], d["marca"][1]) - b.position) * k; c.draw_colored_polygon(PackedVector2Array([ma, ma + Vector2(-9, -20), ma + Vector2(9, -20)]), Color("ff5a5a")); c.draw_circle(ma + Vector2(0, -22), 9.0, Color("ff5a5a")); c.draw_circle(ma + Vector2(0, -22), 4.0, Color.WHITE)
+		c.draw_string_outline(hud.f_txt, Vector2(o.x + 10, o.y + b.size.y * k - 12), "Toca el mapa para marcar adónde ir. Toca la marca para quitarla", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color("141821")); c.draw_string(hud.f_txt, Vector2(o.x + 10, o.y + b.size.y * k - 12), "Toca el mapa para marcar adónde ir. Toca la marca para quitarla", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Hud.PAPEL)
 		var yo: Vector2 = o + (g.pos - b.position) * k; var u: Vector2 = g.mira.normalized()
 		c.draw_colored_polygon(PackedVector2Array([yo + u * 12.0, yo - u * 7.0 + u.orthogonal() * 8.0, yo - u * 7.0 - u.orthogonal() * 8.0]), Color.WHITE)
 		var x := s.x - 290.0; var y := 60.0
