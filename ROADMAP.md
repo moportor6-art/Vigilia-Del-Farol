@@ -203,6 +203,8 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ❌ Ajuste fino con tus partidas de verdad
 
 ## 1.7 — Mundo vivo
+- ❌ **Lava de verdad** (idea tuya): ríos de lava con puentes en la Tierra Quemada, con el mismo sistema de los ríos de agua. Mejor dibujo: corriente, costra oscura, borde al rojo y luz propia
+- ❌ **Lava como obstáculo en otros sitios:** grietas en las Galerías, un foso en la veta «La Fragua» de la mina y en la ruina Fragua Vieja. Se salta o se rodea; quema también a las criaturas
 - ❌ **Objetos que se rompen** con premio: barriles, cajas, vasijas, cristales *(Magicraft)*
 - ❌ **Invasión:** si dejas abierta una grieta, su zona entra en la tuya con sus criaturas *(Brechas)*
 - ❌ **Eco del caído:** tu última derrota vuelve como señor menor, con tu clase y tus mejoras *(Brechas)*
