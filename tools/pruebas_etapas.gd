@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot", "duo", "obra", "temp", "guia"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot", "duo", "obra", "temp", "guia", "botones"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -1223,3 +1223,17 @@ func guia():
 	m._limpiar("castillo"); g = m.game; g.modo = "noche"; m._empieza(); g.set_process(false); quieto(g); g._process(0.03); g.crear_jefe(1.0); g.jefe.p = g.world.mapa.sitio(g.pos + Vector2(-45, -40)); g.jefe.vel = 0.0; var jp: Vector2 = g.jefe.p
 	var pe := 0; for i in 40: var u := Time.get_ticks_usec(); g.gui.tick(0.03); pe = maxi(pe, Time.get_ticks_usec() - u)
 	ti = _sigue(g, 80.0, func(): g.jefe.p = jp; g.jefe.est = 0; g.jefe.t = 0.0; return g.pos.distance_to(jp) < 13.0); ok("castillo: al jefe entre muros en %.0f s (%.0f m); peor cuenta %.1f ms" % [ti, jp.length(), pe / 1000.0], ti > 0.0)
+
+func botones():
+	Data.diseno().clear(); Data.aj["zurdo"] = false; Data.aj["av_auto"] = false; var mal := []
+	for av in [false, true]:
+		m.datos["pjs"] = [Clases.nuevo("lenador")]; Data.usa_pj(m.datos, 0); m.datos["av"] = {}
+		if av: m.aventura()
+		else: juego("lenador")
+		var l := []; for id in ["esquiva", "tisana", "fulgor", "poder", "salto", "guardia", "art1", "art2", "art3", "bolsa", "cambia", "monta"] + (["golpe"] if av else []): l.append([id, m.hud.pieza(id)])
+		for i in l.size(): for j in range(i + 1, l.size()): if l[i][1]["p"].distance_to(l[j][1]["p"]) < l[i][1]["r"] + l[j][1]["r"] - 1.0: mal.append([av, l[i][0], l[j][0], snappedf(l[i][1]["r"] + l[j][1]["r"] - l[i][1]["p"].distance_to(l[j][1]["p"]), 0.1)])
+	ok("botones encimados: %s" % [mal], mal.is_empty())
+	var sin := []; for b in Items.BASES: if Items.BASES[b]["t"] in ["art", "armadura"] and Items.dibujo_de(b) == null: sin.append(b)
+	for k in Data.MEJORAS: if load("res://scripts/marco.gd").icono(k.trim_prefix("e_")) == null: sin.append(k)
+	for c in Clases.C: for q in ["pod_", "ult_"]: if load("res://scripts/marco.gd").icono(q + c) == null: sin.append(q + c)
+	ok("cosas sin icono: %s" % [sin], sin.is_empty())

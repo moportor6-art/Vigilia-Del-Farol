@@ -142,7 +142,14 @@ static var _ico := {}     # se guardan: si no, se liberan antes de dibujarse
 static func dibujo(m: String) -> Texture2D:
 	if not _ico.has(m): _ico[m] = load("res://iconos/%s.png" % m)
 	return _ico[m]
+static func dibujo_de(b: String) -> Texture2D:
+	var k := "a_" + b
+	if not _ico.has(k): _ico[k] = load("res://iconos/%s.png" % k) if ResourceLoader.exists("res://iconos/%s.png" % k) else null
+	return _ico[k]
 static func icono(it: Dictionary) -> Texture2D:
+	if BASES[it["b"]]["t"] in ["art", "armadura"] and not it.has("u"):      # 2.23: dibujo propio, dice lo que hace
+		var a := dibujo_de(it["b"])
+		if a != null: return a
 	var m := malla(it)
 	if m == "": return null
 	if not _ico.has(m): _ico[m] = load("res://iconos/%s.png" % m)

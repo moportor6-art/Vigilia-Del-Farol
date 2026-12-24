@@ -20,7 +20,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pintar()
 
-func _tarjeta(it, titulo: String, elegido: bool, fn: Callable, tam := Vector2(92, 92)) -> Button:
+func _tarjeta(it, titulo: String, elegido: bool, fn: Callable, tam := Vector2(94, 110)) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = tam
 	b.pressed.connect(func(): hud.main.sfx.play("boton"); fn.call())
@@ -31,12 +31,16 @@ func _tarjeta(it, titulo: String, elegido: bool, fn: Callable, tam := Vector2(92
 		if it == null:
 			b.draw_string(hud.f_txt, Vector2(0, s.y / 2 + 6), "Vacía", HORIZONTAL_ALIGNMENT_CENTER, s.x, 17, Color("8a95a8"))
 		else:
-			var l := minf(s.x, s.y) - 26
-			hud.icono_obj(b, it, Rect2((s.x - l) / 2, 6, l, l))
+			var gr: bool = titulo != ""
+			var l := 62.0 if gr else 56.0
+			hud.icono_obj(b, it, Rect2((s.x - l) / 2, 10, l, l))
 			if it.get("fav", false): b.draw_colored_polygon(PackedVector2Array([Vector2(s.x - 24, 8), Vector2(s.x - 10, 8), Vector2(s.x - 10, 26), Vector2(s.x - 17, 20), Vector2(s.x - 24, 26)]), Hud.LLAMA)
-			b.draw_string(hud.f_txt, Vector2(12, s.y - 13), str(int(it["p"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("f1e3c6"))
-		if titulo != "":
-			b.draw_string(hud.f_txt, Vector2(28, s.y - 13), titulo, HORIZONTAL_ALIGNMENT_RIGHT, s.x - 41, 15, Color("b9c3d6")))
+			b.draw_string_outline(hud.f_txt, Vector2(10, 27), str(int(it["p"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color("10131c")); b.draw_string(hud.f_txt, Vector2(10, 27), str(int(it["p"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f1e3c6"))
+			var no := Items.nombre(it); var ta := 16 if gr else 14
+			while ta > 11 and hud.f_txt.get_string_size(no, HORIZONTAL_ALIGNMENT_LEFT, -1, ta).x > (s.x - 16) * (1.0 if gr else 1.75): ta -= 1
+			if gr: b.draw_string(hud.f_txt, Vector2(8, s.y - 28), no, HORIZONTAL_ALIGNMENT_CENTER, s.x - 16, ta, Items.color(it).lightened(0.35))
+			else: b.draw_multiline_string(hud.f_txt, Vector2(6, 82), no, HORIZONTAL_ALIGNMENT_CENTER, s.x - 12, ta, 2, Color("f1e3c6"))
+		if titulo != "": b.draw_string(hud.f_txt, Vector2(8, s.y - 11), titulo, HORIZONTAL_ALIGNMENT_CENTER, s.x - 16, 13, Color("8a95a8")))
 	return b
 
 func pintar() -> void:

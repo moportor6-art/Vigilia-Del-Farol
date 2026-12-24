@@ -815,6 +815,7 @@ func pieza(id: String) -> Dictionary:
 	var q: Array = {"esquiva": [s - Vector2(120, 120), 66.0], "tisana": [s - Vector2(275, 95), 52.0], "fulgor": [s - Vector2(100, 275), 52.0],
 		"golpe": [s - Vector2(252, 226), 56.0], "poder": [s - Vector2(388, 204), 52.0], "salto": [s - Vector2(92, 402), 48.0], "guardia": [s - Vector2(512, 128), 50.0], "bolsa": [s - Vector2(516, 246), 42.0], "cambia": [s - Vector2(590, 205), 27.0], "monta": [s - Vector2(306, 330), 42.0], "camara": [Vector2(s.x - 122, 51), 26.0], "art1": [s - Vector2(392, 80), 44.0], "art2": [s - Vector2(262, 226), 44.0], "art3": [s - Vector2(196, 366), 44.0], "pausa": [Vector2(s.x - 51, 51), 30.0],
 		"mapa": [Vector2(s.x - 150, 190), 72.0], "auto": [Vector2(s.x - 262, 128), 32.0], "vida": [Vector2(180, 85), 70.0], "reloj": [Vector2(s.x / 2, 52), 46.0], "palanca": [Vector2(170, s.y - 170), 82.0]}[id]
+	if id == "art2" and g != null and g.av != null and g.av.manual: q = [s - Vector2(412, 316), 44.0]       # ahí va el botón de golpe
 	var d: Dictionary = Data.diseno().get(id, {"x": 0.0, "y": 0.0, "s": 1.0, "a": 1.0, "o": false})
 	var p: Vector2 = q[0] + Vector2(d["x"], d["y"])
 	if Data.aj["zurdo"] and id not in ["vida", "reloj", "pausa", "camara", "mapa", "auto"]: p.x = s.x - p.x
@@ -1203,13 +1204,16 @@ func _pintar() -> void:
 		if b[2] == "monta" and g.mon.va: lienzo.draw_arc(c, r + 5, -PI / 2, -PI / 2 + TAU * clampf(g.mon.hp / (float(g.mon.q[5]) * (1.0 + 0.04 * g.niv)), 0.0, 1.0), 40, Color("8df08a"), 5, true)
 		if b[2] == "guardia" and g.guardia or b[2] == "salto" and g.planea or b[2] == "esquiva" and g.corre: lienzo.draw_circle(c, r, Color(LLAMA, 0.4 * op))
 		if b[2] == "fulgor" and g.ult_t > 0.0: lienzo.draw_circle(c, r, Color(LLAMA, 0.3 * op))
-		var tx: Texture2D = Items.icono(g.eq[b[2]]) if ai >= 0 else Items.dibujo(g.Consumo.CONS[g.con_b.elegido()][2]) if b[2] == "bolsa" else Items.dibujo("m_" + g.mon.id) if b[2] == "monta" else null
+		var tx: Texture2D = Items.icono(g.eq[b[2]]) if ai >= 0 else Items.icono(g.eq["arma"]) if b[2] == "golpe" else Items.dibujo(g.Consumo.CONS[g.con_b.elegido()][2]) if b[2] == "bolsa" else Items.dibujo("m_" + g.mon.id) if b[2] == "monta" else null
 		if tx != null: lienzo.draw_texture_rect(tx, Rect2(c - Vector2.ONE * r * 0.62, Vector2.ONE * r * 1.24), false, Color(1, 1, 1, (1.0 if k >= 1.0 else 0.45) * op))
 		elif b[2] == "cambia":
 			lienzo.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.3, -0.45) * r, c + Vector2(0.45, 0) * r, c + Vector2(-0.3, 0.45) * r]), Color(PAPEL, op))
 		else: icono(lienzo, g.eq[b[2]]["b"] if ai >= 0 else "farol" if b[2] == "golpe" else "pod_" + g.cl if b[2] == "poder" else "ult_" + g.cl if b[2] == "fulgor" else b[2], c, r * 0.54, (1.0 if k >= 1.0 else 0.4) * op)
 		lienzo.draw_arc(c, r - 4, -PI / 2, -PI / 2 + TAU * clampf(k, 0, 1), 48, Color(LLAMA, op) if k >= 1.0 else Color(PAPEL, 0.6 * op), 5, true)
 		if b[2] == "bolsa": _t(c + Vector2(r * 0.35, r * 0.9), str(int(g.Consumo.bolsa(g.datos).get(g.con_b.elegido(), 0))), 21, PAPEL)
+		if Data.aj["rotulos"] and tactil:          # nombre corto debajo: qué es cada botón
+			var no: String = Items.nombre(g.eq[b[2]]) if ai >= 0 else Clases.C[g.cl]["pod"][0] if b[2] == "poder" else Clases.C[g.cl]["ult"][0] if b[2] == "fulgor" else {"golpe": "Golpe", "esquiva": "Esquivar", "tisana": "Tisana", "salto": "Saltar", "guardia": "Cubrirse", "monta": "Montura"}.get(b[2], "")
+			_t(c + Vector2(-70, r + 5), no, 14, Color(PAPEL, op), HORIZONTAL_ALIGNMENT_CENTER, 140)
 		if not tactil:
 			_t(c + Vector2(-40, r + 6), {"golpe": "Clic, J", "bolsa": "G", "monta": "H", "cambia": "T", "esquiva": "Espacio", "tisana": "E", "fulgor": "Q", "poder": "R", "salto": "F", "guardia": "C", "art1": "1", "art2": "2", "art3": "3"}[b[2]] if not mando else {"bolsa": "Derecha", "monta": "Abajo", "cambia": "Izq.", "esquiva": "A", "tisana": "X", "fulgor": "Y", "poder": "RT", "salto": "Arriba", "guardia": "LT", "art1": "LB", "art2": "RB", "art3": "B"}[b[2]], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
 

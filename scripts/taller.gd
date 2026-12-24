@@ -110,7 +110,7 @@ func _for(l: Control) -> void:
 		var it = d["equipo"].get(k)
 		if it == null: continue
 		var c := Consumo.coste_poder(it)
-		_fila(l, Items.malla(it) if _tex(Items.malla(it)) != null else "", "%s, poder %d" % [Items.nombre(it), int(it["p"])], "Pide %s" % Consumo.pide(c), "Forjar: poder %d" % (int(it["p"]) + 1), int(it["p"]) < 40 and Consumo.puede(d, c), func():
+		_fila(l, "a_" + it["b"] if Items.dibujo_de(it["b"]) != null and not it.has("u") else Items.malla(it) if _tex(Items.malla(it)) != null else "", "%s, poder %d" % [Items.nombre(it), int(it["p"])], "Pide %s" % Consumo.pide(c), "Forjar: poder %d" % (int(it["p"]) + 1), int(it["p"]) < 40 and Consumo.puede(d, c), func():
 			Consumo.paga(d, c)
 			it["p"] = int(it["p"]) + 1
 			Logros.suma(d, "forjados")

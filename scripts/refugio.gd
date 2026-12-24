@@ -343,7 +343,7 @@ func _forja() -> void:
 	var po := Items.poder(d["equipo"])
 	for b: String in Rec.ARMAS:
 		var q: Dictionary = Rec.ARMAS[b]
-		_fila(Items.malla({"b": b, "r": 1, "p": 5, "e": {}, "id": 0}), Items.BASES[b]["n"], "%s  Pide %s" % [Items.BASES[b]["d"], Consumo2.pide(q)], "Forjar", Consumo2.puede(d, q) and d["mochila"].size() < 24, func():
+		_fila("a_" + b if Items.dibujo_de(b) != null else Items.malla({"b": b, "r": 1, "p": 5, "e": {}, "id": 0}), Items.BASES[b]["n"], "%s  Pide %s" % [Items.BASES[b]["d"], Consumo2.pide(q)], "Forjar", Consumo2.puede(d, q) and d["mochila"].size() < 24, func():
 			Consumo2.paga(d, q)
 			var x := randf()
 			var it := Items.crear(b, 3 if x < 0.06 else 2 if x < 0.28 else 1 if x < 0.7 else 0, clampi(roundi(po) + 1, 1, 40))

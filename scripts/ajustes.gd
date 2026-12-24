@@ -4,7 +4,7 @@ extends Control
 
 const SEC := [["rend", "Rendimiento y FPS"], ["graf", "Gráficos"], ["audio", "Audio"], ["cam", "Cámara"], ["ctrl", "Controles"], ["piloto", "AUTO"], ["ui", "Interfaz"], ["datos", "Datos y versión"]]
 const CLAVES := {"rend": ["perfil", "fps", "vsync", "ver_fps", "escala", "detalle", "auto"], "graf": ["sombras", "msaa", "particulas", "t_arma", "halo", "resplandor", "brillo", "pantalla"],
-	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["guia", "vista", "fov", "temblor"], "ctrl": ["zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "piloto": ["au_on", "au_mej", "au_est", "au_tis", "au_bolsa", "au_def", "au_art", "au_eq"], "ui": ["consejos", "ui", "texto", "dalton", "calma_luz", "numeros", "mapa", "confirma"]}
+	"audio": ["v_gen", "v_mus", "v_efe", "v_amb"], "cam": ["guia", "vista", "fov", "temblor"], "ctrl": ["rotulos", "zurdo", "fijo", "palanca", "muerta", "vibra", "vib_m"], "piloto": ["au_on", "au_mej", "au_est", "au_tis", "au_bolsa", "au_def", "au_art", "au_eq"], "ui": ["consejos", "ui", "texto", "dalton", "calma_luz", "numeros", "mapa", "confirma"]}
 static var sec := "rend"
 var hud
 var volver: Callable
@@ -152,6 +152,7 @@ func _s_ctrl() -> void:
 	_barra("Tamaño de la palanca", "palanca", 0.6, 1.6, 0.05)
 	_barra("Zona muerta", "muerta", 0.0, 0.4, 0.02)
 	_nota("Mantén Esquivar para correr. Salta y vuelve a pulsar para abrir la capa. Sube la Guardia justo antes del golpe: lo paras y tu siguiente golpe pega 2,6 veces más.")
+	_si("Nombre debajo de cada botón", "rotulos")
 	if OS.has_feature("mobile"): _si("Vibrar al recibir daño", "vibra")
 	_si("Vibración del mando", "vib_m")
 	_nota("Mando: palanca izquierda mover, A esquivar (mantener: correr), arriba saltar, LT guardia, RT golpe cargado, X tisana, Y definitiva, LB, RB y B artefactos, izquierda y derecha la bolsa, Start pausa.")
