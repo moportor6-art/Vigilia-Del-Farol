@@ -243,6 +243,16 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ❌ **Por código de cinco letras**, con internet *(Pokesurvivor)*. Hace falta un servidor que presente a los jugadores; hay uno sencillo para dos en Invocador
 - Es la más grande y la de más riesgo: el juego se escribió para una sola heroína
 
+## Lo que queda por aprovechar de Veloren
+Inventario del 23 de diciembre de 2026, comparando sus archivos con lo que usa el juego.
+- ❌ **Los pueblos pequeños** (más de 25, ninguno usado): duendes, gnarling, gnolls, gnomos, soldados haniwa, kappas, jiangshi, sahagin, vampiros y arlequín, enanos de hierro, limos legoom, momias, adlets… Andan a dos patas y llevan arma: serían bandas con jefe, arqueros y chamán. Hay que grabar sus animaciones. *Propuesta: 1.7*
+- ❌ **Razas para tu personaje:** humano, elfo, enano, orco, danari y draugr, con sus cabezas, pelos y barbas. *Propuesta: 1.8*
+- ❌ **Más trampas suyas:** telaraña y enredadera que atrapan, bloque de fuego, púas de hielo. *Propuesta: 1.7, con las demás*
+- ❌ **Cinco posturas de espada** (ágil, amplia, pesada, defensiva, incapacitante) y decenas de técnicas de hacha, mazo y arco. *Propuesta: 1.8, con la segunda clase*
+- ❌ **Rayo que roba vida y aura curativa** del cetro. *Propuesta: 1.8*
+- ❌ **Aldeas:** puertas, ventanas, ruecas, telares y muebles para casas que se vean por fuera. *Propuesta: 1.9*
+- ❌ **Estados que faltan:** maldición, golpe de calor, amnesia y transformarte en criatura. *Propuesta: 1.8*
+
 ## Lo que vi y no meto
 | Qué | De dónde | Por qué no |
 |---|---|---|
