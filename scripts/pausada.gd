@@ -41,11 +41,11 @@ static func guarda(main) -> bool:
 	for k: String in SUELTOS: d["s"][k] = g.get(k)
 	var bi := []
 	for e in g.en:
-		if e.hp <= 0.0 or e.fuera or e.b.has("huye"): continue
+		if e.hp <= 0.0 or e.fuera or e.b.has("huye") or e.b.has("banda") and g.ban.dormida(e): continue
 		var q := {}
 		for k: String in BICHO: q[k] = e.get(k)
 		if not is_same(e.b, g.fichas.get(e.id)):
-			q["b"] = e.b.duplicate(); q["b"].erase("meta")
+			q["b"] = e.b.duplicate(); for x: String in ["meta", "banda", "rol", "escudo", "esc0", "a_quien", "suelta"]: q["b"].erase(x)
 		if g.ret.bestia != null and is_same(e, g.ret.bestia): q["ley"] = true
 		if e == g.jefe: q["es"] = "jefe"
 		elif e == g.menor: q["es"] = "menor"

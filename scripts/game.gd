@@ -305,6 +305,8 @@ func _ready() -> void:
 	fichas[z["jefe"]] = Zonas.ficha(z["jefe"], "jefe")
 	fichas[z["jefe"]]["ataques"] = Final.FORMA[0][3] if modo == "final" else Peligros.ATAQUES[z["jefe"]] if Peligros.ATAQUES.has(z["jefe"]) else Ruinas.R[zona][3]
 	if z["jefe"] in ["dragon", "guiverno_nube"]: fichas[z["jefe"]]["vuelo"] = true
+	var tri_b: Dictionary = Bandas.de(zona) if modo in ["noche", "sinfin", "viaje"] and not demo else {}
+	for qb: String in tri_b: if not fichas.has(qb): fichas[qb] = Zonas.ficha(qb, tri_b[qb])
 	for id: String in fichas:
 		var me := Art.creature(id) if id in ["bufido", "vejiga"] else Art.archivo(id)
 		fichas[id]["zan"] = Marcha.paso_real(id, float(fichas[id]["vel"])) if Marcha.real(id) else Marcha.zancada(me)
@@ -334,6 +336,7 @@ func _ready() -> void:
 	if not demo:
 		con_b = Consumo.new(self)
 		noc = Noche.new(self) if not modo in ["ruina", "mina", "refugio", "final"] else null
+		ban = Bandas.new(self)
 		_bonos()
 		pel = Peligros.new()
 		pel.g = self
@@ -730,7 +733,9 @@ var mon: RefCounted
 const Consumo := preload("res://scripts/consumo.gd")
 var con_b: RefCounted
 const Noche := preload("res://scripts/noche.gd")
+const Bandas := preload("res://scripts/bandas.gd")
 var noc: RefCounted
+var ban
 const Cielo := preload("res://scripts/cielo.gd")
 var cie: Node3D
 ## Fuegos que suenan cerca: braseros, fogatas y suelo que arde
@@ -880,6 +885,7 @@ func _clase(d: float) -> void:
 	if ef != null: ef.tick(d)
 	fte = "entorno"
 	if noc != null and not acabado: noc.tick(d)
+	if ban != null and not acabado: ban.tick(d)
 	var pe := expl
 	expl = []
 	for q: Array in pe.slice(0, 6): fte = q[3] if q.size() > 3 else "estalla"; _estalla(q[0], q[1], q[2])
@@ -1175,7 +1181,8 @@ func _criaturas(d: float) -> void:
 		var dist := a.length()
 		if e.lento > 0.0:
 			e.lento -= d
-		if dist > 30.0 and not (b.has("jefe") or b.has("menor")):
+		var dor: bool = b.has("banda") and ban.dormida(e)
+		if dist > 30.0 and not (b.has("jefe") or b.has("menor") or dor):
 			e.p = pos + a.normalized().rotated(randf_range(-0.6, 0.6)) * 16.0
 			if world.mapa != null: e.p = world.mapa.sitio(e.p)
 			continue
@@ -1185,7 +1192,8 @@ func _criaturas(d: float) -> void:
 		var v := dir * e.vel
 		e.fl = maxf(0, e.fl - d * 6)
 		e.cd -= d; e.halo -= d; e.luc -= d
-		if b.has("jefe") or b.has("menor"):
+		if dor: v = ban.calma(e, d)
+		elif b.has("jefe") or b.has("menor"):
 			v = pel.jefe(e, d, dir, dist)
 		elif e.est >= 10:           # ataque cuerpo a cuerpo: avisa, golpea, se recupera
 			var pe: Array = Marcha.PESO[b["papel"]]
@@ -1240,10 +1248,11 @@ func _criaturas(d: float) -> void:
 					if dist < 2.8: causa = "estallidos"; dano(e.dmg)
 					e.hp = 0.0; e.fuera = true
 					continue
+		if b.has("banda") and not dor: v = ban.mueve(e, v, dir, dist, d)
 		var gordo: bool = b.has("jefe") or b.has("menor")
 		var pes: Array = Marcha.PESO["jefe" if gordo else b["papel"]]
 		if not gordo:
-			if e.est == 0 and not b.has("bum"):
+			if e.est == 0 and not b.has("bum") and not dor:
 				if dist < e.r + 0.4: v = -dir * 1.2
 				elif dist < e.r + 0.8: v = Vector2.ZERO
 				if dist < e.r + 0.85 and not acabado and oculto <= 0.0: e.est = 10; e.n = 0; e.t = pes[2] * (0.72 if osc >= 6 else 1.0); e.dir = dir
@@ -1253,7 +1262,7 @@ func _criaturas(d: float) -> void:
 			e.g = _gesto_jefe(e)
 			if world.mapa != null and not b.has("vuelo"): e.p = world.push_out(e.p, 0.9)
 		# rumbo: gira a su ritmo y, mientras no mire al frente, avanza menos
-		var face := e.dir if gordo and (e.est == 2 or e.est == 5 and e.ult == "aliento") or not gordo and (e.est == 3 or e.est >= 10) else dir
+		var face := e.dir if dor or gordo and (e.est == 2 or e.est == 5 and e.ult == "aliento") or not gordo and (e.est == 3 or e.est >= 10) else dir
 		var meta := atan2(-face.x, -face.y)
 		if b["lado"] and e.est == 0 and dist > e.r + 1.6: meta += PI / 2       # los cangrejos andan de costado
 		var falta := angle_difference(e.rot, meta)
@@ -1279,7 +1288,7 @@ func _criaturas(d: float) -> void:
 		e.cam = move_toward(e.cam, minf(1.0, sp / (e.vel * 0.6)), d * 6.0)
 		e.ph += float(b["paso"]) * d if b.has("vuela") else minf(16.0, sp * float(b["zan"]) / e.esc) * d
 		e.lad = lerpf(e.lad, clampf(giro * (0.12 if b.has("vuela") else 0.035) * e.cam, -0.45, 0.45), minf(1.0, d * 6.0))
-		if dist < e.r + (0.4 if gordo or e.est == 3 else 0.1) and e.est != 1 and e.est != 6 and not b.has("bum"):
+		if not dor and dist < e.r + (0.4 if gordo or e.est == 3 else 0.1) and e.est != 1 and e.est != 6 and not b.has("bum"):
 			_alcanza(e, 1.0 if gordo or e.est == 3 else 0.7)       # chocar con ellas también duele
 	if en.any(func(x: E): return x.hp <= 0.0):
 		en = en.filter(func(x: E): return x.hp > 0.0)
@@ -1343,6 +1352,7 @@ func herir(e: E, x: float, kb := Vector2.ZERO, ti := "luz") -> void:
 	var es: int = int(datos["cont"].get("m_" + e.id, 0))
 	if es >= 100: x *= 1.1 if es >= 500 else 1.05
 	x *= fa
+	if e.b.has("banda"): x = ban.para(e, x, kb, ti)
 	x = ret.filtra(e, x * randf_range(0.9, 1.1), ti)
 	if x <= 0.0: e.fl = 0.4; return
 	_apunta(fte if fte != "" else "entorno", minf(x, e.hp)); golpes += 1
@@ -2059,6 +2069,7 @@ func _dibujar(d: float) -> void:
 		if absf(e.lad) > 0.02: ba *= Basis(Vector3.BACK, e.lad)
 		mm.set_instance_transform(i, Transform3D(ba.scaled(Vector3.ONE * e.esc), Vector3(e.p.x, (11.0 if e.b.has("vuelo") else -9.0) if e.est == 6 and e.b.has("ataques") else e.y, e.p.y)))
 		mm.set_instance_custom_data(i, Color(e.ph, e.fl, e.cam, 0.0 if e.id == "muneco" else e.g + (10.0 if e.g > 0.0 and e.g < 10.0 and _especial(e) else 0.0)))
+	if ban != null: ban.dibuja()
 	# caen de lado, rebotan un poco y se hunden
 	for q: Dictionary in caidos:
 		q["t"] += d

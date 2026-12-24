@@ -8,19 +8,18 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.717**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.72**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 3 | 1.72 | ❌ **Pueblos pequeños:** duendes, gnarling, gnolls, vampiros y más, en bandas con jefe, arqueros y chamán | Veloren |
-| 4 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
-| 5 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
-| 6 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
-| 7 | 2.0 | ❌ **Modo Aventura:** el Veloren clásico a nuestra medida: explorar sin reloj, aldeas, encargos y mazmorras | Veloren |
-| 8 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
-| 9 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
+| 2 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
+| 3 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
+| 4 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
+| 5 | 2.0 | ❌ **Modo Aventura:** el Veloren clásico a nuestra medida: explorar sin reloj, aldeas, encargos y mazmorras | Veloren |
+| 6 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
+| 7 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
 
 El detalle de cada una está en «Ideas de los otros juegos».
 
@@ -34,6 +33,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.72 | Pueblos pequeños: bandas con escudos y chamán, y campamentos que se asaltan |
 | ✅ 1.717 | Cuatro mapas: Guarida del Culto, Capilla del Mar, Corazón de Brasa y Nido de la Viuda |
 | ✅ 1.713 | Templo Hueco: nueve salas, soldados haniwa, el Mariscal de Barro y los mapas en su propio paquete |
 | ✅ 1.712 | Ocho hechizos para los magos con su evolución, nueve pasivas para todos e iconos nuevos |
@@ -223,6 +223,13 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
 
+## ✅ 1.72 — Pueblos pequeños
+- ✅ **Bandas con orden:** los de escudo cierran filas y luego cargan, los tiradores se quedan detrás, el chamán cura y el jefe manda. Sin jefe se quedan aturdidos
+- ✅ **Escudos de verdad:** paran casi todo lo que llega de frente. Rodéalos, o pártelos con un mazo
+- ✅ **Campamentos** con tiendas, estandartes y botín. Duermen junto al fuego: el primer golpe por sorpresa hace el doble. Premio: cofre, equipo y material de la zona
+- ✅ Una tribu por tierra: gnarlings en el bosque, duendes en el marjal, gnolls en las dunas, adlets y boreales en la cumbre, sahagin en costa y fondo, kappas en la selva, cenicientos en la quemada, mirmidones en el cielo, y jiangshi en el castillo
+- ✅ Veintiocho criaturas nuevas con sus animaciones de Veloren, limos y cáctidos incluidos, en el registro de criaturas
+
 ## ✅ 1.717 — Cuatro mapas nuevos (idea tuya)
 - ✅ **Guarida del Culto** (2 jefes en Galerías): avenidas, bibliotecas de columnas y ruedos con sellos en el suelo. *El culto recita:* un círculo de golpes a tu alrededor, y hay que salir. Jefe: la Voz del Culto
 - ✅ **Capilla del Mar** (2 jefes en Costa): rotonda de columnas, ocho torres con cúpula, canales y corales. *Sube la marea* y te frena. Jefe: el Obispo de la Marea
@@ -274,11 +281,6 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Nido de la Viuda** (nuestro): túneles con telarañas y huevos que eclosionan, en la 1.717
 - ✅ Techos que se quitan al entrar, puertas ensanchadas, criaturas que rodean los muros y plano en el minimapa
 - ❌ Por probar: aldeas, ciudad del desierto, mina enana, poblado gnarling y escondite pirata
-
-## 1.72 — Pueblos pequeños
-- ❌ Más de 25 criaturas a dos patas con arma, con las animaciones de Veloren
-- ❌ Bandas: jefe, escudos delante, arqueros detrás y un chamán que cura
-- ❌ Campamentos con botín que se asaltan
 
 ## 1.74 — Mundo vivo
 - ❌ **Invasión:** si dejas abierta una grieta, su zona entra en la tuya con sus criaturas *(Brechas)*

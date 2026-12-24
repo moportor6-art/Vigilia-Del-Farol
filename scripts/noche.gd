@@ -36,8 +36,10 @@ const SUCESOS := {
 	"totems": ["Tótems de la ronda", "Rompe los tres tótems", "totem_r", 50.0, 1.8],
 	"cerco": ["¡Cerco!", "Ábrete paso", "", 25.0, 0.0],
 	"maldito": ["Cofre maldito", "", "cofre_oro", 40.0, 2.4],
+	"asalto": ["Campamento", "Asáltalo por sorpresa y llévate el botín", "", 110.0, 0.0],
 	"portal": ["Grieta", "Ciérrala desde dentro", "portal", 45.0, 3.2]}
 
+const Consumo := preload("res://scripts/consumo.gd")
 var g
 var luna := "creciente"
 var roja := 0.0            # segundos que quedan de luna roja
@@ -96,7 +98,7 @@ func tick(d: float) -> void:
 	if s.is_empty():
 		prox -= d * (0.0 if g.jefe != null and g.jefe.hp > 0.0 else 1.0)
 		if prox <= 0.0:
-			var l := SUCESOS.keys().filter(func(k): return k != ult and (k != "buhonero" or int(g.datos["cera"]) >= 60) and (k != "maldito" or g.t > 200.0 and g.ret.mald.size() < 3))
+			var l := SUCESOS.keys().filter(func(k): return k != ult and (k != "buhonero" or int(g.datos["cera"]) >= 60) and (k != "maldito" or g.t > 200.0 and g.ret.mald.size() < 3) and (k != "asalto" or g.t > 60.0 and g.modo != "calma" and g.zona in g.Bandas.CON_CAMPO and not g.ban.activa()))
 			empieza(l.pick_random())
 	else: _suceso(d)
 
@@ -195,6 +197,7 @@ func empieza(k: String) -> void:
 	var p: Vector2 = g.world.push_out(g.pos + Vector2.from_angle(randf() * TAU) * randf_range(9.0, 12.0), 1.6)
 	s = {"k": k, "p": p, "t": q[3], "q": 0.0, "nod": [], "l": [], "vida": 100.0}
 	var x: float = 1.0 + g.tt() / 200.0
+	if k == "asalto" and not _campo(): s = {}; prox = 4.0; return
 	match k:
 		"campana", "altar", "buhonero": _obj(q[2], p, q[4])
 		"maldito": _obj(q[2], p, q[4], Color(0.75, 0.3, 1.0, 0.6)); s["mal"] = g.ret.ofrece()
@@ -222,8 +225,26 @@ func empieza(k: String) -> void:
 	g.sfx.play("campana", 0.1)
 	g.suceso.emit(q[0], "Tres mejoras y equipo, pero " + g.ret.MAL[s["mal"]][1] if k == "maldito" else q[1])
 
+## 1.72: fuego, tiendas, estandarte, cosas que se rompen y la banda dormida
+func _campo() -> bool:
+	var p: Vector2 = g.ban.sitio()
+	if p == Vector2.INF: return false
+	s["p"] = p
+	_obj("fogata", p)
+	var l := OmniLight3D.new(); l.light_color = Color("ff9a4a"); l.light_energy = 2.8; l.omni_range = 10.0; l.position.y = 1.4; s["nod"][0].add_child(l)
+	var a0 := randf() * TAU
+	for i in 3:
+		var a := a0 + TAU * i / 3.0
+		_obj("tipi" + ("2" if g.zona in ["cumbre", "cielo", "costa", "fondo"] else "3" if g.zona in ["quemada", "galerias"] else "1"), p + Vector2.from_angle(a) * 5.4).rotation.y = -a - PI / 2.0
+		if i < 2: _obj("estandarte", p + Vector2.from_angle(a + 1.0) * 5.8)
+		for k in 2: s["l"].append(g.obs.pon(["barril", "cajon", "saco", "vasija"].pick_random(), g.world.push_out(p + Vector2.from_angle(a + 0.55 + 0.2 * k) * (6.4 + 0.5 * k), 0.4)))
+	_obj("cofre_oro", p + Vector2.from_angle(a0 + PI / 3.0) * 1.7)
+	s["b"] = g.ban.crea(p, true)
+	return true
+
 func _cierra(bien: bool) -> void:
 	var k: String = s["k"]
+	if k == "asalto" and not bien: g.ban.levanta(s["b"])
 	for n in s["nod"]: if is_instance_valid(n): n.queue_free()
 	var p: Vector2 = s["p"]
 	var mal: String = s.get("mal", "")
@@ -253,6 +274,11 @@ func _cierra(bien: bool) -> void:
 			g.ret.maldice(mal); pr = "Maldición de esta noche: " + g.ret.MAL[mal][0]
 		"totems": _xp(0.6); g.ful = 1.0; pr = "Experiencia y la definitiva cargada"
 		"cerco": _xp(0.5); pr = "Experiencia"
+		"asalto":
+			g._extra("cofre", p); g.soltar_equipo(p + Vector2(1.4, 0.4), true); _xp(0.7)
+			var ms: String = Consumo.ZONA.get(g.zona, "gema"); var nn: int = 4 + 2 * int(g.osc / 3)
+			Consumo.mat(g.datos)[ms] = int(Consumo.mat(g.datos).get(ms, 0)) + nn; g.con_b.cogido[ms] = int(g.con_b.cogido.get(ms, 0)) + nn
+			pr = "Un cofre, equipo y %d de %s" % [nn, Consumo.MAT[ms][0].to_lower()]
 		"portal": g.soltar_equipo(p, true); g.sac = 0.5; pr = "Ha dejado una pieza de equipo"
 	g.suceso.emit(SUCESOS[k][0] + ": hecho", pr)
 
@@ -325,6 +351,12 @@ func _suceso(d: float) -> void:
 		"cerco":
 			s["p"] = g.pos; s["q"] = 1.0 - s["t"] / 25.0
 			if s["t"] <= 0.0: _cierra(true); return
+		"asalto":
+			var b: Dictionary = s["b"]
+			s["n0"] = maxi(int(s.get("n0", 1)), b["m"].size()); s["q"] = 1.0 - float(b["m"].size()) / s["n0"]
+			if b.has("fin"): _cierra(true); return
+			if b["est"] == 1: s["t"] = maxf(s["t"], 5.0)                 # una vez empezado, se termina
+			if b["est"] == 0 and p.distance_to(g.pos) > 48.0: _cierra(false); return
 		"portal":
 			s["nod"][0].get_child(0).rotation.y += d
 			s["c"] = float(s.get("c", 1.0)) - d

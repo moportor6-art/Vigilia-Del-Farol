@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -810,3 +810,35 @@ func mareas():
 	ok("ritual: %d golpes marcados" % n, n == 7)
 	g = juego("vigia", "nido"); g.t = 100.0; g.en.clear(); g.pel.reloj = 0.0; for i in 100: g.spawn = 9.0; g.hp = g.mhp; g._process(1.0 / 30)
 	ok("huevos: %d crías" % g.en.filter(func(e): return e.id == "arana").size(), g.en.any(func(e): return e.id == "arana") and g.pel._marcas.is_empty())
+func bandas():
+	var B = load("res://scripts/bandas.gd")
+	for z in B.T:
+		if not Zonas.hay(z): continue
+		var g = juego("vigia", z); g.t = 300.0; g.spawn = 1e9; g.noc.prox = 1e9; g.ret.cuando = 1e9; g.pel.reloj = 1e9; g.en.clear(); g.pend = 0
+		var b = g.ban.crea(g.world.push_out(g.pos + Vector2(12, 0), 1.6)); var n: int = b["m"].size(); var cu := 0; var fr := 0; var tot := 0; var lanza := false
+		var hp0 := 0.0; for e in b["m"]: hp0 += e.hp
+		for i in 30 * 12:
+			g.spawn = 9.0; g.hp = g.mhp; g.xp = -9999; g._process(1.0 / 30); if not g.espor.is_empty(): lanza = true
+			if i > 90 and b["j"] != null: for e in b["m"]: if e.b["rol"] == "arco": tot += 1; fr += 1 if b["m"].filter(func(o): return o.b["rol"] == "escudo").all(func(o): return o.p.distance_to(g.pos) < e.p.distance_to(g.pos) + 1.0) else 0
+		var hp1 := 0.0; for e in b["m"]: hp1 += maxf(0.0, e.hp)
+		ok("%s: %d en la banda, vida %.0f -> %.0f en 12 s, tiran %s, escudos delante el %d %%" % [z, n, hp0, hp1, lanza, 100 * fr / maxi(1, tot)], n >= 6 and hp1 < hp0 and (lanza or hp1 <= 0.0))
+	var g = juego("vigia", "bosque"); g.t = 300.0; g.en.clear(); g.spawn = 1e9; var b = g.ban.crea(g.pos + Vector2(10, 0)); var e = b["m"][0]; var ch = b["m"].filter(func(x): return x.b["rol"] == "chaman")[0]
+	e.rot = atan2(1.0, 0.0); var h: float = e.hp; var es: float = e.b["escudo"]; g.herir(e, 10.0, Vector2(5, 0), "corte"); var a: float = h - e.hp; h = e.hp; g.herir(e, 10.0, Vector2(-5, 0), "corte"); var de: float = h - e.hp
+	ok("escudo: de frente %.1f, por la espalda %.1f" % [a, de], a < de * 0.5 and e.b["escudo"] < es)
+	e.hp = e.mhp * 0.3; h = e.hp; ch.b["cura"] = 0.01; for i in 60: g.ban.mueve(ch, Vector2.ZERO, Vector2.LEFT, 9.0, 1.0 / 30)
+	ok("el chamán cura: %.0f -> %.0f" % [h, e.hp], e.hp > h)
+	b["j"].hp = 0.0; g.ban.tick(0.1); ok("sin jefe se aturden", b["m"].all(func(x): return x.atu > 0.0))
+	for z in B.CON_CAMPO:
+		g = juego("cazadora", z); g.t = 400.0; g.en.clear(); g.spawn = 1e9; g.ret.cuando = 1e9; g.pel.reloj = 1e9; g.ban.prox = 1e9; var v := 0
+		while g.noc.s.is_empty() and v < 12: g.noc.empieza("asalto"); v += 1
+		if g.noc.s.is_empty(): ok("%s: sin claro para acampar" % z, false); continue
+		b = g.noc.s["b"]; var d0: float = b["p"].distance_to(g.pos)
+		for i in 60: g.spawn = 9.0; g._process(1.0 / 30)
+		var dur: bool = b["est"] == 0; g.pos = b["p"] + Vector2(3, 0); g._process(1.0 / 30); var al: bool = b["est"] == 1
+		var c0 = g.noc.hechos; 
+		for i in 45:
+			for x in b["m"].duplicate(): g.herir(x, 1e6)
+			g.spawn = 9.0; g.hp = g.mhp; g._process(1.0 / 30)
+		ok("%s: campamento a %.0f m (intento %d), dormían %s, despiertan %s, botín %s" % [z, d0, v, dur, al, g.noc.hechos > c0], dur and al and g.noc.hechos > c0)
+	g = juego("vigia", "bosque"); g.t = 400.0; g.spawn = 1e9; g.ban.crea(g.pos + Vector2(12, 0)); var P = load("res://scripts/pausada.gd"); var bi: int = g.en.size(); var gu: bool = P.guarda(m); var r: String = P.retoma(m); g = m.game; g.set_process(false); corre(g, 2.0)
+	ok("guardar con una banda delante: %s '%s' %d" % [gu, r, g.en.size()], gu and r == "" and bi > 5); P.borra()

@@ -151,6 +151,7 @@ func _modelo(l: Control) -> void:
 	v.add_child(hud._txt("%d vencidas. Con 100 le haces un 5 %% más de daño; con 500, un 10 %%." % n, 19, Color("8df08a") if n >= 100 else Color("b9c3d6")))
 
 const Bestias := preload("res://scripts/bestias.gd")
+const Bandas := preload("res://scripts/bandas.gd")
 const Talentos := preload("res://scripts/talentos.gd")
 func _mae(l: Control) -> void:
 	var cl: String = Data.pj(datos)["clase"]
@@ -189,6 +190,7 @@ func _cri(l: Control) -> void:
 		l.add_child(hud._txt(Zonas.Z[z]["n"], 28, Hud.LLAMA, true))
 		var ids := []
 		for p: String in Zonas.Z[z]["esp"]: for id: String in Zonas.Z[z]["esp"][p]: if not id in ids: ids.append(id)
+		for id: String in Bandas.de(z): if not id in ids: ids.append(id)
 		ids.append(Zonas.Z[z]["jefe"])
 		var fl := HFlowContainer.new()
 		fl.add_theme_constant_override("h_separation", 8); fl.add_theme_constant_override("v_separation", 8)

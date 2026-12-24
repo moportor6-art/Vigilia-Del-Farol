@@ -52,3 +52,38 @@ for (cx,cy,h) in ((0,0,9),(4,1,6),(1,4,7),(-3,2,4)):
             for z in range(h): v[cx+x,cy+y,z]=(226,214,190)
     v[cx,cy,h]=(255,190,90); v[cx,cy,h+1]=(255,240,170)
 hace('d_cirios',v,1.,luz=((255,190,90),(255,240,170)))
+# 1.72: tienda cónica de pieles (tres telas) y estandarte de tribu con calavera
+def tipi(cl,os,fr):
+    v={}; H=34; R=16
+    for z in range(H):
+        r=R*(1-z/(H+5))
+        for x in range(-R-1,R+2):
+            for y in range(-R-1,R+2):
+                d=math.hypot(x,y)
+                if r-1.5<d<=r:
+                    a=math.degrees(math.atan2(-y,x))            # la puerta mira a -y
+                    ab=abs(a-90); an=16 if z<16 else 0
+                    if ab<an*(1-z/22): continue
+                    c=cl if (int(a+180)//30)%2 else os
+                    if z in (7,8) or z in (22,23): c=fr
+                    if an and ab<an*(1-z/22)+7: c=fr
+                    if rng.random()<.07: c=tuple(int(k*.88) for k in c)
+                    v[x,y,z]=c
+    for a in range(0,360,60):                                     # palos que asoman
+        for t in range(0,12):
+            k=(round(math.cos(math.radians(a+20))*(t*.42-1.6)),round(math.sin(math.radians(a+20))*(t*.42-1.6)),H-3+t); v[k]=(96,66,42)
+    return v
+hace('d_tipi1',tipi((176,138,92),(150,112,72),(112,48,36)),1.25); hace('d_tipi2',tipi((196,206,216),(164,178,194),(60,92,140)),1.25); hace('d_tipi3',tipi((92,84,88),(70,62,68),(196,96,40)),1.25)
+v={}
+for z in range(0,36): v[0,0,z]=(92,64,42); v[1,0,z]=(78,54,36)
+for x in range(-7,9): v[x,0,31]=(110,78,50)
+for x in range(-6,8):
+    for z in range(12+(abs(x)*7)%5,31): v[x,-1,z]=(150,44,36) if abs(x)<6 else (206,160,80)
+for (x,z) in [(a,b) for a in range(-3,5) for b in range(20,27)]+[(a,b) for a in range(-2,4) for b in range(17,20)]: v[x,-2,z]=(226,220,200)
+for x in (-2,-1,2,3):
+    for z in (22,23): v[x,-2,z]=(40,28,28)
+for x in (-1,1,3): v[x,-2,17]=(40,28,28)
+for x in (0,1):
+    for y in (0,1):
+        for z in range(35,39): v[x,y,z]=(226,220,200)
+hace('d_estandarte',v,1.15)

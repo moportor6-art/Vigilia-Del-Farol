@@ -1,3 +1,3 @@
-{"latest": "1.717", "app_min": "0.55",
+{"latest": "1.72", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Cuatro mapas nuevos: Guarida del Culto, Capilla del Mar, Corazón de Brasa y Nido de la Viuda", "layers": {"1.717": {"android": {"file": "capa-1.717-android.pck", "size": 19321432, "md5": "4aecb612ac995908a167ba36dd63e007"},"windows": {"file": "capa-1.717-windows.pck", "size": 19321432, "md5": "4aecb612ac995908a167ba36dd63e007"}}}}
+ "notes": "Pueblos pequeños: bandas con escudos, tiradores y chamán, campamentos que se asaltan y 28 criaturas nuevas", "layers": {"1.72": {"android": {"file": "capa-1.72-android.pck", "size": 19447816, "md5": "b33c6b2ace205575ef914606a8f58c2e"},"windows": {"file": "capa-1.72-windows.pck", "size": 19447816, "md5": "b33c6b2ace205575ef914606a8f58c2e"}}}}
