@@ -3,9 +3,7 @@ extends RefCounted
 ## recoges. Tú te mueves, esquivas y te cubres. Cada parte se apaga por separado en Ajustes. (Sin class_name.)
 
 ## Daño por segundo de cada arma sola, a nivel 1, 4 y 7. Medido con tools/fuerza_armas.gd, no puesto a ojo
-const FUERZA := {"farol": [198.0, 399.0, 588.0], "ascuas": [18.0, 41.0, 96.0], "halo": [53.0, 167.0, 307.0], "campana": [81.0, 219.0, 458.0], "lucier": [55.0, 193.0, 305.0], "astas": [1.0, 6.0, 10.0],
-	"raices": [13.0, 57.0, 139.0], "zarzas": [41.0, 100.0, 177.0], "gemelo": [81.0, 275.0, 352.0], "humo": [27.0, 66.0, 119.0], "temblor": [41.0, 80.0, 119.0], "resaca": [35.0, 76.0, 120.0], "cepo": [10.0, 26.0, 57.0], "reguero": [70.0, 178.0, 277.0],
-	"frascos": [33.0, 82.0, 147.0], "brotes_a": [63.0, 234.0, 504.0], "puas_e": [30.0, 78.0, 139.0], "carambanos": [36.0, 163.0, 302.0], "jabalinas": [43.0, 166.0, 278.0], "petardos": [30.0, 133.0, 231.0]}
+const FUERZA := {"farol": [187.0, 369.0, 510.0], "ascuas": [31.0, 71.0, 169.0], "halo": [64.0, 193.0, 339.0], "campana": [94.0, 224.0, 457.0], "lucier": [56.0, 215.0, 338.0], "astas": [31.0, 193.0, 316.0], "raices": [28.0, 110.0, 224.0], "zarzas": [73.0, 171.0, 265.0], "gemelo": [87.0, 262.0, 325.0], "humo": [46.0, 110.0, 171.0], "temblor": [73.0, 134.0, 182.0], "resaca": [58.0, 125.0, 195.0], "cepo": [30.0, 78.0, 138.0], "reguero": [85.0, 204.0, 302.0], "frascos": [55.0, 142.0, 200.0], "brotes_a": [41.0, 192.0, 457.0], "puas_e": [61.0, 152.0, 252.0], "carambanos": [38.0, 176.0, 286.0], "jabalinas": [57.0, 164.0, 266.0], "petardos": [44.0, 179.0, 284.0]}
 const APARTA := {"campana": 0.16, "halo": 0.07, "lucier": 0.09, "temblor": 0.12, "raices": 0.08, "resaca": 0.05, "puas_e": 0.07, "carambanos": 0.1, "humo": 0.07, "brotes_a": 0.06, "cepo": 0.05, "frascos": 0.05}
 
 var g

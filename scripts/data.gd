@@ -13,7 +13,7 @@ const MEJORAS := {
 	"halo":   {"n": "Halo", "max": 7, "arma": true, "d": "La luz quema lo que se acerca.", "s": "Halo más ancho y más caliente."},
 	"campana":{"n": "Campana de vigía", "max": 7, "arma": true, "d": "Un tañido hiere y empuja en anillo.", "s": "Tañido más fuerte y más seguido."},
 	"lucier": {"n": "Luciérnagas", "max": 7, "arma": true, "d": "Giran a tu alrededor y muerden.", "s": "Otra luciérnaga y más daño."},
-	"astas":  {"n": "Astas de luz", "max": 7, "arma": true, "para": ["vigia", "cazadora"], "d": "Lanzas que atraviesan en la dirección en que andas.", "s": "Más lanzas y más daño."},
+	"astas":  {"n": "Astas de luz", "max": 7, "arma": true, "para": ["vigia", "cazadora"], "d": "Lanzas que atraviesan, hacia la criatura más cercana.", "s": "Más lanzas y más daño."},
 	"aceite": {"n": "Aceite espeso", "max": 5, "d": "+12 % de daño.", "s": "+12 % de daño."},
 	"mecha":  {"n": "Mecha corta", "max": 5, "d": "Atacas un 8 % más seguido.", "s": "Atacas un 8 % más seguido."},
 	"cristal":{"n": "Cristal tallado", "max": 5, "d": "+12 % de área.", "s": "+12 % de área."},

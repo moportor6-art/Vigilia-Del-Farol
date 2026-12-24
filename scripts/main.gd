@@ -274,7 +274,7 @@ func guardar_partida(gano: bool) -> Dictionary:
 			datos["osc"][g.zona] = g.osc + 1
 			li.append("Oscuridad %d abierta en %s" % [g.osc + 1, g.z["n"]])
 	if gano and g.modo == "viaje": Logros.suma(datos, "viajes")
-	if g.con != "" and mi >= Logros.CON_MIN or g.con != "" and gano:
+	if g.con != "" and (mi >= Logros.CON_MIN or gano or g.con == "bestia") and (g.con != "bestia" or g.ret.cazada):
 		var q: Array = Logros.CON[g.con]
 		if not datos["mis"].has("con_ok") or int(datos["mis"].get("con_dia", -1)) != Logros.hoy(): datos["mis"]["con_ok"] = []; datos["mis"]["con_dia"] = Logros.hoy()
 		if not g.con in datos["mis"]["con_ok"]:

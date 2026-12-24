@@ -54,6 +54,8 @@ class E:
 	var mar := 0.0            # marcada
 	var moj := 0.0            # mojada
 	var fase := 0             # de los jefes: 0, 1 y 2
+	var atr := []             # atributos de veterana
+	var cupo := 1e12          # daño que aún puede recibir este segundo (jefes)
 
 const Marcha := preload("res://scripts/marcha.gd")
 var caidos: Array = []     # criaturas que caen: {id, p, rot, esc, ph, t, dur, eje, r, vuela}
@@ -198,6 +200,9 @@ signal siguiente
 # --- 1.4: noche a medias, mejoras a la carta y daño por fuente ---
 const Pausada := preload("res://scripts/pausada.gd")
 const Cifras := preload("res://scripts/cifras.gd")
+const Reto := preload("res://scripts/reto.gd")
+var ret := Reto.new(self)
+var _en_eco := false
 const Auto := preload("res://scripts/auto.gd")
 var au := Auto.new(self)
 var vuelve := {}           # noche guardada que hay que poner al empezar
@@ -226,10 +231,11 @@ func _bonos() -> void:
 	Talentos.suma(datos, cl, bo)
 	Mascotas.suma(datos, bo)
 	if noc != null: noc.suma(bo)
+	ret.suma(bo)
 	for k: String in plato: bo[k] = float(bo.get(k, 0.0)) + float(plato[k])
 	maes = Talentos.nivel(datos, cl)[0]
 	pmax = float(Clases.C[cl]["pod"][2]) * maxf(0.4, 1.0 - bono("poder_cd"))
-	var v := (100.0 + 10.0 * int(taller.get("vida", 0)) + hp_eq + 20.0 * lv("abrigo") + bono("hp")) * (0.5 if con == "fragil" else 1.0)
+	var v := (100.0 + 10.0 * int(taller.get("vida", 0)) + hp_eq + 20.0 * lv("abrigo") + bono("hp")) * (0.5 if con == "fragil" else 1.0) * ret.vida()
 	if v > mhp and t > 0.0: hp += v - mhp
 	mhp = v
 	hp = mhp if t <= 0.0 else minf(hp, mhp)
@@ -252,6 +258,7 @@ func _ready() -> void:
 		dur = 200.0
 	elif modo in ["sinfin", "jefes", "ruina", "mina", "refugio", "final"]: dur = 1e9
 	if osc >= 5: tis_max *= 1.4
+	if not demo: ret.empieza()
 	equipar()
 	env.ambient_light_color = Color(Zonas.Z[zona]["amb"])
 	luz = OmniLight3D.new()
@@ -275,6 +282,9 @@ func _ready() -> void:
 		z["jefe"] = qr[1]; z["jefes"] = [qr[2], qr[2], qr[2]]
 	for pap: String in z["esp"]:
 		for id: String in z["esp"][pap]: if not fichas.has(id): fichas[id] = Zonas.ficha(id, pap)
+	if modo in ["noche", "sinfin"] and not demo:
+		for qi: String in [Reto.LEY[zona][0], Reto.ETERNA]:
+			if not fichas.has(qi): fichas[qi] = Zonas.ficha(qi, "duro")
 	if modo == "final":
 		z["cielo"] = "141a30"; z["amb"] = "8a90c0"; z["jefe"] = "verdugo"; z["jefes"] = ["", "", ""]
 		for qf: Array in Final.FORMA: fichas[qf[0]] = Zonas.ficha(qf[0], "jefe")
@@ -426,11 +436,11 @@ func fx(modo: int, p: Vector2, rad: float, dur: float, col: Color, rot := 0.0, y
 
 # ---------- Valores ----------
 func lv(id: String) -> int: return int(niveles.get(id, 0))
-func m_dmg() -> float: return (1.4 if cuerno > 0.0 else 1.0) * (1.3 if con_b != null and con_b.furia > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94, "boticaria": 0.82, "raizal": 0.82, "ballestero": 0.5, "lancera": 1.1}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.04 * lv("s_fuerza")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
+func m_dmg() -> float: return ret.dano() * (1.4 if cuerno > 0.0 else 1.0) * (1.3 if con_b != null and con_b.furia > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94, "boticaria": 0.82, "raizal": 0.82, "ballestero": 0.5, "lancera": 1.1}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.04 * lv("s_fuerza")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
 func m_area() -> float: return 1.0 + 0.12 * lv("cristal")
 func m_cd() -> float: return pow(0.92, lv("mecha"))
 func m_vel() -> float: return 5.0 * (mon.vel() if mon != null else 1.0) * (0.55 if carga >= 0.0 else minf(0.85, 0.4 * (1.0 + 0.2 * enc("armadura", "sigilo"))) if guardia else 0.5 if rota > 0.0 else 1.45 if corre and agu > 0.0 else 1.35 if planea else 1.5 if viento > 0.0 else 1.3 if con_b != null and con_b.paso_v > 0.0 else 1.65 if ult_t > 0.0 and cl == "lancera" else 1.2 if ult_t > 0.0 and cl == "lenador" else 1.0) * (1.0 + bono("vel") + 0.07 * lv("botas") + 0.03 * int(taller.get("vel", 0)) + float(Items.BASES[eq["armadura"]["b"]].get("vel", 0.0)))
-func iman() -> float: return 2.4 * (1.0 + 0.35 * lv("iman"))
+func iman() -> float: return 0.9 if ret.amu == "sordo" else 2.4 * (1.0 + 0.35 * lv("iman"))
 func xp_sig() -> int: return int((1 + niv * 4 + int(niv * niv * 0.42)) * (1.15 if osc >= 8 else 1.0))
 
 # ---------- Bucle ----------
@@ -454,7 +464,7 @@ func _process(d: float) -> void:
 	pel.efectos(d)
 	_recoger(d)
 	_dibujar(d)
-	if not demo: au.tick(d)
+	if not demo: ret.tick(d); au.tick(d)
 	if pend > 0 and not acabado:
 		pend -= 1
 		if au.activo("au_mej"): au.elige()
@@ -592,7 +602,7 @@ func cubrir(si: bool) -> void:
 	elif not si: guardia = false
 
 func tisana() -> void:
-	if tis_cd > 0.0 or acabado or hp >= mhp or con == "seco":
+	if tis_cd > 0.0 or acabado or hp >= mhp or con == "seco" or ret.amu == "arena":
 		return
 	cuenta("tisanas"); sin_tis = false
 	tis_cd = tis_max
@@ -611,6 +621,7 @@ func fulgor() -> void:
 	if ful < 1.0 or acabado or con == "apagado":
 		return
 	ful = 0.0; fte = "ulti"
+	if not _en_eco: ret.eco()
 	cuenta("definitivas"); ef.ulti(cl)
 	sfx.ulti(cl)
 	sac = 0.7
@@ -636,6 +647,9 @@ func fulgor() -> void:
 		"campanera": ult_t = 2.4
 		_: ofi.definitiva(x, ex)
 	ful = 0.0
+
+func fulgor_eco() -> void:
+	_en_eco = true; fulgor(); _en_eco = false
 
 # ---------- Golpe cargado ----------
 func poder_ini() -> void:
@@ -773,7 +787,8 @@ func _sangra(e: E, dps: float, s: float) -> void: e.san = [maxf(e.san[0], dps), 
 
 func _dot(e: E, x: float, col: Color, ti := "") -> void:
 	if e.hp <= 0.0 or e.est == 6 and e.b.has("ataques"): return
-	x *= Bestias.factor(e.id, ti)
+	x = ret.filtra(e, x * Bestias.factor(e.id, ti), ti)
+	if x <= 0.0: return
 	_apunta({"fuego": "fuego", "veneno": "veneno"}.get(ti, "sangre"), minf(x, e.hp))
 	e.hp -= x
 	numero.emit(Vector3(e.p.x, e.y + 1.2 * e.esc, e.p.y), str(maxi(1, int(x))), col)
@@ -1013,7 +1028,7 @@ func _menor(cual: int) -> void:
 		menor.r = float(menor.b["r"]) * q[2]
 		menor.esc = q[2]
 		menor.vel = 2.5
-		menor.dmg = 17.0 * (1.15 if osc >= 2 else 1.0) * (1.0 + tt() / 900.0) * (1.0 + 0.04 * Zonas.grado(zona))
+		menor.dmg = (13.0 if menor_i == 1 else 17.0) * (1.15 if osc >= 2 else 1.0) * (1.0 + tt() / 900.0) * (1.0 + 0.03 * Zonas.grado(zona))      # el primero, más suave
 		menor.hp = [520.0, 1500.0][cual] * (1.0 + 0.25 * (menor_i - 1 - cual)) * (1.4 if osc >= 7 else 1.0) * (1.0 + 0.13 * Zonas.grado(zona)) * (1.0 + 0.055 * (Items.poder(eq) - 1.0))
 		menor.mhp = menor.hp
 		menor.xp = 25
@@ -1026,7 +1041,7 @@ func _oleada(d: float) -> void:
 	if spawn > 0.0 or en.size() >= TOPE - 10:
 		return
 	var mi := tt() / 60.0
-	spawn = maxf(0.16 if mi < 16.0 else 0.11, 1.3 - mi * 0.09) * (3.0 if modo == "jefes" else 1.6 if modo == "calma" else 1.0) * (1.8 if jefe != null and jefe.hp > 0.0 else 1.0)
+	spawn = ret.ritmo() * maxf(0.16 if mi < 16.0 else 0.11, 1.3 - mi * 0.09) * (3.0 if modo == "jefes" else 1.6 if modo == "calma" else 1.0) * (1.8 if jefe != null and jefe.hp > 0.0 else 1.0)
 	if noc != null: spawn *= noc.ritmo()
 	var pesos: Dictionary = Zonas.OLEADAS[0][1]
 	for o: Array in Zonas.OLEADAS:
@@ -1053,7 +1068,7 @@ func crear(id: String, p: Vector2, mul: float) -> E:
 	cnts[id] = int(cnts.get(id, 0)) + 1
 	e.id = id; e.p = p; e.hp = b["hp"] * mul; e.vel = b["vel"] * randf_range(0.9, 1.1)
 	e.dmg = b["dmg"] * (1.0 + tt() / 900.0); e.r = b["r"]; e.xp = b["xp"]; e.ph = randf() * TAU; e.cd = randf_range(1, 3)
-	if not b.has("jefe") and b["papel"] != "mole" and tt() > 90.0 and randf() < (0.027 if osc >= 3 else 0.009) * (noc.veteranas() if noc != null else 1.0):   # veterana: grande y con cofre
+	if not b.has("jefe") and b["papel"] != "mole" and tt() > 90.0 and randf() < (0.027 if osc >= 3 else 0.009) * (noc.veteranas() if noc != null else 1.0) * (2.0 if ret.amu == "avaro" else 1.0):   # veterana: grande y con cofre
 		e.esc = 1.6; e.hp *= 7.0; e.r *= 1.5; e.dmg *= 1.4; e.xp *= 8
 	if b.has("jefe"):
 		e.esc = 1.0 + 0.12 * mini(4, jefe_i)
@@ -1063,9 +1078,9 @@ func crear(id: String, p: Vector2, mul: float) -> E:
 	if con == "prisa": e.vel *= 1.2
 	if con == "duras": e.hp *= 1.4
 	e.hp *= 1.0 + 0.13 * Zonas.grado(zona)
-	e.dmg *= 1.0 + 0.04 * Zonas.grado(zona)
+	e.dmg *= 1.0 + 0.03 * Zonas.grado(zona)
 	e.hp *= 1.0 + 0.055 * (Items.poder(eq) - 1.0)
-	e.mhp = e.hp
+	ret.nace(e)
 	en.append(e)
 	return e
 
@@ -1087,7 +1102,7 @@ func mas_cerca(p: Vector2, r: float, no := {}) -> E:
 	var md := r * r
 	for e in en:
 		var q := e.p.distance_squared_to(p)
-		if q < md and e.hp > 0.0 and not no.has(e):
+		if q < md and e.hp > 0.0 and not no.has(e) and not e.b.has("eterna"):
 			md = q; m = e
 	return m
 
@@ -1243,7 +1258,9 @@ func _alcanza(e: E, k: float) -> void:
 	if inv <= 0.0 and enc("armadura", "puas") > 0: fte = "armadura"; herir(e, 15.0 * enc("armadura", "puas") * m_dmg())
 	if alto > 0.6 and not e.b.has("vuela"): return      # pasas por encima
 	if e.b.has("meta") and e.p.distance_to(pos) > e.r + 2.0 or e.b.has("huye"): return
+	var h0 := hp
 	dano(e.dmg * k, e)
+	if hp < h0: ret.hiere(e, h0 - hp)
 
 ## Se separa de las vecinas; la más pesada mueve a la ligera
 func _aparta(e: E) -> void:
@@ -1295,7 +1312,8 @@ func herir(e: E, x: float, kb := Vector2.ZERO, ti := "luz") -> void:
 	var es: int = int(datos["cont"].get("m_" + e.id, 0))
 	if es >= 100: x *= 1.1 if es >= 500 else 1.05
 	x *= fa
-	x *= randf_range(0.9, 1.1)
+	x = ret.filtra(e, x * randf_range(0.9, 1.1), ti)
+	if x <= 0.0: e.fl = 0.4; return
 	_apunta(fte if fte != "" else "entorno", minf(x, e.hp)); golpes += 1
 	if crit: criticos += 1
 	e.hp -= x
@@ -1310,6 +1328,7 @@ func herir(e: E, x: float, kb := Vector2.ZERO, ti := "luz") -> void:
 
 func _muere(e: E) -> void:
 	bajas += 1
+	ret.cae(e)
 	cuenta("bajas"); cuenta("bajas_" + cl); cuenta("m_" + e.id)
 	if e.b["papel"] == "mole": cuenta("gigantes")
 	if e.b.has("jefe"): cuenta("jefes")
@@ -1332,7 +1351,7 @@ func _muere(e: E) -> void:
 		var ms: String = [Consumo.ZONA.get(zona, "gema"), "hierro", "hierba", "seta", "madera", "piedra"].pick_random()
 		Consumo.mat(datos)[ms] = int(Consumo.mat(datos).get(ms, 0)) + 1; con_b.cogido[ms] = int(con_b.cogido.get(ms, 0)) + 1
 		numero.emit(Vector3(e.p.x, 1.6, e.p.y), "+1 %s" % Consumo.MAT[ms][0], Color("ffe0a0"))
-	ful = minf(1.0, ful + 0.012 * e.xp * (1.0 + bono("ulti")) * (0.0 if ult_t > 0.0 else 1.0))
+	ful = minf(1.0, ful + 0.012 * e.xp * (1.0 + bono("ulti")) * (0.0 if ult_t > 0.0 else 1.0) * (0.7 if ret.amu == "bronce" else 1.0))
 	sfx.play("muerte", 0.06)
 	if caidos.size() < 70:
 		var lat := Vector2(cos(e.rot), -sin(e.rot))
@@ -1363,7 +1382,7 @@ func _muere(e: E) -> void:
 		_extra("frasco", e.p)
 
 func soltar_equipo(p: Vector2, buena: bool, fijo := {}) -> void:
-	var it: Dictionary = fijo if not fijo.is_empty() else Items.azar(Items.poder(eq) * 0.9 + 0.35 * osc + minf(tt(), 1500.0) / 240.0 + 0.8 * Zonas.ORDEN.find(zona), Items.enc_total(eq, "suerte"), buena, eq.get("arco") != null)
+	var it: Dictionary = fijo if not fijo.is_empty() else Items.azar(Items.poder(eq) * 0.9 + 0.35 * osc + minf(tt(), 1500.0) / 240.0 + 0.8 * Zonas.ORDEN.find(zona), Items.enc_total(eq, "suerte") + (2 if ret.amu == "ojo" else 0), buena, eq.get("arco") != null)
 	var m := Art.mat(Art.SH_BODY)
 	var n := _mi(Art.prop("rayo"), null)
 	var tinte := Shader.new()
@@ -1448,7 +1467,7 @@ func _armas(d: float) -> void:
 			var ob := mas_cerca(pos, 13.0, ya)
 			if ob == null: break
 			ya[ob] = 1
-			proys.append({"f": fte, "p": pos, "v": (ob.p - pos).normalized().rotated(randf_range(-0.9, 0.9)) * 11.0, "d": (9.0 + 2.5 * n) * dm, "vida": 2.2, "bus": ob, "pasa": 0, "hit": {}, "fue": true, "ti": "fuego"})
+			proys.append({"f": fte, "p": pos, "v": (ob.p - pos).normalized().rotated(randf_range(-0.9, 0.9)) * 11.0, "d": (14.0 + 4.0 * n) * dm, "vida": 2.2, "bus": ob, "pasa": 0, "hit": {}, "fue": true, "ti": "fuego"})
 			if com: proys[-1]["bola"] = 1.8 * ar
 		if ya.size() > 0: sfx.play("disparo")
 	n = lv("astas")
@@ -1457,9 +1476,11 @@ func _armas(d: float) -> void:
 		sfx.play("disparo")
 		var k := 1 + n / 2
 		var cor := lv("e_astas") > 0
+		var ob_a := mas_cerca(pos, 11.0)          # apunta a la más cercana; antes salían hacia donde andabas y casi nunca daban
+		var di_a := (ob_a.p - pos).normalized() if ob_a != null else mira
 		if cor: k = 14
 		for i in k:
-			proys.append({"f": fte, "p": pos, "v": mira.rotated(TAU * i / k if cor else (i - (k - 1) / 2.0) * 0.16) * 17.0, "d": (13.0 + 4.0 * n) * dm, "vida": 0.9, "bus": null, "pasa": 2 + n, "hit": {}})
+			proys.append({"f": fte, "p": pos, "v": di_a.rotated(TAU * i / k if cor else (i - (k - 1) / 2.0) * 0.16) * 17.0, "d": (11.0 + 3.6 * n) * dm, "vida": 0.9, "bus": null, "pasa": 2 + n, "hit": {}})
 	n = lv("campana")
 	fte = "campana"
 	if n > 0 and _listo("campana", d, 4.2 - 0.25 * n):
@@ -1573,13 +1594,13 @@ func _armas_clase(d: float, ar: float, dm: float) -> void:
 			for e in cerca(ob.p, r):
 				e.rai = maxf(e.rai, 0.6)
 				if ev: _sangra(e, 5.0 + 0.5 * niv, 3.0)
-				herir(e, (11.0 + 4.5 * n) * dm, Vector2.ZERO, "impacto")
+				herir(e, (24.0 + 9.0 * n) * dm, Vector2.ZERO, "impacto")
 		if ya.size() > 0: sfx.play("piedra", 0.1)
 	n = lv("zarzas")
 	fte = "zarzas"
 	if n > 0 and _listo("zarzas", d, 4.4):
 		var ev := lv("e_zarzas") > 0
-		_suelo(pos, (1.9 + 0.16 * n) * ar, 4.6 if ev else 2.4, (4.0 + 1.9 * n) * dm, "zarza_c" if ev else "zarza", Color("7fc46a"))
+		_suelo(pos, (1.9 + 0.16 * n) * ar, 4.6 if ev else 2.4, (5.5 + 2.6 * n) * dm, "zarza_c" if ev else "zarza", Color("7fc46a"))
 		_brota("zarza", pos, (1.9 + 0.16 * n) * ar, 4.6 if ev else 2.4)
 	n = lv("gemelo")
 	fte = "gemelo"
@@ -1600,7 +1621,7 @@ func _armas_clase(d: float, ar: float, dm: float) -> void:
 	if n > 0:
 		var ev := lv("e_humo") > 0
 		if _listo("humo", d, 0.5 if ev else 3.6):
-			_suelo(pos, (2.1 + 0.17 * n) * ar, 0.55 if ev else 3.0, (1.6 + 0.8 * n) * dm, "humo", Color("9a7ad0"))
+			_suelo(pos, (2.1 + 0.17 * n) * ar, 0.55 if ev else 3.0, (2.4 + 1.2 * n) * dm, "humo", Color("9a7ad0"))
 	n = lv("temblor")
 	fte = "temblor"
 	if n > 0 and mas_cerca(pos, 5.5) != null and _listo("temblor", d, 2.5):
@@ -1618,7 +1639,7 @@ func _armas_clase(d: float, ar: float, dm: float) -> void:
 					if da.has(e): continue
 					da[e] = 1
 					_aturde(e, 0.55)
-					herir(e, (14.0 + 6.0 * n) * dm, v * 3.0, "impacto")
+					herir(e, (22.0 + 11.0 * n) * dm, v * 3.0, "impacto")
 	n = lv("resaca")
 	fte = "resaca"
 	if n > 0 and _listo("resaca", d, 3.6):
@@ -1628,12 +1649,12 @@ func _armas_clase(d: float, ar: float, dm: float) -> void:
 		fx(3, pos, r, 0.45, Color(0.85, 0.7, 0.35, 0.5))
 		for e in cerca(pos, r):
 			var q := pos - e.p
-			herir(e, (10.0 + 4.5 * n) * dm, -q.normalized() * 14.0 if ev else q.limit_length(2.6) * 3.4, "impacto")
+			herir(e, (16.0 + 8.0 * n) * dm, -q.normalized() * 14.0 if ev else q.limit_length(2.6) * 3.4, "impacto")
 			if ev: _aturde(e, 0.9)
 	n = lv("cepo")
 	fte = "cepo"
 	if n > 0 and _listo("cepo", d, maxf(1.0, 2.6 - 0.2 * n)):
-		_suelo(pos, 0.95, 9.0, (16.0 + 7.0 * n) * dm, "cepo_e" if lv("e_cepo") > 0 else "cepo", Color("c8d8e8"))
+		_suelo(pos, 0.95, 9.0, (38.0 + 17.0 * n) * dm, "cepo_e" if lv("e_cepo") > 0 else "cepo", Color("c8d8e8"))
 	ofi.armas(d, ar, dm)
 	n = lv("reguero")
 	fte = "reguero"
@@ -1908,7 +1929,7 @@ func _recoger(d: float) -> void:
 			elif x[2] == "equipo": _guardar_botin(x[3])
 			else:
 				cuenta("cofres")
-				pend += 1
+				pend += 2 if ret.amu == "avaro" else 1
 				for o: Array in orbes: o[2] = 1.0
 			sfx.play("nivel")
 			x[0].queue_free()
@@ -1928,7 +1949,7 @@ func opciones(no := []) -> Array:
 			if lv(id) == 0 and lv(m["evo"][0]) >= int(Data.MEJORAS[m["evo"][0]]["max"]) and lv(m["evo"][1]) > 0: evo.append(id)
 			continue
 		if m.has("cl") and m["cl"] != cl or m.has("para") and not cl in m["para"]: continue
-		if lv(id) >= m["max"] or (m.has("arma") and lv(id) == 0 and armas >= 5):
+		if lv(id) >= m["max"] or (m.has("arma") and lv(id) == 0 and armas >= ret.armas()):
 			continue
 		l.append(id)
 		if m.has("arma") or m.has("cl"): l.append(id)    # armas y mejoras de clase salen el doble
@@ -1956,7 +1977,7 @@ func salta_mejora() -> void:
 	saltos -= 1; curar(mhp * 0.15); ful = minf(1.0, ful + 0.15)
 
 func elegir(id: String) -> void:
-	niveles[id] = lv(id) + 1
+	niveles[id] = mini(maxi(int(Data.MEJORAS[id]["max"]), lv(id) + 1), lv(id) + (2 if ret.amu == "llamas" and Data.MEJORAS[id].has("arma") else 1))
 	if Data.MEJORAS[id].has("evo"):
 		cuenta("evos")
 		aviso.emit(Data.MEJORAS[id]["n"])

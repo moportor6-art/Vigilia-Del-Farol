@@ -32,6 +32,7 @@ const SUCESOS := {
 	"almas": ["Luces perdidas", "Junta las ocho luces", "", 40.0, 1.3],
 	"totems": ["Tótems de la ronda", "Rompe los tres tótems", "totem_r", 50.0, 1.8],
 	"cerco": ["¡Cerco!", "Ábrete paso", "", 25.0, 0.0],
+	"maldito": ["Cofre maldito", "", "cofre_oro", 40.0, 2.4],
 	"portal": ["Grieta", "Ciérrala desde dentro", "portal", 45.0, 3.2]}
 
 var g
@@ -91,7 +92,7 @@ func tick(d: float) -> void:
 	if s.is_empty():
 		prox -= d * (0.0 if g.jefe != null and g.jefe.hp > 0.0 else 1.0)
 		if prox <= 0.0:
-			var l := SUCESOS.keys().filter(func(k): return k != ult and (k != "buhonero" or int(g.datos["cera"]) >= 60))
+			var l := SUCESOS.keys().filter(func(k): return k != ult and (k != "buhonero" or int(g.datos["cera"]) >= 60) and (k != "maldito" or g.t > 200.0 and g.ret.mald.size() < 3))
 			empieza(l.pick_random())
 	else: _suceso(d)
 
@@ -192,6 +193,7 @@ func empieza(k: String) -> void:
 	var x: float = 1.0 + g.tt() / 200.0
 	match k:
 		"campana", "altar", "buhonero": _obj(q[2], p, q[4])
+		"maldito": _obj(q[2], p, q[4], Color(0.75, 0.3, 1.0, 0.6)); s["mal"] = g.ret.ofrece()
 		"fogata":
 			_obj("fogata", p, 1.6, Color(1.0, 0.5, 0.2, 0.6))
 			var l := OmniLight3D.new(); l.light_color = Color("ff9a4a"); l.light_energy = 2.5; l.omni_range = 9.0; l.position.y = 1.4; s["nod"][0].add_child(l)
@@ -214,12 +216,13 @@ func empieza(k: String) -> void:
 			var id: String = g.z["esp"]["andar"][0]
 			for i in 26: g.crear(id, g.pos + Vector2.from_angle(TAU * i / 26.0) * 9.5, x * 0.8)
 	g.sfx.play("campana", 0.1)
-	g.suceso.emit(q[0], q[1])
+	g.suceso.emit(q[0], "Tres mejoras y equipo, pero " + g.ret.MAL[s["mal"]][1] if k == "maldito" else q[1])
 
 func _cierra(bien: bool) -> void:
 	var k: String = s["k"]
 	for n in s["nod"]: if is_instance_valid(n): n.queue_free()
 	var p: Vector2 = s["p"]
+	var mal: String = s.get("mal", "")
 	s = {}
 	prox = randf_range(70.0, 105.0) * (0.8 if g.modo == "viaje" else 1.0)
 	if not bien:
@@ -241,6 +244,9 @@ func _cierra(bien: bool) -> void:
 			bend = {"k": b[0], "v": b[1], "t": 60.0, "n": b[2]}
 			g._bonos(); pr = b[2]
 		"buhonero": pr = "Trato hecho"
+		"maldito":
+			g.pend += 3; g.soltar_equipo(p + Vector2(1.2, 0.6), true); g.soltar_equipo(p + Vector2(-1.2, 0.6), true)
+			g.ret.maldice(mal); pr = "Maldición de esta noche: " + g.ret.MAL[mal][0]
 		"totems": _xp(0.6); g.ful = 1.0; pr = "Experiencia y la definitiva cargada"
 		"cerco": _xp(0.5); pr = "Experiencia"
 		"portal": g.soltar_equipo(p, true); g.sac = 0.5; pr = "Ha dejado una pieza de equipo"
@@ -255,7 +261,7 @@ func _suceso(d: float) -> void:
 	var p: Vector2 = s["p"]
 	var cerca: bool = p.distance_to(g.pos) < r
 	match k:
-		"campana", "altar", "buhonero":
+		"campana", "altar", "buhonero", "maldito":
 			s["q"] = clampf(s["q"] + (d / 2.2 if cerca else -d * 0.4), 0.0, 1.0)
 			if s["q"] >= 1.0:
 				if k == "altar": g.helada(minf(g.mhp * 0.15, g.hp - 1.0))

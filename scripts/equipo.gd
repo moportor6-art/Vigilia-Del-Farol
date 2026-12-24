@@ -9,6 +9,8 @@ var sel := {}
 var sel_ran := ""      # ranura si lo elegido está puesto
 var destino := "art1"
 
+const Reto := preload("res://scripts/reto.gd")
+var amus := false
 const Auto := preload("res://scripts/auto.gd")
 var nota := ""
 const Encantos := preload("res://scripts/encantos.gd")
@@ -73,6 +75,12 @@ func pintar() -> void:
 	var sp := Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	iz.add_child(sp)
+	var am: String = Data.pj(datos).get("amu", "")
+	var ba: Button = hud._bot("Amuleto: " + (Reto.AMU[am][0] if am != "" else "ninguno" if not Reto.mias(datos).is_empty() else "aún no tienes"), func(): amus = not amus; sel = {}; sel_ran = ""; pintar(), 282, 17)
+	ba.custom_minimum_size.y = 46
+	ba.disabled = Reto.mias(datos).is_empty()
+	if am != "": hud.encendido(ba)
+	iz.add_child(ba)
 	iz.add_child(hud._bot("Volver", volver, 282))
 	# Mochila
 	var ce := VBoxContainer.new()
@@ -129,6 +137,7 @@ func pintar() -> void:
 	de.custom_minimum_size.x = 390
 	de.add_theme_constant_override("separation", 7)
 	h.add_child(de)
+	if amus and sel.is_empty(): _amuletos(de); return
 	if sel.is_empty():
 		var v := hud._txt("Toca un objeto para verlo, compararlo y encantarlo.", 22, Color("b9c3d6"))
 		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -136,6 +145,35 @@ func pintar() -> void:
 		de.add_child(v)
 		return
 	_detalle(de)
+
+## Un amuleto cambia las reglas de la noche. Se pone antes de salir
+func _amuletos(de: VBoxContainer) -> void:
+	var pj: Dictionary = Data.pj(datos)
+	var en: bool = hud.g != null and hud.g.modo != "refugio"
+	de.add_child(hud._txt("Amuletos %d/%d" % [Reto.mias(datos).size(), Reto.AMU.size()], 34, Hud.LLAMA, true))
+	var l: Label = hud._txt("Uno por personaje. Los sueltan las bestias legendarias y, a veces, el tercer jefe." + (" El cambio vale para la próxima noche." if en else ""), 17, Color("b9c3d6"))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 380
+	de.add_child(l)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	de.add_child(sc)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 6)
+	sc.add_child(v)
+	for k: String in Reto.AMU:
+		if not k in Reto.mias(datos): continue
+		var q: Array = Reto.AMU[k]
+		var b: Button = hud._bot("", func(): pj["amu"] = "" if pj.get("amu", "") == k else k; _hecho(), 372, 17)
+		b.custom_minimum_size = Vector2(372, 74)
+		var tx: Texture2D = Items.dibujo(q[2])
+		b.draw.connect(func():
+			if tx != null: b.draw_texture_rect(tx, Rect2(12, 13, 48, 48), false)
+			b.draw_string(hud.f_txt, Vector2(72, 27), q[0], HORIZONTAL_ALIGNMENT_LEFT, 290, 20, Hud.LLAMA)
+			b.draw_multiline_string(hud.f_txt, Vector2(72, 46), q[1], HORIZONTAL_ALIGNMENT_LEFT, 290, 15, 2, Color("f1e3c6")))
+		if pj.get("amu", "") == k: hud.encendido(b)
+		v.add_child(b)
 
 func _ranura() -> String:
 	var t := Items.tipo(sel)

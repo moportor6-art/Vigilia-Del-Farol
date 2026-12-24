@@ -7,6 +7,9 @@ const L := {
 	"bajas": ["Cazador de noches", "Vence a %d criaturas", [100, 1000, 5000, 20000, 60000], "Azote de la noche"],
 	"veteranas": ["Contra lo grande", "Vence a %d veteranas", [5, 25, 100, 400], "Domador de veteranas"],
 	"gigantes": ["Tala de gigantes", "Vence a %d gigantes", [5, 40, 200, 800], "Tumbagigantes"],
+	"legendarias": ["Cacería mayor", "Vence a %d bestias legendarias", [1, 5, 20, 60], "Sigue huellas"],
+	"amuletos": ["Al cuello", "Consigue %d amuletos", [1, 4, 8, 12], "Coleccionista de reglas"],
+	"atributos": ["Ni veloz ni blindada", "Vence a %d criaturas con atributo", [5, 40, 200, 800], "Contra todas"],
 	"menores": ["Señores menores", "Vence a %d señores menores", [2, 15, 50, 150], "Sin rival"],
 	"jefes": ["Coronas rotas", "Vence a %d jefes", [1, 10, 40, 120], "Rompecoronas"],
 	"noches": ["Otra vez fuera", "Sal %d noches", [3, 20, 75, 200], "Incansable"],
@@ -142,15 +145,17 @@ static func renueva(d: Dictionary) -> void:
 # ---------- Contratos ----------
 const CON := {
 	"seco": ["Garganta seca", "Sin tisana.", 160, 2], "manos": ["Manos vacías", "Sin artefactos.", 140, 2], "fragil": ["Vidrio fino", "Con la mitad de vida.", 220, 3], "cerca": ["Brazo dormido", "Sin golpe cargado.", 160, 2],
-	"prisa": ["Tienen prisa", "Las criaturas corren un 20 % más.", 180, 3], "apagado": ["Farol flojo", "Sin definitiva.", 140, 2], "duras": ["Costra gorda", "Las criaturas tienen un 40 % más de vida.", 200, 3], "quieto": ["Botas de plomo", "Sin esquivar.", 200, 3]}
+	"prisa": ["Tienen prisa", "Las criaturas corren un 20 % más.", 180, 3], "apagado": ["Farol flojo", "Sin definitiva.", 140, 2], "duras": ["Costra gorda", "Las criaturas tienen un 40 % más de vida.", 200, 3], "quieto": ["Botas de plomo", "Sin esquivar.", 200, 3],
+	"bestia": ["Rastro de bestia", "Vence a la bestia legendaria.", 260, 4]}
 const CON_MIN := 8        # minutos que hay que aguantar
 
 static func contratos_hoy() -> Array:
 	var r := RandomNumberGenerator.new()
 	r.seed = hash("con%d" % hoy())
-	var ks: Array = CON.keys()
+	var ks: Array = CON.keys().filter(func(k): return k != "bestia")
 	var l := []
-	for i in 3: l.append(ks.pop_at(r.randi() % ks.size()))
+	for i in 2: l.append(ks.pop_at(r.randi() % ks.size()))
+	l.append("bestia")            # la cacería está siempre
 	return l
 
 # ---------- Retos por zona ----------

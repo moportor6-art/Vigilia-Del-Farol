@@ -635,7 +635,12 @@ func ver_pausa() -> void:
 			if ab.text == "Abandonar": ab.text = "¿Terminar la noche? Sí"; return
 			main.guardar_partida(false); main.menu())
 		v.add_child(ab)
-		h.add_child(_reparto(9))
+		var de := VBoxContainer.new()
+		de.add_theme_constant_override("separation", 10)
+		h.add_child(de)
+		de.add_child(_reparto(8))
+		if g.ret.amu != "": de.add_child(_txt("%s: %s" % [g.ret.AMU[g.ret.amu][0], g.ret.AMU[g.ret.amu][1]], 17, Color("c8a0ff")))
+		for k: String in g.ret.mald: de.add_child(_txt("Maldición, %s: %s." % [g.ret.MAL[k][0].to_lower(), g.ret.MAL[k][1]], 17, Color("ff9ac0")))
 
 func ver_fin(gano: bool) -> void:
 	soltar()
@@ -945,6 +950,12 @@ func _pintar() -> void:
 			lienzo.draw_arc(p, 5.2, -PI / 2, -PI / 2 + TAU * q[1], 14, Color(q[0]), 2.0)
 			p.x += 15.0
 		ne += 1
+	for q: Array in g.ret.aros:          # nombre de su atributo, para saber a qué te enfrentas
+		var e = q[0]
+		if e.hp <= 0.0 or e.b.has("menor") or e.p.distance_squared_to(g.pos) > 90.0: continue
+		var p3 := Vector3(e.p.x, e.y + 1.05 * e.esc + 0.4, e.p.y)
+		if g.cam.is_position_behind(p3): continue
+		_t(g.cam.unproject_position(p3) - Vector2(70, 0), g.ret.ATR[e.atr[0]][0], 17, Color(g.ret.ATR[e.atr[0]][2]), HORIZONTAL_ALIGNMENT_CENTER, 140)
 	if g.modo == "refugio":
 		var rf: Dictionary = g.Refugio.de(main.datos)
 		_t(Vector2(30, 46), "Refugio del Alba", 30, LLAMA, HORIZONTAL_ALIGNMENT_LEFT, 400, true)
@@ -1052,10 +1063,11 @@ func _suceso(s: Vector2, y: float) -> void:
 		_t(Vector2(s.x / 2 - an / 2, y + 20), suc[0], 24, Color(LLAMA, al), HORIZONTAL_ALIGNMENT_CENTER, an, true)
 		_t(Vector2(s.x / 2 - an / 2, y + 45), suc[1], 18, Color(PAPEL, al), HORIZONTAL_ALIGNMENT_CENTER, an)
 	elif not q.is_empty():
-		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.SUCESOS[q["k"]][0], ceili(q["t"])], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
+		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.SUCESOS[q["k"]][0] + (": " + g.ret.MAL[q["mal"]][1] if q.get("mal", "") != "" else ""), ceili(q["t"])], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
 		_barra(Rect2(s.x / 2 - 110, y + 22, 220, 7), clampf(q["q"], 0.0, 1.0), LLAMA)
 	elif g.noc != null and not g.noc.bend.is_empty():
 		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.bend["n"], ceili(g.noc.bend["t"])], 18, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
+	if not g.ret.ras.is_empty() and int(g.ret.ras["i"]) < 3: _flecha(s, g.ret.ras["p"])
 	if q.is_empty() or q["k"] in ["cerco", "estrellas"]: return
 	_flecha(s, q["p"])
 
@@ -1086,6 +1098,9 @@ func _mapa() -> void:
 	if g.masc != null and g.masc.salvaje.has("mm"): _marca(c, r, k, g.masc.salvaje["p"], Color("8df08a", a), 4.0, true)
 	if g.noc != null and not g.noc.s.is_empty() and g.noc.s["k"] not in ["cerco", "estrellas"]: _marca(c, r, k, g.noc.s["p"], Color("8fe6ff", a), 5.0, true)
 	if g.modo == "mina" and g.rui != null and g.rui.meta() != Vector2.INF: _marca(c, r, k, g.rui.meta(), Color("8fe6ff", a), 5.0, true)
+	if not g.ret.ras.is_empty(): _marca(c, r, k, g.ret.ras["p"], Color("ffe08a", a), 5.0, true)
+	for q: Array in g.ret.aros: if q[0].hp > 0.0 and not q[0].b.has("menor"): _marca(c, r, k, q[0].p, Color(Color(g.ret.ATR[q[0].atr[0]][2]), a), 3.5, false)
+	for x in g.en: if x.b.has("eterna"): _marca(c, r, k, x.p, Color(1, 1, 1, a), 6.0, true)
 	if g.menor != null and g.menor.hp > 0.0: _marca(c, r, k, g.menor.p, Color("c48aff", a), 5.5, true)
 	if g.jefe != null and g.jefe.hp > 0.0: _marca(c, r, k, g.jefe.p, Color("ff8a3d", a), 7.0, true)
 	var u: Vector2 = g.mira.rotated(g.giro_c).normalized()

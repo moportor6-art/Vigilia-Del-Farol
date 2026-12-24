@@ -9,7 +9,7 @@ const SUELTOS := ["zona", "modo", "osc", "con", "piso", "cap", "cap_ok", "etapa"
 	"jefe_i", "menor_i", "asalto", "asalto_c", "sf_jefe", "media", "plato", "agu", "drop_cd", "pos", "mira", "barajas", "saltos", "destierros", "vetadas", "hecho", "criticos", "golpes"]
 const NOCHE := ["luna", "roja", "roja_c", "tiempo", "cam_t", "prox", "bend", "hechos", "ult"]
 const BOLSA := ["furia", "piel", "paso_v", "sel", "cogido", "_ya"]
-const BICHO := ["id", "p", "hp", "mhp", "vel", "dmg", "r", "esc", "xp", "titulo", "fase", "rot", "ph"]
+const BICHO := ["id", "p", "hp", "mhp", "vel", "dmg", "r", "esc", "xp", "titulo", "fase", "rot", "ph", "atr"]
 const MINA := ["vista_t", "tramp", "bajas0", "pide", "raro", "_gota"]
 
 static func hay() -> bool: return not lee().is_empty()
@@ -46,11 +46,13 @@ static func guarda(main) -> bool:
 		for k: String in BICHO: q[k] = e.get(k)
 		if not is_same(e.b, g.fichas.get(e.id)):
 			q["b"] = e.b.duplicate(); q["b"].erase("meta")
+		if g.ret.bestia != null and is_same(e, g.ret.bestia): q["ley"] = true
 		if e == g.jefe: q["es"] = "jefe"
 		elif e == g.menor: q["es"] = "menor"
 		if g.rui != null and g.modo == "mina" and is_same(e, g.rui.guar): q["guar"] = true
 		bi.append(q)
 	d["bichos"] = bi
+	d["reto"] = g.ret.estado()
 	d["orbes"] = g.orbes.map(func(o): return [o[0], o[1], 0.0])
 	d["extras"] = g.extras.map(func(x): return x.slice(1))
 	if g.con_b != null:
@@ -100,6 +102,9 @@ static func pon(g, d: Dictionary) -> void:
 	for k: String in SUELTOS: if s.has(k): g.set(k, s[k])
 	g.cap_ok = false
 	g.pend = int(d["pend"])
+	for x: Array in g.ret.aros: x[1].queue_free()
+	g.ret.aros.clear()
+	if d.has("reto"): g.ret.pon(d["reto"])
 	g._bonos()
 	g.hp = clampf(float(d["hp"]), 1.0, g.mhp)
 	if g.modo == "viaje": g.dur = 200.0
@@ -127,6 +132,8 @@ static func pon(g, d: Dictionary) -> void:
 			e.cd = randf_range(1.5, 3.0)
 			if q.has("es"): g.set(q["es"], e)
 			if q.has("guar"): g.rui.guar = e
+			if q.has("ley"): g.ret.bestia = e
+			e.cupo = e.mhp * 0.07; g.ret.aro(e)
 	g.orbes = []
 	for o: Array in d["orbes"]: g.orbes.append([o[0], o[1], 0.0])
 	for x: Array in d["extras"]:

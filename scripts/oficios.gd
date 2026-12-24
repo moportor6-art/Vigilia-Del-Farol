@@ -84,8 +84,8 @@ func armas(d: float, ar: float, dm: float) -> void:
 			var ob = g.mas_cerca(pos, 8.0, ya)
 			if ob == null: break
 			ya[ob] = 1
-			g._suelo(ob.p, (1.5 + 0.12 * n) * ar, 3.2, (2.0 + 1.0 * n) * dm, "humo", Color("8fd060"))
-			g.herir(ob, (6.0 + 3.0 * n) * dm, Vector2.ZERO, "veneno")
+			g._suelo(ob.p, (1.5 + 0.12 * n) * ar, 3.2, (3.0 + 1.6 * n) * dm, "humo", Color("8fd060"))
+			g.herir(ob, (12.0 + 6.0 * n) * dm, Vector2.ZERO, "veneno")
 	if g.cl == "raizal":
 		n = g.lv("brotes_a")
 		g.fte = "brotes_a"
@@ -100,7 +100,7 @@ func armas(d: float, ar: float, dm: float) -> void:
 		if not l.is_empty(): g.fx(0, pos, r * 1.1, 0.25, Color("cfd6e2"), 0.0, 0.6)
 		for e in l:
 			if g.lv("e_puas_e") > 0: g._aturde(e, 0.4); g._sangra(e, 6.0, 2.0)
-			g.herir(e, (8.0 + 4.0 * n) * dm, (e.p - pos).normalized() * 3.0, "punta")
+			g.herir(e, (12.0 + 6.0 * n) * dm, (e.p - pos).normalized() * 3.0, "punta")
 	n = g.lv("carambanos")
 	g.fte = "carambanos"
 	if n > 0 and g._listo("carambanos", d, 0.35 if g.lv("e_carambanos") > 0 else 1.5):

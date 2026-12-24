@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto"]:
+		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -569,3 +569,66 @@ func piloto():
 	Data.aj["au_on"] = false; g._guardar_botin(I.crear("fuelle", 1, 9)); ok("mochila llena: no funde el único flojo", d["mochila"].any(func(z): return is_same(z, un)) and d["mochila"].size() == I.TOPE)
 	d["pjs"] = [Clases.nuevo("vigia")]; Data.usa_pj(d, 0); d["mochila"] = []
 	Data.aj["au_on"] = true; g = juego("vigia", "costa"); corre(g, 60, false); ok("un minuto en automático: vida %.0f, nivel %d, %s" % [g.hp, g.niv, g.niveles.keys()], true); Data.aj["au_on"] = false
+func reto():
+	var RE = load("res://scripts/reto.gd"); var PA = load("res://scripts/pausada.gd"); PA.borra(); var d = m.datos; d["amus"] = []; Data.aj["au_on"] = false
+	# tope de los jefes
+	var g = juego("vigia", "bosque"); g.t = 500.0; g.crear_jefe(1.0); var J = g.jefe; corre(g, 0.1); var h0: float = J.hp; var t := 0.0; J.b = J.b.duplicate(); J.vel = 0.0
+	while J.hp > 0.0 and t < 120.0: g.herir(J, 90000.0); J.est = 0; corre(g, 1.0 / 30); t += 1.0 / 30
+	ok("jefe con golpes de 90.000: aguanta %.0f s (vida %.0f)" % [t, h0], t > 25.0 and t < 45.0)
+	g._menor(0); var M = g.menor; corre(g, 0.1); t = 0.0
+	while M.hp > 0.0 and t < 120.0: g.herir(M, 90000.0); M.est = 0; corre(g, 1.0 / 30); t += 1.0 / 30
+	ok("señor menor: %.0f s" % t, t > 14.0 and t < 26.0)
+	# atributos
+	g = juego("vigia", "bosque"); g.t = 300.0; g.ret.cuando = 1e9; var id = g.z["esp"]["andar"][0]; var r := {}
+	for a in RE.ATR:
+		var e = g.crear(id, g.pos + Vector2(3, 0), 1.0); e.esc = 1.6; e.hp = 1000.0; e.mhp = 1000.0; e.atr = []; var v0: float = e.vel; g.ret.marca(e, a)
+		var antes: float = e.hp; g.herir(e, 100.0, Vector2.ZERO, "corte"); r[a] = [snappedf(e.vel / v0, 0.01), roundi(antes - e.hp)]
+	ok("atributos [velocidad, daño de 100]: %s, aros %d" % [r, g.ret.aros.size()], r["veloz"][0] == 1.5 and r["blindada"][1] < 100 and g.ret.aros.size() == 5)
+	var ex = g.en.filter(func(e): return "explosiva" in e.atr)[0]; var nc: int = g.pel.caidas.size(); g.herir(ex, 1e6); ok("explosiva avisa y cae", g.pel.caidas.size() == nc + 1)
+	corre(g, 2); var na := 0; for k in 900: var e = g.crear(id, g.pos + Vector2(20, 0), 1.0); na += 1 if not e.atr.is_empty() else 0
+	ok("salen solas: %d de 900" % na, na > 0 and g.ret.aros.size() >= na); g.en.clear(); corre(g, 0.1)
+	# amuletos: todos en partida
+	var tab := {}; var mal := []
+	for k in [""] + RE.AMU.keys():
+		d["amus"] = RE.AMU.keys(); g = juego("vigia", "bosque"); Data.pj(d)["amu"] = k; m.jugar(); g = m.game; g.set_process(false); for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+		if g.ret.amu != k: mal.append(k)
+		g.t = 200.0; g.menor_i = 2; g.jefe_i = 3; g.ret.cuando = 1e9; corre(g, 20); tab[k] = "%.2f/%.0f/%.0f%%" % [g.m_dmg(), g.mhp, g.m_vel() * 20]
+		if not is_finite(g.hp) or g.hp <= 0.0: mal.append(k + " vida")
+	ok("amuletos [daño/vida/velocidad]: %s %s" % [tab, mal], mal.is_empty())
+	Data.pj(d)["amu"] = "llamas"; m.jugar(); g = m.game; g.set_process(false); for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+	for k in 30: g.elegir(g.opciones()[0])
+	var ar = g.niveles.keys().filter(func(q): return Data.MEJORAS[q].has("arma")); ok("dos llamas: armas %s" % [ar.map(func(q): return "%s %d" % [q, g.lv(q)])], ar.size() == 2 and ar.all(func(q): return g.lv(q) <= 7))
+	Data.pj(d)["amu"] = "bronce"; m.jugar(); g = m.game; g.set_process(false); for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+	var c0: int = int(d["cont"].get("definitivas", 0)); g.ful = 1.0; g.fulgor(); corre(g, 6); ok("eco de bronce: %d definitivas" % (int(d["cont"]["definitivas"]) - c0), int(d["cont"]["definitivas"]) - c0 == 2)
+	Data.pj(d)["amu"] = ""
+	# maldición
+	g = juego("vigia", "bosque"); g.t = 300.0; g.ret.cuando = 1e9; g.pend = 0; g.noc.empieza("maldito"); var kk: String = g.noc.s["mal"]; g.pos = g.noc.s["p"]; var pe: int = g.pend
+	for i in 90: g.hp = g.mhp; if not g.noc.s.is_empty(): g.pos = g.noc.s["p"]; g.noc._suceso(1.0 / 30)
+	ok("cofre maldito: %s, mejoras %d, piezas %d" % [g.ret.mald, g.pend - pe, g.extras.size()], g.ret.mald == [kk] and g.pend - pe == 3 and g.extras.size() >= 2)
+	# bestias: una por zona, con rastro
+	d["amus"] = []; d["leyes"] = {}; var bes := []; d["sel"]["con"] = "bestia"
+	for z in Zonas.ORDEN:
+		g = juego("vigia", z); g.t = 151.0; g.noc.prox = 1e9
+		for i in 3:
+			corre(g, 0.2); if g.ret.ras.is_empty(): break
+			g.pos = g.ret.ras["p"]; corre(g, 0.1)
+		corre(g, 0.3); var b = g.ret.bestia
+		if b == null: mal.append(z); continue
+		var ats := {}; for i in 30 * 14: g.hp = g.mhp; g.inv = 1.0; g._process(1.0 / 30); if b.ult != "": ats[b.ult] = 1
+		var vi: float = b.mhp; m.guarda_noche() if z == "costa" else null
+		if z == "costa":
+			var v1: float = b.hp; m.menu(); m.continuar(); g = m.game; g.set_process(false); for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+			b = g.ret.bestia; ok("se guarda con la bestia: %s %.0f/%.0f, atributo %s" % [b.titulo, b.hp, v1, b.atr], is_same(b, g.menor) and absf(b.hp - v1) < 1.0 and b.atr.size() == 1 and g.ret.aros.size() >= 1)
+		b.est = 0; g.herir(b, 1e8); corre(g, 0.2); bes.append("%s %.0f %s" % [b.titulo, vi, ats.keys()])
+		if not g.ret.cazada: mal.append(z + " cobrada")
+	ok("bestias: %s %s" % [bes, mal], mal.is_empty() and bes.size() == 10)
+	ok("primera vez de cada zona da amuleto: %d" % d["amus"].size(), d["amus"].size() == 10)
+	d["mis"]["con_ok"] = []; d["sel"]["con"] = "bestia"; var q = m.guardar_partida(false); ok("contrato de cacería cobrado: %s" % [q["lineas"]], "bestia" in d["mis"]["con_ok"]); d["sel"]["con"] = ""
+	# la que no se cansa
+	d["sel"]["modo"] = "sinfin"; g = juego("vigia", "bosque"); g.t = 2101.0; g.ret.cuando = 1e9; g.noc.prox = 1e9; g.sf_jefe = 1e9; corre(g, 0.5); var et = g.en.filter(func(e): return e.b.has("eterna"))
+	ok("la que no se cansa: %d, velocidad %.1f, golpe %.0f de %.0f" % [et.size(), et[0].vel, et[0].dmg, g.mhp], et.size() == 1 and et[0].vel > 3.0); var hh: float = et[0].hp; g.herir(et[0], 5000.0); ok("no se la hiere ni se la apunta", et[0].hp == hh and g.mas_cerca(et[0].p, 1.0) != et[0])
+	g.pos = Vector2.ZERO; g.en = g.en.filter(func(e): return e.b.has("eterna")); et[0].p = Vector2(3, 0); g.inv = 0.0; g.hp = g.mhp; for i in 60: g.spawn = 9.0; g._process(1.0 / 30)
+	ok("alcanza: quedan %.0f de %.0f" % [g.hp, g.mhp], g.hp < g.mhp * 0.8); d["sel"]["modo"] = "noche"
+	# marea de oleadas
+	g = juego("vigia", "bosque"); var su := 0.0; var mi := 9.0; var ma := 0.0; for i in 800: g.t = 100.0 + i * 0.1; var x: float = 1.0 / g.ret.ritmo(); su += x / 800.0; mi = minf(mi, x); ma = maxf(ma, x)
+	ok("marea: media %.2f, de %.2f a %.2f" % [su, mi, ma], absf(su - 1.0) < 0.05 and ma > 1.4); d["amus"] = []; Data.pj(d)["amu"] = ""

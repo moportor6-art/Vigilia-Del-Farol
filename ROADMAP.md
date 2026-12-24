@@ -8,18 +8,17 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.5**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.6**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.6 | ❌ **Más reto:** criaturas con atributo, amuletos, maldiciones, bestias legendarias, jefes que no caen en segundos. Aquí se afinan las zonas 3 a 10 | Hytale, Brechas, Magicraft |
-| 3 | 1.7 | ❌ **Mundo vivo:** objetos que se rompen, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Magicraft, Brechas, Hytale |
-| 4 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
-| 5 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
-| 6 | 2.0 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
-| 7 | 2.1 | ❌ Inglés, construcción libre y temporadas | — |
+| 2 | 1.7 | ❌ **Mundo vivo:** objetos que se rompen, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Magicraft, Brechas, Hytale |
+| 3 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
+| 4 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
+| 5 | 2.0 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
+| 6 | 2.1 | ❌ Inglés, construcción libre y temporadas | — |
 
 El detalle de cada una está en «Ideas de los otros juegos».
 
@@ -33,6 +32,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.6 | Veteranas con atributo, 12 amuletos, 10 bestias legendarias, cofres malditos, jefes que duran y armas flojas al día |
 | ✅ 1.5 | Botón AUTO, equipar lo mejor, fundir sobras y marcar piezas |
 | ✅ 1.4 | Guardar y salir, barajar, saltar y desterrar, minimapa, daño por fuente y actualizador que se repara solo |
 | ✅ 1.3 | Estocadas propias de la lanza y esencias casi solo de jefes |
@@ -189,16 +189,18 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ Corregido: en Equipo, una pieza con mucho texto sacaba los botones de la pantalla
 - Medido con un bot, 10 a 14 noches por clase: iguala o supera a elegir al azar
 
-## 1.6 — Más reto
-- ❌ **Jefes con duración mínima:** un tope de daño por segundo para que enseñen sus ataques *(Magicraft, Animon)*
-- ❌ **Veteranas con atributo:** Veloz, Blindada, Vampírica o Explosiva, visibles por su color *(Brechas)*
-- ❌ **Amuletos:** objetos raros que cambian las reglas de la noche *(Hytale)*
-- ❌ **Bestias legendarias** con rastro y contrato de caza; buena fuente de esencias de alba *(Hytale)*
-- ❌ **Cofres y altares malditos:** gran premio a cambio de una pega para toda la noche *(Magicraft)*
-- ❌ **Oleadas por curva:** que el ritmo suba y respire *(Magicraft, Ragnarok)*
-- ❌ **La que no se cansa:** perseguidora que aparece si te pasas de la hora en noche sin fin *(Ragnarok, Magicraft)*
-- ❌ Dureza de las zonas 3 a 10 medida con partidas reales
-- ❌ Repaso de armas flojas, según lo medido: Astas de luz casi no hace daño; Cepos, Raíces y Temblor van muy por detrás. La Leñadora sufre en la Cumbre
+## ✅ 1.6 — Más reto
+- ✅ **Jefes con duración mínima:** un tope de daño por segundo. Un jefe aguanta unos 30 s y un señor menor unos 17, por mucho que pegues *(Magicraft, Animon)*
+- ✅ **Veteranas con atributo:** Veloz, Blindada, Vampírica, Explosiva y Gélida, con aro de color y nombre *(Brechas)*
+- ✅ **12 amuletos** que cambian las reglas de la noche. Uno por personaje, en Equipo *(Hytale)*
+- ✅ **10 bestias legendarias**, una por zona: tres huellas, combate y botín. La primera de cada zona da un amuleto *(Hytale)*
+- ✅ **Contrato de cacería** disponible todos los días; sin él, el rastro sale en tres de cada diez noches *(Hytale)*
+- ✅ **Cofres malditos:** tres mejoras y dos piezas a cambio de una de 7 maldiciones para toda la noche *(Magicraft)*
+- ✅ **Oleadas por marea:** 80 segundos de subida y bajada con la misma cantidad total *(Magicraft, Ragnarok)*
+- ✅ **La que no se cansa:** invencible; llega en la noche sin fin al minuto 35, y en la normal si el jefe sigue vivo pasado el alba *(Ragnarok, Magicraft)*
+- ✅ **Repaso de armas flojas**, medido: Astas ahora apunta; suben Ascuas, Raíces, Zarzal, Humo, Temblor, Resaca, Cepos, Frascos y Púas
+- ✅ **Zonas 1 a 10 medidas** con un bot; el pico del minuto 4 en las zonas altas, suavizado
+- ❌ Ajuste fino con tus partidas de verdad
 
 ## 1.7 — Mundo vivo
 - ❌ **Objetos que se rompen** con premio: barriles, cajas, vasijas, cristales *(Magicraft)*
