@@ -232,6 +232,7 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Aguas hondas:** en el centro de los ríos ya se nada, con la animación de Veloren. También se trepa a los escalones con la suya
 - ✅ **El dragón cruza volando** y deja una línea de fuego a su paso
 - ✅ Lluvia, viento y truenos grabados; cursor propio en PC; riendas al montar
+- ✅ **APK nuevo (1.74) con el logo como icono** y los seis mapas grandes ya dentro. Se instala encima sin perder la partida
 
 ## ✅ 1.72 — Pueblos pequeños
 - ✅ **Bandas con orden:** los de escudo cierran filas y luego cargan, los tiradores se quedan detrás, el chamán cura y el jefe manda. Sin jefe se quedan aturdidos
