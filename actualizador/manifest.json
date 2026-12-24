@@ -1,3 +1,3 @@
-{"latest": "1.713", "app_min": "0.55",
+{"latest": "1.717", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Templo Hueco: mapa nuevo con soldados haniwa y el Mariscal de Barro. Los mapas grandes se bajan una sola vez", "layers": {"1.713": {"android": {"file": "capa-1.713-android.pck", "size": 17315516, "md5": "d6cbb38f215e218365ac3b0d2745a812"},"windows": {"file": "capa-1.713-windows.pck", "size": 17315516, "md5": "d6cbb38f215e218365ac3b0d2745a812"}}}}
+ "notes": "Cuatro mapas nuevos: Guarida del Culto, Capilla del Mar, Corazón de Brasa y Nido de la Viuda", "layers": {"1.717": {"android": {"file": "capa-1.717-android.pck", "size": 19321432, "md5": "4aecb612ac995908a167ba36dd63e007"},"windows": {"file": "capa-1.717-windows.pck", "size": 19321432, "md5": "4aecb612ac995908a167ba36dd63e007"}}}}

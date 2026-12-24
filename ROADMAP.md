@@ -8,13 +8,12 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.713**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.717**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.714 a 1.717 | ❌ **Más mapas:** Guarida del culto, Capilla del mar, Corazón de Brasa y Nido de la Viuda | idea tuya |
 | 3 | 1.72 | ❌ **Pueblos pequeños:** duendes, gnarling, gnolls, vampiros y más, en bandas con jefe, arqueros y chamán | Veloren |
 | 4 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
 | 5 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
@@ -35,6 +34,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.717 | Cuatro mapas: Guarida del Culto, Capilla del Mar, Corazón de Brasa y Nido de la Viuda |
 | ✅ 1.713 | Templo Hueco: nueve salas, soldados haniwa, el Mariscal de Barro y los mapas en su propio paquete |
 | ✅ 1.712 | Ocho hechizos para los magos con su evolución, nueve pasivas para todos e iconos nuevos |
 | ✅ 1.711 | Logo del juego, notas del parche en cada actualización y descarga más ligera |
@@ -223,6 +223,15 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
 
+## ✅ 1.717 — Cuatro mapas nuevos (idea tuya)
+- ✅ **Guarida del Culto** (2 jefes en Galerías): avenidas, bibliotecas de columnas y ruedos con sellos en el suelo. *El culto recita:* un círculo de golpes a tu alrededor, y hay que salir. Jefe: la Voz del Culto
+- ✅ **Capilla del Mar** (2 jefes en Costa): rotonda de columnas, ocho torres con cúpula, canales y corales. *Sube la marea* y te frena. Jefe: el Obispo de la Marea
+- ✅ **Nido de la Viuda** (2 jefes en Selva): trece nidos unidos por túneles. *Los huevos se abren* si no los pisas a tiempo. Jefa: la Viuda
+- ✅ **Corazón de Brasa** (2 jefes en Tierra Quemada): dieciséis islas y sus puentes sobre un lago de lava. *La lava crece* y se come las orillas. Jefa: Ascua Madre
+- ✅ Ocho criaturas nuevas: cascarones, tres sahagin, enanos de hierro, dos cenicientos y guardallamas
+- ✅ Agua y lava dentro de los mapas: el agua frena y moja; la lava quema, y las criaturas la rodean
+- ✅ Ocho señores menores, cuatro bestias legendarias y cuatro ruinas propias
+
 ## ✅ 1.713 — El Templo Hueco (idea tuya)
 - ✅ **Mapa nuevo de 176 × 176 m:** nueve salas del generador de Veloren con túmulos de hierba, avenidas de grava y un patio de columnas en el centro. Se abre con 2 jefes en Cumbre
 - ✅ **Tres soldados haniwa** con sus animaciones: soldado con daga, arquero y lancero
@@ -259,10 +268,10 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 **Mapas nuevos con los edificios del generador de Veloren** (GPL 3.0). Probado el 23 de diciembre: se saca el edificio suelto y se convierte aquí; en el teléfono no corre su generador.
 - ✅ **Castillo de la Luna Roja:** 182 × 175 m con su salón, cuatro torres, once pabellones y cementerio. Lo habitan sirvientas de sangre, arlequines y murciélagos; manda la Heredera. Se abre con 2 jefes en Dunas
 - ✅ **Templo Hueco:** el templo haniwa, hecho en la 1.713
-- ❌ **Guarida del culto:** pisos de piedra que se recorren uno a uno
-- ❌ **Capilla del mar:** cúpulas y salas hundidas
-- ❌ **Corazón de Brasa** (nuestro): islas sobre un lago de lava con puentes que se rompen
-- ❌ **Nido de la Viuda** (nuestro): túneles con telarañas y huevos que eclosionan
+- ✅ **Guarida del culto:** sus plantas, puestas en un solo plano, en la 1.717
+- ✅ **Capilla del mar:** cúpulas y salas hundidas, en la 1.717
+- ✅ **Corazón de Brasa** (nuestro): islas sobre un lago de lava que crece, en la 1.717
+- ✅ **Nido de la Viuda** (nuestro): túneles con telarañas y huevos que eclosionan, en la 1.717
 - ✅ Techos que se quitan al entrar, puertas ensanchadas, criaturas que rodean los muros y plano en el minimapa
 - ❌ Por probar: aldeas, ciudad del desierto, mina enana, poblado gnarling y escondite pirata
 

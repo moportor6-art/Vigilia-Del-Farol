@@ -36,6 +36,16 @@ func corre():
 				var gp: Vector2 = g.pos; var ca = R.campo; R.campo = {}; g.pos = a; R._inunda(); g.pos = gp
 				var u2: Vector2 = R.guia(gp, (a - gp).normalized()); R.campo = ca; h = u2 * (0.9 if gp.distance_to(a) > 0.6 else 0.2) + (h - Vector2.from_angle(g.t * 0.45) * 0.55) * 0.5
 			for o in g.orbes: if o[0].distance_to(g.pos) < 7.0: h += (o[0] - g.pos).normalized() * 0.12
+			var MP = g.world.mapa
+			if MP != null and MP.tipo_liq == 2:                    # el bot no se mete en la lava
+				var q0: Vector2 = h.normalized() if h.length() > 0.05 else Vector2.RIGHT
+				var me := -1.0; var bu := q0
+				for k in 16:
+					var u := q0.rotated(TAU * k / 16.0); var v := 0.0
+					for r in [0.8, 1.6, 2.6, 4.0]: v += 1.0 if MP.liq(g.pos + u * r) == 0 and MP.libre(g.pos + u * r) else -2.0
+					v += u.dot(q0) * 0.9
+					if v > me: me = v; bu = u
+				h = bu * maxf(h.length(), 0.6)
 			g.mover = h.limit_length(1.0)
 			if g.hp < g.mhp * 0.55 and not AUT: g.tisana()
 			if g.hp < g.mhp * 0.7 and g.carga < 0.0: g.esquivar()

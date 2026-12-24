@@ -8,6 +8,8 @@ const DURA := 0.65
 
 ## criatura -> [débil a, resiste a]
 const F := {
+	"husk": ["luz", "veneno"], "sahagin_lanza": ["rayo", "hielo"], "sahagin_arco": ["rayo", "hielo"], "sahagin_mago": ["rayo", "hielo"], "enano": ["rayo", "corte"], "ceniza_hacha": ["hielo", "fuego"], "ceniza_mago": ["hielo", "fuego"], "guardallama": ["hielo", "fuego"],
+	"mente_mayor": ["punta", "luz"], "obispo_mayor": ["rayo", "hielo"], "ascua_madre": ["hielo", "fuego"], "viuda_reina": ["fuego", "veneno"],
 	"haniwa_soldado": ["impacto", "punta"], "haniwa_arquero": ["impacto", "punta"], "haniwa_guardia": ["impacto", "corte"], "mariscal": ["impacto", "punta"],
 	"fenix": ["hielo", "fuego"],
 	"venado": ["punta", "impacto"], "mofeta": ["fuego", "veneno"], "castor": ["corte", "rayo"], "liebre_cuerno": ["punta", ""], "zorro_ala": ["luz", ""], "trufero": ["fuego", "veneno"], "cerdo": ["corte", ""], "puas": ["impacto", "punta"],

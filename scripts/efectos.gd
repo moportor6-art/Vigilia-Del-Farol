@@ -5,6 +5,7 @@ const Par := preload("res://scripts/particulas.gd")
 const ULTI := {"vigia": "pilar1", "lenador": "torbellino2", "cazadora": "lluvia2", "farolero": "pira2", "sombra": "finta1", "campanera": "trueno2", "boticaria": "aura2", "raizal": "escudo_c2", "guardian": "tenaz1", "escarcha": "onda2", "lancera": "espiral2", "ballestero": "pesada2"}
 ## Polvo suelto en el aire de cada zona: [clase, cada cuántos segundos, vida, altura, radio]
 const AIRE := {
+	"guarida": [["CAVE_DUST", 0.2, 4.0, 2.0, 9.0], ["FIREFLY", 0.8, 5.0, 0.6, 9.0]], "capilla": [["FIREFLY", 0.8, 5.0, 0.6, 9.0]], "brasa": [["CAVE_DUST", 0.3, 4.0, 2.0, 9.0]], "nido": [["CAVE_DUST", 0.3, 4.0, 2.0, 9.0], ["FIREFLY", 1.6, 5.0, 0.6, 9.0]],
 	"templo": [["FIREFLY", 1.4, 5.0, 0.6, 9.0], ["LEAF", 0.8, 4.0, 3.0, 9.0]],
 	"castillo": [["CAVE_DUST", 0.2, 4.0, 2.0, 9.0], ["FIREFLY", 1.2, 5.0, 0.6, 9.0]],
 	"bosque": [["LEAF", 0.5, 4.0, 5.0, 11.0], ["FIREFLY", 0.7, 5.0, 0.6, 9.0]], "marjal": [["FIREFLY", 0.35, 6.0, 0.4, 10.0], ["SPORE", 0.5, 4.0, 1.0, 9.0]],

@@ -1002,5 +1002,349 @@
 "biped_large",
 "HaniwaGeneral",
 4.3
+],
+"husk": [
+"biped_small",
+"Husk",
+1.7,
+[
+"husk.*.husk",
+""
+]
+],
+"sahagin_lanza": [
+"biped_small",
+"Sahagin",
+1.75,
+[
+"sahagin.*.spearman",
+"biped_small.sahagin.spearman"
+]
+],
+"sahagin_arco": [
+"biped_small",
+"Sahagin",
+1.75,
+[
+"sahagin.*.sniper",
+"biped_small.sahagin.sniper"
+]
+],
+"sahagin_mago": [
+"biped_small",
+"Sahagin",
+1.75,
+[
+"sahagin.*.sorcerer",
+"biped_small.sahagin.sorcerer"
+]
+],
+"gnarling_daga": [
+"biped_small",
+"Gnarling",
+1.25,
+[
+"gnarling.*.mugger",
+"biped_small.gnarling.mugger"
+]
+],
+"gnarling_hacha": [
+"biped_small",
+"Gnarling",
+1.3,
+[
+"gnarling.*.logger",
+"biped_small.gnarling.logger"
+]
+],
+"gnarling_dardo": [
+"biped_small",
+"Gnarling",
+1.25,
+[
+"gnarling.*.stalker",
+"biped_small.gnarling.stalker"
+]
+],
+"gnarling_jefe": [
+"biped_small",
+"GnarlingChieftain",
+1.9,
+[
+"gnarling.*.chieftain",
+"biped_small.gnarling.chieftain"
+]
+],
+"gnoll_daga": [
+"biped_small",
+"Gnoll",
+1.6,
+[
+"gnoll.*.rogue",
+"biped_small.gnoll.rogue"
+]
+],
+"gnoll_arco": [
+"biped_small",
+"Gnoll",
+1.6,
+[
+"gnoll.*.trapper",
+"biped_small.gnoll.trapper"
+]
+],
+"gnoll_chaman": [
+"biped_small",
+"Gnoll",
+1.7,
+[
+"gnoll.*.shaman",
+"biped_small.gnoll.shaman"
+]
+],
+"adlet_lanza": [
+"biped_small",
+"Adlet",
+1.7,
+[
+"adlet.*.hunter",
+"biped_small.adlet.hunter"
+]
+],
+"adlet_pico": [
+"biped_small",
+"Adlet",
+1.7,
+[
+"adlet.*.icepicker",
+"biped_small.adlet.icepicker"
+]
+],
+"adlet_arco": [
+"biped_small",
+"Adlet",
+1.7,
+[
+"adlet.*.tracker",
+"biped_small.adlet.tracker"
+]
+],
+"mirmidon_lanza": [
+"biped_small",
+"Myrmidon",
+1.8,
+[
+"myrmidon.*.hoplite",
+"biped_small.myrmidon.hoplite"
+]
+],
+"mirmidon_arco": [
+"biped_small",
+"Myrmidon",
+1.8,
+[
+"myrmidon.*.marksman",
+"biped_small.myrmidon.marksman"
+]
+],
+"mirmidon_hacha": [
+"biped_small",
+"Myrmidon",
+1.9,
+[
+"myrmidon.*.strategian",
+"biped_small.myrmidon.strategian"
+]
+],
+"boreal_martillo": [
+"biped_small",
+"Boreal",
+2.0,
+[
+"boreal.*.warrior",
+"biped_small.boreal.hammer"
+]
+],
+"boreal_arco": [
+"biped_small",
+"Boreal",
+1.9,
+[
+"boreal.*.warrior",
+"biped_small.boreal.bow"
+]
+],
+"ceniza_hacha": [
+"biped_small",
+"Ashen",
+1.9,
+[
+"ashen.*.warrior",
+"biped_small.ashen.axe"
+]
+],
+"ceniza_mago": [
+"biped_small",
+"Ashen",
+1.8,
+[
+"ashen.*.warrior",
+"biped_small.ashen.staff"
+]
+],
+"duende_bruto": [
+"biped_small",
+"GoblinThug",
+1.35,
+[
+"goblin_thug.*.goblin_thug",
+""
+]
+],
+"duende_tira": [
+"biped_small",
+"GoblinChucker",
+1.3,
+[
+"goblin_chucker.*.goblin_chucker",
+""
+]
+],
+"duende_rufian": [
+"biped_small",
+"GoblinRuffian",
+1.35,
+[
+"goblin_ruffian.*.goblin_ruffian",
+""
+]
+],
+"gnomo": [
+"biped_small",
+"Gnome",
+1.15,
+[
+"gnome.*.gnome",
+""
+]
+],
+"enano": [
+"biped_small",
+"IronDwarf",
+1.5,
+[
+"iron_dwarf.*.iron_dwarf",
+""
+]
+],
+"jiangshi": [
+"biped_small",
+"Jiangshi",
+1.8,
+[
+"jiangshi.*.jiangshi",
+""
+]
+],
+"kappa": [
+"biped_small",
+"Kappa",
+1.4,
+[
+"kappa.*.kappa",
+""
+]
+],
+"guardallama": [
+"biped_small",
+"Flamekeeper",
+1.9,
+[
+"flamekeeper.*.flamekeeper",
+""
+]
+],
+"espiritu": [
+"biped_small",
+"ShamanicSpirit",
+1.7,
+[
+"shamanic_spirit.*.shamanic_spirit",
+""
+]
+],
+"cactido": [
+"biped_small",
+"Cactid",
+1.2,
+[
+"cactid.*.cactid",
+""
+]
+],
+"limo_verde": [
+"biped_small",
+"GreenLegoom",
+1.0,
+[
+"green_legoom.*.green_legoom",
+""
+]
+],
+"limo_rojo": [
+"biped_small",
+"RedLegoom",
+1.0,
+[
+"red_legoom.*.red_legoom",
+""
+]
+],
+"limo_morado": [
+"biped_small",
+"PurpleLegoom",
+1.0,
+[
+"purple_legoom.*.purple_legoom",
+""
+]
+],
+"limo_ocre": [
+"biped_small",
+"OchreLegoom",
+1.0,
+[
+"ochre_legoom.*.ochre_legoom",
+""
+]
+],
+"limo_pardo": [
+"biped_small",
+"UmberLegoom",
+1.0,
+[
+"umber_legoom.*.umber_legoom",
+""
+]
+],
+"mente_mayor": [
+"biped_large",
+"Mindflayer",
+4.2
+],
+"obispo_mayor": [
+"biped_large",
+"SeaBishop",
+4.3
+],
+"viuda_reina": [
+"arthropod",
+"Blackwidow",
+3.2
+],
+"ascua_madre": [
+"bird_large",
+"FlameWyvern",
+4.0
 ]
 }

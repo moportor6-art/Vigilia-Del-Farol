@@ -26,7 +26,8 @@ var mat_r: ShaderMaterial
 const CAUCE := 0.055
 var cauce := CAUCE
 var obs = null       # obstáculos de la partida
-const RIOS := {"bosque": "3a7a9a", "marjal": "3a6a58", "cumbre": "a8d8f0", "galerias": "5a6ae0", "costa": "3a90a8", "selva": "2f8a7a", "quemada": "ff5a10"}
+const RIOS := {"bosque": "3a7a9a", "marjal": "3a6a58", "cumbre": "a8d8f0", "galerias": "5a6ae0", "costa": "3a90a8", "selva": "2f8a7a", "quemada": "ff5a10", "capilla": "3a9ab8", "brasa": "ff5a10"}
+const LAVA := ["quemada", "brasa"]
 const SH_LAVA := """shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled, shadows_disabled;
 varying vec3 wp; varying float ori;
@@ -98,10 +99,10 @@ func _ready() -> void:
 	n3.seed = seed_ + 19; n3.frequency = 0.0095
 	n4.seed = seed_ + 31; n4.frequency = 0.045
 	if RIOS.has(zona):
-		var sh := Shader.new(); sh.code = SH_LAVA if zona == "quemada" else SH_RIO
+		var sh := Shader.new(); sh.code = SH_LAVA if zona in LAVA else SH_RIO
 		if zona == "quemada": cauce = 0.034            # ríos más estrechos: se saltan planeando
 		mat_r = ShaderMaterial.new(); mat_r.shader = sh
-		if zona != "quemada": mat_r.set_shader_parameter("col", Color(RIOS[zona])); mat_r.set_shader_parameter("hielo", zona == "cumbre")
+		if not zona in LAVA: mat_r.set_shader_parameter("col", Color(RIOS[zona])); mat_r.set_shader_parameter("hielo", zona == "cumbre")
 	mat_s = Art.mat(Art.SH_PROP, {"fijo": true})
 	z = Zonas.Z[zona]
 	if FileAccess.file_exists("res://modelos/mapa_%s.bin" % zona): mapa = Mapas.new(); mapa.world = self; add_child(mapa)
@@ -203,12 +204,15 @@ func y(p: Vector2) -> float:
 	return h
 ## Para discos y marcas: nunca bajo el agua
 func ras(p: Vector2) -> float: return maxf(-0.12, y(p))
-func agua(p: Vector2) -> bool: return zona not in ["cumbre", "quemada"] and y(p) < -0.3
+func agua(p: Vector2) -> bool:
+	if mapa != null: return mapa.liq(p) == 1
+	return zona not in ["cumbre", "quemada"] and y(p) < -0.3
 ## Lava bajo un punto (ríos de la Tierra Quemada y fosos de ruinas y minas)
 func lava(p: Vector2) -> bool:
 	if rui != null: return rui.fosos.any(func(q): return q[0].distance_to(p) < q[1] * 0.9) if "fosos" in rui else false
+	if mapa != null: return mapa.liq(p) == 2
 	return zona == "quemada" and y(p) < -0.3
-func hay_lava() -> bool: return zona == "quemada" or rui != null and "fosos" in rui and not rui.fosos.is_empty()
+func hay_lava() -> bool: return zona in LAVA or rui != null and "fosos" in rui and not rui.fosos.is_empty()
 func hielo(p: Vector2) -> bool: return zona == "cumbre" and rui == null and y(p) < -0.1
 
 func en_puente(p: Vector2) -> bool:

@@ -17,6 +17,10 @@ const ALTO := {"barril": 1.0, "caja": 1.0, "cajon": 0.95, "vasija": 1.0, "jarra"
 const ROMPE := ["barril", "caja", "cajon", "vasija", "jarra", "cesto", "saco", "calabaza"]
 ## zona -> lo que puede salir en cada casilla, con su peso
 const ZON := {
+	"guarida": {"cajon": 4, "barril": 3, "tumba": 2, "cristal": 2, "pua_f": 2, "fuego": 1, "polvora": 2, "alijo": 1},
+	"capilla": {"cesto": 4, "vasija": 3, "barril": 3, "erizo": 3, "cristal": 1, "resorte": 1, "alijo": 1},
+	"brasa": {"polvora": 4, "barril": 3, "cajon": 3, "lava": 2, "fuego": 1, "mina": 2, "alijo": 1},
+	"nido": {"tela": 7, "saco": 4, "cesto": 3, "tumba": 1, "cristal": 2, "alijo": 1},
 	"templo": {"vasija": 7, "jarra": 5, "centinela": 3, "polvora": 1, "resorte": 2, "pua_f": 2, "fuego": 1, "tumba": 1, "alijo": 1},
 	"castillo": {"cajon": 4, "barril": 3, "vasija": 3, "polvora": 2, "tumba": 3, "pua_f": 1, "fuego": 1, "tela": 1, "alijo": 1},
 	"bosque": {"barril": 5, "caja": 4, "calabaza": 4, "polvora": 2, "totem_r": 1, "totem_v": 1, "colmena": 2, "alijo": 1, "tumba": 1},
@@ -158,6 +162,7 @@ func _siembra() -> void:
 				u -= t[z]
 				if u <= 0.0: q = z; break
 			var p := Vector2(x + r.randf_range(0.2, 0.8), y + r.randf_range(0.2, 0.8)) * CEL
+			if g.world.mapa != null and (not g.world.mapa.libre(p) or g.world.mapa.liq(p) > 0): continue
 			_grupo(q, p, r, "%d,%d" % [x, y])
 	for k: Vector2i in cel.keys(): if maxi(absi(k.x - c.x), absi(k.y - c.y)) > 3: cel.erase(k)
 	for o: Dictionary in l: if o["vida"] > 1e8 and o["p"].distance_to(g.pos) > CEL * 3.6: _quita(o)
@@ -526,7 +531,7 @@ func _quema(d: float) -> void:
 	_a -= d
 	if _a <= 0.0:
 		_a = 0.5
-		if g.alto < 0.35 and en_lava(g.pos): g.causa = "trampas"; g.dano_suelo(10.0 * dur()); g.hfl = maxf(g.hfl, 0.4)
+		if g.alto < 0.35 and en_lava(g.pos): g.causa = "trampas"; g.dano_suelo((6.0 if g.zona == "brasa" else 10.0) * dur()); g.hfl = maxf(g.hfl, 0.4)
 		if not pozas.is_empty() or g.world.hay_lava():
 			for e in g.en: if not e.b.has("vuela") and not e.b.has("ataques") and e.p.distance_squared_to(g.pos) < 260.0 and Bestias.factor(e.id, "fuego") >= 1.0 and en_lava(e.p): g._quema(e, 7.0 * dur() + 1.5 * g.niv, 2.5)
 	_q -= d

@@ -8,6 +8,10 @@ const A := 2.5              # medio pasillo
 ## zona -> [nombre, jefe, título, ataques]
 const R := {
 	"castillo": ["Cripta de la Luna", "strigoi", "El Conde Strigoi", ["embiste", "aliento", "llamar"]],
+	"guarida": ["Celda del Primer Lector", "desuellamentes", "El Primer Lector", ["anillo", "red", "haz"]],
+	"capilla": ["Sacristía Hundida", "obispo_mar", "El Coadjutor", ["anillo", "barrido", "llamar"]],
+	"brasa": ["Fragua Madre", "maestra_forja", "La Maestra Mayor", ["lluvia", "barrido", "pisoton"]],
+	"nido": ["Despensa de Seda", "tejedora", "La Hermana", ["red", "hundir", "llamar"]],
 	"templo": ["Horno del Alfarero", "golem_barro", "El Primer Molde", ["pisoton", "hundir", "lluvia"]],
 	"bosque": ["Granero Hundido", "segador", "El Segador", ["embiste", "barrido", "llamar"]],
 	"marjal": ["Capilla del Fango", "strigoi", "Strigoi", ["embiste", "aliento", "pisoton"]],

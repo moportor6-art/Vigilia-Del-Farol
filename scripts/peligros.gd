@@ -4,12 +4,14 @@ extends Node3D
 
 const INFO := {
 	"castillo": ["bandada", "Bandada de murciélagos"],
-	"templo": ["ejercito", "El ejército se levanta"],
+	"templo": ["ejercito", "El ejército se levanta"], "guarida": ["ritual", "El culto recita"], "capilla": ["pleamar", "Sube la marea"], "brasa": ["pleamar", "La lava crece"], "nido": ["ejercito", "Los huevos se abren"],
 	"bosque": ["ascuas", "Llueven ascuas"], "marjal": ["charcos", ""], "dunas": ["tormenta", "Tormenta de arena"],
 	"cumbre": ["frio", ""], "galerias": ["derrumbe", "El techo cede"], "costa": ["marea", "Sube la marea"],
 	"selva": ["esporas", "La selva suelta esporas"], "quemada": ["lava", ""], "cielo": ["rafaga", "¡Ráfaga!"], "fondo": ["aire", ""]}
 const CLIMA := {   # color, cantidad, velocidad, tamaño, brillo
 	"castillo": ["ff5a6a", 60, Vector3(0.4, -0.6, 0.2), Vector3(0.04, 0.04, 0.04), 2.0],
+	"guarida": ["b060ff", 80, Vector3(0.1, 0.5, 0.1), Vector3(0.04, 0.04, 0.04), 2.2], "capilla": ["cfeaf5", 90, Vector3(1.4, -1.2, 0.4), Vector3(0.04, 0.04, 0.04), 0.8],
+	"brasa": ["ff7a3a", 150, Vector3(0.5, 1.6, 0.2), Vector3(0.05, 0.05, 0.05), 2.6], "nido": ["d8d8e8", 90, Vector3(0.2, -0.25, 0.1), Vector3(0.12, 0.02, 0.02), 0.5],
 	"templo": ["ffcf8a", 70, Vector3(0.7, -0.25, 0.2), Vector3(0.04, 0.04, 0.04), 1.2],
 	"bosque": ["ff9a4a", 70, Vector3(0.6, -0.9, 0.2), Vector3(0.05, 0.05, 0.05), 2.0], "marjal": ["9fc4c0", 420, Vector3(1.0, -15.0, 0.0), Vector3(0.018, 0.5, 0.018), 0.4],
 	"dunas": ["e8c890", 160, Vector3(6.0, -0.4, 1.0), Vector3(0.09, 0.03, 0.03), 0.3], "cumbre": ["ffffff", 340, Vector3(1.2, -2.4, 0.5), Vector3(0.07, 0.07, 0.07), 0.6],
@@ -96,6 +98,8 @@ func paso(d: float) -> void:
 		"marea": _marea(d)
 		"bandada": _bandada(d)
 		"ejercito": _ejercito(d)
+		"ritual": _ritual(d)
+		"pleamar": _pleamar(d)
 	for c: Dictionary in caidas:
 		c["t"] -= d
 		if c["n"] != null: c["n"].position.y = maxf(0.0, c["t"] * 13.0)
@@ -293,9 +297,42 @@ func _lava(d: float) -> void:
 ## Islas del Cielo: el viento te empuja unos segundos
 ## El templo despierta a su ejército: se marca el suelo en formación y de cada marca sale un soldado. Pisarlas a tiempo las sella
 var _marcas := []          # [sitio, falta]
+## La Guarida: un círculo de seis golpes a tu alrededor y otro en el centro. Hay que salir; luego acuden los cascarones
+func _ritual(d: float) -> void:
+	if dura > 0.0:
+		dura -= d
+		if dura <= 0.0:
+			for i in 3 + int(g.tt() / 420.0):
+				if g.en.size() < 280: g.crear("husk", ola_d + Vector2.from_angle(TAU * i / 3.0) * 1.5, 1.0 + g.tt() / 400.0)
+	if reloj > 0.0: return
+	reloj = randf_range(22.0, 34.0)
+	if g.t < 60.0: return
+	_anuncia(); g.sfx.play("piedra")
+	ola_d = g.pos; dura = 2.1
+	var f: float = 1.0 + g.tt() / 900.0
+	for i in 6: caer(g.pos + Vector2.from_angle(TAU * i / 6.0) * 3.5, 1.5, 1.5 + 0.08 * i, 15.0 * f)
+	caer(g.pos, 2.2, 2.1, 22.0 * f)
+	for i in 6: g.fx(0, g.pos + Vector2.from_angle(TAU * i / 6.0) * 3.5, 1.4, 1.4, Color("b060ff"))
+
+## Capilla y Corazón de Brasa: el agua o la lava desbordan la orilla unos segundos
+func _pleamar(d: float) -> void:
+	var M = g.world.mapa
+	if M == null: return
+	if reloj <= 0.0 and dura <= 0.0 and g.t > 40.0:
+		dura = 12.0; _anuncia(); g.sfx.play("agua")
+	if dura > 0.0:
+		dura -= d
+		var alto := 4.0 if tipo_lava() else 4.2
+		M.sube(alto * smoothstep(0.0, 1.0, clampf(minf(12.0 - dura, dura) / 3.5, 0.0, 1.0)))
+		if dura <= 0.0: M.sube(0.0); reloj = randf_range(26.0, 38.0)
+func tipo_lava() -> bool: return g.zona == "brasa"
+
+const NIDADA := {"templo": ["", "haniwa_soldado", "haniwa_guardia"], "nido": ["d_huevo1", "arana", "viuda"]}
 func _ejercito(d: float) -> void:
+	var ni: Array = NIDADA.get(g.zona, NIDADA["templo"])
 	for q: Array in _marcas:
 		q[1] -= d
+		if q[3] != null and q[1] <= 0.0: q[3].queue_free()
 		if q[1] > 0.0: continue
 		if q[0].distance_to(g.pos) < 1.1: g.fx(0, q[0], 1.2, 0.3, Color("ffd76a")); continue
 		if g.en.size() < 280: g.crear(q[2], q[0], 1.0 + g.tt() / 400.0)
@@ -313,8 +350,10 @@ func _ejercito(d: float) -> void:
 			var p: Vector2 = c + u * i * 2.2 + u.orthogonal() * (j - 1.5) * 2.4
 			if g.world.mapa != null and not g.world.mapa.libre(p): continue
 			var t := 1.6 + 0.35 * i
-			g.fx(3, p, 0.9, t, Color("e08a4a"))
-			_marcas.append([p, t, "haniwa_guardia" if i == filas - 1 and g.t > 420.0 else "haniwa_soldado"])
+			g.fx(3, p, 0.9, t, Color("e08a4a") if ni[0] == "" else Color("d8d8f0"))
+			var no = null
+			if ni[0] != "": no = g._mi(Art.archivo(ni[0]), Art.mat(Art.SH_BODY)); no.position = Vector3(p.x, 0, p.y); add_child(no)
+			_marcas.append([p, t, ni[2] if i == filas - 1 and g.t > 420.0 else ni[1], no])
 
 ## El castillo suelta a sus murciélagos: cruzan en fila, de un lado a otro
 func _bandada(_d: float) -> void:
@@ -392,6 +431,7 @@ func _marea(d: float) -> void:
 
 # ---------- Ataques de jefes ----------
 const ATAQUES := {
+	"mente_mayor": ["haz", "anillo", "red", "llamar"], "obispo_mayor": ["anillo", "barrido", "llamar", "haz"], "ascua_madre": ["picado", "aliento", "lluvia", "embiste"], "viuda_reina": ["red", "hundir", "llamar", "embiste"],
 	"mariscal": ["pisoton", "embiste", "lluvia", "llamar"],
 	"heredera": ["embiste", "barrido", "llamar", "anillo"],
 	"ciervo": ["embiste", "pisoton", "anillo"], "madre_lodo": ["aliento", "llamar", "pisoton"], "rey_cantaro": ["lluvia", "hundir", "pisoton"],
@@ -399,6 +439,10 @@ const ATAQUES := {
 	"hidra": ["aliento", "barrido", "llamar", "pisoton"], "dragon": ["picado", "barrido", "aliento", "lluvia"], "guiverno_nube": ["picado", "anillo", "haz", "embiste"], "dagon": ["hundir", "barrido", "haz", "anillo"]}
 const MENORES := {
 	"castillo": [["arlequin", "Bufón Mayor", 1.7, ["anillo", "embiste"]], ["strigoi", "Strigoi", 1.0, ["embiste", "aliento"]]],
+	"guarida": [["brujo", "Maestro de Coro", 1.7, ["anillo", "llamar"]], ["verdugo", "El que Firma", 1.25, ["barrido", "pisoton"]]],
+	"capilla": [["sahagin_mago", "Sacristán", 1.9, ["anillo", "aliento"]], ["golem_coral", "Pila Bautismal", 1.35, ["pisoton", "hundir"]]],
+	"brasa": [["guardallama", "Maestro Fundidor", 1.8, ["aliento", "embiste"]], ["minotauro", "Yunque", 1.35, ["embiste", "pisoton"]]],
+	"nido": [["viuda", "Hilandera", 1.5, ["red", "embiste"]], ["trol_cueva", "El que se Quedó", 1.3, ["pisoton", "lluvia"]]],
 	"templo": [["haniwa_guardia", "Portaestandarte", 1.9, ["embiste", "llamar"]], ["golem_barro", "El Molde", 1.4, ["pisoton", "hundir"]]],
 	"bosque": [["lobo", "Loba Cenicienta", 2.0, ["embiste", "llamar"]], ["arbolon", "Abuelo Raíz", 1.0, ["pisoton", "lluvia"]]],
 	"marjal": [["vibora", "Lengua Azul", 2.1, ["aliento", "embiste"]], ["trol_pantano", "Tragabarro", 1.3, ["pisoton", "lluvia"]]],

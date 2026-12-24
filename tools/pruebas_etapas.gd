@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -791,3 +791,22 @@ func hechizos():
 		ok("%s: %d mejoras, %d generales, sin ataque ni clase %d" % [c, v.size(), ge.size(), sin], ge.size() >= 5 and aj.is_empty() and sin == 0)
 	var g = juego("vigia", "bosque"); g.niveles["g_suerte"] = 5; g.niveles["g_xp"] = 5; g.niveles["g_crit"] = 5; g._bonos()
 	ok("pasivas: suerte %.2f, xp %.2f, crit %.2f" % [g.bono("suerte"), g.bono("xp"), g.bono("crit")], g.bono("suerte") > 0.7 and g.bono("xp") > 0.34 and g.bono("crit") >= 0.2)
+
+func mareas():
+	for z in ["capilla", "brasa"]:
+		var g = juego("vigia", z); var M = g.world.mapa; g.t = 100.0; g.ret.cuando = 1e9; g.noc.prox = 1e9; var orilla := Vector2.INF; var centro := Vector2.INF
+		for i in 4000:
+			var p := Vector2(randf_range(-50, 50), randf_range(-50, 50))
+			if not M.libre(p): continue
+			var dl: float = M.DL[floori(-p.y / M.U + M.cy) * M.X + floori(p.x / M.U + M.cx)] * 0.05
+			if M.liq(p) > 0: centro = p
+			elif dl > 1.0 and dl < 2.0: orilla = p
+		ok("%s: líquido %d en el cauce, 0 en la orilla" % [z, M.liq(centro)], M.liq(centro) == (1 if z == "capilla" else 2) and M.liq(orilla) == 0)
+		g.pel.reloj = 0.0; var sub := false; var hp := 1e9; g.pos = orilla
+		for i in 30 * 14: g.en.clear(); g.spawn = 9.0; g.espor.clear(); g.mover = Vector2.ZERO; g.inv = 0.0; g.pos = orilla; g._process(1.0 / 30); if M.liq(orilla) > 0: sub = true; hp = minf(hp, g.hp); g.hp = maxf(g.hp, g.mhp * 0.6)
+		ok("la marea cubre la orilla y se retira (vida mínima %.0f de %.0f)" % [hp, g.mhp], sub and M.liq(orilla) == 0 and (hp < g.mhp) == (z == "brasa"))
+	var g = juego("vigia", "guarida"); g.t = 100.0; g.pel.reloj = 0.0; var n := 0
+	for i in 90: g.spawn = 9.0; g.hp = g.mhp; g._process(1.0 / 30); n = maxi(n, g.pel.caidas.size())
+	ok("ritual: %d golpes marcados" % n, n == 7)
+	g = juego("vigia", "nido"); g.t = 100.0; g.en.clear(); g.pel.reloj = 0.0; for i in 100: g.spawn = 9.0; g.hp = g.mhp; g._process(1.0 / 30)
+	ok("huevos: %d crías" % g.en.filter(func(e): return e.id == "arana").size(), g.en.any(func(e): return e.id == "arana") and g.pel._marcas.is_empty())

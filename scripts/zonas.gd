@@ -6,7 +6,8 @@ extends RefCounted
 
 const ORDEN := ["bosque", "marjal", "dunas", "cumbre", "galerias", "costa", "selva", "quemada", "cielo", "fondo"]
 ## 1.71: mapas aparte, con edificios enteros. id -> [dureza, mapa del que dependen, texto del candado]
-const MAPAS := {"castillo": [3.0, "dunas", "Vence 2 jefes en Dunas"], "templo": [3.6, "cumbre", "Vence 2 jefes en Cumbre"]}
+const MAPAS := {"castillo": [3.0, "dunas", "Vence 2 jefes en Dunas"], "templo": [3.6, "cumbre", "Vence 2 jefes en Cumbre"], "guarida": [4.0, "galerias", "Vence 2 jefes en Galerías"],
+	"capilla": [4.2, "costa", "Vence 2 jefes en Costa"], "nido": [4.0, "selva", "Vence 2 jefes en Selva"], "brasa": [5.0, "quemada", "Vence 2 jefes en Tierra Quemada"]}
 ## Los mapas viajan en su propio paquete: puede que aún se esté bajando
 static func hay(id: String) -> bool: return not MAPAS.has(id) or FileAccess.file_exists("res://modelos/mapa_%s.bin" % id)
 static func todas() -> Array: return ORDEN + MAPAS.keys()
@@ -18,6 +19,22 @@ const Z := {
 	"templo": {"n": "Templo Hueco", "d": "Mil soldados de barro esperan una orden. Alguien se la dio.", "suelo": ["8a7a58", "586c3e", "a0522e", "9a9078"],
 		"cielo": "1e2430", "luz": "ffdcae", "amb": "8c9ab4", "mus": "m_dunas", "eco": "galerias", "farol": "ffb45a", "jefe": "mariscal", "jefes": ["El Mariscal de Barro", "El Mariscal, vuelto a cocer", "La Orden que nadie retiró"],
 		"esp": {"andar": ["haniwa_soldado"], "rapido": ["cuervo", "raptor_arena", "murcielago_pardo"], "tira": ["haniwa_arquero"], "duro": ["haniwa_guardia", "corcel_barro"], "salta": ["cantaro_filo", "leon"], "bum": ["cantaro_bomba"], "mole": ["golem_barro", "cantaro_porra", "oni_rojo"]},
+		"deco": {}},
+	"guarida": {"n": "Guarida del Culto", "d": "Rezan en voz baja para no despertar a quien les contesta.", "suelo": ["4a4254", "3c3646", "5a5068", "6a3a88"],
+		"cielo": "120c1c", "luz": "d8b0ff", "amb": "9080b8", "mus": "m_galerias", "eco": "galerias", "farol": "c078ff", "jefe": "mente_mayor", "jefes": ["La Voz del Culto", "La Voz, sin máscara", "Lo que contestaba"],
+		"esp": {"andar": ["husk", "rata"], "rapido": ["murcielago", "murcielago_rojo"], "tira": ["brujo"], "duro": ["maldito", "huesos", "husk"], "salta": ["sabueso", "barghest"], "bum": ["vejiga"], "mole": ["verdugo", "ahogado"]},
+		"deco": {}},
+	"capilla": {"n": "Capilla del Mar", "d": "La marea entra a misa todas las noches.", "suelo": ["c8d0d4", "b0c4d0", "ccc09c", "4a8ab0"],
+		"cielo": "102a40", "luz": "c8e8ff", "amb": "8ab0c8", "mus": "m_costa", "eco": "costa", "farol": "ffd890", "jefe": "obispo_mayor", "jefes": ["El Obispo de la Marea", "El Obispo, con marea alta", "El sermón del fondo"],
+		"esp": {"andar": ["sahagin_lanza", "cangrejo"], "rapido": ["gaviota", "elbst"], "tira": ["sahagin_arco", "sahagin_mago"], "duro": ["cangrejo_soldado", "dagonita"], "salta": ["kelpie", "akhlut"], "bum": ["vejiga"], "mole": ["golem_coral", "guerrero_marea"]},
+		"deco": {}},
+	"brasa": {"n": "Corazón de Brasa", "d": "Una fragua que nadie apagó. Todavía martillea.", "suelo": ["4a3c3a", "3a3230", "6a4030", "8a4a2a"],
+		"cielo": "2a0e08", "luz": "ffc090", "amb": "c08a78", "mus": "m_dunas", "eco": "quemada", "farol": "ff7a30", "jefe": "ascua_madre", "jefes": ["Ascua Madre", "Ascua Madre, avivada", "El corazón, latiendo"],
+		"esp": {"andar": ["enano", "salamandra"], "rapido": ["murcielago_rojo", "polilla"], "tira": ["ceniza_mago", "driggle"], "duro": ["ceniza_hacha", "guardallama", "dracolava"], "salta": ["sabueso"], "bum": ["cantaro_bomba"], "mole": ["minotauro", "gigante_fuego"]},
+		"deco": {}},
+	"nido": {"n": "Nido de la Viuda", "d": "No es niebla. Es seda.", "suelo": ["4e4642", "423c3c", "5e5248", "8a8a94"],
+		"cielo": "0c0c14", "luz": "b8c0f0", "amb": "8a90c0", "mus": "m_galerias", "eco": "galerias", "farol": "8ad0ff", "jefe": "viuda_reina", "jefes": ["La Viuda", "La Viuda, de luto", "Mil ojos abiertos"],
+		"esp": {"andar": ["arana", "escarabajo"], "rapido": ["murcielago", "murcielago_pardo"], "tira": ["tragona"], "duro": ["escarabajo_hoja", "oruga_musgo", "hormigaleon"], "salta": ["viuda", "arana"], "bum": ["vejiga"], "mole": ["trol_cueva", "golem_piedra"]},
 		"deco": {}},
 	"bosque": {"n": "Bosque de Ceniza", "d": "Donde empezó la noche.", "suelo": ["66734a", "77707a", "96603c", "8d765a"],
 		"cielo": "1a2130", "luz": "a9b8e8", "amb": "7f93b8", "mus": "m_bosque", "jefe": "ciervo", "jefes": ["Cuernohueco", "Cuernohueco, el que vuelve", "La Última Noche"],
@@ -77,6 +94,9 @@ const PAPEL := {
 ## criatura -> [nombre, radio, voz, vuela]
 const ESP := {
 	"haniwa_soldado": ["Soldado hueco", 0.5, ""], "haniwa_arquero": ["Arquero hueco", 0.5, ""], "haniwa_guardia": ["Lancero hueco", 0.6, "trol"], "mariscal": ["El Mariscal de Barro", 1.35, "trol"],
+	"husk": ["Cascarón", 0.5, "gemido"], "sahagin_lanza": ["Sahagin lancero", 0.55, "reptil"], "sahagin_arco": ["Sahagin arponero", 0.55, "reptil"], "sahagin_mago": ["Sahagin hechicero", 0.55, "reptil"],
+	"enano": ["Enano de hierro", 0.55, "trol"], "ceniza_hacha": ["Ceniciento", 0.65, "ogro"], "ceniza_mago": ["Ceniciento brujo", 0.6, "ogro"], "guardallama": ["Guardallama", 0.7, "trol"],
+	"mente_mayor": ["La Voz del Culto", 1.3, "gemido"], "obispo_mayor": ["El Obispo de la Marea", 1.4, "gemido"], "ascua_madre": ["Ascua Madre", 1.5, "ave"], "viuda_reina": ["La Viuda", 1.6, "vibora"],
 	"sirviente": ["Sirvienta de sangre", 0.5, ""], "arlequin": ["Arlequín", 0.5, ""], "heredera": ["La Heredera", 0.95, "gemido"],
 	"fenix": ["El sol, asustado", 1.2, "ave"], "muneco": ["Muñeco de paja", 0.5, ""],
 	# 0.991

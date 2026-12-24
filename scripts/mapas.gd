@@ -17,6 +17,12 @@ var X2 := 0
 var Y2 := 0
 var G2: PackedByteArray    # celdas de 1,2 m por las que se puede andar
 var S: PackedByteArray     # sala techada a la que pertenece cada celda
+var DM: PackedByteArray    # como D, pero la lava también cuenta: por ahí no andan las criaturas
+var LQ: PackedByteArray    # líquido de cada celda: 1 agua, 2 lava
+var DL: PackedByteArray    # distancia al líquido, en pasos de 5 cm
+var marea := 0.0           # metros de orilla que cubre ahora
+var liqs := []
+var tipo_liq := 0
 var par := []              # lo de arriba: [0 muro / 1 techo, sala, caja]
 var campo := {}
 var _de := Vector2i(1 << 20, 0)
@@ -50,6 +56,19 @@ func _ready() -> void:
 	for i in np:
 		par.append([b.decode_s32(o), b.decode_s32(o + 4), Rect2(b.decode_float(o + 8), b.decode_float(o + 12), b.decode_float(o + 16) - b.decode_float(o + 8), b.decode_float(o + 20) - b.decode_float(o + 12))]); o += 24
 	_adornos(JSON.parse_string(b.slice(o + 4, o + 4 + b.decode_s32(o)).get_string_from_utf8()))
+	o += 4 + b.decode_s32(o)
+	DM = D
+	if b.size() >= o + X * Y * 3:
+		DM = b.slice(o, o + X * Y); LQ = b.slice(o + X * Y, o + X * Y * 2); DL = b.slice(o + X * Y * 2, o + X * Y * 3)
+		if LQ.has(1): tipo_liq = 1
+		elif LQ.has(2): tipo_liq = 2
+		else: LQ = PackedByteArray()
+		var k := 0
+		while tipo_liq > 0:
+			var me := _malla("liq%d" % k)
+			if me == null: break
+			var mi := MeshInstance3D.new(); mi.mesh = me; mi.material_override = world.mat_r; mi.position.y = -0.2; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi); liqs.append(mi); k += 1
 	for i in par.size():
 		var mi := MeshInstance3D.new()
 		mi.mesh = _malla("a%d" % i); mi.material_override = _m
@@ -57,7 +76,7 @@ func _ready() -> void:
 		add_child(mi); arr.append(mi)
 	_faroles()
 
-const ALTO := {"x_b_terracotta_statue": 2.9, "x_o_furniture_bookshelf": 2.1, "x_o_furniture_diningtable": 0.95, "x_o_grave_grave": 1.15, "x_b_haniwa_sentry": 1.9, "x_o_chests_chest_haniwa_urn": 1.0, "x_o_furniture_terracotta_statue": 2.0}
+const ALTO := {"x_b_sea_lantern": 1.1, "x_o_lantern_seashell": 1.6, "x_o_wizard_candle": 0.9, "x_o_furniture_forge": 1.6, "x_o_crafting_station": 1.2, "x_o_chests_chest": 1.0, "x_b_terracotta_statue": 2.9, "x_o_furniture_bookshelf": 2.1, "x_o_furniture_diningtable": 0.95, "x_o_grave_grave": 1.15, "x_b_haniwa_sentry": 1.9, "x_o_chests_chest_haniwa_urn": 1.0, "x_o_furniture_terracotta_statue": 2.0}
 func _adornos(q: Dictionary) -> void:
 	for i in q["m"].size():
 		var id: String = q["m"][i]
@@ -148,6 +167,18 @@ func ve(a: Vector2, b: Vector2) -> bool:
 	return true
 func _d(x: int, y: int) -> int: return D[y * X + x] if x >= 0 and y >= 0 and x < X and y < Y else 0
 
+## Líquido bajo un punto, contando la marea
+func liq(p: Vector2) -> int:
+	if LQ.is_empty(): return 0
+	var x := floori(p.x / U + cx); var y := floori(-p.y / U + cy)
+	if x < 0 or y < 0 or x >= X or y >= Y: return 0
+	if LQ[y * X + x] > 0: return LQ[y * X + x]
+	return tipo_liq if marea > 0.05 and DL[y * X + x] * 0.05 < marea else 0
+func sube(m: float) -> void:
+	marea = m
+	for q in liqs: q.position.y = lerpf(-0.2, 0.07, clampf(m / 1.0, 0.0, 1.0))
+func _dm(x: int, y: int) -> int: return DM[y * X + x] if x >= 0 and y >= 0 and x < X and y < Y else 0
+
 ## Saca un círculo de los muros
 func fuera(p: Vector2, rad: float) -> Vector2:
 	var r := minf(rad, 1.5)
@@ -182,7 +213,7 @@ func sitio(p: Vector2, rad := 0.6) -> Vector2:
 	var a := p - pos
 	for i in 9:
 		var q := pos + a.rotated((i + 1) / 2 * (0.7 if i % 2 else -0.7))
-		if _d(floori(q.x / U + cx), floori(-q.y / U + cy)) * 0.05 > rad: return q
+		if _dm(floori(q.x / U + cx), floori(-q.y / U + cy)) * 0.05 > rad: return q
 	return fuera(p, rad)
 func dentro(p: Vector2) -> Vector2: return p.clamp(Vector2(4 - cx, 4 + cy - Y) * U + Vector2.ONE * 0.6, Vector2(X - 4 - cx, cy - 4) * U - Vector2.ONE * 0.6)
 ## Plano para el minimapa
@@ -222,9 +253,9 @@ func paso(d: float) -> void:
 ## Rumbo de una criatura: recto si tiene campo libre; si no, por donde se llega antes
 func guia(p: Vector2, dir: Vector2) -> Vector2:
 	var ix := floori(p.x / U + cx); var iy := floori(-p.y / U + cy)
-	if _d(ix, iy) > 60 and p.distance_to(pos) < 9.0: return dir
+	if _dm(ix, iy) > 60 and p.distance_to(pos) < 9.0: return dir
 	var a := p + dir * 1.6; var b := p + dir * 3.2
-	if _d(floori(a.x / U + cx), floori(-a.y / U + cy)) > 6 and _d(floori(b.x / U + cx), floori(-b.y / U + cy)) > 6 and (p.distance_to(pos) < 5.0 or _d(floori((p.x + dir.x * 5.0) / U + cx), floori(-(p.y + dir.y * 5.0) / U + cy)) > 6): return dir
+	if _dm(floori(a.x / U + cx), floori(-a.y / U + cy)) > 6 and _dm(floori(b.x / U + cx), floori(-b.y / U + cy)) > 6 and (p.distance_to(pos) < 5.0 or _dm(floori((p.x + dir.x * 5.0) / U + cx), floori(-(p.y + dir.y * 5.0) / U + cy)) > 6): return dir
 	var k := _cel(p)
 	var n: int = campo.get(k, 9999)
 	var mej := n; var q := k
