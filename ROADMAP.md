@@ -14,7 +14,7 @@ Versión publicada: **1.7**. Ahora toca: **tus pruebas y los arreglos que salgan
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.71 | ❌ **Mapas y dificultades:** seis mapas nuevos con forma propia y cuatro dificultades por mapa | idea tuya |
+| 2 | 1.71 | ❌ **Mapas y dificultades:** mapas nuevos con los edificios de Veloren y cuatro dificultades por mapa | idea tuya |
 | 3 | 1.72 | ❌ **Pueblos pequeños:** duendes, gnarling, gnolls, vampiros y más, en bandas con jefe, arqueros y chamán | Veloren |
 | 4 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
 | 5 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
@@ -225,13 +225,15 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ❌ Cada una cambia el mapa, no solo los números: más trampas, otra hora y otro clima, veteranas con dos atributos y ataques nuevos del jefe
 - ❌ Mejor botín, más cera y un premio la primera vez en cada una. El ajuste fino de Oscuridad sigue para quien lo quiera
 
-**Seis mapas nuevos con forma propia,** no solo otro color:
-- ❌ **Cementerio Hundido:** calles de tumbas que se abren solas, niebla y muertos
-- ❌ **Corazón de Brasa:** islas de roca sobre un lago de lava, unidas por puentes que se rompen
-- ❌ **Aldea Perdida:** casas, vallas y callejones; barriles y cofres por todas partes
-- ❌ **Templo de Barro:** patios y pasillos con centinelas, púas y jarrones
-- ❌ **Nido de la Viuda:** túneles anchos con telarañas y huevos que eclosionan
-- ❌ **Isla de las Setas:** setas gigantes que rebotan y esporas
+**Mapas nuevos con los edificios del generador de Veloren** (GPL 3.0). Probado el 23 de diciembre: se saca el edificio suelto y se convierte aquí; en el teléfono no corre su generador.
+- ❌ **Castillo de los vampiros:** patios, torres y salas
+- ❌ **Templo haniwa:** ruedo de piedra con centinelas, púas y vasijas
+- ❌ **Guarida del culto:** pisos de piedra que se recorren uno a uno
+- ❌ **Capilla del mar:** cúpulas y salas hundidas
+- ❌ **Corazón de Brasa** (nuestro): islas sobre un lago de lava con puentes que se rompen
+- ❌ **Nido de la Viuda** (nuestro): túneles con telarañas y huevos que eclosionan
+- ❌ Techos que se quitan al entrar, y pasillos ensanchados para que quepan las oleadas
+- ❌ Por probar: aldeas, ciudad del desierto, mina enana, poblado gnarling y escondite pirata
 
 ## 1.72 — Pueblos pequeños
 - ❌ Más de 25 criaturas a dos patas con arma, con las animaciones de Veloren
