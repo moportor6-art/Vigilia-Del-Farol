@@ -68,6 +68,7 @@ const L := {
 	"av_enc": ["Buena mano", "Cobra %d encargos de tablón", [1, 10, 40, 150], "De confianza"],
 	"av_senores": ["Diez silencios", "Vence a %d señores en la Aventura", [1, 5, 10], "Quien vio salir el sol"],
 	"campamentos": ["Visita sorpresa", "Limpia %d campamentos", [1, 10, 40], "Pesadilla de tiendas"],
+	"dominio": ["Mano hecha", "Llega a dominio %d con hacha, mazo o arco", [3, 6, 10], "Quien no suelta el arma"],
 	"visitantes": ["Una por luna", "Vence a %d visitantes de temporada", [1, 6, 12], "Quien conoce las doce lunas"],
 	"obra": ["Cubo a cubo", "Levanta una obra de %d cubos", [100, 1000, 5000], "Manos de cantera"],
 	"duos": ["Mejor acompañada", "Juega %d noches a dos", [1, 5, 20], "Media llama"],

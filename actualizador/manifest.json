@@ -1,3 +1,3 @@
-{"latest": "2.23", "app_min": "0.55",
+{"latest": "2.3", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Iconos nuevos que dicen lo que hace cada cosa, nombre en objetos y botones, y el botón de golpe ya no se monta con el artefacto 2.", "layers": {"2.23": {"android": {"file": "capa-2.23-android.pck", "size": 17511980, "md5": "98498f30ebd72e1431d4c78033b43cfd"},"windows": {"file": "capa-2.23-windows.pck", "size": 17511980, "md5": "98498f30ebd72e1431d4c78033b43cfd"}}}}
+ "notes": "Treinta técnicas de hacha, mazo y arco: nuevos golpes cargados y remates que se abren al usar el arma. Se eligen en Equipo.", "layers": {"2.3": {"android": {"file": "capa-2.3-android.pck", "size": 17562980, "md5": "e4f439a97005b595a34f966cdfa65fa4"},"windows": {"file": "capa-2.3-windows.pck", "size": 17562980, "md5": "e4f439a97005b595a34f966cdfa65fa4"}}}}

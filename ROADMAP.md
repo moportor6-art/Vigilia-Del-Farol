@@ -8,7 +8,7 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **2.23**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **2.3**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
@@ -29,6 +29,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 2.3 | 30 técnicas de hacha, mazo y arco, con dominio por arma |
 | ✅ 2.23 | 144 iconos nuevos que dicen lo que hace cada cosa, y nombres en objetos y botones |
 | ✅ 2.22 | Las flechas de guía, lejos del personaje |
 | ✅ 2.21 | Halo que guía al objetivo, marca en el mapa y golpe a mano sin espera |
@@ -228,6 +229,12 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
 
+## ✅ 2.3 — Técnicas de arma
+- ✅ **Treinta técnicas:** diez de hacha, diez de mazo y diez de arco, con animaciones de Veloren que no se usaban
+- ✅ **Cargadas:** 19 que sustituyen al golpe cargado de tu clase. **Remates:** 11 que cambian el tercer golpe o el tercer disparo
+- ✅ **Dominio:** cada baja con el arma suma. Hay diez niveles y casi todos abren una técnica. Lo comparten todos tus personajes
+- ✅ Se eligen en Equipo, Técnicas de arma, también en la pausa. Valen a dos
+
 ## ✅ 2.23 — Iconos que se entienden
 - ✅ **144 iconos nuevos:** los 18 artefactos, las armaduras, el golpe cargado y la definitiva de cada clase, y las mejoras
 - ✅ **Mismo efecto, mismo dibujo:** corazón es vida, escudo es defensa, bota es velocidad, reloj es «antes» y flecha verde es «más»
@@ -367,7 +374,7 @@ Inventario del 23 de diciembre de 2026, comparando sus archivos con lo que usa e
 - ✅ **Razas para tu personaje:** sus seis cabezas ya estaban en el creador; desde la 1.8 cada una tiene rasgo
 - ✅ **Más trampas suyas:** telaraña y enredadera que atrapan, bloque de fuego, púas de hielo (hechas en la 1.7)
 - ✅ **Cinco posturas** (1.8)
-- ❌ Decenas de técnicas de hacha, mazo y arco
+- ✅ Treinta técnicas de hacha, mazo y arco (2.3)
 - ✅ **Rayo que roba vida y aura curativa** del cetro (1.8)
 - ✅ **Aldeas** con casas por fuera (2.0, hechas con cubos propios)
 - ✅ **Maldición, golpe de calor, amnesia y transformarte en criatura** (1.8)

@@ -248,7 +248,7 @@ func _bonos() -> void:
 	for k: String in plato: bo[k] = float(bo.get(k, 0.0)) + float(plato[k])
 	maes = Talentos.nivel(datos, cl)[0] if prest.is_empty() else 0
 	cl2 = Largo.seg(datos, cl) if prest.is_empty() else ""
-	pmax = float(Clases.C[cl]["pod"][2]) * maxf(0.4, 1.0 - bono("poder_cd"))
+	pmax = (tec.espera() if tec.c != "" else float(Clases.C[cl]["pod"][2])) * maxf(0.4, 1.0 - bono("poder_cd"))
 	var v := (100.0 + 10.0 * int(taller.get("vida", 0)) + hp_eq + 20.0 * lv("abrigo") + bono("hp")) * (0.5 if con == "fragil" else 1.0) * ret.vida()
 	if v > mhp and t > 0.0: hp += v - mhp
 	mhp = v
@@ -425,6 +425,7 @@ func equipar() -> void:
 	hero.tira = "" if eq.get("arco") == null else "ballesta" if "ballesta" in eq["arco"]["b"] else "arco"
 	hero.con_escudo = cl == "guardian"; hero.esc_r = 1 if int(eq["arma"]["r"]) > 1 else 0
 	hero.poder_c = Heroe.Golpes.PODER.get(cl, "")
+	tec.pon(); _bonos()
 	hero.brilla = Items.color(eq["arma"]) if int(eq["arma"]["r"]) > 0 else Color("fff0c8")
 	var ma: String = Items.malla(eq["arma"])
 	if cl == "escarcha" and hero.base == "baston" and not eq["arma"].has("u"): ma = "x_a_staff_%s_frostwood" % ["brand", "longpole", "grandstaff", "ornate"][int(eq["arma"]["r"])]
@@ -483,7 +484,7 @@ func fx(modo: int, p: Vector2, rad: float, dur: float, col: Color, rot := 0.0, y
 
 # ---------- Valores ----------
 func lv(id: String) -> int: return int(niveles.get(id, 0))
-func m_dmg() -> float: return ret.dano() * (1.4 if cuerno > 0.0 else 1.0) * (1.3 if con_b != null and con_b.furia > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94, "boticaria": 0.82, "raizal": 0.82, "ballestero": 0.5, "lancera": 1.1}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.04 * lv("s_fuerza")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
+func m_dmg() -> float: return ret.dano() * tec.dano() * (1.4 if cuerno > 0.0 else 1.0) * (1.3 if con_b != null and con_b.furia > 0.0 else 1.0) * {"lenador": 0.74, "farolero": 0.84, "campanera": 0.88, "vigia": 0.94, "boticaria": 0.82, "raizal": 0.82, "ballestero": 0.5, "lancera": 1.1}.get(cl, 1.0) * (1.0 + bono("furia") * (1.0 - hp / mhp)) * (1.0 + 0.12 * lv("aceite")) * (1.0 + 0.04 * lv("s_fuerza")) * (1.0 + 0.05 * int(taller.get("dano", 0)))
 func m_area() -> float: return 1.0 + 0.12 * lv("cristal")
 func m_cd() -> float: return pow(0.92, lv("mecha"))
 func m_vel() -> float: return 5.0 * (1.3 if mal != null and mal.hay("rana") else 1.0) * (mon.vel() if mon != null else 1.0) * (0.55 if carga >= 0.0 else minf(0.85, 0.4 * (1.0 + 0.2 * enc("armadura", "sigilo"))) if guardia else 0.5 if rota > 0.0 else 1.45 if corre and agu > 0.0 else 1.35 if planea else 1.5 if viento > 0.0 else 1.3 if con_b != null and con_b.paso_v > 0.0 else 1.65 if ult_t > 0.0 and cl == "lancera" else 1.2 if ult_t > 0.0 and cl == "lenador" else 1.0) * (1.0 + bono("vel") + 0.07 * lv("botas") + 0.03 * int(taller.get("vel", 0)) + float(Items.BASES[eq["armadura"]["b"]].get("vel", 0.0)))
@@ -752,6 +753,10 @@ func poder_fin() -> void:
 	mira = dir
 	var x := (22.0 + 3.0 * niv) * Items.mult(eq["arma"]) * m_dmg() * (1.0 + bono("dmg_arma")) * k
 	cargado = true
+	if tec.c != "":
+		sac = maxf(sac, 0.1 + 0.1 * k)
+		if Tecnicas.T[tec.c][2] != "arco": obs.golpea(pos, 4.2, x, dir, -0.1); obs.tala(pos + dir * 1.8, 1.7, dir)
+		tec.lanza(x, dir); return
 	hero.lanza_clip(Heroe.Golpes.PODER.get(cl, "poderoso1"), dir, 0.8, cl in ["cazadora", "ballestero"], 0.85)
 	sac = maxf(sac, 0.15 + 0.15 * k)
 	ef.poder.call_deferred(cl, dir)
@@ -813,6 +818,8 @@ var duo                    # cooperativo de dos
 var duo_pj := {}
 var duo_red = null
 var gui                    # halo de guía
+const Tecnicas := preload("res://scripts/tecnicas.gd")
+var tec := Tecnicas.new(self)
 const Temporada := preload("res://scripts/temporada.gd")
 var tem
 var reg = null             # manda la partida por la red
@@ -857,6 +864,7 @@ var maes := 0
 var cuerno := 0.0         # artefactos con duración
 var viento := 0.0
 var roble := 0
+var oculto_crit := false   # esta flecha siempre es crítica
 var cargado := false       # el golpe en curso es el cargado
 func _congela(e: E, x: float) -> void:
 	if e.fri[0] >= 1.0: return
@@ -968,6 +976,7 @@ func _clase(d: float) -> void:
 		if q[1] > q[2] + 0.4: q[0].queue_free()
 	brotes = brotes.filter(func(q): return q[1] <= q[2] + 0.4)
 	cargado = false
+	tec.tick(d)
 	fte = "torres"; ofi.paso(d)
 	fte = "bolsa"
 	var ll: bool = duo == null or duo.yo() == (0 if duo.en_pie(0) else 1)       # lo que es de la noche pasa una vez, no una por cada una
@@ -1077,6 +1086,8 @@ func dano(x: float, de: E = null) -> void:
 	if con_b != null and con_b.piel > 0.0: x *= 0.7
 	if de == null: x *= 1.0 - 0.08 * enc("armadura", "aislante")
 	x *= 1.0 - minf(0.7, red + bono("red") + (0.3 if ult_t > 0.0 and cl == "lenador" else 0.0))
+	x *= tec.recibe()
+	if tec.tenaz > 0.0 and de != null: herir(de, 20.0 + 4.0 * niv + x, (de.p - pos).normalized() * 8.0, "impacto")
 	if mal != null: x *= (1.1 if mal.hay("maldita") else 1.0) * (0.6 if mal.hay("rana") else 1.0)
 	if modo == "calma": x = clampf(x * 0.5, 0.0, hp - 1.0)
 	cuenta("tocadas")
@@ -1460,7 +1471,7 @@ func _gesto_jefe(e: E) -> float:
 func herir(e: E, x: float, kb := Vector2.ZERO, ti := "luz") -> void:
 	if e.hp <= 0.0 or e.est == 6 and e.b.has("ataques"):
 		return
-	var crit := randf() < 0.08 + bono("crit") + (1.0 if oculto > 0.0 else 0.0)
+	var crit := randf() < 0.08 + bono("crit") + (1.0 if oculto > 0.0 or oculto_crit else 0.0)
 	if crit:
 		x *= 2.0 + bono("critx")
 		cuenta("criticos")
@@ -1491,6 +1502,7 @@ func _muere(e: E) -> void:
 	bajas += 1
 	ret.cae(e)
 	if av != null: av.cae(e)
+	tec.baja()
 	cuenta("bajas"); cuenta("bajas_" + cl); cuenta("m_" + e.id)
 	if e.b["papel"] == "mole": cuenta("gigantes")
 	if e.b.has("jefe"): cuenta("jefes")
@@ -1614,8 +1626,8 @@ func _armas(d: float) -> void:
 		var ob := mas_cerca(pos, rad + 1.2)
 		if mano:                          # Aventura: el golpe lo das tú
 			if not pi: ob = null
-			elif ob == null and carga < 0.0 and not guardia and _listo("farol", d, w["cd"] * maxf(0.4, 1.0 - bono("cd_arma"))): _golpe(mira, rad, n)
-		if ob != null and carga < 0.0 and not guardia and not (ult_t > 0.0 and cl == "lenador") and _listo("farol", d, w["cd"] * maxf(0.4, 1.0 - bono("cd_arma"))):
+			elif ob == null and carga < 0.0 and not guardia and _listo("farol", d, w["cd"] * tec.ritmo() * maxf(0.4, 1.0 - bono("cd_arma"))): _golpe(mira, rad, n)
+		if ob != null and carga < 0.0 and not guardia and not (ult_t > 0.0 and cl == "lenador") and _listo("farol", d, w["cd"] * tec.ritmo() * maxf(0.4, 1.0 - bono("cd_arma"))):
 			var dir := (ob.p - pos).normalized()
 			mira = dir if mover.length() < 0.15 else mira
 			_golpe(dir, rad, n)
@@ -1624,7 +1636,7 @@ func _armas(d: float) -> void:
 	fte = "arco"
 	if eq.get("arco") != null:          # solo la Cazadora
 		var bw: Dictionary = Items.BASES[eq["arco"]["b"]]
-		if carga < 0.0 and not guardia and mas_cerca(pos, 12.0) != null and (not mano or pi) and _listo("arco", d, bw["cd"] * maxf(0.4, 1.0 - bono("cd_arco"))):
+		if carga < 0.0 and not guardia and mas_cerca(pos, 12.0) != null and (not mano or pi) and _listo("arco", d, bw["cd"] * tec.ritmo(true) * maxf(0.4, 1.0 - bono("cd_arco"))):
 			_flechas(bw)
 			if randf() < minf(0.4, 0.09 * enc("arco", "eco")):
 				get_tree().create_timer(0.14, false).timeout.connect(func(): if not acabado: fte = "arco"; _flechas(bw))
@@ -1701,7 +1713,7 @@ func _golpe(dir: Vector2, rad: float, n: int) -> void:
 	var fin := paso_c == 3
 	hero.cadena = paso_c
 	var gol: Array = Heroe.Golpes.ARMA.get(eq["arma"]["b"], Heroe.Golpes.ARMA["espada"])[1]
-	var tarda: float = hero.lanza_clip(gol[paso_c - 1], dir, minf(0.62, float(w["cd"]) * m_cd() * maxf(0.4, 1.0 - bono("cd_arma")) * 0.92), false, 0.55 if av != null and av.manual else 0.0)       # a mano, el brazo ya sale a medio camino
+	var tarda: float = hero.lanza_clip(tec.clip_remate(gol[2]) if fin else gol[paso_c - 1], dir, minf(0.62, float(w["cd"]) * m_cd() * maxf(0.4, 1.0 - bono("cd_arma")) * 0.92), false, 0.55 if av != null and av.manual else 0.0)       # a mano, el brazo ya sale a medio camino
 	var x: float = (1.15 if cl == "lancera" and corre else 1.0) * w["dmg"] * Items.mult(eq["arma"]) * (1.0 + 0.3 * (n - 1)) * (1.0 + 0.1 * enc("arma", "filo")) * m_dmg() * (1.0 + bono("dmg_arma")) * (1.25 if fam == Clases.C[cl]["arma"] else 1.0)
 	if fin: x *= 1.45
 	if contra > 0.0:                        # contragolpe tras una parada
@@ -1738,6 +1750,8 @@ func _pega(dir: Vector2, rad: float, n: int, x: float, fin: bool, fam: String) -
 			"espada": arco = -0.4
 			"mazo": arco = -2.0; sfx.play("pisoton", 0.1); sac = maxf(sac, 0.18)
 			"daga": pos = world.push_out(pos + dir * 0.9, 0.4)
+		arco = tec.arco_remate(arco)
+		tec.tras_remate(dir, rad, n, x, fam)
 	if arco < -1.0:
 		fx(0, pos, rad * 1.1, 0.28, Color("ffe0a0") if fin else Color("ffc067"), 0.0, 0.4)
 	else:
@@ -1747,7 +1761,7 @@ func _pega(dir: Vector2, rad: float, n: int, x: float, fin: bool, fam: String) -
 	obs.golpea(pos, rad, x, dir, arco)
 	for e in cerca(pos, rad):
 		if (e.p - pos).normalized().dot(dir) > arco:
-			_toque(e, x, (e.p - pos).normalized() * w["kb"], "arma")
+			_toque(e, tec.remata(e, x, (e.p - pos).normalized()) if fin else x, (e.p - pos).normalized() * w["kb"], "arma")
 			if fin:
 				match fam:
 					"espada", "hacha": _sangra(e, 2.0 + 0.25 * niv, 3.0)
@@ -1864,9 +1878,15 @@ func _flechas(b: Dictionary) -> void:
 	sfx.play("disparo")
 	var dir := (ob.p - pos).normalized()
 	if hero.clip == "" or hero.c_arco: hero.lanza_clip(Heroe.Golpes.ARCO[hero.tira if hero.tira != "" else "arco"][0], dir, 0.5, true, 0.95)
-	var k: int = b["num"] + mini(4, enc("arco", "lluvia")) + int(bono("flechas"))
+	var ter: String = tec.tercero()
+	var k: int = (3 if ter == "andanada" else 0) + b["num"] + mini(4, enc("arco", "lluvia")) + int(bono("flechas"))
 	for i in k:
 		proys.append({"f": fte, "p": pos, "v": dir.rotated((i - (k - 1) / 2.0) * 0.17) * 19.0, "d": b["dmg"] * Items.mult(eq["arco"]) * (1.0 + 0.1 * enc("arco", "filo")) * (1.0 + 0.05 * niv) * m_dmg() * (1.0 + bono("dmg_arco")), "vida": 0.8, "bus": null, "pasa": b["pasa"] + int(bono("pasa")), "hit": {}, "arco": true})
+	if ter in ["septica", "halcon"]:
+		for i in range(proys.size() - k, proys.size()):
+			var q: Dictionary = proys[i]
+			if ter == "halcon": q["pasa"] = 99; q["d"] *= 1.5; q["g"] = 1.5
+			else: q["tec"] = tec; q["tq"] = "septica"; q["tx"] = q["d"]
 
 ## Golpe de arma o flecha con los encantamientos de esa pieza
 func _toque(e: E, x: float, kb: Vector2, ran: String) -> void:
@@ -2056,10 +2076,11 @@ func _proyectiles(d: float) -> void:
 					q["vida"] = 0.0
 					break
 				cargado = q.has("car"); fte = q["f"]
+				if q.has("crit"): oculto_crit = true
 				if q.has("hie"): _congela(e, q["hie"])
 				if q.has("arco"): _toque(e, q["d"], (q["v"] as Vector2).normalized() * 3.0, "arco")
 				else: herir(e, q["d"], (q["v"] as Vector2).normalized() * 3.0, q.get("ti", "luz"))
-				cargado = false
+				cargado = false; oculto_crit = false
 				q["pasa"] -= 1
 				if q["pasa"] < 0:
 					q["vida"] = 0.0
@@ -2072,9 +2093,11 @@ func _proyectiles(d: float) -> void:
 			if q.has("acido"):
 				for e in cerca(q["p"], q["bola"]): _envenena(e, q["acido"], 3.0)
 			if q.has("fuego"): _suelo(q["p"], q["bola"] * 0.8, 3.5, q["fuego"], "quema", Color("ff7a4a"))
-		elif q["vida"] <= 0.0 and q.has("orbe"): apagan.append(q)
+		elif q["vida"] <= 0.0 and (q.has("orbe") or q.has("tec")): apagan.append(q)
 	proys = proys.filter(func(q): return q["vida"] > 0.0)
-	for q: Dictionary in apagan: hez.apaga(q)
+	for q: Dictionary in apagan:
+		if q.has("tec"): q["tec"].impacta(q)
+		else: hez.apaga(q)
 	for q: Dictionary in espor:
 		q["vida"] -= d
 		q["p"] += q["v"] * d

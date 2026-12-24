@@ -85,6 +85,7 @@ func pintar() -> void:
 	ba.disabled = Reto.mias(datos).is_empty()
 	if am != "": hud.encendido(ba)
 	iz.add_child(ba)
+	var bt: Button = hud._bot("Técnicas de arma", func(): hud.ver_tecnicas(volver), 282, 20); bt.custom_minimum_size.y = 46; iz.add_child(bt)
 	iz.add_child(hud._bot("Volver", volver, 282))
 	# Mochila
 	var ce := VBoxContainer.new()

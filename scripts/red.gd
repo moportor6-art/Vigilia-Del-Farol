@@ -154,7 +154,7 @@ func _process(d: float) -> void:
 		_mv -= d
 		if _mv <= 0.0 and is_instance_valid(main.game): _mv = 1.0 / 25.0; dice(["v", Vector2.ZERO if get_tree().paused else main.game.mover, main.game.corre])
 
-func _presenta() -> void: dice(["hola", version(), limpio(Data.pj(main.datos)), {Data.pj(main.datos)["clase"]: main.datos.get("maes", {}).get(Data.pj(main.datos)["clase"], {})}])
+func _presenta() -> void: dice(["hola", version(), limpio(Data.pj(main.datos)), {Data.pj(main.datos)["clase"]: main.datos.get("maes", {}).get(Data.pj(main.datos)["clase"], {})}, main.datos.get("tec", {})])
 
 func _servidor(q) -> void:
 	if not q is Dictionary: return
@@ -189,7 +189,7 @@ func _llega(x: Array) -> void:
 			if str(x[1]) != version(): dice(["no", "Tenéis versiones distintas: %s y %s. Actualizad las dos" % [version(), str(x[1]).left(8)]]); _di("Quien quiere entrar tiene otra versión"); return
 			var p = limpio(x[2])
 			if p.is_empty(): dice(["no", "Ese personaje no se puede leer"]); return
-			p["maes"] = maestria(x[3], p["clase"])
+			p["maes"] = maestria(x[3], p["clase"]); p["tec"] = tecnicas(x[4] if x.size() > 4 else null, p["clase"])
 			otro = p; main.jugar_red.call_deferred(self)
 		"no": _fuera(str(x[1]).left(120))
 		"empieza":
@@ -277,6 +277,12 @@ static func limpio(p) -> Dictionary:
 		if it.get("e") is Dictionary:
 			for k in it["e"]: if k is String and Items.ENC.has(k): q["e"][k] = _ent(it["e"][k], 0, 6)
 		o["equipo"][h] = q
+	return o
+static func tecnicas(t, cl: String) -> Dictionary:
+	var o := {"xp": {}, "c": {}, "r": {}}; var Te = load("res://scripts/tecnicas.gd")
+	if t is Dictionary:
+		for k: String in ["c", "r"]:
+			if t.get(k) is Dictionary: for f: String in Te.FAM: if t[k].get(cl + "." + f) is String and Te.T.has(t[k][cl + "." + f]): o[k][cl + "." + f] = t[k][cl + "." + f]
 	return o
 static func maestria(m, cl: String) -> Dictionary:
 	var t := {}

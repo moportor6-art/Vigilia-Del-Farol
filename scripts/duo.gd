@@ -3,7 +3,7 @@ extends RefCounted
 ## cambia de golpe para que la segunda use el mismo código (clase, armas, mejoras, golpes) sin duplicarlo.
 const PERSO := ["pos", "mover", "mira", "hp", "mhp", "hero", "mat_h", "luz", "luz_h", "halo", "hfl", "inv", "esq", "esq_cd", "esq_dir", "tis_cd", "tis_max", "ful", "niveles", "cds", "eq", "w", "red", "hp_eq", "acd", "amax",
 	"escudo", "escudo_d", "disco_e", "empuje", "frenada", "pie", "base_y", "trepa", "cl", "bo", "pcd", "pmax", "carga", "ult_t", "ult_c", "ult_n", "oculto", "rastro", "quieta", "agu", "agu_t", "corre", "guardia", "g_t", "rota", "contra",
-	"alto", "vy", "planea", "paso_c", "paso_t", "regue", "maes", "cuerno", "viento", "roble", "cargado", "nado", "e_agua", "cl2", "ofi", "hez", "mal", "prest", "taller", "masc", "mon", "comp", "plato", "deseo", "barajas", "saltos", "destierros",
+	"alto", "vy", "planea", "paso_c", "paso_t", "regue", "maes", "cuerno", "viento", "roble", "cargado", "nado", "e_agua", "cl2", "ofi", "hez", "mal", "tec", "prest", "taller", "masc", "mon", "comp", "plato", "deseo", "barajas", "saltos", "destierros",
 	"vetadas", "pegas", "brotes", "causa", "bombas", "zonas", "suelos", "expl", "drop_cd", "voz_t", "pend", "hecho", "fte"]
 const LEJOS := 17.0          # más allá no se separan
 const CAIDA := 25.0          # segundos en el suelo antes de levantarse sola
@@ -26,7 +26,7 @@ func _init(juego, quien: Dictionary, por_red := false) -> void:
 	var t = load("res://scripts/game.gd").new()
 	for k: String in PERSO: B[k] = t.get(k)
 	t.free()
-	B["ofi"] = g.Oficios.new(g); B["hez"] = load("res://scripts/hechizos.gd").new(g); B["mal"] = g.Males.new(g)
+	B["ofi"] = g.Oficios.new(g); B["hez"] = load("res://scripts/hechizos.gd").new(g); B["mal"] = g.Males.new(g); B["tec"] = g.Tecnicas.new(g)
 	var p: Dictionary = quien.duplicate(true); p["mio"] = true
 	B["prest"] = p; B["taller"] = g.taller; B["niveles"] = {"farol": 1}
 	B["mat_h"] = Art.mat(Art.SH_BODY)

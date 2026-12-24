@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot", "duo", "obra", "temp", "guia", "botones"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot", "duo", "obra", "temp", "guia", "botones", "tec"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -1237,3 +1237,48 @@ func botones():
 	for k in Data.MEJORAS: if load("res://scripts/marco.gd").icono(k.trim_prefix("e_")) == null: sin.append(k)
 	for c in Clases.C: for q in ["pod_", "ult_"]: if load("res://scripts/marco.gd").icono(q + c) == null: sin.append(q + c)
 	ok("cosas sin icono: %s" % [sin], sin.is_empty())
+
+func tec():
+	var Te = load("res://scripts/tecnicas.gd"); var fa := []; var ic := []
+	for k in Te.T:
+		for v in (["1", "2"] if "@" in Te.T[k][4] else [""]): if not load("res://scripts/golpes.gd").hay(Te.T[k][4].replace("@", v)): fa.append(k + v)
+		if load("res://scripts/marco.gd").icono("tec_" + k) == null: ic.append(k)
+	ok("%d técnicas; animaciones que faltan %s, iconos %s" % [Te.T.size(), fa, ic], fa.is_empty() and ic.is_empty())
+	ok("dominio: %s bajas" % [range(1, 11).map(func(n): return Te.pide(n))], true)
+	var arma := {"hacha": "hacha", "mazo": "mazo", "arco": "daga"}; var tab := {}
+	for k in [""] + Te.T.keys():
+		var f: String = Te.T[k][2] if k != "" else ""
+		for fam in ([f] if f != "" else ["hacha", "mazo", "arco"]):
+			var cls: String = {"hacha": "lenador", "mazo": "campanera", "arco": "cazadora"}[fam]; var res := []
+			for modo in ["grupo", "una"]:
+				seed(7); m.datos["pjs"] = [Clases.nuevo(cls)]; Data.usa_pj(m.datos, 0); m.datos["tec"] = {"xp": {fam: 99999}, "c": {}, "r": {}}; m.datos["equipo"]["arma"] = Items.crear(arma[fam], 0, 3); m.datos["equipo"]["arma"].erase("s")
+				if fam == "arco": m.datos["equipo"]["arco"] = Items.crear("arco_corto", 0, 3); m.datos["equipo"]["arco"].erase("s")
+				if k != "": Te.elige(m.datos, cls, fam, Te.T[k][3], k)
+				var z := "bosque"; for q in Zonas.ORDEN: m.datos["zonas"][q] = 3
+				m._limpiar(z); var g = m.game; g.modo = "noche"; m._empieza(); g.set_process(false); quieto(g); g.t = 400.0; g._process(0.03); g.en.clear(); g.niveles = {"farol": 1}; g.niv = 10
+				if k != "" and (g.tec.c if Te.T[k][3] == "c" else g.tec.ra if fam == "arco" else g.tec.r) != k: ok("no se pone " + k, false)
+				var su := 0.0; var l := []; var vm: float = 1e6
+				for i in 30 * 24:
+					if i % 90 == 0:
+						g.en.clear(); l = []
+						for j in (12 if modo == "grupo" else 1): var e = g.crear("lobo", g.pos + Vector2(0, -2.6) + (Vector2.from_angle(j) * 0.5 * sqrt(j)), 1.0); e.hp = vm; e.mhp = vm; e.vel = 0.0; e.esc = 1.0; l.append(e)
+					var an := 0.0; for e in l: an += e.hp
+					g.hp = g.mhp; g.inv = 1.0; g.xp = -99999; g.pend = 0; g.spawn = 9.0; g.mira = Vector2(0, -1)
+					if g.pcd <= 0.0 and g.carga < 0.0: g.poder_ini()
+					if g.carga >= 1.0: g.poder_fin()
+					g._process(1.0 / 30); for e in l: an -= maxf(0.0, e.hp)
+					su += an
+				su = 0.0
+				for h in g.hecho: if h != "mascota": su += g.hecho[h]          # el contador del juego, que no se engaña si se curan
+				res.append(su / 24.0)
+			tab[k if k != "" else "CLASE " + fam] = res
+	for k in tab: var f: String = Te.T[k][2] if Te.T.has(k) else k.substr(6); var b: Array = tab["CLASE " + f]; printerr("   %-14s grupo %5.0f (%.2f)   una %5.0f (%.2f)" % [k, tab[k][0], tab[k][0] / b[0], tab[k][1], tab[k][1] / b[1]])
+	# dominio al matar, técnica cerrada, cambio de arma, remoto
+	m.datos["pjs"] = [Clases.nuevo("lenador")]; Data.usa_pj(m.datos, 0); m.datos["equipo"]["arma"] = Items.crear("hacha", 0, 1); m.datos["tec"] = {"xp": {"hacha": 59}, "c": {"lenador.hacha": "lacera"}, "r": {}}
+	var g = juego("lenador"); m.datos["equipo"]["arma"] = Items.crear("hacha", 0, 1); g.equipar(); ok("cerrada no se pone: '%s', espera %.1f" % [g.tec.c, g.pmax], g.tec.c == "" and g.pmax > 7.0)
+	var e = g.crear("lobo", g.pos + Vector2(1, 0), 1.0); g.herir(e, 1e9); ok("dominio %d tras 60 bajas" % Te.nivel(m.datos, "hacha"), Te.nivel(m.datos, "hacha") == 2)
+	Te.elige(m.datos, "lenador", "hacha", "c", "fiera"); g.equipar(); ok("fiera puesta: %s, espera %.1f, postura %s" % [g.tec.c, g.pmax, g.hero.poder_c], g.tec.c == "fiera" and g.pmax == 6.0)
+	m.datos["equipo"]["arma"] = Items.crear("espada", 0, 1); g.equipar(); ok("con espada vuelve a la de clase: '%s'" % g.tec.c, g.tec.c == "")
+	var R = load("res://scripts/red.gd"); ok("por la red solo pasa lo válido: %s" % [R.tecnicas({"c": {"lenador.hacha": "fiera", "x": "y", "lenador.mazo": 3}, "r": 5}, "lenador")], R.tecnicas({"c": {"lenador.hacha": "fiera", "lenador.mazo": 3}}, "lenador")["c"].size() == 1)
+	m._limpiar("bosque"); g = m.game; g.modo = "noche"; var p2 = Clases.nuevo("lenador", "Dos"); p2["equipo"]["arma"] = Items.crear("hacha", 0, 1); g.duo_pj = p2; m._empieza(); ok("la segunda, en la misma pantalla: '%s'" % g.duo.B["tec"].c, g.duo.B["tec"].c == "fiera" and g.tec.c == "")
+

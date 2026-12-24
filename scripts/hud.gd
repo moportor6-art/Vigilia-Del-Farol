@@ -509,6 +509,10 @@ func ver_equipo() -> void:
 		ver_pausa()
 	p.add_child(e)
 
+func ver_tecnicas(volver: Callable) -> void:
+	var h: Control = preload("res://scripts/ver_tecnicas.gd").new(); h.hud = self; h.datos = main.datos; h.volver = volver
+	_panel(0.9).add_child(h)
+
 const Taller := preload("res://scripts/taller.gd")
 func ver_taller() -> void:
 	var p := _panel(0.78)
@@ -1208,11 +1212,11 @@ func _pintar() -> void:
 		if tx != null: lienzo.draw_texture_rect(tx, Rect2(c - Vector2.ONE * r * 0.62, Vector2.ONE * r * 1.24), false, Color(1, 1, 1, (1.0 if k >= 1.0 else 0.45) * op))
 		elif b[2] == "cambia":
 			lienzo.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.3, -0.45) * r, c + Vector2(0.45, 0) * r, c + Vector2(-0.3, 0.45) * r]), Color(PAPEL, op))
-		else: icono(lienzo, g.eq[b[2]]["b"] if ai >= 0 else "farol" if b[2] == "golpe" else "pod_" + g.cl if b[2] == "poder" else "ult_" + g.cl if b[2] == "fulgor" else b[2], c, r * 0.54, (1.0 if k >= 1.0 else 0.4) * op)
+		else: icono(lienzo, g.eq[b[2]]["b"] if ai >= 0 else "farol" if b[2] == "golpe" else ("tec_" + g.tec.c if g.tec.c != "" else "pod_" + g.cl) if b[2] == "poder" else "ult_" + g.cl if b[2] == "fulgor" else b[2], c, r * 0.54, (1.0 if k >= 1.0 else 0.4) * op)
 		lienzo.draw_arc(c, r - 4, -PI / 2, -PI / 2 + TAU * clampf(k, 0, 1), 48, Color(LLAMA, op) if k >= 1.0 else Color(PAPEL, 0.6 * op), 5, true)
 		if b[2] == "bolsa": _t(c + Vector2(r * 0.35, r * 0.9), str(int(g.Consumo.bolsa(g.datos).get(g.con_b.elegido(), 0))), 21, PAPEL)
 		if Data.aj["rotulos"] and tactil:          # nombre corto debajo: qué es cada botón
-			var no: String = Items.nombre(g.eq[b[2]]) if ai >= 0 else Clases.C[g.cl]["pod"][0] if b[2] == "poder" else Clases.C[g.cl]["ult"][0] if b[2] == "fulgor" else {"golpe": "Golpe", "esquiva": "Esquivar", "tisana": "Tisana", "salto": "Saltar", "guardia": "Cubrirse", "monta": "Montura"}.get(b[2], "")
+			var no: String = Items.nombre(g.eq[b[2]]) if ai >= 0 else (g.Tecnicas.T[g.tec.c][0] if g.tec.c != "" else Clases.C[g.cl]["pod"][0]) if b[2] == "poder" else Clases.C[g.cl]["ult"][0] if b[2] == "fulgor" else {"golpe": "Golpe", "esquiva": "Esquivar", "tisana": "Tisana", "salto": "Saltar", "guardia": "Cubrirse", "monta": "Montura"}.get(b[2], "")
 			_t(c + Vector2(-70, r + 5), no, 14, Color(PAPEL, op), HORIZONTAL_ALIGNMENT_CENTER, 140)
 		if not tactil:
 			_t(c + Vector2(-40, r + 6), {"golpe": "Clic, J", "bolsa": "G", "monta": "H", "cambia": "T", "esquiva": "Espacio", "tisana": "E", "fulgor": "Q", "poder": "R", "salto": "F", "guardia": "C", "art1": "1", "art2": "2", "art3": "3"}[b[2]] if not mando else {"bolsa": "Derecha", "monta": "Abajo", "cambia": "Izq.", "esquiva": "A", "tisana": "X", "fulgor": "Y", "poder": "RT", "salto": "Arriba", "guardia": "LT", "art1": "LB", "art2": "RB", "art3": "B"}[b[2]], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 80)
