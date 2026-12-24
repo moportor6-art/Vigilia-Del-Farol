@@ -7,7 +7,7 @@ const BONO := {"hp": ["Vida extra", "n"], "cd_arma": ["Arma más rápida", "p"],
 	"rad": ["Alcance", "p"], "ulti": ["Carga de la definitiva", "p"], "ulti_t": ["Definitiva, tiempo extra", "s"], "esq_dmg": ["Daño del rastro", "n"], "poder_cd": ["Golpe cargado antes", "p"], "sangre": ["Vida por baja", "d"],
 	"furia": ["Daño máximo por furia", "p"], "explota": ["Bajas que estallan", "p"], "flechas": ["Flechas extra", "n"], "pasa": ["Atraviesa", "n"], "vel": ["Velocidad", "p"], "crit": ["Críticos", "p"], "critx": ["Daño crítico", "p"],
 	"quema": ["Quemadura por segundo", "n"], "veneno": ["Veneno por segundo", "n"], "dmg_debil": ["Daño a debilitadas", "p"], "esq_cd": ["Esquiva antes", "p"], "cura_crit": ["Vida por crítico", "d"], "aturde": ["Golpes que aturden", "p"],
-	"evita": ["Golpes esquivados", "p"], "hiela": ["Golpes que hielan", "p"]}
+	"evita": ["Golpes esquivados", "p"], "hiela": ["Golpes que hielan", "p"], "xp": ["Experiencia extra", "p"], "suerte": ["Suerte", "p"]}
 
 static func _f(x: float, ti: String) -> String:
 	match ti:
@@ -42,6 +42,14 @@ static func _v(g, id: String, n: int) -> Array:
 		"carambanos": return [["Daño", (9.0 + 4.0 * n) * dc, "n"], ["Carámbanos", 1 + n / 2, "n"]]
 		"jabalinas": return [["Daño", (13.0 + 5.5 * n) * dc, "n"], ["Jabalinas", 1 + n / 3, "n"]]
 		"petardos": return [["Daño", (15.0 + 6.0 * n) * dc, "n"], ["Virotes", 1 + n / 4, "n"]]
+		"meteoro": return [["Daño", (21.0 + 9.0 * n) * dc, "n"], ["Brasas", 1 + n / 4, "n"]]
+		"llamarada": return [["Daño", (13.0 + 6.0 * n) * dc, "n"], ["Largo", (3.4 + 0.2 * n) * ar, "m"]]
+		"nova_h": return [["Daño", (15.0 + 7.5 * n) * dc, "n"], ["Radio", (2.8 + 0.2 * n) * ar, "m"]]
+		"orbe_h": return [["Daño", (20.0 + 9.0 * n) * dc, "n"], ["Orbes", 1 + n / 4, "n"]]
+		"burbujas": return [["Daño", (13.0 + 5.0 * n) * dc, "n"], ["Burbujas", 1 + (n + 1) / 3, "n"]]
+		"tormenta": return [["Daño", (18.0 + 8.0 * n) * dc, "n"], ["Saltos", 2 + n / 2, "n"]]
+		"hojas": return [["Daño", (9.0 + 3.6 * n) * dc, "n"], ["Hojas", 2 + n / 2, "n"]]
+		"flor": return [["Daño", (4.0 + 2.0 * n) * dc, "n"], ["Cura por segundo", g.mhp * (0.006 + 0.0012 * n), "n"]]
 		"aceite": return [["Daño extra", 0.12 * n, "p"]]
 		"s_fuerza": return [["Daño extra", 0.04 * n, "p"]]
 		"mecha": return [["Espera menos", 1.0 - pow(0.92, n), "p"]]

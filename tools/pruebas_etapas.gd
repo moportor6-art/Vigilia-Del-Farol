@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -769,3 +769,25 @@ func mapas():
 			m.datos["sel"] = {"modo": mo, "osc": 0, "con": ""}; m.datos["zona"] = z; m.jugar(); g = m.game; g.set_process(false)
 			for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
 			corre(g, 4); ok("modo %s: %s, mapa %s" % [mo, g.zona, g.world.mapa != null], (g.world.mapa == null) == (mo in ["ruina", "mina"]))
+
+func hechizos():
+	var MA2 = load("res://scripts/marco.gd"); var CI2 = load("res://scripts/cifras.gd")
+	for c in ["farolero", "escarcha", "boticaria", "raizal"]:
+		var g = juego(c, "bosque"); var mags = Data.MEJORAS.keys().filter(func(k): return Data.MEJORAS[k].has("mag") and Data.MEJORAS[k]["cl"] == c)
+		for ev in [false, true]:
+			for k in mags: g.niveles[k] = 7; if ev: g.niveles["e_" + k] = 1
+			g._bonos(); g.t = 300.0; g.hecho = {}
+			for k in 18: var e = g.crear(g.z["esp"]["andar"][0], g.pos + Vector2.from_angle(k) * 3.5, 1.0); e.hp = 1e7; e.mhp = 1e7
+			for q in 8: g.hp = g.mhp; corre(g, 1.0)
+			ok("%s%s: %s" % [c, " evo" if ev else "", mags.map(func(k): return "%s %d" % [k, g.hecho.get(k, 0)])], mags.size() == 2 and mags.all(func(k): return g.hecho.get(k, 0.0) > 0.0))
+			for k in mags: g.niveles.erase("e_" + k)
+		ok("%s: cifras e iconos" % c, mags.all(func(k): return not CI2._v(g, k, 3).is_empty() and MA2.icono(k) != null))
+	for c in Clases.ORDEN:
+		var g = juego(c, "bosque"); var v := {}; var sin := 0
+		for i in 400:
+			var o = g.opciones(); for k in o: v[k] = 1
+			if o.size() != 3 or not o.any(func(k): return Data.MEJORAS[k].has("arma") or Data.MEJORAS[k].has("cl")): sin += 1
+		var ge = v.keys().filter(func(k): return Data.MEJORAS[k].has("gen")); var aj = v.keys().filter(func(k): return Data.MEJORAS[k].get("cl", c) != c)
+		ok("%s: %d mejoras, %d generales, sin ataque ni clase %d" % [c, v.size(), ge.size(), sin], ge.size() >= 5 and aj.is_empty() and sin == 0)
+	var g = juego("vigia", "bosque"); g.niveles["g_suerte"] = 5; g.niveles["g_xp"] = 5; g.niveles["g_crit"] = 5; g._bonos()
+	ok("pasivas: suerte %.2f, xp %.2f, crit %.2f" % [g.bono("suerte"), g.bono("xp"), g.bono("crit")], g.bono("suerte") > 0.7 and g.bono("xp") > 0.34 and g.bono("crit") >= 0.2)

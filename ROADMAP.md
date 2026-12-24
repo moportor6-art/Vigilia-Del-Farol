@@ -8,13 +8,13 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.711**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.712**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.712 a 1.716 | ❌ **Más mapas:** Templo haniwa, Guarida del culto, Capilla del mar, Corazón de Brasa y Nido de la Viuda | idea tuya |
+| 2 | 1.713 a 1.717 | ❌ **Más mapas:** Templo haniwa, Guarida del culto, Capilla del mar, Corazón de Brasa y Nido de la Viuda | idea tuya |
 | 3 | 1.72 | ❌ **Pueblos pequeños:** duendes, gnarling, gnolls, vampiros y más, en bandas con jefe, arqueros y chamán | Veloren |
 | 4 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
 | 5 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
@@ -35,6 +35,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.712 | Ocho hechizos para los magos con su evolución, nueve pasivas para todos e iconos nuevos |
 | ✅ 1.711 | Logo del juego, notas del parche en cada actualización y descarga más ligera |
 | ✅ 1.71 | Cuatro dificultades por mapa y el Castillo de la Luna Roja, con sirvientas, arlequines y la Heredera |
 | ✅ 1.7 | Terreno vivo: ríos de lava, 14 trampas, objetos que se rompen, pólvora, árboles que caen y tumbas que se cavan |
@@ -220,6 +221,15 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Jefes que cambian el suelo,** como en Veloren: púas de hierro, púas de hielo, charcos de lava y telarañas
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
+
+## ✅ 1.712 — Magia y pasivas (idea tuya)
+- ✅ **Ocho hechizos**, dos por mago: lluvia de brasas y llamarada (Farolero), nova helada y orbe de invierno (Escarcha), burbujas ácidas y tormenta en frasco (Boticaria), vendaval de hojas y flor de vigilia (Raizal)
+- ✅ **Ocho evoluciones:** Cielo en llamas, Aliento de dragón, Invierno sin fin, Corazón de glaciar, Hervidero, Tempestad, Otoño furioso y Jardín del alba
+- ✅ **Nueve pasivas para todas las clases:** críticos, daño crítico, vida por baja, esquivar golpes, menos daño, experiencia, suerte, golpe cargado y definitiva. Si tu clase ya tiene la suya, la general no sale
+- ✅ **Suerte:** más equipo, frascos y cofres
+- ✅ Al subir de nivel siempre hay al menos una carta de ataque o de tu clase
+- ✅ **Iconos con lógica:** cada hechizo enseña lo que hace; trébol para la suerte, cuaderno para la experiencia
+- ✅ El botón AUTO sabe elegir lo nuevo
 
 ## ✅ 1.711 — Logo y notas del parche (idea tuya)
 - ✅ **Logo del juego** al abrir y en el menú

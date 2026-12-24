@@ -590,7 +590,7 @@ func _cartas(ops: Array) -> void:
 		var nm := _txt(m["n"], 28, LLAMA)
 		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		c.add_child(nm)
-		c.add_child(_txt("Evolución" if m.has("evo") else "Nueva, de %s" % Clases.C[m["cl"]]["n"] if m.has("cl") and n == 0 else "Nueva" if n == 0 else "Nivel %d → %d" % [n, n + 1], 20, Color("8fe6ff")))
+		c.add_child(_txt("Evolución" if m.has("evo") else "Hechizo nuevo" if m.has("mag") and n == 0 else "Nueva, de %s" % Clases.C[m["cl"]]["n"] if m.has("cl") and n == 0 else "Nueva" if n == 0 else "Nivel %d → %d" % [n, n + 1], 20, Color("8fe6ff")))
 		var de := _txt(m["d"] if n == 0 else m["s"], 21)
 		de.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		c.add_child(de)

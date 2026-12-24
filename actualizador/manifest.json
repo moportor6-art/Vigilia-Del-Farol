@@ -1,3 +1,3 @@
-{"latest": "1.711", "app_min": "0.55",
+{"latest": "1.712", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Logo del juego, notas del parche en cada actualización y descarga más ligera", "layers": {"1.711": {"android": {"file": "capa-1.711-android.pck", "size": 18730760, "md5": "5adf4b5608d8a8b2a0799560c40bcac0"},"windows": {"file": "capa-1.711-windows.pck", "size": 18730760, "md5": "5adf4b5608d8a8b2a0799560c40bcac0"}}}}
+ "notes": "Ocho hechizos para los magos con su evolución, nueve pasivas para todas las clases e iconos nuevos con lógica", "layers": {"1.712": {"android": {"file": "capa-1.712-android.pck", "size": 18760240, "md5": "5d2e6d9810052fdb6cacc40fee0f8dfd"},"windows": {"file": "capa-1.712-windows.pck", "size": 18760240, "md5": "5d2e6d9810052fdb6cacc40fee0f8dfd"}}}}

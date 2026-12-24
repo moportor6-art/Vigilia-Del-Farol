@@ -51,10 +51,11 @@ func tick(d: float) -> void:
 		match q["ef"]:
 			"quema", "fuego": echa("FIRE_BOWL", q["p"], 2, 0.9, q["r"] * 0.9, 0.05); echa("CAMPFIRE", q["p"], 1, 0.7, q["r"] * 0.8, 0.05)
 			"humo": echa("POISON", q["p"], 1, 1.0, q["r"] * 0.85, 0.1, Vector3(0, 0.9, 0), 0.3)
+			"flor", "flor_e": echa("LEAF", q["p"], 1, 1.2, q["r"] * 0.85, 0.5); echa("ENERGY_HEALING", q["p"], 1, 1.0, q["r"] * 0.7, 0.1, Vector3(0, 0.6, 0))
 			"luz": echa("ENERGY_PHOENIX", q["p"], 2, 1.0, q["r"] * 0.9, 0.1, Vector3(0, 0.5, 0))
 	for q: Dictionary in g.proys:
 		if q.has("bola") or q.has("tp"):
-			var c: String = {"hielo": "ICE", "veneno": "POISON", "luz": "ENERGY_PHOENIX", "asta": "ENERGY_PHOENIX"}.get(q.get("tp", ""), "FLAMETHROWER")
+			var c: String = {"hielo": "ICE", "veneno": "POISON", "luz": "ENERGY_PHOENIX", "asta": "ENERGY_PHOENIX", "bola_h": "ICE", "hoja": "LEAF"}.get(q.get("tp", ""), "FLAMETHROWER")
 			echa(c, q["p"], 1, 0.35, 0.1, 0.9, d3(-q["v"].normalized()) * 0.5, 0.3)
 	if g.mon != null and g.mon.va and g.mover.length() > 0.3: echa("DUST", g.pos, 2, 0.7, 0.4, 0.1, TIERRA)
 	elif g.corre and g.mover.length() > 0.3: echa("DUST", g.pos, 1, 0.6, 0.2, 0.05, TIERRA)

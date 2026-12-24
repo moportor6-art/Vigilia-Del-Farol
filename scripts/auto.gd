@@ -3,8 +3,8 @@ extends RefCounted
 ## recoges. Tú te mueves, esquivas y te cubres. Cada parte se apaga por separado en Ajustes. (Sin class_name.)
 
 ## Daño por segundo de cada arma sola, a nivel 1, 4 y 7. Medido con tools/fuerza_armas.gd, no puesto a ojo
-const FUERZA := {"farol": [187.0, 369.0, 510.0], "ascuas": [31.0, 71.0, 169.0], "halo": [64.0, 193.0, 339.0], "campana": [94.0, 224.0, 457.0], "lucier": [56.0, 215.0, 338.0], "astas": [31.0, 193.0, 316.0], "raices": [28.0, 110.0, 224.0], "zarzas": [73.0, 171.0, 265.0], "gemelo": [87.0, 262.0, 325.0], "humo": [46.0, 110.0, 171.0], "temblor": [73.0, 134.0, 182.0], "resaca": [58.0, 125.0, 195.0], "cepo": [30.0, 78.0, 138.0], "reguero": [85.0, 204.0, 302.0], "frascos": [55.0, 142.0, 200.0], "brotes_a": [41.0, 192.0, 457.0], "puas_e": [61.0, 152.0, 252.0], "carambanos": [38.0, 176.0, 286.0], "jabalinas": [57.0, 164.0, 266.0], "petardos": [44.0, 179.0, 284.0]}
-const APARTA := {"campana": 0.16, "halo": 0.07, "lucier": 0.09, "temblor": 0.12, "raices": 0.08, "resaca": 0.05, "puas_e": 0.07, "carambanos": 0.1, "humo": 0.07, "brotes_a": 0.06, "cepo": 0.05, "frascos": 0.05}
+const FUERZA := {"meteoro": [60.0, 242.0, 378.8], "llamarada": [46.5, 119.6, 186.7], "nova_h": [34.7, 100.0, 181.3], "orbe_h": [35.8, 122.8, 175.7], "burbujas": [24.8, 105.0, 228.4], "tormenta": [28.2, 94.7, 159.0], "hojas": [21.6, 98.8, 181.0], "flor": [56.2, 171.8, 291.7], "farol": [187.0, 369.0, 510.0], "ascuas": [31.0, 71.0, 169.0], "halo": [64.0, 193.0, 339.0], "campana": [94.0, 224.0, 457.0], "lucier": [56.0, 215.0, 338.0], "astas": [31.0, 193.0, 316.0], "raices": [28.0, 110.0, 224.0], "zarzas": [73.0, 171.0, 265.0], "gemelo": [87.0, 262.0, 325.0], "humo": [46.0, 110.0, 171.0], "temblor": [73.0, 134.0, 182.0], "resaca": [58.0, 125.0, 195.0], "cepo": [30.0, 78.0, 138.0], "reguero": [85.0, 204.0, 302.0], "frascos": [55.0, 142.0, 200.0], "brotes_a": [41.0, 192.0, 457.0], "puas_e": [61.0, 152.0, 252.0], "carambanos": [38.0, 176.0, 286.0], "jabalinas": [57.0, 164.0, 266.0], "petardos": [44.0, 179.0, 284.0]}
+const APARTA := {"campana": 0.16, "halo": 0.07, "lucier": 0.09, "temblor": 0.12, "raices": 0.08, "resaca": 0.05, "puas_e": 0.07, "carambanos": 0.1, "humo": 0.07, "brotes_a": 0.06, "cepo": 0.05, "frascos": 0.05, "nova_h": 0.14, "orbe_h": 0.08, "flor": 0.14}
 
 var g
 var apuro := 0.0           # 0 vas sobrada, 1 vas muy justa: media de los últimos segundos
@@ -79,6 +79,8 @@ func nota(id: String) -> float:
 				"cura_crit": b += 0.35 * x
 				"vel": b += 0.8 * x
 				"esq_cd": b += 0.4 * x
+				"xp": a += (1.1 if g.niv < 20 else 0.35) * x
+				"suerte": a += 0.12 * x
 	else:
 		match id:
 			"aceite": a = 0.12 / (1.0 + 0.12 * n)

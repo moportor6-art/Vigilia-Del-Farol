@@ -198,7 +198,7 @@ var regue := Vector2.ZERO
 var mm_fle: MultiMesh
 var mm_fue: MultiMesh
 var mm_hie: MultiMesh
-const TP := {"hielo": "x_a_projectile_icicle_bolt", "veneno": "x_a_projectile_poison_ball", "luz": "x_a_projectile_nature_bolt", "asta": "x_a_projectile_adlet_spear"}
+const TP := {"hielo": "x_a_projectile_icicle_bolt", "veneno": "x_a_projectile_poison_ball", "luz": "x_a_projectile_nature_bolt", "asta": "x_a_projectile_adlet_spear", "bola_h": "x_a_projectile_ice_bomb", "hoja": "x_a_projectile_leaf"}
 var mm_tp := {}
 signal logro(titulo: String, texto: String)
 signal siguiente
@@ -752,6 +752,7 @@ var _cap_t := 0.0
 const Talentos := preload("res://scripts/talentos.gd")
 const Oficios := preload("res://scripts/oficios.gd")
 var ofi := Oficios.new(self)
+var hez = preload("res://scripts/hechizos.gd").new(self)
 var maes := 0
 var cuerno := 0.0         # artefactos con duración
 var viento := 0.0
@@ -839,10 +840,12 @@ func _clase(d: float) -> void:
 	hero.carga = carga
 	for q: Dictionary in suelos:
 		q["t"] -= d; q["c"] -= d
+		if q.has("cura") and not acabado and q["p"].distance_to(pos) < q["r"]: hp = minf(mhp, hp + q["cura"] * d)
 		if q["ef"] == "luz" and q["p"].distance_to(pos) < q["r"]: hp = minf(mhp, hp + mhp * 0.015 * d)
 		if q["c"] <= 0.0:
 			q["c"] = 0.5; fte = q["f"]
 			for e in cerca(q["p"], q["r"]):
+				if q["ef"].begins_with("flor"): e.lento = maxf(e.lento, 0.8)
 				if q["ef"] == "luz": e.lento = maxf(e.lento, 0.8)
 				if q["ef"].begins_with("zarza"):
 					_sangra(e, q["d"] * 0.25, 1.5)
@@ -1396,17 +1399,17 @@ func _muere(e: E) -> void:
 		sfx.pista("m_noche" if zona == "bosque" else z["mus"])
 	if e.b.has("jefe") or e.esc > 1.3:
 		_extra("cofre", e.p)
-		if e.b.has("ataques") or randf() < 0.4: soltar_equipo(e.p + Vector2(1.2, 0.4), true)
+		if e.b.has("ataques") or randf() < 0.4 * (1.0 + bono("suerte")): soltar_equipo(e.p + Vector2(1.2, 0.4), true)
 		if e.b.has("jefe"):
 			soltar_equipo(e.p + Vector2(-1.2, 0.4), true)
 			datos["chispas"] = int(datos["chispas"]) + 2
 		if e.b.has("jefe") or e.b.has("menor"):
 			var un: Dictionary = Items.Arsenal.premio(e.id, roundi(Items.poder(eq) + 1.0 + 0.4 * osc), eq.get("arco") != null, 0.45 if e.b.has("jefe") else 0.12)
 			if not un.is_empty(): soltar_equipo(e.p + Vector2(0, -1.4), true, un)
-	elif drop_cd <= 0.0 and randf() < (0.05 if noc != null and noc.luna == "dorada" else 0.02):
-		drop_cd = 34.0 if noc != null and noc.luna == "dorada" else 60.0
+	elif drop_cd <= 0.0 and randf() < (0.05 if noc != null and noc.luna == "dorada" else 0.02) * (1.0 + bono("suerte")):
+		drop_cd = (34.0 if noc != null and noc.luna == "dorada" else 60.0) / (1.0 + bono("suerte"))
 		soltar_equipo(e.p, false)
-	elif randf() < 0.006:
+	elif randf() < 0.006 * (1.0 + bono("suerte")):
 		_extra("frasco", e.p)
 
 func soltar_equipo(p: Vector2, buena: bool, fijo := {}) -> void:
@@ -1685,6 +1688,7 @@ func _armas_clase(d: float, ar: float, dm: float) -> void:
 	if n > 0 and _listo("cepo", d, maxf(1.0, 2.6 - 0.2 * n)):
 		_suelo(pos, 0.95, 9.0, (38.0 + 17.0 * n) * dm, "cepo_e" if lv("e_cepo") > 0 else "cepo", Color("c8d8e8"))
 	ofi.armas(d, ar, dm)
+	hez.armas(d, ar, dm)
 	n = lv("reguero")
 	fte = "reguero"
 	if n > 0 and pos.distance_to(regue) > 1.3 and alto <= 0.0:
@@ -1914,12 +1918,17 @@ func _proyectiles(d: float) -> void:
 				if q["pasa"] < 0:
 					q["vida"] = 0.0
 					break
+	var apagan := []
 	for q: Dictionary in proys:
 		if q["vida"] <= 0.0 and q.has("bola"):
 			fte = q["f"]
 			_estalla(q["p"], q["bola"], q["d"], q.has("ar"), q["tp"] if q.get("tp", "") in ["hielo", "veneno", "luz"] else "")
+			if q.has("acido"):
+				for e in cerca(q["p"], q["bola"]): _envenena(e, q["acido"], 3.0)
 			if q.has("fuego"): _suelo(q["p"], q["bola"] * 0.8, 3.5, q["fuego"], "quema", Color("ff7a4a"))
+		elif q["vida"] <= 0.0 and q.has("orbe"): apagan.append(q)
 	proys = proys.filter(func(q): return q["vida"] > 0.0)
+	for q: Dictionary in apagan: hez.apaga(q)
 	for q: Dictionary in espor:
 		q["vida"] -= d
 		q["p"] += q["v"] * d
@@ -1980,6 +1989,7 @@ func opciones(no := []) -> Array:
 			if lv(id) == 0 and lv(m["evo"][0]) >= int(Data.MEJORAS[m["evo"][0]]["max"]) and lv(m["evo"][1]) > 0: evo.append(id)
 			continue
 		if m.has("cl") and m["cl"] != cl or m.has("para") and not cl in m["para"]: continue
+		if m.has("gen") and _ya_propia(m): continue
 		if lv(id) >= m["max"] or (m.has("arma") and lv(id) == 0 and armas >= ret.armas()):
 			continue
 		l.append(id)
@@ -1990,12 +2000,22 @@ func opciones(no := []) -> Array:
 	for id: String in l:
 		if out.size() >= 3: break
 		if not out.has(id): out.append(id)
+	if out.size() == 3 and not out.any(func(q): return Data.MEJORAS[q].has("arma") or Data.MEJORAS[q].has("cl") or Data.MEJORAS[q].has("evo")):
+		for id: String in l:           # siempre una de ataque o de tu clase, si queda alguna
+			if Data.MEJORAS[id].has("arma") or Data.MEJORAS[id].has("cl"): out[2] = id; break
 	if out.size() < 3:                # ya no queda qué subir
 		var so := Data.MEJORAS.keys().filter(func(k): return Data.MEJORAS[k].has("sobra") and lv(k) < int(Data.MEJORAS[k]["max"]))
 		so.shuffle()
 		out.append_array(so.slice(0, 3 - out.size()))
 	if out.is_empty() and not no.is_empty(): return opciones()
 	return out
+
+## ¿Tu clase ya tiene una mejora propia de lo mismo?
+func _ya_propia(m: Dictionary) -> bool:
+	for id: String in Data.MEJORAS:
+		var o: Dictionary = Data.MEJORAS[id]
+		if o.get("cl", "") == cl and o.has("b") and (o["b"] as Dictionary).keys()[0] == (m["b"] as Dictionary).keys()[0]: return true
+	return false
 
 ## Tira las tres cartas y saca otras (sin repetir si hay de sobra)
 func baraja(viejas: Array) -> Array:
