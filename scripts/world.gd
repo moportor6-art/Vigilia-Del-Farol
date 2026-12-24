@@ -2,6 +2,7 @@ class_name World
 extends Node3D
 ## Bosque de ceniza sin fin: trozos de 16 m sembrados según su posición, siempre iguales
 
+const Mapas := preload("res://scripts/mapas.gd")
 const SZ := 16.0
 const RAD := 2
 var mats: Array[ShaderMaterial] = []
@@ -15,6 +16,7 @@ var cs: Array[Color] = []
 var n1 := FastNoiseLite.new()
 var n2 := FastNoiseLite.new()
 var mat_s: ShaderMaterial
+var mapa = null      # 1.71: mapa con forma propia (un edificio) en vez de campo sin fin
 var rui = null       # ruina por salas en vez de campo abierto
 var n3 := FastNoiseLite.new()      # ríos
 var n4 := FastNoiseLite.new()      # mesetas
@@ -102,6 +104,7 @@ func _ready() -> void:
 		if zona != "quemada": mat_r.set_shader_parameter("col", Color(RIOS[zona])); mat_r.set_shader_parameter("hielo", zona == "cumbre")
 	mat_s = Art.mat(Art.SH_PROP, {"fijo": true})
 	z = Zonas.Z[zona]
+	if FileAccess.file_exists("res://modelos/mapa_%s.bin" % zona): mapa = Mapas.new(); mapa.world = self; add_child(mapa)
 	for h: String in z["suelo"]: cs.append(Art.rgb(h))
 	for id: String in z["deco"]:
 		var blando: bool = z["deco"][id][2] == 0
@@ -111,7 +114,10 @@ func _ready() -> void:
 		meshes[id].surface_set_material(0, m)
 
 func focus(hero: Vector3, cam: Vector3) -> void:
-	if rui != null: return
+	if rui != null:
+		if mapa != null: mapa.queue_free(); mapa = null
+		return
+	if mapa != null: mapa.focus(hero, cam); return
 	ground.position = Vector3(snappedf(hero.x, 4), 0, snappedf(hero.z, 4))
 	for m in mats:
 		m.set_shader_parameter("hero", hero)
@@ -188,7 +194,7 @@ func _nivel(x: int, z_: int) -> float:
 
 ## Altura del terreno bajo un punto, puentes incluidos
 func y(p: Vector2) -> float:
-	if rui != null: return 0.0
+	if rui != null or mapa != null: return 0.0
 	var k := Vector2i(floori(p.x / SZ), floori(p.y / SZ))
 	var h: float = alts[k][clampi(floori(p.y * 2.0 - k.y * 32.0), 0, 31) * 32 + clampi(floori(p.x * 2.0 - k.x * 32.0), 0, 31)] if alts.has(k) else _nivel(floori(p.x * 2.0), floori(p.y * 2.0))
 	if h < 0.0:
@@ -244,6 +250,7 @@ func _puente(k: Vector2i, node: Node3D) -> void:
 ## Saca un círculo de los troncos y rocas
 func push_out(p: Vector2, rad: float) -> Vector2:
 	if rui != null: return rui.fuera(p, rad)
+	if mapa != null: return mapa.fuera(p, rad)
 	var c := Vector2i(floori(p.x / SZ), floori(p.y / SZ))
 	for x in range(c.x - 1, c.x + 2):
 		for y in range(c.y - 1, c.y + 2):

@@ -1,6 +1,7 @@
 extends Node3D
 ## Escena raíz: luz, mundo, menú y partida
 
+const Dific := preload("res://scripts/dificultad.gd")
 var datos := {}
 var world: World
 var game: Game
@@ -255,6 +256,12 @@ func guardar_partida(gano: bool) -> Dictionary:
 				re.append(q[0]); Logros.suma(datos, "retos"); Logros.premio(datos, 100, 2)
 				li.append("Reto cumplido: %s. +100 de cera y 2 chispas" % Logros.RETOS.filter(func(x): return x[0] == q[0])[0][1])
 		datos["retos"][g.zona] = re
+		var an := Dific.tope(datos, g.zona)
+		Dific.apunta(datos, g.zona, g.osc, g.vencidos)
+		if Dific.tope(datos, g.zona) > an and Dific.de(g.osc) in [1, 2]: li.push_front("%s abierta en %s" % [Dific.N[Dific.de(g.osc) + 1], g.z["n"]])
+		if gano and g.modo == "noche":
+			var pr := Dific.premia(datos, g.zona, g.osc)
+			if pr != "": li.push_front(pr)
 	if gano and g.modo == "ruina":
 		var ru := g.Ruinas.datos_de(datos)
 		ru[g.zona] = int(ru.get(g.zona, 0)) + 1
@@ -272,7 +279,7 @@ func guardar_partida(gano: bool) -> Dictionary:
 		Logros.maximo(datos, "osc_max", g.osc)
 		if g.osc >= int(datos["osc"].get(g.zona, 0)) and g.osc < 10:
 			datos["osc"][g.zona] = g.osc + 1
-			li.append("Oscuridad %d abierta en %s" % [g.osc + 1, g.z["n"]])
+			if g.osc + 1 > Dific.tope(datos, g.zona): li.append("Oscuridad %d abierta en %s" % [g.osc + 1, g.z["n"]])
 	if gano and g.modo == "viaje": Logros.suma(datos, "viajes")
 	if g.con != "" and (mi >= Logros.CON_MIN or gano or g.con == "bestia") and (g.con != "bestia" or g.ret.cazada):
 		var q: Array = Logros.CON[g.con]

@@ -8,13 +8,13 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.7**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.71**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.71 | ❌ **Mapas y dificultades:** mapas nuevos con los edificios de Veloren y cuatro dificultades por mapa | idea tuya |
+| 2 | 1.711 a 1.715 | ❌ **Más mapas:** Templo haniwa, Guarida del culto, Capilla del mar, Corazón de Brasa y Nido de la Viuda | idea tuya |
 | 3 | 1.72 | ❌ **Pueblos pequeños:** duendes, gnarling, gnolls, vampiros y más, en bandas con jefe, arqueros y chamán | Veloren |
 | 4 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
 | 5 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
@@ -35,6 +35,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.71 | Cuatro dificultades por mapa y el Castillo de la Luna Roja, con sirvientas, arlequines y la Heredera |
 | ✅ 1.7 | Terreno vivo: ríos de lava, 14 trampas, objetos que se rompen, pólvora, árboles que caen y tumbas que se cavan |
 | ✅ 1.6 | Veteranas con atributo, 12 amuletos, 10 bestias legendarias, cofres malditos, jefes que duran y armas flojas al día |
 | ✅ 1.5 | Botón AUTO, equipar lo mejor, fundir sobras y marcar piezas |
@@ -221,18 +222,18 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 
 ## 1.71 — Mapas y dificultades (idea tuya)
 **Cuatro dificultades en cada mapa,** a la vista al elegirlo. Agrupan la Oscuridad de ahora (0 a 10), que casi no se ve:
-- ❌ **Normal** (Oscuridad 0) · **Difícil** (3) · **Pesadilla** (6) · **Infierno** (10)
-- ❌ Cada una cambia el mapa, no solo los números: más trampas, otra hora y otro clima, veteranas con dos atributos y ataques nuevos del jefe
-- ❌ Mejor botín, más cera y un premio la primera vez en cada una. El ajuste fino de Oscuridad sigue para quien lo quiera
+- ✅ **Normal** (Oscuridad 0) · **Difícil** (3) · **Pesadilla** (6) · **Infierno** (10)
+- ✅ Cada una cambia el mapa, no solo los números: más trampas, otra hora y otro clima, veteranas con dos atributos y ataques nuevos del jefe
+- ✅ Mejor botín, más cera y un premio la primera vez en cada una. El ajuste fino de Oscuridad sigue para quien lo quiera
 
 **Mapas nuevos con los edificios del generador de Veloren** (GPL 3.0). Probado el 23 de diciembre: se saca el edificio suelto y se convierte aquí; en el teléfono no corre su generador.
-- ❌ **Castillo de los vampiros:** patios, torres y salas
+- ✅ **Castillo de la Luna Roja:** 182 × 175 m con su salón, cuatro torres, once pabellones y cementerio. Lo habitan sirvientas de sangre, arlequines y murciélagos; manda la Heredera. Se abre con 2 jefes en Dunas
 - ❌ **Templo haniwa:** ruedo de piedra con centinelas, púas y vasijas
 - ❌ **Guarida del culto:** pisos de piedra que se recorren uno a uno
 - ❌ **Capilla del mar:** cúpulas y salas hundidas
 - ❌ **Corazón de Brasa** (nuestro): islas sobre un lago de lava con puentes que se rompen
 - ❌ **Nido de la Viuda** (nuestro): túneles con telarañas y huevos que eclosionan
-- ❌ Techos que se quitan al entrar, y pasillos ensanchados para que quepan las oleadas
+- ✅ Techos que se quitan al entrar, puertas ensanchadas, criaturas que rodean los muros y plano en el minimapa
 - ❌ Por probar: aldeas, ciudad del desierto, mina enana, poblado gnarling y escondite pirata
 
 ## 1.72 — Pueblos pequeños

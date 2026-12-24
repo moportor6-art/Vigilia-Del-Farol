@@ -2,6 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Interfaz completa: menú, taller, actualizador, HUD de partida, controles táctiles, niveles y resultado
 
+const Dific := preload("res://scripts/dificultad.gd")
 const TINTA := Color("141821")
 const PAPEL := Color("f1e3c6")
 const LLAMA := Color("ffb14a")
@@ -270,7 +271,7 @@ func ver_mapa() -> void:
 	var da: Dictionary = main.datos
 	var sel: Dictionary = da["sel"]
 	if not Zonas.abierta(da, da["zona"]): da["zona"] = "bosque"
-	var omax := mini(10, int(da["osc"].get(da["zona"], 0)))
+	var omax := Dific.tope(da, da["zona"])
 	sel["osc"] = clampi(int(sel["osc"]), 0, omax)
 	Logros.renueva(da)
 	if sel["con"] != "" and (not sel["con"] in Logros.contratos_hoy() or sel["con"] in da["mis"].get("con_ok", [])): sel["con"] = ""
@@ -288,7 +289,7 @@ func ver_mapa() -> void:
 	gr.columns = 4
 	gr.add_theme_constant_override("h_separation", 10); gr.add_theme_constant_override("v_separation", 10)
 	v.add_child(gr)
-	for id: String in Zonas.ORDEN:
+	for id: String in Zonas.todas():
 		var q: Dictionary = Zonas.Z[id]
 		var ab := Zonas.abierta(da, id)
 		var b := _bot("", func(): da["zona"] = id; ver_mapa(), 188)
@@ -301,8 +302,9 @@ func ver_mapa() -> void:
 			b.draw_texture_rect(tx, Rect2(4, 4, 180, 79), false, Color.WHITE if ab else Color(0.22, 0.24, 0.3))
 			b.draw_string(f_txt, Vector2(9, 102), q["n"], HORIZONTAL_ALIGNMENT_LEFT, 174, 17, PAPEL if ab else Color("8a95a8"))
 			var ve := int(da["zonas"].get(id, 0))
-			var pie: String = "Jefe %d de 3, retos %d de 5" % [ve, da["retos"].get(id, []).size()] if ab else "Vence 2 jefes de la anterior"
-			b.draw_string(f_txt, Vector2(9, 122), pie, HORIZONTAL_ALIGNMENT_LEFT, 174, 13, PAPEL if ab else Color("8a95a8")))
+			var pie: String = "Jefe %d de 3, retos %d de 5" % [ve, da["retos"].get(id, []).size()] if ab else Zonas.MAPAS[id][2] if Zonas.MAPAS.has(id) else "Vence 2 jefes de la anterior"
+			b.draw_string(f_txt, Vector2(9, 122), pie, HORIZONTAL_ALIGNMENT_LEFT, 174, 13, PAPEL if ab else Color("8a95a8"))
+			for i in 4: if i in Dific.hechas(da, id): b.draw_circle(Vector2(176 - (3 - i) * 13, 13), 5.0, Color(Dific.COL[i])))
 		gr.add_child(b)
 	var ca: int = Game.Historia.cap(da)
 	if ca < Game.Historia.CAPS.size():
@@ -312,7 +314,7 @@ func ver_mapa() -> void:
 		bh.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		bh.add_theme_color_override("font_color", LLAMA)
 		gr.add_child(bh)
-	v.add_child(_txt("Retos de %s" % Zonas.Z[da["zona"]]["n"], 21, LLAMA))
+	v.add_child(_txt("Retos: %s" % Zonas.Z[da["zona"]]["n"], 21, LLAMA))
 	var re: Array = da["retos"].get(da["zona"], [])
 	var gg := GridContainer.new()
 	gg.columns = 2
@@ -349,6 +351,19 @@ func ver_mapa() -> void:
 			b.custom_minimum_size.y = 44
 			b.disabled = ix + k < 0 or ix + k >= en.size()
 			pm.add_child(b)
+	var fd := HBoxContainer.new()
+	fd.add_theme_constant_override("separation", 6); d.add_child(fd)
+	var dva: int = Dific.de(int(sel["osc"]))
+	for i in 4:
+		var b := _bot(Dific.N[i], func(): sel["osc"] = Dific.OSC[i]; ver_mapa(), 95, 16 if float(Data.aj["texto"]) <= 1.0 else 13)
+		b.custom_minimum_size.y = 46
+		b.clip_text = true
+		b.disabled = not Dific.abierta(da, da["zona"], i) or sel["modo"] == "calma"
+		b.add_theme_color_override("font_color", Color(Dific.COL[i]))
+		fd.add_child(b)
+		if i == dva and sel["modo"] != "calma": encendido(b); b.remove_theme_color_override("font_color")
+		for q: String in ["normal", "hover", "pressed", "disabled", "focus"]:          # sin tanto margen, para que quepa el nombre
+			var sb := b.get_theme_stylebox(q).duplicate(); sb.content_margin_left = 3; sb.content_margin_right = 3; b.add_theme_stylebox_override(q, sb)
 	var o := HBoxContainer.new()
 	d.add_child(o)
 	var l := _txt("Oscuridad %d" % sel["osc"], 22)
@@ -359,7 +374,9 @@ func ver_mapa() -> void:
 		b.custom_minimum_size.y = 44
 		b.disabled = int(sel["osc"]) + k < 0 or int(sel["osc"]) + k > omax or sel["modo"] == "calma"
 		o.add_child(b)
-	_parrafo(d, (Logros.OSC[int(sel["osc"])] + " Más las anteriores: +%d %% de cera." % (20 * int(sel["osc"]))) if int(sel["osc"]) > 0 else "Llega al alba aquí para abrir la oscuridad 1." if omax == 0 else "Hasta %d. Más difícil, más cera y mejor botín." % omax, 17, Color("b9c3d6"))
+	var cie := ""
+	for i in [2, 3]: if cie == "" and not Dific.abierta(da, da["zona"], i): cie = " %s se abre venciendo a 2 jefes en %s." % [Dific.N[i], Dific.N[i - 1]]
+	_parrafo(d, "%s%s%s" % [Dific.TXT[dva], " Cera +%d %%." % (20 * int(sel["osc"])) if int(sel["osc"]) > 0 else "", cie], 16, Color("b9c3d6"))
 	d.add_child(_txt("Contrato de hoy", 20, LLAMA))
 	for c: String in Logros.contratos_hoy():
 		var q: Array = Logros.CON[c]
@@ -587,6 +604,10 @@ func _reparto(tope: int) -> Control:
 	var l := Cifras.reparto(g)
 	var tot := 0.0
 	for q: Array in l: tot += q[2]
+	if not g.dolor.is_empty():                       # y lo que te lo devolvió
+		var ks: Array = g.dolor.keys(); ks.sort_custom(func(a, b): return g.dolor[a] > g.dolor[b])
+		var no := func(k: String) -> String: return Zonas.ESP[k][0] if Zonas.ESP.has(k) else "Otros" if k == "" else k.left(1).to_upper() + k.substr(1)
+		_parrafo(v, "Lo que más te hirió: " + ", ".join(ks.slice(0, 3).map(func(k): return "%s (%d)" % [no.call(k), roundi(g.dolor[k])])), 18, Color("ffb0a0"))
 	v.add_child(_txt("Tu daño esta noche", 28, LLAMA, true))
 	if l.is_empty():
 		v.add_child(_txt("Todavía no has golpeado nada.", 20, Color("b9c3d6")))
@@ -914,7 +935,7 @@ func _marcadores(s: Vector2) -> void:
 		"calma": pie = "paseo tranquilo"
 		"ruina": pie = "%s, sala %d de 7" % [g.Ruinas.R[g.zona][0], mini(7, g.rui.act + 1)] if g.rui != null and g.rui.act < 7 else "Cámara del tesoro"
 	if g.cap >= 0 and not g.cap_ok: pie = "%s  %d %%" % [g.Historia.CAPS[g.cap][5], int(100.0 * minf(1.0, g.Historia.lleva(g)))]
-	if g.osc > 0: pie += ", oscuridad %d" % g.osc
+	if g.osc > 0: pie += ", " + Dific.N[Dific.de(g.osc)].to_lower() + (" +%d" % (g.osc - Dific.OSC[Dific.de(g.osc)]) if g.osc > Dific.OSC[Dific.de(g.osc)] else "")
 	_t(Vector2(s.x / 2 - 150, 60), "%d:%02d" % [int(q) / 60, int(q) % 60], 46, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 300, true)
 	_t(Vector2(s.x / 2 - 200, 84), pie, 18, Color("b9c3d6"), HORIZONTAL_ALIGNMENT_CENTER, 400)
 	if g.noc != null:
@@ -1081,6 +1102,12 @@ func _mapa() -> void:
 	lienzo.draw_circle(c, r, Color(TINTA, 0.62 * a))
 	lienzo.draw_arc(c, r, 0, TAU, 48, Color(PAPEL, 0.45 * a), 2.0, true)
 	var k := r / ALC
+	if g.world.mapa != null:                       # los muros, en el plano
+		var pp := PackedVector2Array(); var uu := PackedVector2Array()
+		for i in 32:
+			var v := Vector2.from_angle(TAU * i / 32.0)
+			pp.append(c + v * r * 0.98); uu.append(g.world.mapa.uv(g.pos + v.rotated(-g.giro_c) * ALC * 0.98))
+		lienzo.draw_colored_polygon(pp, Color(1, 1, 1, a), uu, g.world.mapa.plano())
 	var n := 0
 	for x in g.en:
 		if n >= 150: break

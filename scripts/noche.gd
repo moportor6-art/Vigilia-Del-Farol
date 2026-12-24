@@ -18,6 +18,7 @@ const TIEMPOS := {
 	"nevada": ["Nevada", "Las criaturas van más lentas", "ffffff", 340, Vector3(1.2, -2.4, 0.5), Vector3(0.07, 0.07, 0.07)],
 	"polvo": ["Polvo de cristal", "Más golpes críticos", "c0a8ff", 160, Vector3(0.2, -0.7, 0.2), Vector3(0.05, 0.05, 0.05)]}
 const TOCA := {
+	"castillo": ["claro", "niebla", "tormenta", "polvo"],
 	"bosque": ["claro", "lluvia", "tormenta", "niebla", "viento", "brasas"], "marjal": ["claro", "niebla", "tormenta", "niebla"], "dunas": ["claro", "viento", "brasas", "niebla"],
 	"cumbre": ["claro", "nevada", "niebla", "viento"], "galerias": ["claro", "polvo", "niebla", "polvo"], "costa": ["claro", "lluvia", "tormenta", "niebla", "viento"],
 	"selva": ["claro", "lluvia", "niebla", "tormenta"], "quemada": ["claro", "brasas", "viento", "brasas"], "cielo": ["claro", "viento", "tormenta", "niebla", "polvo"], "fondo": ["claro", "polvo", "niebla"]}
@@ -56,6 +57,7 @@ func _init(juego) -> void:
 	g = juego
 	luna = ["creciente", "creciente", "llena", "nueva", "azul", "dorada"].pick_random()
 	if g.modo in ["noche", "sinfin"] and (randf() < 0.6 or g.osc >= 6): roja_c = randf_range(560.0, 1320.0)
+	if g.osc >= 6 and g.modo in ["noche", "sinfin"]: luna = "nueva"          # Pesadilla: noche cerrada
 	if g.modo == "jefes": prox = 1e9
 
 func suma(bo: Dictionary) -> void:
@@ -101,7 +103,7 @@ func _tiempo(d: float) -> void:
 	cam_t -= d
 	if cam_t <= 0.0:
 		cam_t = randf_range(70.0, 120.0)
-		pon_tiempo(TOCA.get(g.zona, ["claro", "niebla"]).filter(func(x): return x != tiempo).pick_random())
+		pon_tiempo(TOCA.get(g.zona, ["claro", "niebla"]).filter(func(x): return x != tiempo and (g.osc < 6 or x != "claro")).pick_random())
 	if nube != null: nube.position = Vector3(g.pos.x, 6.0, g.pos.y)
 	_b -= d
 	if tiempo in ["lluvia", "tormenta"] and _b <= 0.0:
@@ -124,7 +126,7 @@ func _cae(p: Vector2) -> void:
 		g.fx(0, p, 2.6, 0.35, Color("fff8c0"))
 		var n: MeshInstance3D = g.fx(1, p, 1.2, 0.16, Color("ffffff"), 0.0, 1.0)
 		n.scale.y = 1.0
-		if p.distance_to(g.pos) < 1.8: g.dano(9.0 * (1.0 + g.tt() / 900.0))
+		if p.distance_to(g.pos) < 1.8: g.causa = "terreno"; g.dano(9.0 * (1.0 + g.tt() / 900.0))
 		for e in g.cerca(p, 2.4): g._rayo(e, (30.0 + 3.0 * g.niv) * g.m_dmg()))
 
 func pon_tiempo(x: String) -> void:

@@ -5,7 +5,7 @@ const MAT := {
 	"madera": ["Madera", "x_o_wood_wood"], "piedra": ["Piedra", "x_o_mineral_deposit_tin_1"], "hierro": ["Hierro", "x_o_mineral_deposit_iron_2"], "hierba": ["Hierbas", "x_o_flowers_flower_blue_1"], "seta": ["Setas", "x_o_mushrooms_mushroom_4"], "gema": ["Gemas", "x_o_mineral_gem_sapphire_2"],
 	"savia": ["Savia de ceniza", "x_o_flowers_pyrebloom"], "lirio": ["Lirio de fango", "x_o_flowers_flower_purple_3"], "cobre": ["Cobre de duna", "x_o_mineral_deposit_copper_2"], "escarcha": ["Flor de escarcha", "x_o_flowers_snow_rose_3"], "cobalto": ["Cobalto hondo", "x_o_mineral_deposit_cobalt_2"], "perla": ["Lágrima de sal", "x_o_mineral_gem_topaz_2"], "esencia": ["Esencias de alba", "x_o_mineral_gem_amethyst_2"],
 }
-const ZONA := {"bosque": "savia", "marjal": "lirio", "dunas": "cobre", "cumbre": "escarcha", "galerias": "cobalto", "costa": "perla", "selva": "savia", "quemada": "cobre", "cielo": "gema", "fondo": "perla"}
+const ZONA := {"castillo": "cobalto", "bosque": "savia", "marjal": "lirio", "dunas": "cobre", "cumbre": "escarcha", "galerias": "cobalto", "costa": "perla", "selva": "savia", "quemada": "cobre", "cielo": "gema", "fondo": "perla"}
 const HERR := {"hacha": ["Hacha de tala", ["madera", "savia"]], "pico": ["Pico", ["piedra", "hierro", "gema", "cobre", "cobalto", "perla"]], "hoz": ["Hoz", ["hierba", "seta", "lirio", "escarcha"]]}
 
 ## Consumibles: nombre, texto, modelo, receta

@@ -41,6 +41,7 @@ EB={
  'leg_l':(0,'leg',-1,'-'),'leg_r':(0,'leg',1,'-'),'foot_l':('leg_l','foot',-1,'-'),'foot_r':('leg_r','foot',1,'-')},
 'biped_large':{'torso_upper':(0,'upper_torso',0,'-'),'torso_lower':('torso_upper','lower_torso',0,'-'),'head':('torso_upper','head',0,'-'),'jaw':('head','jaw',0,'-'),'tail':('torso_lower','tail',0,'-'),
  'shoulder_l':('torso_upper','shoulder',-1,'b1'),'shoulder_r':('torso_upper','shoulder',1,'b0'),'hand_l':('torso_upper','hand',-1,'b1'),'hand_r':('torso_upper','hand',1,'b0'),'leg_l':('torso_lower','leg',-1,'p0'),'leg_r':('torso_lower','leg',1,'p1'),'foot_l':('torso_lower','foot',-1,'p0'),'foot_r':('torso_lower','foot',1,'p1')},
+'biped_small':{'chest':(0,'chest',0,'-'),'head':('chest','head',0,'-'),'pants':('chest','pants',0,'-'),'tail':('pants','tail',0,'-'),'hand_l':('chest','hand',-1,'-'),'hand_r':('chest','hand',1,'-'),'foot_l':(0,'foot',-1,'p0'),'foot_r':(0,'foot',1,'p1'),'main':('hand_r',None,0,'-')},
 'golem':{'torso_upper':(0,'upper_torso',0,'-'),'torso_lower':('torso_upper','lower_torso',0,'-'),'head':('torso_upper','head',0,'-'),'jaw':('head','jaw',0,'-'),
  'shoulder_l':('torso_upper','shoulder',-1,'b1'),'shoulder_r':('torso_upper','shoulder',1,'b0'),'hand_l':('shoulder_l','hand',-1,'b1'),'hand_r':('shoulder_r','hand',1,'b0'),'leg_l':('torso_lower','leg',-1,'p0'),'leg_r':('torso_lower','leg',1,'p1'),'foot_l':('leg_l','foot',-1,'p0'),'foot_r':('leg_r','foot',1,'p1')},
 'theropod':{'chest_front':(0,'chest_front',0,'-'),'neck':('chest_front','neck',0,'-'),'head':('neck','head',0,'-'),'jaw':('head','jaw',0,'-'),'chest_back':('chest_front','chest_back',0,'-'),'tail_front':('chest_back','tail_front',0,'-'),'tail_back':('tail_front','tail_back',0,'-'),
@@ -108,9 +109,22 @@ def escribe(nombre,V_,N,C,U):
     C=np.array(C,'<f4'); C[:,:3]=np.minimum(C[:,:3]*1.35+0.03,1.0)
     U=np.array(U,'<f4'); b=b''.join(np.array(a,'<f4').tobytes() for a in (V_,N,C,U[:,:2],U[:,2:]))
     with open(f'{OUT}/{nombre}.malla.res.bin','wb') as h: h.write(struct.pack('<II',len(V_),len(b))+zlib.compress(b,9))
+def pequeno(pie,arma):   # los bípedos pequeños van vestidos: pieza a pieza, según su equipo
+    r={}
+    for h,l in (('head','head'),('chest','chest'),('pants','pants'),('tail','tail'),('hand','hand'),('foot','foot')):
+        t=open(f'{V}biped_small_armor_{h}_manifest.ron').read(); i=t.find(f'"common.items.npc_armor.biped_small.{pie.replace("*",h)}"')
+        if i<0: continue
+        q=[(re.findall(r'[-\d.]+',b),a) for a,b in re.findall(r'vox_spec: \("([^"]+)", \(([^)]*)\)',t[i:i+700])]; q=[([float(x) for x in b],a) for b,a in q]
+        if h in('hand','foot'): r[h+'_l']=(*q[0],'true',0); r[h+'_r']=(*q[1],'false',0)
+        else: r[h]=(*q[0],None,0)
+    if arma:
+        t=open(f'{V}biped_weapon_manifest.ron').read(); i=t.index(f'"common.items.npc_weapons.{arma}"'); a,b=re.search(r'vox_spec: \("([^"]+)", \(([^)]*)\)',t[i:]).groups(); r['main']=([float(x) for x in b.split(',')],a,None,0)
+    return r
 def criatura(id_,tipo,esp,alto,vuelo=0.0,simple=False):
     A=attrs(tipo,esp); T={}
-    for c in ('central','lateral'): T.update(tabla(tipo,c,esp))
+    if tipo=='biped_small': pie,arma,vuelo=vuelo[0],vuelo[1],vuelo[2] if len(vuelo)>2 else 0.0; T=pequeno(pie,arma)
+    else:
+        for c in ('central','lateral'): T.update(tabla(tipo,c,esp))
     E=EB[tipo]; pos={}
     def P(b):
         if b==0: return np.zeros(3)
@@ -134,6 +148,7 @@ def criatura(id_,tipo,esp,alto,vuelo=0.0,simple=False):
     # medida
     pts=[]
     for b,d,off,p,cs,ang in Q:
+        if b=='main': continue
         for o,e1,e2,n,c in cs: pts+= [o+off+p,o+e1+e2+off+p]
     pts=np.array(pts); mn,mx=pts.min(0),pts.max(0); esc=alto/(mx[2]-mn[2]); cy=0.0
     tr=[P(b)[1] for b in E if d and b in ('chest','torso_front','torso_upper','chest_front')]; cy=tr[0] if tr else 0
@@ -156,7 +171,7 @@ def criatura(id_,tipo,esp,alto,vuelo=0.0,simple=False):
                 x,y,z=q[j]; VV.append((x,z+vuelo,-y)); N.append((n2[0],n2[2],-n2[1])); C.append((*col,0.)); U.append((ih+.25,sw,al*abs(x),max(H,.05)+vuelo))
     escribe(('l_' if simple else '')+id_,VV,N,C,U); W=np.array(VV)
     return dict(tri=len(VV)//3,min=W.min(0).round(2).tolist(),max=W.max(0).round(2).tolist(),piezas=len(Q))
-SOLO='segador strigoi general_barro gigante_hielo desuellamentes obispo_mar guardatumbas maestra_forja sin_cabeza caudillo hidra guiverno_nube dagon gato zorro perro ajolote conejo ardilla quokka tortuga caballo oso corredor guiverno_hielo guiverno_fuego fenix dragon'.split()   # no salen en multitud
+SOLO='segador strigoi general_barro gigante_hielo desuellamentes obispo_mar guardatumbas maestra_forja sin_cabeza caudillo hidra guiverno_nube dagon gato zorro perro ajolote conejo ardilla quokka tortuga caballo oso corredor guiverno_hielo guiverno_fuego fenix dragon heredera'.split()   # no salen en multitud
 LISTA=json.load(open(os.path.join(AQ,'criaturas.json')))
 if __name__=='__main__':
     info={}

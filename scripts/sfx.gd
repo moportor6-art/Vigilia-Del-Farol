@@ -85,7 +85,7 @@ func ambiente(z: String) -> void:
 		volumen()
 	amb.stop()
 	if z == "": return
-	var s: AudioStreamOggVorbis = load("res://audio/a_%s.ogg" % z)
+	var s: AudioStreamOggVorbis = load("res://audio/a_%s.ogg" % Zonas.Z.get(z, {}).get("eco", z))
 	s.loop = true
 	amb.stream = s
 	amb.play()

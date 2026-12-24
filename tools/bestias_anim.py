@@ -10,13 +10,17 @@ ES = {'quadruped_medium': ('salto', 'x'), 'quadruped_low': ('soplo', 'x'), 'bipe
 E = {**{k: ('casco', 'x') for k in ('mamut', 'ciervo', 'yak', 'alce', 'antilope', 'caballo', 'alpaca')}, 'hidra': ('cola', 'hydra.tail_swipe'), 'tortugon': ('onda', 'x'), 'dagon': ('onda', 'x'), 'yeti': ('onda', 'yeti.icespikes'), 'gigante_hielo': ('onda', 'gigas_frost.flashfreeze'), 'maestra_forja': ('onda', 'dwarves.forgemaster.lavawave'), 'desuellamentes': ('tiro', 'mindflayer.necroticsphere_multiblast'), 'obispo_mar': ('tiro', 'wendigomagic.frostbomb'), 'strigoi': ('tiro', 'vampire.strigoi.projectiles'), 'sin_cabeza': ('tiro', 'dullahan.knife_rain'), 'segador': ('tiro', 'harvester.explodingpumpkin'), 'minotauro': ('tiro', 'minotaur.axethrow'),
  'polilla': ('salto', 'arthropods.emberfly.leap'), 'tejedora': ('salto', 'arthropods.tarantula.leap'), 'arana': ('salto', 'arthropods.tarantula.leap'), 'dagonita': ('salto', 'arthropods.dagonite.leapshockwave'), 'hormigaleon': ('salto', 'arthropods.antlion.charge'), 'gorgojo': ('salto', 'arthropods.weevil.threadshot'), 'oruga_musgo': ('salto', 'arthropods.crawler.threadshot'), 'oruga_arena': ('salto', 'arthropods.crawler.threadshot'), 'oruga_lava': ('salto', 'arthropods.crawler.threadshot')}
 VUELA = set('buho buho_nieve murcielago gaviota loro murcielago_rojo aguila cuervo guiverno_hielo guiverno_fuego fenix guiverno_nube roc dragon'.split())
+TOOL = {'sirviente': 'Axe', 'arlequin': 'Dagger', 'heredera': 'Sword'}      # los bípedos pequeños se animan según el arma
 SINATU = {'golem', 'theropod', 'dragon'}
 # huesos que marcan el paso
-PATA = {'quadruped_medium': [11, 12, 13, 14], 'quadruped_small': [2, 3, 4, 5], 'quadruped_low': [12, 13, 14, 15], 'biped_large': [13, 14], 'golem': [10, 11], 'bird_medium': [3, 4, 5, 6], 'bird_large': [6, 7, 8, 9, 10, 11], 'theropod': [11, 12], 'arthropod': list(range(8, 16)), 'crustacean': list(range(9, 15)), 'dragon': [7, 8, 9, 10]}
+PATA = {'quadruped_medium': [11, 12, 13, 14], 'quadruped_small': [2, 3, 4, 5], 'quadruped_low': [12, 13, 14, 15], 'biped_large': [13, 14], 'biped_small': [8, 9], 'golem': [10, 11], 'bird_medium': [3, 4, 5, 6], 'bird_large': [6, 7, 8, 9, 10, 11], 'theropod': [11, 12], 'arthropod': list(range(8, 16)), 'crustacean': list(range(9, 15)), 'dragon': [7, 8, 9, 10]}
 ped = []
 for k, q in RE.items():
     if solo and k not in solo: continue
     t = q['tipo']; u = (t, q['esp'])
+    if t == 'biped_small':
+        w = TOOL[k]
+        ped += [(k, 'idle', *u, 'idle', w, 60, .1), (k, 'paso', *u, 'run', w, 900, .01, 7), (k, 'ataque', *u, 'ataque', w, 19), (k, 'especial', *u, 'onda' if w == 'Sword' else 'tiro' if w in ('Bow', 'Staff', 'Blowgun') else 'ataque', w, 19), (k, 'aturde', *u, 'aturde', w, 40, .05)]; continue
     ped.append((k, 'idle', *u, 'idle', 'x', 60, .1))
     ped.append((k, 'paso', *u, 'fly' if k in VUELA else 'run', 'x', 900, .01, 7))
     if t != 'dragon':
@@ -43,7 +47,7 @@ info = {}; os.makedirs('modelos', exist_ok=True); quietos = []
 for k, d in D.items():
     q = RE[k]; h = {int(a): b for a, b in q['h'].items()}; nb = d['idle'].shape[1]; esc = q['esc']
     ref = d['paso' if k in VUELA else 'idle'][0]
-    raiz = {'quadruped_medium': 4, 'quadruped_small': 1, 'quadruped_low': 9, 'biped_large': 2, 'golem': 2, 'bird_medium': 1, 'bird_large': 3, 'theropod': 3, 'arthropod': 1, 'crustacean': 0, 'dragon': 3}[q['tipo']]
+    raiz = {'quadruped_medium': 4, 'quadruped_small': 1, 'quadruped_low': 9, 'biped_large': 2, 'biped_small': 1, 'golem': 2, 'bird_medium': 1, 'bird_large': 3, 'theropod': 3, 'arthropod': 1, 'crustacean': 0, 'dragon': 3}[q['tipo']]
     s0 = np.linalg.norm(ref[raiz][:3, 0])
     # periodo del paso
     P = d['paso']; pz = PATA[q['tipo']]; pz = [x for x in pz if x in h] or sorted(h); F = np.concatenate([P[:, pz, :3, :3].reshape(len(P), -1) / s0, P[:, pz, :3, 3].reshape(len(P), -1) / s0 / 8], 1)
@@ -75,5 +79,7 @@ for k, d in D.items():
     open(f'modelos/an_{k}.bin', 'wb').write(z)
     info[k] = [round(ciclo, 3), int(k in VUELA)]
     print(k, 'periodo', T, 'error %.3f' % (best[0]/max(amp, 1e-6)), 'ciclo %.2f m' % ciclo, 'mueve', [round(float(x), 2) for x in mv], 's0 %.3f' % s0)
+try: info = {**json.load(open('modelos/an_i.bin')), **info}      # al hacer solo algunas, las demás se quedan
+except Exception: pass
 json.dump(info, open('modelos/an_i.bin', 'w'))
-print('sin ataque visible:', quietos, 'KB', sum(os.path.getsize(f'modelos/an_{k}.bin') for k in info)//1024)
+print('sin ataque visible:', quietos, 'KB', 0//1024)

@@ -17,6 +17,7 @@ const ALTO := {"barril": 1.0, "caja": 1.0, "cajon": 0.95, "vasija": 1.0, "jarra"
 const ROMPE := ["barril", "caja", "cajon", "vasija", "jarra", "cesto", "saco", "calabaza"]
 ## zona -> lo que puede salir en cada casilla, con su peso
 const ZON := {
+	"castillo": {"cajon": 4, "barril": 3, "vasija": 3, "polvora": 2, "tumba": 3, "pua_f": 1, "fuego": 1, "tela": 1, "alijo": 1},
 	"bosque": {"barril": 5, "caja": 4, "calabaza": 4, "polvora": 2, "totem_r": 1, "totem_v": 1, "colmena": 2, "alijo": 1, "tumba": 1},
 	"marjal": {"barril": 3, "saco": 4, "cesto": 3, "polvora": 1, "totem_v": 2, "totem_b": 1, "vid": 4, "tumba": 2, "alijo": 1},
 	"dunas": {"vasija": 6, "jarra": 4, "polvora": 2, "cactus": 4, "centinela": 2, "resorte": 3, "mina": 2, "tornado": 1, "alijo": 1},
@@ -27,6 +28,7 @@ const ZON := {
 	"quemada": {"barril": 3, "cajon": 3, "polvora": 5, "fuego": 3, "lava": 3, "resorte": 1, "alijo": 1},
 	"cielo": {"cesto": 5, "jarra": 4, "caja": 3, "tornado": 3, "colmena": 1, "polvora": 1, "alijo": 1},
 	"fondo": {"vasija": 5, "jarra": 3, "erizo": 6, "cristal": 2, "alijo": 1}}
+const Dific := preload("res://scripts/dificultad.gd")
 const CEL := 10.0
 
 var g
@@ -143,8 +145,12 @@ func _siembra() -> void:
 			cel[k] = true
 			var r := RandomNumberGenerator.new()
 			r.seed = hash(Vector3i(x, y, g.world.seed_ + 170))
-			if r.randf() > 0.6: continue
+			var di: int = Dific.de(g.osc)              # más difícil: más cosas, y más de ellas muerden
+			if r.randf() > [0.6, 0.7, 0.78, 0.86][di]: continue
 			var t: Dictionary = ZON[g.zona]
+			if di > 0:
+				t = t.duplicate()
+				for z: String in t: if z not in ROMPE and z != "alijo": t[z] *= [1.0, 1.5, 1.8, 2.3][di]
 			var u := r.randf() * float(t.values().reduce(func(a, b): return a + b))
 			var q := ""
 			for z: String in t:
@@ -236,7 +242,7 @@ func _abejas(p: Vector2) -> void:
 	var o: Array = g.cerca(p, 7.0)
 	for i in 10:
 		g.proys.append({"f": "entorno", "p": p, "v": Vector2.from_angle(TAU * i / 10.0) * 7.0, "d": (8.0 + 1.5 * g.niv) * g.m_dmg() * dur(), "vida": 3.0, "bus": o[i % o.size()] if not o.is_empty() else null, "pasa": 1, "hit": {}, "g": 0.6, "ti": "veneno"})
-	if o.is_empty() and p.distance_to(g.pos) < 3.0: g.dano(5.0 * dur())
+	if o.is_empty() and p.distance_to(g.pos) < 3.0: g.causa = "trampas"; g.dano(5.0 * dur())
 
 func estalla(p: Vector2, r: float, x: float, mio := true) -> void:
 	g.sfx.play("estallido", 0.08); g.sac = maxf(g.sac, 0.35)
@@ -246,7 +252,7 @@ func estalla(p: Vector2, r: float, x: float, mio := true) -> void:
 	g.fte = "entorno"
 	for e in g.cerca(p, r): g.herir(e, x, (e.p - p).normalized() * 9.0, "fuego")
 	g.fte = f0
-	if p.distance_to(g.pos) < r * 0.85: g.dano_suelo((13.0 if mio else 19.0) * dur())
+	if p.distance_to(g.pos) < r * 0.85: g.causa = "trampas"; g.dano_suelo((13.0 if mio else 19.0) * dur())
 	golpea(p, r, 60.0 * dur())
 	tala(p, r * 0.8, (p - g.pos).normalized())
 
@@ -394,7 +400,7 @@ func _trampa(o: Dictionary, d: float) -> void:
 					o["c"] = 0.16
 					var al: float = minf(5.2, (1.4 - o["t"]) * 11.0)
 					var v: Vector2 = g.pos - p
-					if v.length() < al and v.normalized().dot(o["d"]) > 0.9: g.dano_suelo(9.0 * dur())
+					if v.length() < al and v.normalized().dot(o["d"]) > 0.9: g.causa = "trampas"; g.dano_suelo(9.0 * dur())
 					for e in g.cerca(p + o["d"] * 2.6, 3.0):
 						var w: Vector2 = e.p - p
 						if w.length() < al + e.r and w.normalized().dot(o["d"]) > 0.86: g._quema(e, 5.0 * dur() + g.niv, 2.5); g.herir(e, 5.0 * dur() + g.niv, w.normalized() * 1.5, "fuego")
@@ -439,7 +445,7 @@ func _trampa(o: Dictionary, d: float) -> void:
 		"cactus", "erizo", "pua_h", "pua_f":
 			if o["t"] <= 0.0:
 				o["t"] = 0.3
-				if h < o["r"] + 0.62 and g.alto < 0.8: g.dano(6.0 * dur()); g.empuje = (g.pos - p).normalized() * 4.0
+				if h < o["r"] + 0.62 and g.alto < 0.8: g.causa = "trampas"; g.dano(6.0 * dur()); g.empuje = (g.pos - p).normalized() * 4.0
 				for e in g.cerca(p, o["r"] + 0.25): if not e.b.has("ataques") and e.kb.length() > 1.0: g.herir(e, 9.0 * dur() + g.niv, Vector2.ZERO, "punta")
 		"resorte":
 			var y := 0.0
@@ -447,7 +453,7 @@ func _trampa(o: Dictionary, d: float) -> void:
 				0: if o["t"] <= 0.0 and (h < 1.3 and g.alto < 0.4 or g.cerca(p, 0.9).any(func(e): return not e.b.has("vuela"))): o["est"] = 1; o["t"] = 0.55; g.fx(3, p, 1.1, 0.55, Color("ff2f3c"))
 				1: if o["t"] <= 0.0:
 					o["est"] = 2; o["t"] = 0.8; g.sfx.play("tajo", 0.2)
-					if h < 1.2 and g.alto < 0.5: g.dano_suelo(13.0 * dur())
+					if h < 1.2 and g.alto < 0.5: g.causa = "trampas"; g.dano_suelo(13.0 * dur())
 					for e in g.cerca(p, 1.1): if not e.b.has("vuela"): g.herir(e, 26.0 * dur() + 3.0 * g.niv, Vector2.ZERO, "punta")
 				2:
 					y = 0.62
@@ -466,7 +472,7 @@ func _trampa(o: Dictionary, d: float) -> void:
 			o["p"] = p + o["d"] * d * 1.7
 			o["n"].position = Vector3(o["p"].x, g.world.ras(o["p"]), o["p"].y)
 			if h < 4.2 and g.esq <= 0.0: g.empuje += ((p - g.pos).normalized() * 7.0 + (p - g.pos).orthogonal().normalized() * 9.0) * d * (1.6 if h < 2.4 else 0.8)
-			if h < 1.3 and g.alto <= 0.1 and o["t"] <= 0.0: o["t"] = 1.6; g.vy = 9.5; g.alto = 0.01; g.dano(5.0 * dur()); g.sfx.play("aire")
+			if h < 1.3 and g.alto <= 0.1 and o["t"] <= 0.0: o["t"] = 1.6; g.vy = 9.5; g.alto = 0.01; g.causa = "trampas"; g.dano(5.0 * dur()); g.sfx.play("aire")
 			for e in g.cerca(o["p"], 3.4): if not e.b.has("ataques"): e.kb += ((p - e.p) * 2.2 + (p - e.p).orthogonal() * 3.0) * d * 3.0
 		"cofre":
 			if h < 1.15:
@@ -489,7 +495,7 @@ func _dardos(d: float) -> void:
 	for q: Dictionary in tiros:
 		q["t"] -= d; q["p"] += q["v"] * d
 		q["n"].position = Vector3(q["p"].x, 0.9 + maxf(0.0, g.world.y(q["p"])), q["p"].y)
-		if q["p"].distance_squared_to(g.pos) < 0.3 and g.esq <= 0.0 and g.alto < 0.9: g.dano(8.0 * dur()); q["t"] = 0.0; continue
+		if q["p"].distance_squared_to(g.pos) < 0.3 and g.esq <= 0.0 and g.alto < 0.9: g.causa = "trampas"; g.dano(8.0 * dur()); q["t"] = 0.0; continue
 		for e in g.cerca(q["p"], 0.2): g.herir(e, 14.0 * dur() + 2.0 * g.niv, q["v"].normalized() * 3.0, "punta"); q["t"] = 0.0; break
 	for q: Dictionary in tiros: if q["t"] <= 0.0: q["n"].queue_free()
 	tiros = tiros.filter(func(q): return q["t"] > 0.0)
@@ -519,7 +525,7 @@ func _quema(d: float) -> void:
 	_a -= d
 	if _a <= 0.0:
 		_a = 0.5
-		if g.alto < 0.35 and en_lava(g.pos): g.dano_suelo(10.0 * dur()); g.hfl = maxf(g.hfl, 0.4)
+		if g.alto < 0.35 and en_lava(g.pos): g.causa = "trampas"; g.dano_suelo(10.0 * dur()); g.hfl = maxf(g.hfl, 0.4)
 		if not pozas.is_empty() or g.world.hay_lava():
 			for e in g.en: if not e.b.has("vuela") and not e.b.has("ataques") and e.p.distance_squared_to(g.pos) < 260.0 and Bestias.factor(e.id, "fuego") >= 1.0 and en_lava(e.p): g._quema(e, 7.0 * dur() + 1.5 * g.niv, 2.5)
 	_q -= d

@@ -74,7 +74,7 @@ static func todos() -> Array:
 		var n: String = Clases.C[c]["n"]
 		for q: Array in [["alba_", 1, "Llega al alba como %s", 150, 2], ["alba_", 5, "Llega al alba 5 veces como %s", 400, 5], ["bajas_", 5000, "Vence a 5000 criaturas como %s", 300, 4]]:
 			_todos.append({"id": "%s%s_%d" % [q[0], c, q[1]], "n": "%s: %s" % [n, {1: "primer alba", 5: "oficio", 5000: "manos curtidas"}[q[1]]], "d": q[2] % n, "k": q[0] + c, "meta": q[1], "cera": q[3], "chispas": q[4], "titulo": "Gran %s" % n if q[1] == 5 else ""})
-	for z: String in Zonas.ORDEN:
+	for z: String in Zonas.todas():
 		var n: String = Zonas.Z[z]["n"]
 		for m: int in [1, 5]:
 			_todos.append({"id": "alba_%s_%d" % [z, m], "n": "%s: %s" % [n, "amanecer" if m == 1 else "como en casa"], "d": "Llega al alba %s en %s" % ["una vez" if m == 1 else "5 veces", n], "k": "alba_" + z, "meta": m, "cera": 120 * m, "chispas": m, "titulo": "Guarda de %s" % n if m == 5 else ""})
@@ -161,10 +161,10 @@ static func contratos_hoy() -> Array:
 	return l
 
 # ---------- Retos por zona ----------
-const RETOS := [["min8", "Aguanta 15 minutos"], ["jefe3", "Vence al tercer jefe"], ["b1200", "2.500 bajas en una noche"], ["seco", "Llega al alba sin tisana"], ["osc3", "Llega al alba con oscuridad 3"]]
+const RETOS := [["min8", "Aguanta 15 minutos"], ["jefe3", "Vence al tercer jefe"], ["b1200", "2.500 bajas en una noche"], ["seco", "Llega al alba sin tisana"], ["osc3", "Llega al alba en Difícil"]]
 
 # ---------- Oscuridad: cada nivel añade su regla a las anteriores ----------
 const OSC := ["", "Las criaturas tienen un 20 % más de vida.", "Pegan un 15 % más fuerte.", "Salen tres veces más veteranas.", "Se mueven un 10 % más rápido.", "La tisana tarda un 40 % más.",
-	"Avisan menos antes de golpear.", "Los jefes tienen un 40 % más de vida.", "Subir de nivel cuesta un 15 % más.", "La zona se revuelve mucho más seguido.", "Cada jefe trae a su sombra."]
+	"Avisan menos antes de golpear.", "Los jefes tienen un 40 % más de vida.", "Subir de nivel cuesta un 15 % más.", "La zona se revuelve mucho más seguido.", "Cada jefe trae a su sombra y dos ataques nuevos."]
 const MODOS := {"noche": ["Noche", "30 minutos y tres jefes hasta el alba."], "sinfin": ["Noche sin fin", "Sin alba: aguanta todo lo que puedas."], "jefes": ["Asalto de jefes", "Seis señores seguidos y casi nadie más."],
 	"ruina": ["Ruinas", "Siete salas con trampas, una llave y un jefe que no sale en otra parte."], "mina": ["Mina Honda", "Cincuenta pisos. Cada piso da una mejora; cada cinco, guardián y elevador."], "viaje": ["Viaje", "Las zonas que tengas abiertas, seguidas, con un jefe en cada una."], "final": ["El Taller de Vidrio", "El último combate, en tres formas. Se abre al terminar la historia."], "calma": ["Paseo tranquilo", "Sin jefes y sin morir. Da poca cera."]}

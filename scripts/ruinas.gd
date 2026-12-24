@@ -7,6 +7,7 @@ const M := 8.5              # media sala
 const A := 2.5              # medio pasillo
 ## zona -> [nombre, jefe, título, ataques]
 const R := {
+	"castillo": ["Cripta de la Luna", "strigoi", "El Conde Strigoi", ["embiste", "aliento", "llamar"]],
 	"bosque": ["Granero Hundido", "segador", "El Segador", ["embiste", "barrido", "llamar"]],
 	"marjal": ["Capilla del Fango", "strigoi", "Strigoi", ["embiste", "aliento", "pisoton"]],
 	"dunas": ["Cuartel de Barro", "general_barro", "General de Barro", ["barrido", "lluvia", "embiste"]],

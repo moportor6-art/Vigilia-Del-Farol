@@ -1,3 +1,3 @@
-{"latest": "1.7", "app_min": "0.55",
+{"latest": "1.71", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Terreno vivo: ríos de lava con puentes, trampas, barriles y cajas que se rompen, pólvora, árboles que caen, tumbas que se cavan y jefes que cambian el suelo", "layers": {"1.7": {"android": {"file": "capa-1.7-android.pck", "size": 18936292, "md5": "763299d0be393ce5bae9a8ed089a8e5f"},"windows": {"file": "capa-1.7-windows.pck", "size": 18936292, "md5": "763299d0be393ce5bae9a8ed089a8e5f"}}}}
+ "notes": "Mapas y dificultades: Normal, Difícil, Pesadilla e Infierno en cada mapa, y el Castillo de la Luna Roja, con sus vampiros y la Heredera", "layers": {"1.71": {"android": {"file": "capa-1.71-android.pck", "size": 23204904, "md5": "af7c42d3a1ed9b56e188ed3171f73ebd"},"windows": {"file": "capa-1.71-windows.pck", "size": 23204904, "md5": "af7c42d3a1ed9b56e188ed3171f73ebd"}}}}

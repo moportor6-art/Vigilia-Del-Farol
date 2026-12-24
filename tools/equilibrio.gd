@@ -14,6 +14,7 @@ func corre():
 	var pi := int(OS.get_environment("PISO")); var pil := []
 	if pi > 0: m.datos["mina"] = {"abre": 49, "va": 0}; m.datos["sel"] = {"modo": "mina", "osc": 0, "con": "", "piso": pi}
 	if OS.get_environment("FINAL") == "1": m.datos["sel"] = {"modo": "final", "osc": 0, "con": ""}; m.datos["cap"] = 10
+	if OS.get_environment("OSC") != "": m.datos["osc"] = {zona: 10}; m.datos["sel"] = {"modo": "noche", "osc": int(OS.get_environment("OSC")), "con": ""}
 	var p := int(OS.get_environment("EQP"))
 	var cla := OS.get_environment("CLASE") if OS.get_environment("CLASE") != "" else "vigia"
 	m.datos["pjs"] = [Clases.nuevo(cla)]; Data.usa_pj(m.datos, 0)
@@ -46,6 +47,7 @@ func corre():
 			tk += u; ps += 1
 			if ps % 200 == 0: await process_frame
 			if g.en.size() > 150: peor = maxi(peor, u)
+			if g.acabado or g.t >= HASTA: printerr("   %.1f min nivel %d hirió: %s" % [g.t / 60.0, g.niv, ", ".join(g.dolor.keys().map(func(k): return "%s %d" % [k, g.dolor[k]]))])
 		baj += g.bajas; pil.append(g.piso); l.append(snappedf(g.t / 60.0, 0.1)); tot += g.t
 		if OS.get_environment("FINAL") == "1": printerr("forma ", g.rui.va, " ganada ", g.hp > 0.0)
 	l.sort(); printerr({"1": "AUTO ", "2": "solo mejoras "}.get(OS.get_environment("AUTO"), "azar "), "bajas media %d" % (baj / l.size()))

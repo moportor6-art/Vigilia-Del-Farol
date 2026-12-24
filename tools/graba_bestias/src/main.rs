@@ -15,6 +15,15 @@ fn main(){ let mut o=std::io::BufWriter::new(std::io::stdout());
    macro_rules! tipo{ ($m:ident,$sk:ident,$idle:expr,{$($c:literal=>$an:ident,$dep:expr,$ti:expr;)*})=>{{ use graba2::$m::*; let b=comp::$m::de(esp).expect(esp); let at=SkeletonAttr::from(&b); let d=$sk::default();
      let ba=IdleAnimation::update_skeleton(&d,$idle,if clip=="idle"{t}else{0.0},&mut r,&at);
      let s=match clip{ "idle"=>ba, $($c=>$an::update_skeleton(&ba,$dep,$ti,&mut r,&at),)* _=>panic!("{}",l)}; sale(&mut o,&s,b); }} }
+   if tipo=="biped_small" { use graba2::biped_small::*; let b=comp::biped_small::de(esp).expect(esp); let at=SkeletonAttr::from(&b); let d=BipedSmallSkeleton::default();
+     let tk=Some(match ab{"Axe"=>ToolKind::Axe,"Sword"=>ToolKind::Sword,"Dagger"=>ToolKind::Dagger,"Spear"=>ToolKind::Spear,"Bow"=>ToolKind::Bow,"Staff"=>ToolKind::Staff,"Hammer"=>ToolKind::Hammer,"Pick"=>ToolKind::Pick,"Blowgun"=>ToolKind::Blowgun,_=>ToolKind::Natural});
+     let co=clip=="run"; let vv=if co{v}else{z}; let ac=if co{acc}else{0.0}; let tt=if co||clip=="idle"{t}else{0.0};
+     let ba=if co{RunAnimation::update_skeleton(&d,(vv,f,f,t,vv,ac),tt,&mut r,&at)}else{IdleAnimation::update_skeleton(&d,(z,f,f,t,z),tt,&mut r,&at)};
+     let ba=WieldAnimation::update_skeleton(&ba,((tk,None),None,vv,f,f,t,vv,ac),tt,&mut r,&at);
+     let s=match clip{ "idle"|"run"=>ba, "ataque"=>AlphaAnimation::update_skeleton(&ba,(None,tk,z,f,f,0.7,z,0.0,ss,0.0),x,&mut r,&at),
+      "salto"=>LeapAnimation::update_skeleton(&ba,(tk,None,z,0.7,ss),x,&mut r,&at), "tiro"=>ShootAnimation::update_skeleton(&ba,(tk,z,f,f,0.7,z,0.0,ss,0.0,None),x,&mut r,&at),
+      "onda"=>DashAnimation::update_skeleton(&ba,(Some("common.abilities.vampire.bloodmoon_heiress.dash"),z,f,f,0.7,z,0.0,ss,0.0),x,&mut r,&at),
+      "aturde"=>StunnedAnimation::update_skeleton(&ba,(tk,z,f,f,0.0,z,0.0,true,Some(StageSection::Recover),0.0),0.35,&mut r,&at), _=>panic!("{}",l)}; sale(&mut o,&s,b); continue }
    match tipo{
     "quadruped_medium"=>tipo!(quadruped_medium,QuadrupedMediumSkeleton,t,{"run"=>RunAnimation,(sp,f,f,t,v,acc),t; "ataque"=>ComboAnimation,(a,st,0,0.0,0.7,0.0),x; "salto"=>LeapMeleeAnimation,(0.0,0.7,ss,0.0),x; "casco"=>HoofAnimation,(0.0,0.7,ss,0.0),x; "aturde"=>StunnedAnimation,(0.0,t,Some(StageSection::Recover),t),(t*0.0+0.35);}),
     "quadruped_small"=>tipo!(quadruped_small,QuadrupedSmallSkeleton,t,{"run"=>RunAnimation,(sp,f,f,t,v,acc),t; "ataque"=>AlphaAnimation,(0.7,st,0.0),x; "aturde"=>StunnedAnimation,(0.0,t,Some(StageSection::Recover),t),0.35;}),

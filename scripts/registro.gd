@@ -185,7 +185,7 @@ func _mae(l: Control) -> void:
 
 func _cri(l: Control) -> void:
 	if ver_c != "": _modelo(l)
-	for z: String in Zonas.ORDEN:
+	for z: String in Zonas.todas():
 		l.add_child(hud._txt(Zonas.Z[z]["n"], 28, Hud.LLAMA, true))
 		var ids := []
 		for p: String in Zonas.Z[z]["esp"]: for id: String in Zonas.Z[z]["esp"][p]: if not id in ids: ids.append(id)

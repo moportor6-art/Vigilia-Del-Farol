@@ -21,7 +21,7 @@ const MAL := {"plomo": ["Plomo", "andas un 10 % más lenta", {"vel": -0.1}], "co
 	"celo": ["Celo", "las criaturas corren un 10 % más", {}], "jauria": ["Jauría", "salen un 25 % más", {}], "torpeza": ["Torpeza", "un 6 % menos de críticos y de área", {"crit": -0.06, "rad": -0.06}]}
 
 ## zona -> [criatura, nombre, tamaño, ataques]
-const LEY := {"bosque": ["licantropo", "Luna Rota", 1.5, ["embiste", "llamar", "barrido"]], "marjal": ["catoblepas", "Mirada Baja", 1.4, ["aliento", "pisoton", "embiste"]], "dunas": ["leon", "Rey sin Sombra", 2.1, ["embiste", "barrido", "anillo"]],
+const LEY := {"castillo": ["barghest", "Sabueso de la Cripta", 2.1, ["embiste", "aliento", "llamar"]], "bosque": ["licantropo", "Luna Rota", 1.5, ["embiste", "llamar", "barrido"]], "marjal": ["catoblepas", "Mirada Baja", 1.4, ["aliento", "pisoton", "embiste"]], "dunas": ["leon", "Rey sin Sombra", 2.1, ["embiste", "barrido", "anillo"]],
 	"cumbre": ["tursus", "Tritura", 1.4, ["pisoton", "lluvia", "embiste"]], "galerias": ["viuda", "Viuda del Eco", 1.9, ["red", "hundir", "anillo"]], "costa": ["kelpie", "Crin de Sal", 2.1, ["embiste", "aliento", "anillo"]],
 	"selva": ["archaeos", "Primer Rugido", 1.5, ["embiste", "pisoton", "llamar"]], "quemada": ["tarasca", "Caldera", 1.7, ["aliento", "pisoton", "lluvia"]], "cielo": ["guiverno_prado", "Filo de Nube", 1.5, ["embiste", "aliento", "barrido"]], "fondo": ["ahogado", "El Último Buzo", 1.5, ["haz", "barrido", "anillo"]]}
 const ETERNA := "segador"
@@ -88,7 +88,9 @@ func nace(e) -> void:          # la llama crear() al terminar
 	if "celo" in mald: e.vel *= 1.1
 	if e.esc > 1.3 and not e.b.has("jefe") and not e.b.has("ataques"):
 		if amu == "avaro": e.hp *= 1.6
-		if g.tt() > 150.0 and randf() < 0.6 + 0.04 * g.osc: marca(e, ATR.keys().pick_random())
+		if g.tt() > 150.0 and randf() < 0.6 + 0.04 * g.osc:
+			marca(e, ATR.keys().pick_random())
+			if g.osc >= 6: marca(e, ATR.keys().pick_random())
 	e.mhp = e.hp
 
 func marca(e, a: String) -> void:

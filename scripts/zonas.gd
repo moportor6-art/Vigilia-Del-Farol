@@ -5,7 +5,14 @@ extends RefCounted
 ## decorado: modelo -> [mínimo, máximo por trozo de 16 m, radio sólido (0 = se atraviesa)]
 
 const ORDEN := ["bosque", "marjal", "dunas", "cumbre", "galerias", "costa", "selva", "quemada", "cielo", "fondo"]
+## 1.71: mapas aparte, con edificios enteros. id -> [dureza, mapa del que dependen, texto del candado]
+const MAPAS := {"castillo": [3.0, "dunas", "Vence 2 jefes en Dunas"]}
+static func todas() -> Array: return ORDEN + MAPAS.keys()
 const Z := {
+	"castillo": {"n": "Castillo de la Luna Roja", "d": "Las luces de dentro siguen encendidas. Nadie las encendió.", "suelo": ["4e4a52", "3a383e", "5a5660", "6a6070"],
+		"cielo": "1c1020", "luz": "ffb0b8", "amb": "9a84a8", "mus": "m_galerias", "eco": "galerias", "farol": "ff9a50", "jefe": "heredera", "jefes": ["La Heredera", "La Heredera, con hambre", "La Luna Roja en persona"],
+		"esp": {"andar": ["sirviente", "rata"], "rapido": ["murcielago_rojo", "murcielago_pardo", "murcielago"], "tira": ["arlequin"], "duro": ["huesos", "maldito", "sirviente"], "salta": ["barghest"], "bum": ["vejiga"], "mole": ["verdugo", "licantropo"]},
+		"deco": {}},
 	"bosque": {"n": "Bosque de Ceniza", "d": "Donde empezó la noche.", "suelo": ["66734a", "77707a", "96603c", "8d765a"],
 		"cielo": "1a2130", "luz": "a9b8e8", "amb": "7f93b8", "mus": "m_bosque", "jefe": "ciervo", "jefes": ["Cuernohueco", "Cuernohueco, el que vuelve", "La Última Noche"],
 		"esp": {"andar": ["seta", "brote", "venado", "castor", "cerdo"], "rapido": ["polilla", "buho", "liebre_cuerno", "zorro_ala"], "tira": ["mofeta"], "duro": ["raiz", "tronco", "trufero", "puas", "colmillar"], "salta": ["lobo"], "bum": ["vejiga"], "mole": ["arbolon", "ogro", "licantropo", "ngoubou"]},
@@ -63,6 +70,7 @@ const PAPEL := {
 
 ## criatura -> [nombre, radio, voz, vuela]
 const ESP := {
+	"sirviente": ["Sirvienta de sangre", 0.5, ""], "arlequin": ["Arlequín", 0.5, ""], "heredera": ["La Heredera", 0.95, "gemido"],
 	"fenix": ["El sol, asustado", 1.2, "ave"], "muneco": ["Muñeco de paja", 0.5, ""],
 	# 0.991
 	"venado": ["Venado huraño", 0.5, "antilope"], "mofeta": ["Mofeta", 0.45, "fiera"], "castor": ["Castor gruñón", 0.45, ""], "liebre_cuerno": ["Liebre astada", 0.4, ""], "zorro_ala": ["Zorro alado", 0.45, "fiera"], "trufero": ["Trufero", 0.55, "fiera"],
@@ -104,14 +112,17 @@ static func ficha(id: String, papel: String) -> Dictionary:
 	var b: Dictionary = PAPEL[papel].duplicate()
 	b["r"] = ESP[id][1]; b["voz"] = ESP[id][2]; b["papel"] = papel
 	if ESP[id].size() > 3: b["vuela"] = true
+	if id == "arlequin": b["tiro"] = 4.8; b["hp"] = 20.0          # entre muros, sus dagas pesan más
 	b["paso"] = 11.0 if b.has("vuela") or papel in ["rapido", "salta"] else 5.0 if papel in ["mole", "jefe"] else 8.0
 	return b
 
 ## Dureza de la tierra: las cuatro últimas suben más despacio
 static func grado(id: String) -> float:
+	if MAPAS.has(id): return MAPAS[id][0]
 	var i := float(ORDEN.find(id))
 	return i if i <= 2.0 else 2.0 + (i - 2.0) * 0.62
 
 static func abierta(datos: Dictionary, id: String) -> bool:
+	if MAPAS.has(id): return int(datos["zonas"].get(MAPAS[id][1], 0)) >= 2
 	var i := ORDEN.find(id)
 	return i == 0 or int(datos["zonas"].get(ORDEN[i - 1], 0)) >= 2

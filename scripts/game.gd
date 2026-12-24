@@ -61,6 +61,7 @@ class E:
 
 const Marcha := preload("res://scripts/marcha.gd")
 var caidos: Array = []     # criaturas que caen: {id, p, rot, esc, ph, t, dur, eje, r, vuela}
+const Dific := preload("res://scripts/dificultad.gd")
 const Peligros := preload("res://scripts/peligros.gd")
 const TOPE := 320
 var pel
@@ -153,6 +154,8 @@ var demo := false
 var cl := "vigia"
 var bo := {}               # bonos sumados: clase + mejoras
 var modo := "noche"
+var causa := ""
+var dolor := {}             # quién te ha herido, y cuánto
 var osc := 0
 var con := ""              # contrato aceptado
 var dur := Data.DURACION
@@ -279,6 +282,9 @@ func _ready() -> void:
 	luz_h.position.z = 1.2
 	hero.add_child(luz_h)
 	z = Zonas.Z[zona].duplicate(); z["esp"] = Zonas.sorteo(zona)
+	if modo in ["noche", "sinfin", "jefes"] and not demo:            # cada dificultad, con su luz
+		var di: int = Dific.de(osc)
+		if di >= 2: for q: String in ["cielo", "amb", "luz"]: z[q] = Color(z[q]).lerp(Color("2a2050" if di == 2 else "8a1a20"), {"cielo": 0.35, "amb": 0.22, "luz": 0.2}[q]).to_html(false)
 	if modo == "refugio": z["esp"] = {"andar": ["muneco"], "rapido": ["muneco"]}; z["cielo"] = "e8a878"; z["amb"] = "c8b8c0"; z["luz"] = "ffe0b8"
 	if modo == "ruina" and not demo:
 		z = z.duplicate()
@@ -541,6 +547,7 @@ func _heroe(d: float) -> void:
 	var vue: bool = mt and mon.rasgo("vuela")
 	var np: Vector2 = pos + (v + empuje + pel.viento) * d
 	if not vue: np = world.push_out(np, 0.4); np = obs.fuera(np, 0.35)
+	if world.mapa != null: np = world.mapa.dentro(np); world.mapa.paso(d)
 	var y0: float = maxf(0.0, world.y(pos)); var y1: float = maxf(0.0, world.y(np))
 	if not vue and not (mt and mon.rasgo("trepa")) and y1 > y0 + alto + 0.35:                       # un escalón: se salta, o se sube empujando un momento
 		trepa += d
@@ -556,7 +563,7 @@ func _heroe(d: float) -> void:
 	pie += v.length() * d
 	if pie > 1.45 and esq <= 0.0 and alto <= 0.0:
 		pie = 0.0
-		sfx.play("agua" if pel.hay_charco(pos) or world.agua(pos) else {"cumbre": "nieve", "galerias": "piedra", "quemada": "piedra", "fondo": "agua"}.get(zona, "tierra"), 0.1)
+		sfx.play("agua" if pel.hay_charco(pos) or world.agua(pos) else {"cumbre": "nieve", "galerias": "piedra", "castillo": "piedra", "quemada": "piedra", "fondo": "agua"}.get(zona, "tierra"), 0.1)
 	mat_h.set_shader_parameter("flash", hfl)
 	var si: float = mon.silla() if mon != null else 0.0
 	hero.montada = si > 0.0
@@ -959,6 +966,9 @@ func dano(x: float, de: E = null) -> void:
 	if modo == "calma": x = clampf(x * 0.5, 0.0, hp - 1.0)
 	cuenta("tocadas")
 	hp -= x
+	var qh: String = causa if de == null else de.titulo if de.b.has("jefe") or de.b.has("menor") else de.id
+	dolor[qh] = float(dolor.get(qh, 0.0)) + x
+	causa = ""
 	hero.dolor = 0.0
 	inv = 0.45; hfl = 1.0; sac = maxf(sac, 0.3)
 	sfx.play("herida")
@@ -1017,6 +1027,9 @@ func crear_jefe(toca: float) -> void:
 		jefe.titulo = z["jefes"][mini(jefe_i, 3) - 1 if modo != "viaje" else mini(2, etapa / 2)]
 		if osc >= 7: jefe.hp *= 1.4; jefe.mhp = jefe.hp
 		if osc >= 10:
+			jefe.b = jefe.b.duplicate()                  # Infierno: dos ataques que no le conocías
+			var at := ["embiste", "pisoton", "anillo", "aliento", "lluvia", "hundir", "barrido", "haz"].filter(func(q): return not q in jefe.b["ataques"]); at.shuffle()
+			jefe.b["ataques"] = jefe.b["ataques"] + at.slice(0, 2)
 			var so := crear(z["jefe"], pos + Vector2.from_angle(randf() * TAU) * 15.0, toca * 0.45)
 			so.b = so.b.duplicate(); so.b.erase("jefe"); so.b["menor"] = true
 			so.titulo = "Sombra de " + jefe.titulo; so.esc *= 0.85; menor = so
@@ -1075,6 +1088,7 @@ func crear(id: String, p: Vector2, mul: float) -> E:
 	var e := E.new()
 	e.b = b
 	cnts[id] = int(cnts.get(id, 0)) + 1
+	if world.mapa != null: p = world.mapa.sitio(p)
 	e.id = id; e.p = p; e.hp = b["hp"] * mul; e.vel = b["vel"] * randf_range(0.9, 1.1)
 	e.dmg = b["dmg"] * (1.0 + tt() / 900.0); e.r = b["r"]; e.xp = b["xp"]; e.ph = randf() * TAU; e.cd = randf_range(1, 3)
 	if not b.has("jefe") and b["papel"] != "mole" and tt() > 90.0 and randf() < (0.027 if osc >= 3 else 0.009) * (noc.veteranas() if noc != null else 1.0) * (2.0 if ret.amu == "avaro" else 1.0):   # veterana: grande y con cofre
@@ -1160,8 +1174,10 @@ func _criaturas(d: float) -> void:
 			e.lento -= d
 		if dist > 30.0 and not (b.has("jefe") or b.has("menor")):
 			e.p = pos + a.normalized().rotated(randf_range(-0.6, 0.6)) * 16.0
+			if world.mapa != null: e.p = world.mapa.sitio(e.p)
 			continue
 		var dir := a / maxf(dist, 0.01)
+		if world.mapa != null and dist > 2.0 and not b.has("vuela"): dir = world.mapa.guia(e.p, dir)
 		if modo == "mina" and dist > 4.0 and rui != null and not b.has("vuela"): dir = rui.guia(e.p, dir)
 		var v := dir * e.vel
 		e.fl = maxf(0, e.fl - d * 6)
@@ -1192,8 +1208,9 @@ func _criaturas(d: float) -> void:
 				e.g = 3.0 - maxf(0.0, e.t) / pe[3]
 				if e.t <= 0.0: e.est = 0; e.g = 0.0
 		elif b.has("tiro"):
-			if dist < 6.5: v = -dir * e.vel * 0.6 if dist < 4.5 else Vector2.ZERO
-			if e.cd <= 0.0 and dist < 11.0:
+			var ve: bool = world.mapa == null or dist > 11.0 or world.mapa.ve(e.p, pos)
+			if dist < 6.5 and ve: v = -dir * e.vel * 0.6 if dist < 4.5 else Vector2.ZERO
+			if e.cd <= 0.0 and dist < 11.0 and ve:
 				e.cd = b["tiro"]; e.est = 10; e.n = 1; e.t = Marcha.PESO["tira"][2]; e.dir = dir
 		elif b.has("salto"):
 			e.t -= d
@@ -1217,7 +1234,7 @@ func _criaturas(d: float) -> void:
 				e.t -= d; e.fl = 0.5 + 0.5 * sin(e.t * 40.0); e.g = 1.0 - maxf(0.0, e.t) / 0.75
 				if e.t <= 0.0:
 					sfx.play("estallido"); fx(0, e.p, 3.2, 0.4, Color("ff8a5a")); sac = maxf(sac, 0.25)
-					if dist < 2.8: dano(e.dmg)
+					if dist < 2.8: causa = "estallidos"; dano(e.dmg)
 					e.hp = 0.0; e.fuera = true
 					continue
 		var gordo: bool = b.has("jefe") or b.has("menor")
@@ -1231,6 +1248,7 @@ func _criaturas(d: float) -> void:
 			if not b.has("vuela") and (i + par) % 2 == 0: e.p = world.push_out(e.p, e.r * 0.8)
 		else:
 			e.g = _gesto_jefe(e)
+			if world.mapa != null and not b.has("vuelo"): e.p = world.push_out(e.p, 0.9)
 		# rumbo: gira a su ritmo y, mientras no mire al frente, avanza menos
 		var face := e.dir if gordo and (e.est == 2 or e.est == 5 and e.ult == "aliento") or not gordo and (e.est == 3 or e.est >= 10) else dir
 		var meta := atan2(-face.x, -face.y)
@@ -1392,7 +1410,7 @@ func _muere(e: E) -> void:
 		_extra("frasco", e.p)
 
 func soltar_equipo(p: Vector2, buena: bool, fijo := {}) -> void:
-	var it: Dictionary = fijo if not fijo.is_empty() else Items.azar(Items.poder(eq) * 0.9 + 0.35 * osc + minf(tt(), 1500.0) / 240.0 + 0.8 * Zonas.ORDEN.find(zona), Items.enc_total(eq, "suerte") + (2 if ret.amu == "ojo" else 0), buena, eq.get("arco") != null)
+	var it: Dictionary = fijo if not fijo.is_empty() else Items.azar(Items.poder(eq) * 0.9 + 0.35 * osc + minf(tt(), 1500.0) / 240.0 + 0.8 * (Zonas.MAPAS[zona][0] + 1.0 if Zonas.MAPAS.has(zona) else float(Zonas.ORDEN.find(zona))), Items.enc_total(eq, "suerte") + (2 if ret.amu == "ojo" else 0) + Dific.de(osc), buena, eq.get("arco") != null)
 	var m := Art.mat(Art.SH_BODY)
 	var n := _mi(Art.prop("rayo"), null)
 	var tinte := Shader.new()
@@ -1905,10 +1923,11 @@ func _proyectiles(d: float) -> void:
 	for q: Dictionary in espor:
 		q["vida"] -= d
 		q["p"] += q["v"] * d
+		if world.mapa != null and not world.mapa.libre(q["p"]): q["vida"] = 0.0; continue          # los muros paran los disparos
 		if (q["p"] as Vector2).distance_squared_to(pos) < 0.36 and esq <= 0.0 and alto < 0.9:
 			if guardia and g_t < _par():
 				proys.append({"f": fte, "p": pos, "v": -q["v"] * 2.2, "d": q["d"] * 3.0, "vida": 1.5, "bus": mas_cerca(pos, 12.0), "pasa": 1, "hit": {}}); proys[-1]["f"] = "armadura"
-			dano(q["d"])
+			causa = "disparos"; dano(q["d"])
 			if q.get("frena", false): frenada = 1.2
 			q["vida"] = 0.0
 	espor = espor.filter(func(q): return q["vida"] > 0.0)

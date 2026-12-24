@@ -943,5 +943,32 @@
 "biped_large",
 "Huskbrute",
 2.5
+],
+"sirviente": [
+"biped_small",
+"Bloodservant",
+1.55,
+[
+"bloodservant.*.bloodservant",
+"biped_small.vampire.bloodservant_axe"
+]
+],
+"arlequin": [
+"biped_small",
+"Harlequin",
+1.6,
+[
+"harlequin.*.harlequin",
+"biped_small.vampire.harlequin_dagger"
+]
+],
+"heredera": [
+"biped_small",
+"BloodmoonHeiress",
+2.7,
+[
+"bloodmoon_heiress.*.bloodmoon_heiress",
+"biped_small.vampire.bloodmoon_heiress_sword"
+]
 ]
 }

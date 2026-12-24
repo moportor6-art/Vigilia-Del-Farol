@@ -53,3 +53,4 @@ Grenze Gotisch y Alegreya Sans (textos en fonts/).
 Farol, artefactos, Bufido, Vejiga roja, árboles, suelo, efectos, iconos, sonidos, música del menú y código.
 - Lanzas 1.1 (spear_hoja, spear_ala, spear_gancho): propias; el color del metal sale de las espadas de Veloren. Halos y mesa de encantar: propios.
 - Estocadas de la lanza 1.3 (tools/estocadas.py): propias.
+- Castillo de la Luna Roja (1.71): edificio sacado del generador de mundos de Veloren (veloren-world, GPL 3.0) con tools/graba_sitios y convertido con tools/mapa_sitio.py; la cerca, el suelo del patio, la alfombra y el reparto de muebles son propios. Sirvienta de sangre, Arlequín y Heredera: modelos y animaciones de Veloren (Bloodservant, Harlequin, Bloodmoon Heiress).

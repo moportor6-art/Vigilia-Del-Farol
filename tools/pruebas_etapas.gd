@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -131,7 +131,7 @@ func eventos():
 	var v = [0, 0, 0]; for mo in ["sinfin", "jefes", "viaje", "calma"]: m.datos["sel"]["modo"] = mo; g = juego(); g.t = 200.0; corre(g, 100.0); printerr("   ", mo, " ", g.noc.hora(), " sucesos ", g.noc.hechos, " bajas ", g.bajas)
 	m.datos["sel"]["modo"] = "noche"
 func zonas():
-	ok("10 zonas", Zonas.ORDEN.size() == 10 and Zonas.Z.size() == 10)
+	ok("10 zonas", Zonas.ORDEN.size() == 10 and Zonas.Z.size() == 10 + Zonas.MAPAS.size())
 	for q in Zonas.ORDEN: m.datos["zonas"][q] = 3
 	for z in Zonas.ORDEN.slice(6):
 		var Q = Zonas.Z[z]; var falta := []
@@ -714,3 +714,58 @@ func terreno():
 	m.datos["sel"] = {"modo": "mina", "osc": 0, "con": "", "piso": 1}; m.jugar(); g = m.game; g.set_process(false); g.piso = 32; g.zona = "quemada"; var fo := 0; for k in 30: g.rui.semilla = 0; g.rui._piso(); fo += g.rui.fosos.size(); if g.rui.fosos.any(func(q): return q[0].distance_to(g.rui.tramp) < 2.5): mal.append("foso en la trampilla")
 	ok("La Fragua: %d fosos en 30 pisos, %d objetos %s" % [fo, g.obs.l.size(), mal], fo >= 4 and mal.is_empty())
 	m.datos["sel"]["modo"] = "ruina"; m.datos["zona"] = "quemada"; m.jugar(); g = m.game; g.set_process(false); corre(g, 1); ok("Fragua Vieja: %d fosos, %d rompibles" % [g.rui.fosos.size(), g.obs.l.size()], g.rui.fosos.size() == 4 and g.obs.l.size() >= 10); m.datos["sel"]["modo"] = "noche"
+func mapas():
+	var D = load("res://scripts/dificultad.gd")
+	# dificultades
+	var d: Dictionary = m.datos; d["osc"] = {}; d.erase("difz"); d.erase("difp")
+	ok("al empezar: Normal y Difícil", [0, 1, 2, 3].map(func(i): return D.abierta(d, "bosque", i)) == [true, true, false, false] and D.tope(d, "bosque") == 5)
+	D.apunta(d, "bosque", 3, 1); ok("con un jefe no basta", not D.abierta(d, "bosque", 2)); D.apunta(d, "bosque", 4, 2); ok("dos jefes en Difícil abren Pesadilla, solo aquí", D.abierta(d, "bosque", 2) and not D.abierta(d, "bosque", 3) and not D.abierta(d, "marjal", 2) and D.tope(d, "bosque") == 9)
+	D.apunta(d, "bosque", 6, 3); ok("y Pesadilla abre Infierno", D.abierta(d, "bosque", 3) and D.tope(d, "bosque") == 10)
+	var c0: int = d["cera"]; var p1: String = D.premia(d, "bosque", 10); var p2: String = D.premia(d, "bosque", 10); ok("premio una vez: %s" % p1, p1 != "" and p2 == "" and int(d["cera"]) == c0 + 1500)
+	var j = JSON.parse_string(JSON.stringify(d)); ok("se guarda", D.hechas(j, "bosque") == [3] and D.premia(j, "bosque", 10) == "" and D.abierta(j, "bosque", 3))
+	var tr := []
+	for o in [0, 3, 6, 10]:
+		seed(5); d["sel"] = {"modo": "noche", "osc": o, "con": ""}; d["osc"]["bosque"] = 10; var g = juego("vigia", "bosque"); g.world.seed_ = 9; var n := 0; var lu: String = g.noc.luna
+		for x in range(-3, 4): for y in range(-3, 4): g.pos = Vector2(x, y) * 40.0; g.obs._siembra(); n += g.obs.l.filter(func(q): return not q.has("fuera") and q["k"] not in g.obs.ROMPE).size(); g.obs.limpia()
+		g.pos = Vector2.ZERO; g.jefe_i = 0; g.crear_jefe(1.0); tr.append([n, g.jefe.b["ataques"].size(), lu, g.z["amb"]])
+	ok("por dificultad [trampas, ataques del jefe, luna, luz]: %s" % [tr], tr[0][0] < tr[1][0] and tr[1][0] < tr[3][0] and tr[3][1] == tr[0][1] + 2 and tr[2][2] == "nueva" and tr[3][3] != tr[0][3])
+	d["sel"] = {"modo": "noche", "osc": 0, "con": ""}
+	# mapas con forma propia
+	for z in Zonas.MAPAS:
+		var t0 := Time.get_ticks_usec(); var g = juego("vigia", z); var ta := (Time.get_ticks_usec() - t0) / 1000.0; var M = g.world.mapa
+		ok("%s: carga en %.0f ms, %d adornos, %d partes" % [z, ta, M.get_child_count(), M.par.size()], M != null and g.zona == z)
+		g.ret.cuando = 1e9; g.noc.prox = 1e9; g.t = 400.0; var mal := 0; var fuera := 0; var pe := 0.0; var dir := Vector2.RIGHT; var rec := 0.0; var vis := {}
+		for i in 30 * 150:
+			if i % 45 == 0: dir = Vector2.from_angle(randf() * TAU)
+			g.mover = dir; g.hp = g.mhp; g.menor_i = 2; var a: Vector2 = g.pos; g._process(1.0 / 30); rec += a.distance_to(g.pos); vis[Vector2i(g.pos / 12.0)] = 1
+			if M._d(floori(g.pos.x / M.U + M.cx), floori(-g.pos.y / M.U + M.cy)) == 0: fuera += 1
+			if i % 30 == 0:
+				var k := 0; var n := 0
+				for e in g.en:
+					if e.b.has("vuela"): continue
+					n += 1; if M._d(floori(e.p.x / M.U + M.cx), floori(-e.p.y / M.U + M.cy)) == 0: k += 1
+				if n > 0: pe = maxf(pe, float(k) / n); mal += k
+		ok("andando al azar 150 s: %.0f m, %d sitios, dentro de un muro %d veces; criaturas en muros: %d (peor %.0f %%)" % [rec, vis.size(), fuera, mal, pe * 100], fuera == 0 and pe < 0.06 and rec > 350)
+		# ¿llegan a ti rodeando muros?
+		var tot := 0; var lle := 0
+		for q in [Vector2(0, 0), Vector2(0, 45), Vector2(-35, 20), Vector2(30, -30), Vector2(50, 10)]:
+			g.en.clear(); g.pos = M.fuera(q, 0.6); g.mover = Vector2.ZERO; g.niveles = {}; M._de = Vector2i(1 << 20, 0); M.pos = g.pos; M._inunda(); g.espor.clear()
+			var l := []
+			for i in 24: var p: Vector2 = M.sitio(g.pos + Vector2.from_angle(TAU * i / 24.0) * 14.0); var e = g.crear(g.z["esp"]["andar"][0], p, 1.0); e.hp = 1e7; e.vel = 3.0; l.append(e)
+			for i in 30 * 16: g.spawn = 9.0; g.hp = g.mhp; g.inv = 1.0; g.mover = Vector2.ZERO; g._process(1.0 / 30); g.tis_cd = 9.0
+			tot += l.size(); lle += l.filter(func(e): return e.p.distance_to(g.pos) < 5.5).size()
+		ok("rodean los muros: llegan %d de %d" % [lle, tot], lle > tot * 0.85)
+		# jefes, bandada, guardado
+		g.en.clear(); g.jefe_i = 0; g.pos = M.fuera(Vector2(0, 2), 0.6); g.crear_jefe(1.0); var J = g.jefe; J.hp = 1e7; J.mhp = 1e7; var enm := 0
+		for i in 30 * 40: g.spawn = 9.0; g.hp = g.mhp; g.mover = Vector2.from_angle(i * 0.05) * 0.5; g._process(1.0 / 30); if M._d(floori(J.p.x / M.U + M.cx), floori(-J.p.y / M.U + M.cy)) == 0: enm += 1
+		ok("%s: %d cuadros de 1200 en un muro, a %.0f m" % [J.titulo, enm, J.p.distance_to(g.pos)], enm < 30 and J.p.distance_to(g.pos) < 25)
+		if g.pel.tipo == "bandada": g.jefe = null; g.en.clear(); g.pel.reloj = 0.0; g.pel.paso(0.1); ok("bandada: %d" % g.en.size(), g.en.size() >= 7)
+		t0 = Time.get_ticks_usec(); for i in 300: M.focus(Vector3(g.pos.x, 0, g.pos.y), g.cam.position)
+		var tf := (Time.get_ticks_usec() - t0) / 300000.0; t0 = Time.get_ticks_usec(); for i in 20: M._de = Vector2i(1 << 20, 0); M._inunda()
+		ok("cuesta %.2f ms por cuadro y %.1f ms cada rumbo" % [tf, (Time.get_ticks_usec() - t0) / 20000.0], tf < 1.5)
+		var p0: Vector2 = g.pos; m.guarda_noche(); m.menu(); m.continuar(); g = m.game; g.set_process(false); ok("se retoma en su sitio", g.zona == z and g.world.mapa != null and g.pos.distance_to(p0) < 1.0)
+		for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+		for mo in ["ruina", "sinfin", "jefes", "mina", "calma"]:
+			m.datos["sel"] = {"modo": mo, "osc": 0, "con": ""}; m.datos["zona"] = z; m.jugar(); g = m.game; g.set_process(false)
+			for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+			corre(g, 4); ok("modo %s: %s, mapa %s" % [mo, g.zona, g.world.mapa != null], (g.world.mapa == null) == (mo in ["ruina", "mina"]))
