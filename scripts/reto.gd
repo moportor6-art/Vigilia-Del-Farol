@@ -21,7 +21,7 @@ const MAL := {"plomo": ["Plomo", "andas un 10 % más lenta", {"vel": -0.1}], "co
 	"celo": ["Celo", "las criaturas corren un 10 % más", {}], "jauria": ["Jauría", "salen un 25 % más", {}], "torpeza": ["Torpeza", "un 6 % menos de críticos y de área", {"crit": -0.06, "rad": -0.06}]}
 
 ## zona -> [criatura, nombre, tamaño, ataques]
-const LEY := {"castillo": ["barghest", "Sabueso de la Cripta", 2.1, ["embiste", "aliento", "llamar"]], "bosque": ["licantropo", "Luna Rota", 1.5, ["embiste", "llamar", "barrido"]], "marjal": ["catoblepas", "Mirada Baja", 1.4, ["aliento", "pisoton", "embiste"]], "dunas": ["leon", "Rey sin Sombra", 2.1, ["embiste", "barrido", "anillo"]],
+const LEY := {"templo": ["corcel_barro", "Montura del Mariscal", 1.7, ["embiste", "pisoton", "llamar"]], "castillo": ["barghest", "Sabueso de la Cripta", 2.1, ["embiste", "aliento", "llamar"]], "bosque": ["licantropo", "Luna Rota", 1.5, ["embiste", "llamar", "barrido"]], "marjal": ["catoblepas", "Mirada Baja", 1.4, ["aliento", "pisoton", "embiste"]], "dunas": ["leon", "Rey sin Sombra", 2.1, ["embiste", "barrido", "anillo"]],
 	"cumbre": ["tursus", "Tritura", 1.4, ["pisoton", "lluvia", "embiste"]], "galerias": ["viuda", "Viuda del Eco", 1.9, ["red", "hundir", "anillo"]], "costa": ["kelpie", "Crin de Sal", 2.1, ["embiste", "aliento", "anillo"]],
 	"selva": ["archaeos", "Primer Rugido", 1.5, ["embiste", "pisoton", "llamar"]], "quemada": ["tarasca", "Caldera", 1.7, ["aliento", "pisoton", "lluvia"]], "cielo": ["guiverno_prado", "Filo de Nube", 1.5, ["embiste", "aliento", "barrido"]], "fondo": ["ahogado", "El Último Buzo", 1.5, ["haz", "barrido", "anillo"]]}
 const ETERNA := "segador"

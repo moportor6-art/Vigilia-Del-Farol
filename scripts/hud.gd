@@ -303,6 +303,14 @@ func ver_registro() -> void:
 	e.hud = self; e.datos = main.datos
 	p.add_child(e)
 
+var _map_y := 0.0
+var _gr                    # la rejilla de mapas, mientras está abierta
+func _mapa_nuevo() -> void:
+	if _gr == null or not is_instance_valid(_gr) or not _gr.is_visible_in_tree(): return
+	if main.paq.estado == "": ver_mapa()
+	else:
+		for b in _gr.get_children(): b.queue_redraw()
+
 func ver_mapa() -> void:
 	var da: Dictionary = main.datos
 	var sel: Dictionary = da["sel"]
@@ -324,7 +332,19 @@ func ver_mapa() -> void:
 	var gr := GridContainer.new()
 	gr.columns = 4
 	gr.add_theme_constant_override("h_separation", 10); gr.add_theme_constant_override("v_separation", 10)
-	v.add_child(gr)
+	# 1.713: la rejilla se desliza; tres filas y un trozo a la vista, para que se note que hay más
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(4 * 188 + 30 + 14, 450)
+	sc.scroll_deadzone = 14
+	v.add_child(sc); sc.add_child(gr)
+	sc.get_v_scroll_bar().value_changed.connect(func(y: float): _map_y = y if is_instance_valid(sc) and sc.is_inside_tree() and sc.has_meta("ya") else _map_y)
+	(func():
+		if not is_instance_valid(sc): return
+		sc.scroll_vertical = int(_map_y); sc.set_meta("ya", true)
+		for b in gr.get_children(): if b.has_meta("sel"): sc.ensure_control_visible(b)).call_deferred()
+	if not main.paq.cambio.is_connected(_mapa_nuevo): main.paq.cambio.connect(_mapa_nuevo)
+	_gr = gr
 	for id: String in Zonas.todas():
 		var q: Dictionary = Zonas.Z[id]
 		var ab := Zonas.abierta(da, id)
@@ -332,13 +352,14 @@ func ver_mapa() -> void:
 		b.custom_minimum_size = Vector2(188, 132)
 		b.disabled = not ab
 		b.clip_contents = true
-		if id == da["zona"]: encendido(b)
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		if id == da["zona"]: encendido(b); b.set_meta("sel", true)
 		var tx: Texture2D = load("res://iconos/z_%s.jpg" % id)
 		b.draw.connect(func():
 			b.draw_texture_rect(tx, Rect2(4, 4, 180, 79), false, Color.WHITE if ab else Color(0.22, 0.24, 0.3))
 			b.draw_string(f_txt, Vector2(9, 102), q["n"], HORIZONTAL_ALIGNMENT_LEFT, 174, 17, PAPEL if ab else Color("8a95a8"))
 			var ve := int(da["zonas"].get(id, 0))
-			var pie: String = "Jefe %d de 3, retos %d de 5" % [ve, da["retos"].get(id, []).size()] if ab else Zonas.MAPAS[id][2] if Zonas.MAPAS.has(id) else "Vence 2 jefes de la anterior"
+			var pie: String = "Jefe %d de 3, retos %d de 5" % [ve, da["retos"].get(id, []).size()] if ab else main.paq.estado if not Zonas.hay(id) and main.paq.estado != "" else Zonas.MAPAS[id][2] if Zonas.MAPAS.has(id) else "Vence 2 jefes de la anterior"
 			b.draw_string(f_txt, Vector2(9, 122), pie, HORIZONTAL_ALIGNMENT_LEFT, 174, 13, PAPEL if ab else Color("8a95a8"))
 			for i in 4: if i in Dific.hechas(da, id): b.draw_circle(Vector2(176 - (3 - i) * 13, 13), 5.0, Color(Dific.COL[i])))
 		gr.add_child(b)
@@ -349,7 +370,8 @@ func ver_mapa() -> void:
 		bh.custom_minimum_size = Vector2(188, 132)
 		bh.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		bh.add_theme_color_override("font_color", LLAMA)
-		gr.add_child(bh)
+		bh.mouse_filter = Control.MOUSE_FILTER_PASS
+		gr.add_child(bh); gr.move_child(bh, 0)
 	v.add_child(_txt("Retos: %s" % Zonas.Z[da["zona"]]["n"], 21, LLAMA))
 	var re: Array = da["retos"].get(da["zona"], [])
 	var gg := GridContainer.new()

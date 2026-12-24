@@ -36,6 +36,7 @@ const UNICOS := {
 	"nieve": {"n": "Garrote del yeti", "base": "mazo", "m": "x_a_hammer_2hhammer_yeti", "d": "+60 de vida y golpes que hielan.", "b": {"hp": 60.0, "hiela": 0.1}, "de": "aliento_blanco"},
 	"cosecha": {"n": "Maza de la cosecha", "base": "maza", "m": "x_a_hammer_2hhammer_harvester", "d": "Un 25 % más de ascuas de experiencia.", "b": {"xp": 0.25}, "de": "arbolon"},
 	"brazo": {"n": "Muslo quemado", "base": "maza", "m": "x_a_hammer_burnt_drumstick", "d": "Absurdo, grasiento y muy rápido.", "b": {"cd_arma": 0.3}, "de": ""},
+	"mariscal": {"n": "Espada del Mariscal", "base": "espada", "m": "x_a_sword_haniwa_general_sword", "d": "+18 % de daño y recibes un 6 % menos.", "b": {"dmg_arma": 0.18, "red": 0.06}, "de": "mariscal"},
 	"arlequin": {"n": "Risa del arlequín", "base": "daga", "m": "x_a_dagger_dagger_cult_0", "d": "Los críticos pegan un 80 % más.", "b": {"critx": 0.8, "crit": 0.06}, "de": "tejedora"},
 	"marea": {"n": "Tridente de las mareas", "base": "lanza", "m": "x_a_spear_tidal_spear", "d": "Atraviesa filas enteras y pega un 25 % más.", "b": {"dmg_arma": 0.25, "rad": 0.1}, "de": "guardafaro"},
 	"mente": {"n": "Vara del devorador", "base": "baston", "m": "x_a_staff_firestaff_mindflayer", "d": "Las explosiones son un 35 % más grandes.", "b": {"rad": 0.35}, "de": "tejedora"},

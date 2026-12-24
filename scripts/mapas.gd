@@ -57,7 +57,7 @@ func _ready() -> void:
 		add_child(mi); arr.append(mi)
 	_faroles()
 
-const ALTO := {"x_b_terracotta_statue": 2.9, "x_o_furniture_bookshelf": 2.1, "x_o_furniture_diningtable": 0.95, "x_o_grave_grave": 1.15}
+const ALTO := {"x_b_terracotta_statue": 2.9, "x_o_furniture_bookshelf": 2.1, "x_o_furniture_diningtable": 0.95, "x_o_grave_grave": 1.15, "x_b_haniwa_sentry": 1.9, "x_o_chests_chest_haniwa_urn": 1.0, "x_o_furniture_terracotta_statue": 2.0}
 func _adornos(q: Dictionary) -> void:
 	for i in q["m"].size():
 		var id: String = q["m"][i]
@@ -70,7 +70,7 @@ func _adornos(q: Dictionary) -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = me; mm.instance_count = l.size()
 		for j in l.size():
 			var s: float = e * float(l[j][4])
-			mm.set_instance_color(j, Color(0.3, 0.62, 2.2) if "statue" in id else Color.WHITE)       # el barro, vuelto piedra
+			mm.set_instance_color(j, Color(0.3, 0.62, 2.2) if "statue" in id and nom == "castillo" else Color.WHITE)       # el barro, vuelto piedra
 			mm.set_instance_transform(j, Transform3D(Basis(Vector3.UP, l[j][3]).scaled(Vector3.ONE * s), Vector3(l[j][1], (-a.position.y * s if e != 1.0 else -0.12), l[j][2])))
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm; mi.material_override = _m
@@ -95,7 +95,7 @@ func _malla(q: String) -> ArrayMesh:
 func _faroles() -> void:
 	for r: Rect2 in ed:
 		if r.size.x > 40.0: continue
-		for q: Vector2 in [Vector2(-0.12, 0.5), Vector2(1.12, 0.5), Vector2(0.5, -0.14), Vector2(0.5, 1.14)]:
+		for q: Vector2 in ([Vector2(-0.1, 0.22), Vector2(1.1, 0.78), Vector2(0.78, -0.1), Vector2(0.22, 1.1)] if nom == "templo" else [Vector2(-0.12, 0.5), Vector2(1.12, 0.5), Vector2(0.5, -0.14), Vector2(0.5, 1.14)]):       # sin tapar las puertas
 			var p := fuera(r.position + r.size * q, 0.8)
 			if luces.any(func(l): return l[0].distance_to(p) < 11.0): continue
 			var n := MeshInstance3D.new()

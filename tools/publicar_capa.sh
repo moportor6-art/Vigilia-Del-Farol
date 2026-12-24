@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 VER="$1"; NOTAS="$2"; OUT="$3"; PLATS="${4:-android windows}"
 APP_MIN="${APP_MIN:-$(sed -n 's/.*BASE_VERSION := "\(.*\)"/\1/p' scripts/updater.gd)}"
 declare -A PRE=([android]=Android [windows]=Windows [linux]=Windows)
+bash tools/paquete.sh; trap 'mv /tmp/mapas_fuera/mapa_* modelos/ 2>/dev/null' EXIT; mkdir -p /tmp/mapas_fuera; mv modelos/mapa_* /tmp/mapas_fuera/     # los mapas van en su paquete
 mkdir -p "$OUT"; CAPAS=""
 for p in $PLATS; do
   b="builds/base/base-$APP_MIN-${p/linux/windows}.pck"; [ -f "$b" ] || { echo "Falta $b"; exit 1; }

@@ -6,6 +6,7 @@ var datos := {}
 var world: World
 var game: Game
 var sfx: Sfx
+var paq
 var hud: Hud
 var cam: Camera3D
 var sol: DirectionalLight3D
@@ -61,12 +62,15 @@ func _ready() -> void:
 	sfx = Sfx.new()
 	add_child(sfx)
 	sfx.musica(true)
+	paq = preload("res://scripts/paquetes.gd").new()
+	add_child(paq)
 	hud = Hud.new()
 	hud.main = self
 	add_child(hud)
 	aplicar()
 	menu()
 	Updater.check()
+	paq.mira()
 
 ## Aplica todos los ajustes al momento
 func aplicar() -> void:
@@ -134,6 +138,7 @@ func _limpiar(zona := "") -> void:
 	game.zona = world.zona
 
 func menu() -> void:
+	if paq != null and is_inside_tree(): paq.mira()
 	_limpiar()
 	game.demo = true
 	sfx.ambiente("")

@@ -76,10 +76,10 @@ void fragment() {
 }"""
 
 ## zona -> [nubes, bruma (0 a 1), estrellas, luna a la vista]
-const ZONA := {"castillo": [0.35, 0.3, 0.9, 1.0], "bosque": [0.45, 0.22, 1.0, 1.0], "marjal": [0.8, 0.5, 0.35, 0.7], "dunas": [0.12, 0.0, 1.3, 1.0], "cumbre": [0.55, 0.25, 1.2, 1.0], "galerias": [0.0, 0.3, 0.0, 0.0], "costa": [0.4, 0.2, 1.1, 1.0], "selva": [0.6, 0.32, 0.6, 0.8], "quemada": [0.85, 0.28, 0.2, 0.5], "cielo": [0.35, 0.3, 1.6, 1.0], "fondo": [0.0, 0.25, 0.0, 0.0]}
+const ZONA := {"templo": [0.3, 0.12, 1.1, 1.0], "castillo": [0.35, 0.3, 0.9, 1.0], "bosque": [0.45, 0.22, 1.0, 1.0], "marjal": [0.8, 0.5, 0.35, 0.7], "dunas": [0.12, 0.0, 1.3, 1.0], "cumbre": [0.55, 0.25, 1.2, 1.0], "galerias": [0.0, 0.3, 0.0, 0.0], "costa": [0.4, 0.2, 1.1, 1.0], "selva": [0.6, 0.32, 0.6, 0.8], "quemada": [0.85, 0.28, 0.2, 0.5], "cielo": [0.35, 0.3, 1.6, 1.0], "fondo": [0.0, 0.25, 0.0, 0.0]}
 const LUNA := {"creciente": ["e8ecff", 0.42], "llena": ["fff6dc", 0.0], "nueva": ["8a94b8", 0.86], "azul": ["8ac8ff", 0.0], "dorada": ["ffd070", 0.0]}
 ## zona -> [[sonido, cada cuántos segundos, volumen en dB]]
-const VOCES := {"castillo": [["gemido", 34.0, -25.0], ["aullido", 60.0, -26.0]], "bosque": [["grillo", 1.1, -25.0], ["pajaro", 24.0, -24.0], ["aullido", 70.0, -26.0]], "marjal": [["grillo", 0.7, -24.0], ["gemido", 60.0, -26.0]], "dunas": [["grillo", 2.6, -28.0], ["leon", 95.0, -28.0]],
+const VOCES := {"templo": [["grillo", 1.3, -26.0], ["aullido", 80.0, -28.0]], "castillo": [["gemido", 34.0, -25.0], ["aullido", 60.0, -26.0]], "bosque": [["grillo", 1.1, -25.0], ["pajaro", 24.0, -24.0], ["aullido", 70.0, -26.0]], "marjal": [["grillo", 0.7, -24.0], ["gemido", 60.0, -26.0]], "dunas": [["grillo", 2.6, -28.0], ["leon", 95.0, -28.0]],
 	"cumbre": [["aullido", 45.0, -25.0], ["gemido", 80.0, -28.0]], "costa": [["pajaro", 20.0, -24.0], ["grillo", 2.0, -28.0]], "selva": [["pajaro", 9.0, -22.0], ["grillo", 0.8, -25.0], ["ogro", 90.0, -28.0]], "cielo": [["pajaro", 26.0, -25.0]], "quemada": [["ogro", 70.0, -27.0]], "galerias": [["gemido", 50.0, -27.0]], "fondo": []}
 
 var g                        # juego

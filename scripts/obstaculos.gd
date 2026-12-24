@@ -17,6 +17,7 @@ const ALTO := {"barril": 1.0, "caja": 1.0, "cajon": 0.95, "vasija": 1.0, "jarra"
 const ROMPE := ["barril", "caja", "cajon", "vasija", "jarra", "cesto", "saco", "calabaza"]
 ## zona -> lo que puede salir en cada casilla, con su peso
 const ZON := {
+	"templo": {"vasija": 7, "jarra": 5, "centinela": 3, "polvora": 1, "resorte": 2, "pua_f": 2, "fuego": 1, "tumba": 1, "alijo": 1},
 	"castillo": {"cajon": 4, "barril": 3, "vasija": 3, "polvora": 2, "tumba": 3, "pua_f": 1, "fuego": 1, "tela": 1, "alijo": 1},
 	"bosque": {"barril": 5, "caja": 4, "calabaza": 4, "polvora": 2, "totem_r": 1, "totem_v": 1, "colmena": 2, "alijo": 1, "tumba": 1},
 	"marjal": {"barril": 3, "saco": 4, "cesto": 3, "polvora": 1, "totem_v": 2, "totem_b": 1, "vid": 4, "tumba": 2, "alijo": 1},

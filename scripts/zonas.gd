@@ -6,12 +6,18 @@ extends RefCounted
 
 const ORDEN := ["bosque", "marjal", "dunas", "cumbre", "galerias", "costa", "selva", "quemada", "cielo", "fondo"]
 ## 1.71: mapas aparte, con edificios enteros. id -> [dureza, mapa del que dependen, texto del candado]
-const MAPAS := {"castillo": [3.0, "dunas", "Vence 2 jefes en Dunas"]}
+const MAPAS := {"castillo": [3.0, "dunas", "Vence 2 jefes en Dunas"], "templo": [3.6, "cumbre", "Vence 2 jefes en Cumbre"]}
+## Los mapas viajan en su propio paquete: puede que aún se esté bajando
+static func hay(id: String) -> bool: return not MAPAS.has(id) or FileAccess.file_exists("res://modelos/mapa_%s.bin" % id)
 static func todas() -> Array: return ORDEN + MAPAS.keys()
 const Z := {
 	"castillo": {"n": "Castillo de la Luna Roja", "d": "Las luces de dentro siguen encendidas. Nadie las encendió.", "suelo": ["4e4a52", "3a383e", "5a5660", "6a6070"],
 		"cielo": "1c1020", "luz": "ffb0b8", "amb": "9a84a8", "mus": "m_galerias", "eco": "galerias", "farol": "ff9a50", "jefe": "heredera", "jefes": ["La Heredera", "La Heredera, con hambre", "La Luna Roja en persona"],
 		"esp": {"andar": ["sirviente", "rata"], "rapido": ["murcielago_rojo", "murcielago_pardo", "murcielago"], "tira": ["arlequin"], "duro": ["huesos", "maldito", "sirviente"], "salta": ["barghest"], "bum": ["vejiga"], "mole": ["verdugo", "licantropo"]},
+		"deco": {}},
+	"templo": {"n": "Templo Hueco", "d": "Mil soldados de barro esperan una orden. Alguien se la dio.", "suelo": ["8a7a58", "586c3e", "a0522e", "9a9078"],
+		"cielo": "1e2430", "luz": "ffdcae", "amb": "8c9ab4", "mus": "m_dunas", "eco": "galerias", "farol": "ffb45a", "jefe": "mariscal", "jefes": ["El Mariscal de Barro", "El Mariscal, vuelto a cocer", "La Orden que nadie retiró"],
+		"esp": {"andar": ["haniwa_soldado"], "rapido": ["cuervo", "raptor_arena", "murcielago_pardo"], "tira": ["haniwa_arquero"], "duro": ["haniwa_guardia", "corcel_barro"], "salta": ["cantaro_filo", "leon"], "bum": ["cantaro_bomba"], "mole": ["golem_barro", "cantaro_porra", "oni_rojo"]},
 		"deco": {}},
 	"bosque": {"n": "Bosque de Ceniza", "d": "Donde empezó la noche.", "suelo": ["66734a", "77707a", "96603c", "8d765a"],
 		"cielo": "1a2130", "luz": "a9b8e8", "amb": "7f93b8", "mus": "m_bosque", "jefe": "ciervo", "jefes": ["Cuernohueco", "Cuernohueco, el que vuelve", "La Última Noche"],
@@ -70,6 +76,7 @@ const PAPEL := {
 
 ## criatura -> [nombre, radio, voz, vuela]
 const ESP := {
+	"haniwa_soldado": ["Soldado hueco", 0.5, ""], "haniwa_arquero": ["Arquero hueco", 0.5, ""], "haniwa_guardia": ["Lancero hueco", 0.6, "trol"], "mariscal": ["El Mariscal de Barro", 1.35, "trol"],
 	"sirviente": ["Sirvienta de sangre", 0.5, ""], "arlequin": ["Arlequín", 0.5, ""], "heredera": ["La Heredera", 0.95, "gemido"],
 	"fenix": ["El sol, asustado", 1.2, "ave"], "muneco": ["Muñeco de paja", 0.5, ""],
 	# 0.991
@@ -112,6 +119,7 @@ static func ficha(id: String, papel: String) -> Dictionary:
 	var b: Dictionary = PAPEL[papel].duplicate()
 	b["r"] = ESP[id][1]; b["voz"] = ESP[id][2]; b["papel"] = papel
 	if ESP[id].size() > 3: b["vuela"] = true
+	if id == "haniwa_arquero": b["tiro"] = 4.2
 	if id == "arlequin": b["tiro"] = 4.8; b["hp"] = 20.0          # entre muros, sus dagas pesan más
 	b["paso"] = 11.0 if b.has("vuela") or papel in ["rapido", "salta"] else 5.0 if papel in ["mole", "jefe"] else 8.0
 	return b
@@ -123,6 +131,6 @@ static func grado(id: String) -> float:
 	return i if i <= 2.0 else 2.0 + (i - 2.0) * 0.62
 
 static func abierta(datos: Dictionary, id: String) -> bool:
-	if MAPAS.has(id): return int(datos["zonas"].get(MAPAS[id][1], 0)) >= 2
+	if MAPAS.has(id): return hay(id) and int(datos["zonas"].get(MAPAS[id][1], 0)) >= 2
 	var i := ORDEN.find(id)
 	return i == 0 or int(datos["zonas"].get(ORDEN[i - 1], 0)) >= 2

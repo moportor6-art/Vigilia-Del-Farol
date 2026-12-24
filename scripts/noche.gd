@@ -18,6 +18,7 @@ const TIEMPOS := {
 	"nevada": ["Nevada", "Las criaturas van más lentas", "ffffff", 340, Vector3(1.2, -2.4, 0.5), Vector3(0.07, 0.07, 0.07)],
 	"polvo": ["Polvo de cristal", "Más golpes críticos", "c0a8ff", 160, Vector3(0.2, -0.7, 0.2), Vector3(0.05, 0.05, 0.05)]}
 const TOCA := {
+	"templo": ["claro", "polvo", "niebla", "viento"],
 	"castillo": ["claro", "niebla", "tormenta", "polvo"],
 	"bosque": ["claro", "lluvia", "tormenta", "niebla", "viento", "brasas"], "marjal": ["claro", "niebla", "tormenta", "niebla"], "dunas": ["claro", "viento", "brasas", "niebla"],
 	"cumbre": ["claro", "nevada", "niebla", "viento"], "galerias": ["claro", "polvo", "niebla", "polvo"], "costa": ["claro", "lluvia", "tormenta", "niebla", "viento"],

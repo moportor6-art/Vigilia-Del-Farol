@@ -4,11 +4,13 @@ extends Node3D
 
 const INFO := {
 	"castillo": ["bandada", "Bandada de murciélagos"],
+	"templo": ["ejercito", "El ejército se levanta"],
 	"bosque": ["ascuas", "Llueven ascuas"], "marjal": ["charcos", ""], "dunas": ["tormenta", "Tormenta de arena"],
 	"cumbre": ["frio", ""], "galerias": ["derrumbe", "El techo cede"], "costa": ["marea", "Sube la marea"],
 	"selva": ["esporas", "La selva suelta esporas"], "quemada": ["lava", ""], "cielo": ["rafaga", "¡Ráfaga!"], "fondo": ["aire", ""]}
 const CLIMA := {   # color, cantidad, velocidad, tamaño, brillo
 	"castillo": ["ff5a6a", 60, Vector3(0.4, -0.6, 0.2), Vector3(0.04, 0.04, 0.04), 2.0],
+	"templo": ["ffcf8a", 70, Vector3(0.7, -0.25, 0.2), Vector3(0.04, 0.04, 0.04), 1.2],
 	"bosque": ["ff9a4a", 70, Vector3(0.6, -0.9, 0.2), Vector3(0.05, 0.05, 0.05), 2.0], "marjal": ["9fc4c0", 420, Vector3(1.0, -15.0, 0.0), Vector3(0.018, 0.5, 0.018), 0.4],
 	"dunas": ["e8c890", 160, Vector3(6.0, -0.4, 1.0), Vector3(0.09, 0.03, 0.03), 0.3], "cumbre": ["ffffff", 340, Vector3(1.2, -2.4, 0.5), Vector3(0.07, 0.07, 0.07), 0.6],
 	"galerias": ["a8a0ff", 80, Vector3(0.1, 0.3, 0.1), Vector3(0.04, 0.04, 0.04), 2.2], "costa": ["cfeaf5", 180, Vector3(3.5, -9.0, 0.6), Vector3(0.018, 0.3, 0.018), 0.4],
@@ -93,6 +95,7 @@ func paso(d: float) -> void:
 		"rafaga": _rafaga(d)
 		"marea": _marea(d)
 		"bandada": _bandada(d)
+		"ejercito": _ejercito(d)
 	for c: Dictionary in caidas:
 		c["t"] -= d
 		if c["n"] != null: c["n"].position.y = maxf(0.0, c["t"] * 13.0)
@@ -288,6 +291,31 @@ func _lava(d: float) -> void:
 		if e.p.distance_squared_to(g.pos) < 200.0 and not e.b.has("vuela") and not e.b.has("ataques") and Bes.factor(e.id, "fuego") >= 1.0 and _en_celda(e.p): g._quema(e, 5.0 + g.niv, 2.5)
 
 ## Islas del Cielo: el viento te empuja unos segundos
+## El templo despierta a su ejército: se marca el suelo en formación y de cada marca sale un soldado. Pisarlas a tiempo las sella
+var _marcas := []          # [sitio, falta]
+func _ejercito(d: float) -> void:
+	for q: Array in _marcas:
+		q[1] -= d
+		if q[1] > 0.0: continue
+		if q[0].distance_to(g.pos) < 1.1: g.fx(0, q[0], 1.2, 0.3, Color("ffd76a")); continue
+		if g.en.size() < 280: g.crear(q[2], q[0], 1.0 + g.tt() / 400.0)
+		if g.ef != null: g.ef.echa("CAVE_DUST", q[0], 5, 0.7, 0.4, 0.3)
+	_marcas = _marcas.filter(func(q): return q[1] > 0.0)
+	if reloj > 0.0: return
+	reloj = randf_range(32.0, 46.0)
+	if g.t < 60.0 or g.en.size() > 260: return
+	_anuncia(); g.sfx.play("piedra")
+	var u := Vector2.from_angle(randf() * TAU)
+	var c: Vector2 = g.pos + u * 6.5
+	var filas := 2 + int(g.tt() / 420.0)
+	for i in filas:
+		for j in 4:
+			var p: Vector2 = c + u * i * 2.2 + u.orthogonal() * (j - 1.5) * 2.4
+			if g.world.mapa != null and not g.world.mapa.libre(p): continue
+			var t := 1.6 + 0.35 * i
+			g.fx(3, p, 0.9, t, Color("e08a4a"))
+			_marcas.append([p, t, "haniwa_guardia" if i == filas - 1 and g.t > 420.0 else "haniwa_soldado"])
+
 ## El castillo suelta a sus murciélagos: cruzan en fila, de un lado a otro
 func _bandada(_d: float) -> void:
 	if reloj > 0.0: return
@@ -364,12 +392,14 @@ func _marea(d: float) -> void:
 
 # ---------- Ataques de jefes ----------
 const ATAQUES := {
+	"mariscal": ["pisoton", "embiste", "lluvia", "llamar"],
 	"heredera": ["embiste", "barrido", "llamar", "anillo"],
 	"ciervo": ["embiste", "pisoton", "anillo"], "madre_lodo": ["aliento", "llamar", "pisoton"], "rey_cantaro": ["lluvia", "hundir", "pisoton"],
 	"aliento_blanco": ["aliento", "embiste", "lluvia"], "tejedora": ["red", "hundir", "llamar"], "guardafaro": ["haz", "embiste", "anillo"],
 	"hidra": ["aliento", "barrido", "llamar", "pisoton"], "dragon": ["picado", "barrido", "aliento", "lluvia"], "guiverno_nube": ["picado", "anillo", "haz", "embiste"], "dagon": ["hundir", "barrido", "haz", "anillo"]}
 const MENORES := {
 	"castillo": [["arlequin", "Bufón Mayor", 1.7, ["anillo", "embiste"]], ["strigoi", "Strigoi", 1.0, ["embiste", "aliento"]]],
+	"templo": [["haniwa_guardia", "Portaestandarte", 1.9, ["embiste", "llamar"]], ["golem_barro", "El Molde", 1.4, ["pisoton", "hundir"]]],
 	"bosque": [["lobo", "Loba Cenicienta", 2.0, ["embiste", "llamar"]], ["arbolon", "Abuelo Raíz", 1.0, ["pisoton", "lluvia"]]],
 	"marjal": [["vibora", "Lengua Azul", 2.1, ["aliento", "embiste"]], ["trol_pantano", "Tragabarro", 1.3, ["pisoton", "lluvia"]]],
 	"dunas": [["hiena", "Risa Seca", 2.1, ["embiste", "llamar"]], ["golem_barro", "Primer Cántaro", 1.35, ["pisoton", "hundir"]]],

@@ -563,7 +563,7 @@ func _heroe(d: float) -> void:
 	pie += v.length() * d
 	if pie > 1.45 and esq <= 0.0 and alto <= 0.0:
 		pie = 0.0
-		sfx.play("agua" if pel.hay_charco(pos) or world.agua(pos) else {"cumbre": "nieve", "galerias": "piedra", "castillo": "piedra", "quemada": "piedra", "fondo": "agua"}.get(zona, "tierra"), 0.1)
+		sfx.play("agua" if pel.hay_charco(pos) or world.agua(pos) else {"cumbre": "nieve", "galerias": "piedra", "castillo": "piedra", "templo": "piedra", "quemada": "piedra", "fondo": "agua"}.get(zona, "tierra"), 0.1)
 	mat_h.set_shader_parameter("flash", hfl)
 	var si: float = mon.silla() if mon != null else 0.0
 	hero.montada = si > 0.0

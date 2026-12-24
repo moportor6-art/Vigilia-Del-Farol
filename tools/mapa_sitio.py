@@ -22,7 +22,7 @@ b=3; ani=np.zeros((X,Y),bool); ani[1:-1,1:-1]=True; ani[1+b:-1-b,1+b:-1-b]=False
 xs,ys=np.where(ani); 
 for z in range(1,8):
     q=ani if z<7 else ani&((np.add.outer(np.arange(X),np.arange(Y))//3)%2==0)
-    V[q,z]=True; n=q.sum(); C[q,z]=np.clip(np.array([84,76,88])+rng.integers(-9,10,(n,1)),0,255)
+    V[q,z]=True; n=q.sum(); C[q,z]=np.clip(np.array(dict(castillo=[84,76,88],templo=[104,112,108])[nom])+rng.integers(-9,10,(n,1)),0,255)
 mur|=ani
 ADO=[]          # adornos: [modelo, x, y en bloques, giro, escala, radio en bloques (0 = se pisa)]
 def pon(m,x,y,g=0.,e=1.,r=1.):
@@ -30,7 +30,7 @@ def pon(m,x,y,g=0.,e=1.,r=1.):
     if not(5<ix<X-6 and 5<iy<Y-6) or mur[z].any() or (r and any(np.hypot(a[1]-x,a[2]-y)<a[5]+r+1.5 for a in ADO)): return False
     ADO.append([m,x,y,g,e,r]); return True
 PIE=np.zeros((X,Y),bool)
-if nom=='castillo': exec(open(__file__.replace('.py','_castillo.py')).read())
+exec(open(__file__.replace('.py',f'_{nom}.py')).read())
 qx,qy=np.meshgrid(np.arange(X)-cx+.5,np.arange(Y)-cy+.5,indexing='ij')
 for a in ADO:
     if a[5]: PIE|=np.hypot(qx-a[1],qy-a[2])<a[5]
@@ -47,8 +47,18 @@ G=np.where((cam&(g2>.3))[...,None],[96,90,98],G); piso=C[:,:,0].astype(float); p
 if nom=='castillo':
     sal=(abs(xx)<32)&(abs(yy)<17); G[sal]=np.where(((xx//3+yy//3)%2==0)[sal][:,None],[92,84,96],[70,62,76])
     al=(abs(yy)<3)&(xx>-60)&(xx<26); G[al]=[118,26,34]; G[(abs(abs(yy)-2.5)<.6)&(xx>-60)&(xx<26)]=[150,112,46]
+if nom=='templo':
+    # hierba, avenidas de grava con borde de barro y losas de colores en cada sala
+    G=np.where((g>.5)[...,None],[88,108,62],[104,112,66]).astype(float); G=np.where((g2>.7)[...,None],[126,110,72],G)
+    dx=np.minimum(abs(abs(xx)-43),abs(abs(yy)-43)); cam=((dx<5)|(abs(xx)<5)|(abs(yy)<5)); bor=(dx>=5)&(dx<6)
+    G[bor&~cam]=[150,84,52]; G[cam]=np.where((g2>.55)[...,None],[168,158,134],[154,144,122])[cam]
+    qi,qj=np.round(xx/86).astype(int),np.round(yy/86).astype(int); u,w=xx-qi*86,yy-qj*86; m_=np.maximum(abs(u),abs(w)); den=S&~mur&(m_<=27)
+    los=((u//3+w//3)%2==0)[...,None]; G=np.where(den[...,None],np.where(los,[150,128,98],[128,104,80]),G)
+    ani_=den&((m_==22)|(m_==12)|((abs(u)==abs(w))&(m_<12))); G[ani_]=[168,86,50]; G[den&(m_==17)]=[70,128,112]
+    c0=(qi==0)&(qj==0)&den; ro=np.hypot(xx,yy); G[c0&(ro<13)]=[176,150,104]; G[c0&(abs(ro-13)<.8)]=[168,86,50]; G[c0&(abs(ro-7)<.8)]=[70,128,112]
 G=np.clip(G*(1+(rng.random((X,Y,1))-.5)*.16),0,255)
 al=np.where(cam|S,0,-.12*np.floor(g*2.2))          # el camino, liso; la tierra, irregular
+if nom=='templo': al[:]=0
 MALLAS={}
 def mal(P,N,Co,fi):
     if len(P)==0: return 0
@@ -104,7 +114,8 @@ def guarda(P,N,K,tipo,sa):
     for k in np.unique(q):
         m=q==k; e=P[m]; r=[e[:,:,0].min(),e[:,:,2].min(),e[:,:,0].max(),e[:,:,2].max()]
         i=len(par); par.append((tipo,sa,*r)); na+=mal(e,N[m],K[m],f'modelos/mapa_{nom}_a{i}.bin')
-P,N,K=caras(arr&mur[...,None],1,0,0); guarda(P,N,K,0,0)
+if nom=='templo': ns=0; sala[:]=0
+P,N,K=caras(arr if nom=='templo' else arr&mur[...,None],1,0,0); guarda(P,N,K,0,0)
 for i in range(1,ns+1): guarda(*caras(arr&(sala==i)[...,None],1,0,0),1,i)
 print('caras abajo',tot,'máx trozo',max(lis),'arriba',na,'partes',len(par))
 sala_=np.where(nd.binary_erosion(techo|mur,iterations=1),sala,0).astype(np.uint8); sala_=np.where(sala>0,sala,0).astype(np.uint8)

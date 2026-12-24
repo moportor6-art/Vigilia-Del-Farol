@@ -8,6 +8,7 @@ const DURA := 0.65
 
 ## criatura -> [débil a, resiste a]
 const F := {
+	"haniwa_soldado": ["impacto", "punta"], "haniwa_arquero": ["impacto", "punta"], "haniwa_guardia": ["impacto", "corte"], "mariscal": ["impacto", "punta"],
 	"fenix": ["hielo", "fuego"],
 	"venado": ["punta", "impacto"], "mofeta": ["fuego", "veneno"], "castor": ["corte", "rayo"], "liebre_cuerno": ["punta", ""], "zorro_ala": ["luz", ""], "trufero": ["fuego", "veneno"], "cerdo": ["corte", ""], "puas": ["impacto", "punta"],
 	"colmillar": ["punta", "impacto"], "ogro": ["punta", "impacto"], "licantropo": ["luz", "corte"], "ngoubou": ["punta", "corte"], "pato": ["punta", "hielo"], "ganso": ["punta", ""], "rata": ["fuego", "veneno"], "caiman": ["hielo", "corte"],

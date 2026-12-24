@@ -970,5 +970,37 @@
 "bloodmoon_heiress.*.bloodmoon_heiress",
 "biped_small.vampire.bloodmoon_heiress_sword"
 ]
+],
+"haniwa_soldado": [
+"biped_small",
+"Haniwa",
+1.6,
+[
+"haniwa.*.soldier",
+"biped_small.haniwa.soldier"
+]
+],
+"haniwa_arquero": [
+"biped_small",
+"Haniwa",
+1.6,
+[
+"haniwa.*.archer",
+"biped_small.haniwa.archer"
+]
+],
+"haniwa_guardia": [
+"biped_small",
+"Haniwa",
+2.0,
+[
+"haniwa.*.guard",
+"biped_small.haniwa.guard"
+]
+],
+"mariscal": [
+"biped_large",
+"HaniwaGeneral",
+4.3
 ]
 }
