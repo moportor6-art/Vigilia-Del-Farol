@@ -14,13 +14,14 @@ Versión publicada: **1.7**. Ahora toca: **tus pruebas y los arreglos que salgan
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.72 | ❌ **Pueblos pequeños:** duendes, gnarling, gnolls, vampiros y más, en bandas con jefe, arqueros y chamán | Veloren |
-| 3 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
-| 4 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
-| 5 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
-| 6 | 2.0 | ❌ **Modo Aventura:** el Veloren clásico a nuestra medida: explorar sin reloj, aldeas, encargos y mazmorras | Veloren |
-| 7 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
-| 8 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
+| 2 | 1.71 | ❌ **Mapas y dificultades:** seis mapas nuevos con forma propia y cuatro dificultades por mapa | idea tuya |
+| 3 | 1.72 | ❌ **Pueblos pequeños:** duendes, gnarling, gnolls, vampiros y más, en bandas con jefe, arqueros y chamán | Veloren |
+| 4 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
+| 5 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
+| 6 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
+| 7 | 2.0 | ❌ **Modo Aventura:** el Veloren clásico a nuestra medida: explorar sin reloj, aldeas, encargos y mazmorras | Veloren |
+| 8 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
+| 9 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
 
 El detalle de cada una está en «Ideas de los otros juegos».
 
@@ -217,6 +218,20 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Jefes que cambian el suelo,** como en Veloren: púas de hierro, púas de hielo, charcos de lava y telarañas
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
+
+## 1.71 — Mapas y dificultades (idea tuya)
+**Cuatro dificultades en cada mapa,** a la vista al elegirlo. Agrupan la Oscuridad de ahora (0 a 10), que casi no se ve:
+- ❌ **Normal** (Oscuridad 0) · **Difícil** (3) · **Pesadilla** (6) · **Infierno** (10)
+- ❌ Cada una cambia el mapa, no solo los números: más trampas, otra hora y otro clima, veteranas con dos atributos y ataques nuevos del jefe
+- ❌ Mejor botín, más cera y un premio la primera vez en cada una. El ajuste fino de Oscuridad sigue para quien lo quiera
+
+**Seis mapas nuevos con forma propia,** no solo otro color:
+- ❌ **Cementerio Hundido:** calles de tumbas que se abren solas, niebla y muertos
+- ❌ **Corazón de Brasa:** islas de roca sobre un lago de lava, unidas por puentes que se rompen
+- ❌ **Aldea Perdida:** casas, vallas y callejones; barriles y cofres por todas partes
+- ❌ **Templo de Barro:** patios y pasillos con centinelas, púas y jarrones
+- ❌ **Nido de la Viuda:** túneles anchos con telarañas y huevos que eclosionan
+- ❌ **Isla de las Setas:** setas gigantes que rebotan y esporas
 
 ## 1.72 — Pueblos pequeños
 - ❌ Más de 25 criaturas a dos patas con arma, con las animaciones de Veloren
