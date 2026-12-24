@@ -205,6 +205,15 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 ## 1.7 — Mundo vivo
 - ❌ **Lava de verdad** (idea tuya): ríos de lava con puentes en la Tierra Quemada, con el mismo sistema de los ríos de agua. Mejor dibujo: corriente, costra oscura, borde al rojo y luz propia
 - ❌ **Lava como obstáculo en otros sitios:** grietas en las Galerías, un foso en la veta «La Fragua» de la mina y en la ruina Fragua Vieja. Se salta o se rodea; quema también a las criaturas
+- ❌ **Obstáculos de Veloren** (idea tuya), con modelos que la app ya trae. Todos hieren también a las criaturas:
+  - Lanzafuegos y lanzalava fijos, que avisan antes del chorro *(Tierra Quemada, mina, Fragua Vieja)*
+  - Centinela de barro que dispara flechas en ráfaga *(Dunas, Cuartel de Barro)*
+  - Minas que pitan y estallan al pisarlas *(Dunas, Galerías)*
+  - Tótems que ayudan a las criaturas cercanas hasta que los rompes *(Bosque, Marjal, Selva)*
+  - Colmenas: si las golpeas, sale un enjambre contra lo que haya cerca *(Bosque, Selva)*
+  - Cactus y erizos de mar que pinchan al rozarlos *(Dunas, Costa, Fondo)*
+  - Cristales que estallan en cadena *(Galerías)*; barricadas que cortan el paso y se rompen *(Bosque, ruinas)*
+  - Tornados que levantan y arrastran *(Islas del Cielo, Dunas)*
 - ❌ **Objetos que se rompen** con premio: barriles, cajas, vasijas, cristales *(Magicraft)*
 - ❌ **Invasión:** si dejas abierta una grieta, su zona entra en la tuya con sus criaturas *(Brechas)*
 - ❌ **Eco del caído:** tu última derrota vuelve como señor menor, con tu clase y tus mejoras *(Brechas)*
