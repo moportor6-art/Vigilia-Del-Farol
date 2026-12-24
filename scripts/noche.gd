@@ -37,6 +37,9 @@ const SUCESOS := {
 	"cerco": ["¡Cerco!", "Ábrete paso", "", 25.0, 0.0],
 	"maldito": ["Cofre maldito", "", "cofre_oro", 40.0, 2.4],
 	"asalto": ["Campamento", "Asáltalo por sorpresa y llévate el botín", "", 110.0, 0.0],
+	"encargo": ["Encargo", "Acércate si quieres ayudar", "", 60.0, 2.2],
+	"ladrona": ["Ladrona de cera", "Que no se escape con lo tuyo", "", 34.0, 0.0],
+	"meteoros": ["Lluvia de meteoros", "Esquiva y pica lo que cae", "", 24.0, 0.0],
 	"portal": ["Grieta", "Ciérrala desde dentro", "portal", 45.0, 3.2]}
 
 const Consumo := preload("res://scripts/consumo.gd")
@@ -98,7 +101,7 @@ func tick(d: float) -> void:
 	if s.is_empty():
 		prox -= d * (0.0 if g.jefe != null and g.jefe.hp > 0.0 else 1.0)
 		if prox <= 0.0:
-			var l := SUCESOS.keys().filter(func(k): return k != ult and (k != "buhonero" or int(g.datos["cera"]) >= 60) and (k != "maldito" or g.t > 200.0 and g.ret.mald.size() < 3) and (k != "asalto" or g.t > 60.0 and g.modo != "calma" and g.zona in g.Bandas.CON_CAMPO and not g.ban.activa()))
+			var l := SUCESOS.keys().filter(func(k): return k != ult and (k != "buhonero" or int(g.datos["cera"]) >= 60) and (k != "maldito" or g.t > 200.0 and g.ret.mald.size() < 3) and (k != "asalto" or g.t > 60.0 and g.modo != "calma" and g.zona in g.Bandas.CON_CAMPO and not g.ban.activa()) and (k != "ladrona" or int(g.datos["cera"]) >= 20) and (k != "meteoros" or g.world.mapa == null))
 			empieza(l.pick_random())
 	else: _suceso(d)
 
@@ -126,7 +129,7 @@ func _cae(p: Vector2) -> void:
 	g.fx(3, p, 2.0, 0.8, Color("fff27a"))
 	g.get_tree().create_timer(0.8, false).timeout.connect(func():
 		if not is_instance_valid(g) or g.acabado: return
-		g.sfx.play("estallido", 0.1); g.sac = maxf(g.sac, 0.2)
+		g.sfx.play("trueno", 0.4); g.sfx.play("estallido", 0.1); g.sac = maxf(g.sac, 0.2)
 		g.fx(0, p, 2.6, 0.35, Color("fff8c0"))
 		var n: MeshInstance3D = g.fx(1, p, 1.2, 0.16, Color("ffffff"), 0.0, 1.0)
 		n.scale.y = 1.0
@@ -135,6 +138,7 @@ func _cae(p: Vector2) -> void:
 
 func pon_tiempo(x: String) -> void:
 	tiempo = x
+	g.sfx.clima(x)
 	if nube != null: nube.emitting = false; nube.queue_free(); nube = null
 	racha = Vector2.from_angle(randf() * TAU) * 0.7
 	g._bonos()
@@ -205,7 +209,14 @@ func empieza(k: String) -> void:
 			_obj("fogata", p, 1.6, Color(1.0, 0.5, 0.2, 0.6))
 			var l := OmniLight3D.new(); l.light_color = Color("ff9a4a"); l.light_energy = 2.5; l.omni_range = 9.0; l.position.y = 1.4; s["nod"][0].add_child(l)
 			for i in 3: _obj(["barril", "caja_g", "tienda"][i], p + Vector2.from_angle(TAU * i / 3.0 + 0.6) * 2.6)
-		"portal": _obj("portal", p, q[4], Color(0.75, 0.5, 1.0, 0.5))
+		"portal": _obj("portal", p, q[4], Color(0.75, 0.5, 1.0, 0.5)); g.viv.prepara()
+		"encargo": g.viv.encargo(s, 0)
+		"ladrona":
+			var id: String = g.z["esp"]["rapido"][0]
+			var e = g.crear(id, p, x); e.b = e.b.duplicate(); e.b.erase("salto"); e.b.erase("tiro"); e.b["ladrona"] = true
+			if e.esc < 1.3: e.hp *= 9.0
+			e.esc = 1.4; e.mhp = e.hp; e.vel = g.m_vel() * 1.05; e.mar = 60.0; e.xp = 10; e.dmg = 1.0
+			s["e"] = e
 		"almas":
 			for i in 8:
 				var a: Vector2 = p + Vector2.from_angle(TAU * i / 8.0) * randf_range(3.0, 7.5)
@@ -245,11 +256,16 @@ func _campo() -> bool:
 func _cierra(bien: bool) -> void:
 	var k: String = s["k"]
 	if k == "asalto" and not bien: g.ban.levanta(s["b"])
+	if k == "encargo": g.viv.suelta(s)
+	var viejo := s
 	for n in s["nod"]: if is_instance_valid(n): n.queue_free()
 	var p: Vector2 = s["p"]
 	var mal: String = s.get("mal", "")
 	s = {}
 	prox = randf_range(70.0, 105.0) * (0.8 if g.modo == "viaje" else 1.0)
+	if not bien and k == "portal" and g.viv.empieza_inv(): return
+	if not bien and k == "encargo" and viejo["f"] == 0: return           # pasar de largo no cuesta nada
+	if not bien and k == "ladrona" and int(viejo.get("cera", 0)) > 0: g.suceso.emit("Se ha escapado", "Se lleva %d de cera" % viejo["cera"]); return
 	if not bien:
 		g.suceso.emit("Se perdió la ocasión", SUCESOS[k][0])
 		return
@@ -279,6 +295,19 @@ func _cierra(bien: bool) -> void:
 			var ms: String = Consumo.ZONA.get(g.zona, "gema"); var nn: int = 4 + 2 * int(g.osc / 3)
 			Consumo.mat(g.datos)[ms] = int(Consumo.mat(g.datos).get(ms, 0)) + nn; g.con_b.cogido[ms] = int(g.con_b.cogido.get(ms, 0)) + nn
 			pr = "Un cofre, equipo y %d de %s" % [nn, Consumo.MAT[ms][0].to_lower()]
+		"encargo":
+			pr = g.viv.premia(viejo)
+			if viejo["n"] < 2:                       # la cadena: sigue pidiendo donde acabó
+				g.suceso.emit("Encargo %d de 3: hecho" % (viejo["n"] + 1), pr + ". Quédate cerca si quieres seguir")
+				ult = k; s = {"k": k, "t": 60.0, "q": 0.0, "nod": [], "l": [], "vida": 100.0, "ult": viejo["ult"]}
+				var hh: Vector2 = Vector2(viejo["h"].position.x, viejo["h"].position.z) if viejo["q_"] != "recado" and viejo["q_"] != "caza" else viejo["o"]
+				g.viv.encargo(s, viejo["n"] + 1, viejo["i"], g.world.push_out(hh, 0.5))
+				return
+			pr = "Cadena completa: " + pr
+		"ladrona":
+			var ce: int = int(viejo.get("cera", 0)); g.datos["cera"] = int(g.datos["cera"]) + ce + 25
+			g._extra("frasco", p); pr = "Recuperas %d de cera y le quitas 25 más" % ce if ce > 0 else "25 de cera que no eran suyos"
+		"meteoros": _xp(0.5); pr = "Quedan %d piedras del cielo para picar" % int(viejo.get("pi", 0))
 		"portal": g.soltar_equipo(p, true); g.sac = 0.5; pr = "Ha dejado una pieza de equipo"
 	g.suceso.emit(SUCESOS[k][0] + ": hecho", pr)
 
@@ -350,6 +379,32 @@ func _suceso(d: float) -> void:
 			if s["t"] <= 0.0: e.hp = 0.0; e.fuera = true; g.fx(0, e.p, 1.5, 0.4, Color("8a95a8"))
 		"cerco":
 			s["p"] = g.pos; s["q"] = 1.0 - s["t"] / 25.0
+			if s["t"] <= 0.0: _cierra(true); return
+		"encargo":
+			var fin: int = g.viv.paso_encargo(s, d)
+			if fin != 0: _cierra(fin > 0); return
+		"ladrona":
+			var e = s["e"]
+			s["p"] = e.p; s["q"] = 1.0 - e.hp / e.mhp
+			if e.hp <= 0.0: _cierra(true); return
+			if not e.b.has("huye") and e.p.distance_to(g.pos) < e.r + 1.1:
+				s["cera"] = mini(40 + 2 * g.niv, int(int(g.datos["cera"]) * 0.25)); g.datos["cera"] = int(g.datos["cera"]) - s["cera"]
+				e.b["huye"] = true; e.vel = g.m_vel() * 0.82; s["t"] = 26.0; g.sfx.play("ascua")
+				g.suceso.emit("¡Te ha robado %d de cera!" % s["cera"], "Alcánzala antes de que se pierda en lo oscuro")
+			if s["t"] <= 0.0: e.hp = 0.0; e.fuera = true; g.fx(0, e.p, 1.5, 0.4, Color("8a95a8"))
+		"meteoros":
+			s["p"] = g.pos; s["q"] = 1.0 - s["t"] / 24.0
+			s["c"] = float(s.get("c", 0.6)) - d
+			if s["c"] <= 0.0 and s["t"] > 2.0:
+				s["c"] = randf_range(0.45, 0.8)
+				var a: Vector2 = g.pos + (g.mover * 2.5 if randf() < 0.45 else Vector2.from_angle(randf() * TAU) * randf_range(2.0, 9.0))
+				g.pel.caer(a, 2.1, 1.25, 11.0 * (1.0 + g.tt() / 900.0), true)
+				s["l"].append([a, 1.3])
+			for m: Array in s["l"]:
+				m[1] -= d
+				if m[1] <= 0.0 and randf() < 0.3 and int(s.get("pi", 0)) < 7 and g.world.push_out(m[0], 0.8).distance_to(m[0]) < 0.01 and g.world.y(m[0]) > -0.1:
+					s["pi"] = int(s.get("pi", 0)) + 1; g.con_b.pon("hierro" if randf() < 0.6 else "gema", m[0], 3.0)
+			s["l"] = s["l"].filter(func(m): return m[1] > 0.0)
 			if s["t"] <= 0.0: _cierra(true); return
 		"asalto":
 			var b: Dictionary = s["b"]

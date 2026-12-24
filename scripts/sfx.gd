@@ -9,7 +9,7 @@ var actual := ""
 var on := true
 var mus: AudioStreamPlayer
 ## Grabados, de Veloren (tools/sonidos.py): nombre y cuántos hay
-const S := [["laud", 12], ["flauta", 12], ["tambor", 8], ["llama", 1], ["pira", 1], ["carga_f", 1], ["soplo", 1], ["bomba", 1], ["embate_f", 1], ["aura", 1], ["sismo", 2], ["escudo", 1], ["tajo_l", 1], ["aturde", 3], ["aire", 3], ["chapuzon", 1], ["aullido", 2], ["gemido", 2], ["ogro", 2], ["cabra", 1], ["leon", 1]]
+const S := [["trueno", 3], ["laud", 12], ["flauta", 12], ["tambor", 8], ["llama", 1], ["pira", 1], ["carga_f", 1], ["soplo", 1], ["bomba", 1], ["embate_f", 1], ["aura", 1], ["sismo", 2], ["escudo", 1], ["tajo_l", 1], ["aturde", 3], ["aire", 3], ["chapuzon", 1], ["aullido", 2], ["gemido", 2], ["ogro", 2], ["cabra", 1], ["leon", 1]]
 ## Definitiva de cada clase
 const ULTI := {"vigia": ["llama", "fulgor"], "lenador": ["ogro", "embate"], "cazadora": ["aura", "disparo"], "farolero": ["pira", "bomba"], "sombra": ["soplo", "esquiva"], "campanera": ["sismo", "campana"], "boticaria": ["aura", "tisana"], "raizal": ["aura", "sismo"], "guardian": ["escudo", "sismo"], "escarcha": ["aturde", "fulgor"], "lancera": ["tajo_l", "embate_f"], "ballestero": ["carga_f", "bloqueo"]}
 func ulti(cl: String) -> void:
@@ -42,6 +42,7 @@ func volumen() -> void:
 	var a := Data.aj
 	on = a["v_gen"] * a["v_efe"] > 0.001
 	mus.volume_db = -7.0 + linear_to_db(maxf(0.0001, a["v_gen"] * a["v_mus"]))
+	if cli != null: cli.volume_db = -13.0 + linear_to_db(maxf(0.0001, a["v_gen"] * a["v_amb"]))
 	if amb != null: amb.volume_db = -15.0 + linear_to_db(maxf(0.0001, a["v_gen"] * a["v_amb"]))
 
 func pista(n: String) -> void:
@@ -83,12 +84,23 @@ func ambiente(z: String) -> void:
 		amb = AudioStreamPlayer.new()
 		add_child(amb)
 		volumen()
-	amb.stop()
+	amb.stop(); clima("")
 	if z == "": return
 	var s: AudioStreamOggVorbis = load("res://audio/a_%s.ogg" % Zonas.Z.get(z, {}).get("eco", z))
 	s.loop = true
 	amb.stream = s
 	amb.play()
+
+## Lluvia y viento de fondo, encima del ambiente de la zona
+var cli: AudioStreamPlayer
+func clima(x: String) -> void:
+	var q: String = {"lluvia": "lluvia", "tormenta": "lluvia", "viento": "viento", "nevada": "viento", "polvo": ""}.get(x, "")
+	if cli == null: cli = AudioStreamPlayer.new(); add_child(cli)
+	if q == "": cli.stop(); return
+	var s: AudioStreamOggVorbis = load("res://audio/c_%s.ogg" % q)
+	s.loop = true; cli.stream = s
+	cli.volume_db = (-20.0 if x == "nevada" else -13.0) + linear_to_db(maxf(0.0001, Data.aj["v_gen"] * Data.aj["v_amb"]))
+	cli.play()
 
 func musica(si: bool) -> void:
 	if si and not mus.playing: mus.play()

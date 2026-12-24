@@ -59,6 +59,27 @@ func pon(cual: String) -> void:
 	q = M[id]
 	var h := _hace(id)
 	mm = h[0]; zan = h[1]; asiento = h[2]
+	boca = Vector3.ZERO                    # el morro: lo más adelantado, para atar las riendas
+	for v: Vector3 in Art.archivo(id).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if absf(v.x) < 0.2 and v.z < boca.z: boca = v
+	boca *= float(q[3])
+
+## Dos riendas, de las manos al morro
+var boca := Vector3.ZERO
+var rie: Array[MeshInstance3D] = []
+func _riendas(si: bool) -> void:
+	if rie.is_empty():
+		if not si: return
+		var bm := BoxMesh.new(); bm.size = Vector3(0.035, 0.035, 1.0)
+		var mt := StandardMaterial3D.new(); mt.albedo_color = Color("5a3a24"); mt.roughness = 1.0
+		for i in 2: var n: MeshInstance3D = g._mi(bm, mt); g.add_child(n); rie.append(n)
+	for i in 2:
+		rie[i].visible = si
+		if not si: continue
+		var a: Vector3 = g.hero.n["manoi" if i == 0 else "manod"].global_position
+		var b: Vector3 = Vector3(g.pos.x, g.base_y + g.alto + (0.5 if q[6] == "vuela" else 0.0), g.pos.y) + Basis(Vector3.UP, rot) * (boca * Vector3(1, 0.96, 0.82) + Vector3(-0.12 if i == 0 else 0.12, 0, 0))
+		if a.distance_to(b) < 0.1: continue
+		rie[i].look_at_from_position((a + b) * 0.5, b, Vector3.UP); rie[i].scale = Vector3(1, 1, a.distance_to(b))
 
 func rasgo(x: String) -> bool: return va and (q[6] == x or q[6] == "alba")
 func vel() -> float: return float(q[4]) if va else 1.0
@@ -74,6 +95,7 @@ func usa() -> void:
 	g.sfx.play("pisoton", 0.1); g.fx(0, g.pos, 2.2, 0.35, Color("e8dcc8"))
 
 func baja(caida := false) -> void:
+	_riendas(false)
 	va = false
 	cd = 48.0 if caida else 40.0 - minf(18.0, t * 0.7)
 	mm.visible_instance_count = 0
@@ -121,6 +143,7 @@ func tick(d: float) -> void:
 		if rasgo("arde") and g.pos.distance_to(_hue) > 1.4:
 			_hue = g.pos
 			g._suelo(g.pos, 1.1, 2.6, (4.0 + 0.7 * g.niv) * g.m_dmg(), "fuego", Color("ff9a50"))
+	_riendas(true)
 	if t <= 0.0: baja()
 
 # ---------- La salvaje y el rodeo ----------

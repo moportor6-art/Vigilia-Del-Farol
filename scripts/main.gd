@@ -28,6 +28,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	randomize()
 	datos = Data.save_load()
+	if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless": Input.set_custom_mouse_cursor(load("res://iconos/cursor.png"), Input.CURSOR_ARROW, Vector2(1, 1))
 	env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("1a2130")

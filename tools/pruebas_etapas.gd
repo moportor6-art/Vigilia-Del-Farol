@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -842,3 +842,59 @@ func bandas():
 		ok("%s: campamento a %.0f m (intento %d), dormían %s, despiertan %s, botín %s" % [z, d0, v, dur, al, g.noc.hechos > c0], dur and al and g.noc.hechos > c0)
 	g = juego("vigia", "bosque"); g.t = 400.0; g.spawn = 1e9; g.ban.crea(g.pos + Vector2(12, 0)); var P = load("res://scripts/pausada.gd"); var bi: int = g.en.size(); var gu: bool = P.guarda(m); var r: String = P.retoma(m); g = m.game; g.set_process(false); corre(g, 2.0)
 	ok("guardar con una banda delante: %s '%s' %d" % [gu, r, g.en.size()], gu and r == "" and bi > 5); P.borra()
+func quieto(g): g.spawn = 1e9; g.ret.cuando = 1e9; g.pel.reloj = 1e9; g.ban.prox = 1e9; g.noc.cam_t = 1e9; g.noc.prox = 1e9; g.pend = 0; g.menor_i = 9; g.jefe_i = 3
+func anda(g, seg):
+	for i in int(seg * 30): g.spawn = 9.0; g.hp = g.mhp; g.xp = -9999; g._process(1.0 / 30)
+func vivo():
+	# encargos: cadena entera, con los cuatro tipos
+	var vistos := {}; var cad := 0
+	for v in 14:
+		var g = juego("vigia", Zonas.ORDEN[v % 10]); quieto(g); g.t = 300.0; g.noc.empieza("encargo"); var c0: int = int(m.datos["cont"].get("cadenas", 0))
+		for i in 30 * 200:
+			var s = g.noc.s
+			if s.is_empty(): break
+			var a: Vector2 = s["p"] - g.pos
+			if s["f"] == 1: vistos[s["q_"]] = int(vistos.get(s["q_"], 0)) + (1 if not s.has("cu") else 0); s["cu"] = 1
+			if s["k"] == "encargo" and s["f"] == 1 and s["q_"] == "caza": g.herir(s["e"], 40.0)
+			if s["f"] == 1 and s["q_"] == "escolta": for e in g.cerca(g.pos, 4.0): g.herir(e, 40.0)
+			g.pos = g.world.push_out(g.pos + a.limit_length(1.0) * minf(a.length(), 5.0 / 30), 0.4); g.spawn = 9.0; g.hp = g.mhp; g.xp = -9999; g._process(1.0 / 30)
+			g.noc.prox = 1e9
+		if int(m.datos["cont"].get("cadenas", 0)) > c0: cad += 1
+	ok("encargos: tipos %s, cadenas completas %d de 14" % [vistos, cad], vistos.size() == 4 and cad >= 9)
+	# ladrona
+	var g = juego(); quieto(g); g.t = 200.0; m.datos["cera"] = 200; g.niveles.clear(); g.noc.empieza("ladrona"); var ro := false
+	for i in 30 * 12: g.w = Items.BASES["daga"]; anda(g, 1.0 / 30); if int(m.datos["cera"]) < 200: ro = true; break
+	var ce := int(m.datos["cera"]); if not g.noc.s.is_empty(): g.noc.s["e"].hp = 1.0; g.herir(g.noc.s["e"], 999.0); anda(g, 0.2)
+	ok("ladrona: roba (200 -> %d), se recupera (%d)" % [ce, int(m.datos["cera"])], ro and int(m.datos["cera"]) >= 225)
+	# meteoros
+	g = juego(); quieto(g); g.t = 200.0; g.noc.empieza("meteoros"); var ve0: int = g.con_b.vetas.size(); anda(g, 25.0); ok("meteoros: %d piedras nuevas" % (g.con_b.vetas.size() - ve0), g.noc.s.is_empty())
+	# invasión
+	for z in Zonas.ORDEN:
+		g = juego("vigia", z); quieto(g); g.t = 300.0; g.noc.empieza("portal"); g.pos += Vector2(30, 0); g.noc.s["t"] = 1.0; anda(g, 3.0); var ids = g.viv.ids; var hay: bool = not g.viv.inv.is_empty(); var n: int = g.en.filter(func(e): return e.id in ids).size(); g.viv.inv["t"] = 0.5; anda(g, 1.0)
+		if not (hay and n > 0 and g.viv.inv.is_empty()): ok("invasión en %s: %s %s %d" % [z, ids, hay, n], false)
+	ok("invasiones en las diez tierras", true)
+	# eco
+	for c in Clases.ORDEN:
+		g = juego(c); quieto(g); g.t = 400.0; g.niv = 20; g.hp = 1.0; g._acabar(false); var gu: bool = m.datos.has("eco")
+		g = juego("vigia"); quieto(g); g.t = 400.5; anda(g, 6.0); var es: bool = g.viv.eco != null; var x: float = g.viv.eco.mhp if es else 0.0
+		if es: for i in 90: if g.viv.eco != null: g.herir(g.viv.eco, 1e6); anda(g, 1.0 / 30)
+		if not (gu and es and g.viv.eco == null and not m.datos.has("eco")): ok("eco de %s: guarda %s sale %s vida %.0f" % [c, gu, es, x], false)
+	ok("eco de las doce clases: sale, pelea y descansa", true)
+	# agua honda
+	var na := 0
+	for z in ["bosque", "marjal", "costa", "selva"]:
+		g = juego("vigia", z); quieto(g); var p := Vector2.INF
+		for i in 60000:
+			var q := Vector2(randf_range(-90, 90), randf_range(-90, 90)); if g.world._nivel(floori(q.x * 2), floori(q.y * 2)) < -0.7: p = q; break
+		if p == Vector2.INF: continue
+		g.pos = p; g.mover = Vector2(0.3, 0); anda(g, 0.5); if g.nado and g.hero.nk > 0.9: na += 1
+		else: printerr("   ", z, " y ", g.world.y(g.pos), " agua ", g.world.agua(g.pos), " puente ", g.world.en_puente(g.pos), " de ", p, " a ", g.pos)
+	ok("nada en agua honda en %d de 4 tierras" % na, na >= 3)
+	# dragón
+	g = juego("vigia", "quemada"); quieto(g); g.t = 400.0; g.jefe_i = 0; g.crear_jefe(1.0); g.jefe.b = g.jefe.b.duplicate(); g.jefe.b["ataques"] = ["pasada"]; g.jefe.cd = 0.0; var mx := 0; var pa := false
+	for i in 150: anda(g, 1.0 / 30); mx = maxi(mx, g.pel.caidas.size()); if g.jefe.ult == "pasada" and g.jefe.est == 6: pa = true
+	ok("el dragón cruza y deja fuego: %d marcas" % mx, pa and mx >= 9 and is_finite(g.jefe.p.x))
+	# montura con riendas
+	g = juego(); quieto(g); m.datos["mont"] = m.datos.get("mont", {}); g.mon.pon("caballo"); g.mon.cd = 0.0; g.mon.usa(); g.mover = Vector2.RIGHT; anda(g, 0.6); ok("riendas: montada %s, largo %.2f" % [g.mon.va, g.mon.rie[0].scale.z if g.mon.rie.size() > 0 else 0.0], g.mon.va and g.mon.rie.size() == 2 and g.mon.rie[0].scale.z > 0.2 and g.mon.rie[0].scale.z < 2.5)
+	for x in ["lluvia", "tormenta", "viento", "nevada", "claro"]: g.noc.pon_tiempo(x)
+	ok("clima con sonido", not g.sfx.cli.playing)

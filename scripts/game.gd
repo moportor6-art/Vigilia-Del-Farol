@@ -307,15 +307,10 @@ func _ready() -> void:
 	if z["jefe"] in ["dragon", "guiverno_nube"]: fichas[z["jefe"]]["vuelo"] = true
 	var tri_b: Dictionary = Bandas.de(zona) if modo in ["noche", "sinfin", "viaje"] and not demo else {}
 	for qb: String in tri_b: if not fichas.has(qb): fichas[qb] = Zonas.ficha(qb, tri_b[qb])
-	for id: String in fichas:
-		var me := Art.creature(id) if id in ["bufido", "vejiga"] else Art.archivo(id)
-		fichas[id]["zan"] = Marcha.paso_real(id, float(fichas[id]["vel"])) if Marcha.real(id) else Marcha.zancada(me)
-		fichas[id]["lado"] = float(Marcha.de(id).get("lado", 0.0)) > 0.0
-		tri[id] = me.get_faces().size() / 3
-		topes[id] = 3 if fichas[id].has("jefe") else clampi(int(330000.0 / (me.get_faces().size() / 3.0)), 8, TOPE)
-		mms[id] = _mm(me, Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
-		if not demo and FileAccess.file_exists("res://modelos/l_%s.malla.res.bin" % id):
-			mms_l[id] = _mm(Art.archivo("l_" + id), Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
+	if not demo:
+		var de_v: Dictionary = Vivo.de(datos, zona)
+		for qv: String in de_v: if not fichas.has(qv): fichas[qv] = Zonas.ficha(qv, de_v[qv])
+	for id: String in fichas: _prepara(id)
 	ef = Efectos.new(self)
 	cie = Cielo.new(self); add_child(cie)
 	if not demo: masc = Mascotas.new(self); mon = Monturas.new(self)
@@ -337,6 +332,7 @@ func _ready() -> void:
 		con_b = Consumo.new(self)
 		noc = Noche.new(self) if not modo in ["ruina", "mina", "refugio", "final"] else null
 		ban = Bandas.new(self)
+		viv = Vivo.new(self)
 		_bonos()
 		pel = Peligros.new()
 		pel.g = self
@@ -364,6 +360,21 @@ func _ready() -> void:
 		if modo == "jefes": pend = 6
 		if modo == "final": pend = 20; niv += 14
 		if modo == "mina": pend = mini(18, (piso - 1) / 2); niv += (piso - 1) * 2 / 3
+
+## Malla, lotes y tope de una especie. La invasión las carga a mitad de noche
+func _prepara(id: String) -> void:
+	var me := Art.creature(id) if id in ["bufido", "vejiga"] else Art.archivo(id)
+	fichas[id]["zan"] = Marcha.paso_real(id, float(fichas[id]["vel"])) if Marcha.real(id) else Marcha.zancada(me)
+	fichas[id]["lado"] = float(Marcha.de(id).get("lado", 0.0)) > 0.0
+	tri[id] = me.get_faces().size() / 3
+	topes[id] = 3 if fichas[id].has("jefe") else clampi(int(330000.0 / maxf(1.0, tri[id])), 8, TOPE)
+	mms[id] = _mm(me, Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
+	if not demo and FileAccess.file_exists("res://modelos/l_%s.malla.res.bin" % id):
+		mms_l[id] = _mm(Art.archivo("l_" + id), Art.mat(Art.SH_BODY, Marcha.de(id)), topes[id], true)
+
+func carga_especie(id: String, papel: String) -> void:
+	if fichas.has(id): return
+	fichas[id] = Zonas.ficha(id, papel); _prepara(id)
 
 ## Aplica lo que llevas puesto (al empezar y al cambiarlo en la pausa)
 func equipar() -> void:
@@ -511,6 +522,7 @@ func _logros() -> void:
 func _acabar(g: bool) -> void:
 	if not g and con_b != null and con_b.revive(): return
 	acabado = true
+	if not g and viv != null: viv.guarda_eco()
 	carga = -1.0
 	hero.carga = -1.0
 	fin.emit(g)
@@ -562,9 +574,15 @@ func _heroe(d: float) -> void:
 	y1 = maxf(0.0, world.y(np))
 	if alto > 0.0 or y1 < y0 - 0.3: alto = maxf(0.0, y0 + alto - y1)
 	pos = np
-	base_y = move_toward(base_y, world.y(pos), d * 9.0) if alto <= 0.0 else world.y(pos)
+	nado = world.mapa == null and world.agua(pos) and world.y(pos) < -0.7 and alto <= 0.0 and not mt
+	base_y = move_toward(base_y, -0.95 if nado else maxf(-0.5, world.y(pos)), d * (4.0 if nado else 9.0)) if alto <= 0.0 else maxf(-0.5, world.y(pos))
+	if nado:
+		if corre: corre = false
+		e_agua -= d * v.length()
+		if e_agua <= 0.0: e_agua = 2.2; sfx.play("agua", 0.1); fx(0, pos, 1.2, 0.5, Color("bfe8ff"))
+	hero.nada = nado; hero.escala = trepa > 0.0 and alto <= 0.0 and v.length() > 0.5
 	pie += v.length() * d
-	if pie > 1.45 and esq <= 0.0 and alto <= 0.0:
+	if pie > 1.45 and esq <= 0.0 and alto <= 0.0 and not nado:
 		pie = 0.0
 		sfx.play("agua" if pel.hay_charco(pos) or world.agua(pos) else {"cumbre": "nieve", "galerias": "piedra", "castillo": "piedra", "templo": "piedra", "guarida": "piedra", "capilla": "piedra", "brasa": "piedra", "nido": "tierra", "quemada": "piedra", "fondo": "agua"}.get(zona, "tierra"), 0.1)
 	mat_h.set_shader_parameter("flash", hfl)
@@ -733,9 +751,13 @@ var mon: RefCounted
 const Consumo := preload("res://scripts/consumo.gd")
 var con_b: RefCounted
 const Noche := preload("res://scripts/noche.gd")
+const Vivo := preload("res://scripts/vivo.gd")
 const Bandas := preload("res://scripts/bandas.gd")
 var noc: RefCounted
 var ban
+var viv
+var nado := false            # en agua honda
+var e_agua := 0.0
 const Cielo := preload("res://scripts/cielo.gd")
 var cie: Node3D
 ## Fuegos que suenan cerca: braseros, fogatas y suelo que arde
@@ -886,6 +908,7 @@ func _clase(d: float) -> void:
 	fte = "entorno"
 	if noc != null and not acabado: noc.tick(d)
 	if ban != null and not acabado: ban.tick(d)
+	if viv != null and not acabado: viv.tick(d)
 	var pe := expl
 	expl = []
 	for q: Array in pe.slice(0, 6): fte = q[3] if q.size() > 3 else "estalla"; _estalla(q[0], q[1], q[2])
@@ -1267,14 +1290,14 @@ func _criaturas(d: float) -> void:
 		if b["lado"] and e.est == 0 and dist > e.r + 1.6: meta += PI / 2       # los cangrejos andan de costado
 		var falta := angle_difference(e.rot, meta)
 		var giro := clampf(falta * 9.0, -float(pes[1]), float(pes[1]))
-		e.rot += giro * d
+		if not (e.est == 6 and e.ult == "pasada"): e.rot += giro * d
 		if e.est == 0 and not b.has("vuela"): v *= clampf(cos(falta), 0.3, 1.0)
 		if e.lento > 0.0: v *= 0.75 if b.has("jefe") else 0.45
 		if not gordo: v *= vn * (1.45 if e.prisa > 0.0 else 1.0)
 		e.prisa = maxf(0.0, e.prisa - d); e.prot = maxf(0.0, e.prot - d)
 		if b.has("huye") and dist < 14.0: v = -dir.rotated(sin(t * 1.3) * 0.7) * e.vel * (0.5 if e.lento > 0.0 else 1.0); e.est = 0; e.g = 0.0
 		if e.rai > 0.0 and e.est not in [2, 3]: v *= 0.4 if gordo else 0.0
-		if (i + par) % 4 == 0: e.yt = 0.0 if b.has("vuela") else world.y(e.p)
+		if (i + par) % 4 == 0: e.yt = 0.0 if b.has("vuela") else maxf(-0.6, world.y(e.p))
 		e.y = move_toward(e.y, e.yt, d * 7.0)
 		if e.yt < -0.3 and zona != "quemada":
 			if e.moj < 1.0: e.moj = 3.0
@@ -2067,6 +2090,8 @@ func _dibujar(d: float) -> void:
 		c[e.id] = i + 1
 		var ba := Basis(Vector3.UP, e.rot)
 		if absf(e.lad) > 0.02: ba *= Basis(Vector3.BACK, e.lad)
+		if e.b.has("eco"): mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * 0.001), Vector3(e.p.x, -5.0, e.p.y))); continue
+		if e.est == 6 and e.ult == "pasada": mm.set_instance_transform(i, Transform3D(ba.scaled(Vector3.ONE * e.esc), Vector3(e.p.x, 2.6, e.p.y))); mm.set_instance_custom_data(i, Color(e.ph, e.fl, 1.0, 0.0)); continue
 		mm.set_instance_transform(i, Transform3D(ba.scaled(Vector3.ONE * e.esc), Vector3(e.p.x, (11.0 if e.b.has("vuelo") else -9.0) if e.est == 6 and e.b.has("ataques") else e.y, e.p.y)))
 		mm.set_instance_custom_data(i, Color(e.ph, e.fl, e.cam, 0.0 if e.id == "muneco" else e.g + (10.0 if e.g > 0.0 and e.g < 10.0 and _especial(e) else 0.0)))
 	if ban != null: ban.dibuja()

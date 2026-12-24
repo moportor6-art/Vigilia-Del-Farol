@@ -8,18 +8,17 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.72**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.74**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
-| 3 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
-| 4 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
-| 5 | 2.0 | ❌ **Modo Aventura:** el Veloren clásico a nuestra medida: explorar sin reloj, aldeas, encargos y mazmorras | Veloren |
-| 6 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
-| 7 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
+| 2 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
+| 3 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
+| 4 | 2.0 | ❌ **Modo Aventura:** el Veloren clásico a nuestra medida: explorar sin reloj, aldeas, encargos y mazmorras | Veloren |
+| 5 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
+| 6 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
 
 El detalle de cada una está en «Ideas de los otros juegos».
 
@@ -33,6 +32,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.74 | Mundo vivo: encargos, eco del caído, invasiones, ladrona de cera, meteoros, nadar y sonidos del clima |
 | ✅ 1.72 | Pueblos pequeños: bandas con escudos y chamán, y campamentos que se asaltan |
 | ✅ 1.717 | Cuatro mapas: Guarida del Culto, Capilla del Mar, Corazón de Brasa y Nido de la Viuda |
 | ✅ 1.713 | Templo Hueco: nueve salas, soldados haniwa, el Mariscal de Barro y los mapas en su propio paquete |
@@ -223,6 +223,16 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
 
+## ✅ 1.74 — Mundo vivo
+- ✅ **Encargos durante la noche:** un vecino te llama y te pide escoltarlo, traerle su zurrón, llevar un recado o cazar a una criatura con mote. Aceptar es acercarse; pasar de largo no cuesta nada. Tres seguidos dan cofre y equipo
+- ✅ **Eco del caído:** donde perdiste te espera tu sombra, con tu clase, tu aspecto y tu arma. Al vencerla te devuelve cera y equipo
+- ✅ **Invasión:** si dejas abierta una grieta, se cuelan las criaturas de otra tierra durante 50 segundos. Si aguantas, cofre
+- ✅ **Ladrona de cera:** te toca, te roba y huye. Si la alcanzas, recuperas lo tuyo y 25 más
+- ✅ **Lluvia de meteoros:** esquiva y luego pica el hierro y las gemas que quedan en el suelo
+- ✅ **Aguas hondas:** en el centro de los ríos ya se nada, con la animación de Veloren. También se trepa a los escalones con la suya
+- ✅ **El dragón cruza volando** y deja una línea de fuego a su paso
+- ✅ Lluvia, viento y truenos grabados; cursor propio en PC; riendas al montar
+
 ## ✅ 1.72 — Pueblos pequeños
 - ✅ **Bandas con orden:** los de escudo cierran filas y luego cargan, los tiradores se quedan detrás, el chamán cura y el jefe manda. Sin jefe se quedan aturdidos
 - ✅ **Escudos de verdad:** paran casi todo lo que llega de frente. Rodéalos, o pártelos con un mazo
@@ -281,19 +291,6 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Nido de la Viuda** (nuestro): túneles con telarañas y huevos que eclosionan, en la 1.717
 - ✅ Techos que se quitan al entrar, puertas ensanchadas, criaturas que rodean los muros y plano en el minimapa
 - ❌ Por probar: aldeas, ciudad del desierto, mina enana, poblado gnarling y escondite pirata
-
-## 1.74 — Mundo vivo
-- ❌ **Invasión:** si dejas abierta una grieta, su zona entra en la tuya con sus criaturas *(Brechas)*
-- ❌ **Eco del caído:** tu última derrota vuelve como señor menor, con tu clase y tus mejoras *(Brechas)*
-- ❌ **Ladrona de cera** que huye con tu botín, y lluvia de meteoros *(Hytale)*
-- ❌ Nadar en aguas hondas y trepar (animaciones ya grabadas)
-- ❌ Caída del cuerpo al morir y ataque propio del dragón
-- ❌ Lluvia, viento y trueno grabados; cursor propio en PC; riendas al montar
-
-### Encargos durante la noche (1.74)
-- ❌ Un vecino o viajero te pide algo a mitad de partida: **escoltarlo** hasta su campamento, **traerle** algo perdido, **llevar un recado** o **cazar** a una criatura con nombre. Veloren tiene escoltas, cacerías, recados y entregas *(Veloren)*
-- ❌ Aceptar es acercarse; pasar de largo no cuesta nada. Premio según lo lejos y lo peligroso
-- ❌ Cadenas de tres encargos seguidos con premio mayor
 
 ## 1.8 — Largo plazo
 - ❌ **Segunda clase:** al llegar a maestría alta eliges otra y heredas parte de sus talentos *(Lineage 2)*

@@ -30,6 +30,11 @@ var fam := "espada"
 var aire := 0.0             # salto, capa y guardia
 var sube := 0.0
 var planea := false
+var nada := false          # agua honda
+var escala := false        # sube un escalón
+var nt := 0.0
+var nk := 0.0
+var ek := 0.0
 var guardia := false
 var rota := false
 var montada := false
@@ -444,6 +449,10 @@ func _veloren(d: float, k: float, c: float, resp: float) -> void:
 	elif montada and Golpes.hay("monta"):
 		var q := "monta_c" if k > 0.3 else "monta"
 		_gesto(Golpes.pose(q, Golpes.vuelta(q, t)), 1.0 if clip == "" else 0.0, false)
+	nk = move_toward(nk, 1.0 if nada and final == 0 else 0.0, d * 5.0); ek = move_toward(ek, 1.0 if escala and final == 0 and nk <= 0.0 else 0.0, d * 9.0)
+	if nk > 0.0 or ek > 0.0:
+		var q := "nada" if nk > 0.0 else "trepa"
+		if Golpes.hay(q): nt += d * (0.45 + 0.9 * k); _gesto(Golpes.pose(q, Golpes.vuelta(q, nt)), maxf(nk, ek) * (1.0 if clip == "" else 0.3), true)
 	if rota and Golpes.hay("aturdido"):
 		rota_t = minf(3.0, rota_t + d * 3.0 / 1.3)
 		_gesto(Golpes.pose("aturdido", rota_t), smoothstep(0.0, 0.2, rota_t), false)

@@ -188,7 +188,7 @@ func _nivel(x: int, z_: int) -> float:
 	var r := 1.0
 	if RIOS.has(zona):
 		r = absf(n3.get_noise_2dv(p))
-		if r < cauce: return -0.5
+		if r < cauce: return -1.0 if r < cauce * 0.42 and zona not in ["cumbre", "quemada"] and not LAVA.has(zona) else -0.5
 	if r < cauce * 1.9: return 0.0
 	var m := n4.get_noise_2d(floorf(p.x) + 0.5, floorf(p.y) + 0.5)
 	return 2.0 if m > 0.74 else 1.0 if m > 0.56 else 0.0

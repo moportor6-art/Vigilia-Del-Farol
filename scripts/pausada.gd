@@ -41,7 +41,7 @@ static func guarda(main) -> bool:
 	for k: String in SUELTOS: d["s"][k] = g.get(k)
 	var bi := []
 	for e in g.en:
-		if e.hp <= 0.0 or e.fuera or e.b.has("huye") or e.b.has("banda") and g.ban.dormida(e): continue
+		if e.hp <= 0.0 or e.fuera or e.b.has("huye") or e.b.has("banda") and g.ban.dormida(e) or e.b.has("eco") or e.b.has("ladrona"): continue
 		var q := {}
 		for k: String in BICHO: q[k] = e.get(k)
 		if not is_same(e.b, g.fichas.get(e.id)):

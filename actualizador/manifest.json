@@ -1,3 +1,3 @@
-{"latest": "1.72", "app_min": "0.55",
+{"latest": "1.74", "app_min": "0.55",
  "app_url": {"android": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/android/Vigilia-0.55.apk", "windows": "https://github.com/moportor6-art/McDungeon2-Survivor/raw/vigilia-cubos/builds/windows/0.55.zip"},
- "notes": "Pueblos pequeños: bandas con escudos, tiradores y chamán, campamentos que se asaltan y 28 criaturas nuevas", "layers": {"1.72": {"android": {"file": "capa-1.72-android.pck", "size": 19447816, "md5": "b33c6b2ace205575ef914606a8f58c2e"},"windows": {"file": "capa-1.72-windows.pck", "size": 19447816, "md5": "b33c6b2ace205575ef914606a8f58c2e"}}}}
+ "notes": "Mundo vivo: encargos, el eco de tu última caída, invasiones, ladrona de cera, meteoros, nadar y sonidos del clima", "layers": {"1.74": {"android": {"file": "capa-1.74-android.pck", "size": 19659456, "md5": "29c137256dab59aaa0f6ace576b09906"},"windows": {"file": "capa-1.74-windows.pck", "size": 19659456, "md5": "29c137256dab59aaa0f6ace576b09906"}}}}

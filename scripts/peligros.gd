@@ -436,7 +436,7 @@ const ATAQUES := {
 	"heredera": ["embiste", "barrido", "llamar", "anillo"],
 	"ciervo": ["embiste", "pisoton", "anillo"], "madre_lodo": ["aliento", "llamar", "pisoton"], "rey_cantaro": ["lluvia", "hundir", "pisoton"],
 	"aliento_blanco": ["aliento", "embiste", "lluvia"], "tejedora": ["red", "hundir", "llamar"], "guardafaro": ["haz", "embiste", "anillo"],
-	"hidra": ["aliento", "barrido", "llamar", "pisoton"], "dragon": ["picado", "barrido", "aliento", "lluvia"], "guiverno_nube": ["picado", "anillo", "haz", "embiste"], "dagon": ["hundir", "barrido", "haz", "anillo"]}
+	"hidra": ["aliento", "barrido", "llamar", "pisoton"], "dragon": ["pasada", "picado", "barrido", "aliento", "lluvia"], "guiverno_nube": ["picado", "anillo", "haz", "embiste"], "dagon": ["hundir", "barrido", "haz", "anillo"]}
 const MENORES := {
 	"castillo": [["arlequin", "Bufón Mayor", 1.7, ["anillo", "embiste"]], ["strigoi", "Strigoi", 1.0, ["embiste", "aliento"]]],
 	"guarida": [["brujo", "Maestro de Coro", 1.7, ["anillo", "llamar"]], ["verdugo", "El que Firma", 1.25, ["barrido", "pisoton"]]],
@@ -493,6 +493,10 @@ func jefe(e, d: float, dir: Vector2, dist: float) -> Vector2:
 				e.est = 0; e.cd = desc
 		5: _canaliza(e, d, dir, desc)
 		6:
+			if e.ult == "pasada" and e.t > 0.0:
+				var u := clampf((2.5 - e.t - 0.9) / 1.4, 0.0, 1.0)
+				e.p = e.p0.lerp(e.dir, u); var r: Vector2 = e.dir - e.p0; e.rot = atan2(-r.x, -r.y); e.ph += d * 9.0
+				return Vector2.ZERO
 			if e.t <= 0.0:
 				e.est = 0; e.cd = desc
 				e.p = e.dir                    # aquí dir guarda el punto de salida
@@ -531,6 +535,12 @@ func _elige(e, dir: Vector2, dist: float, grande: float) -> void:
 			e.dir = g.pos + g.mover * 1.5
 			g.fx(0, e.p, 3.0, 0.4, Color("cfa870"))
 			g.fx(3, e.dir, 3.6 * grande, 1.5, Color("ff2f3c"))
+		"pasada":                              # sale por un lado, cruza la pantalla y deja una línea de fuego
+			var v := Vector2.from_angle(randf() * TAU)
+			var c: Vector2 = g.pos + g.mover * 1.5
+			e.est = 6; e.t = 2.5; e.p0 = c - v * 15.0; e.dir = c + v * 11.0; e.n = 0
+			g.sfx.voz(e.b["voz"], true)
+			for k in 10: caer(c + v * (k * 2.4 - 10.8), 1.9, 1.15 + k * 0.11, e.dmg * 0.8)
 		_:
 			e.est = 5; e.n = 0
 			e.t = {"anillo": 1.8, "aliento": 1.9, "llamar": 0.9, "lluvia": 1.2, "red": 1.0, "haz": 4.2, "barrido": 1.6}[a]

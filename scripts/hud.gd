@@ -1142,12 +1142,12 @@ func _suceso(s: Vector2, y: float) -> void:
 		_t(Vector2(s.x / 2 - an / 2, y + 20), suc[0], 24, Color(LLAMA, al), HORIZONTAL_ALIGNMENT_CENTER, an, true)
 		_t(Vector2(s.x / 2 - an / 2, y + 45), suc[1], 18, Color(PAPEL, al), HORIZONTAL_ALIGNMENT_CENTER, an)
 	elif not q.is_empty():
-		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.SUCESOS[q["k"]][0] + (": " + g.ret.MAL[q["mal"]][1] if q.get("mal", "") != "" else ""), ceili(q["t"])], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
+		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [q.get("nom", g.noc.SUCESOS[q["k"]][0]) + (", " + q["nom2"] if q.has("nom2") else "") + (": " + g.ret.MAL[q["mal"]][1] if q.get("mal", "") != "" else ""), ceili(q["t"])], 20, PAPEL, HORIZONTAL_ALIGNMENT_CENTER, 520)
 		_barra(Rect2(s.x / 2 - 110, y + 22, 220, 7), clampf(q["q"], 0.0, 1.0), LLAMA)
 	elif g.noc != null and not g.noc.bend.is_empty():
 		_t(Vector2(s.x / 2 - 260, y + 14), "%s  %d s" % [g.noc.bend["n"], ceili(g.noc.bend["t"])], 18, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
 	if not g.ret.ras.is_empty() and int(g.ret.ras["i"]) < 3: _flecha(s, g.ret.ras["p"])
-	if q.is_empty() or q["k"] in ["cerco", "estrellas"]: return
+	if q.is_empty() or q["k"] in ["cerco", "estrellas", "meteoros"]: return
 	_flecha(s, q["p"])
 
 ## Minimapa: tú en el centro; señores, cofres, sucesos y piedras. Lo que cae fuera se queda en el borde
@@ -1181,7 +1181,7 @@ func _mapa() -> void:
 			if v.length() < ALC * 0.93: lienzo.draw_rect(Rect2(c + v * k - Vector2(1.5, 1.5), Vector2(3, 3)), Color("7fd0a0", 0.8 * a))
 	for x: Array in g.extras: _marca(c, r, k, x[1], Color(Items.color(x[3]) if x[2] == "equipo" else Color("ffb0b0") if x[2] == "frasco" else Color("ffd76a"), a), 4.0, x[2] != "frasco")
 	if g.masc != null and g.masc.salvaje.has("mm"): _marca(c, r, k, g.masc.salvaje["p"], Color("8df08a", a), 4.0, true)
-	if g.noc != null and not g.noc.s.is_empty() and g.noc.s["k"] not in ["cerco", "estrellas"]: _marca(c, r, k, g.noc.s["p"], Color("8fe6ff", a), 5.0, true)
+	if g.noc != null and not g.noc.s.is_empty() and g.noc.s["k"] not in ["cerco", "estrellas", "meteoros"]: _marca(c, r, k, g.noc.s["p"], Color("8fe6ff", a), 5.0, true)
 	if g.modo == "mina" and g.rui != null and g.rui.meta() != Vector2.INF: _marca(c, r, k, g.rui.meta(), Color("8fe6ff", a), 5.0, true)
 	if not g.ret.ras.is_empty(): _marca(c, r, k, g.ret.ras["p"], Color("ffe08a", a), 5.0, true)
 	for q: Array in g.ret.aros: if q[0].hp > 0.0 and not q[0].b.has("menor"): _marca(c, r, k, q[0].p, Color(Color(g.ret.ATR[q[0].atr[0]][2]), a), 3.5, false)
