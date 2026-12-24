@@ -55,6 +55,8 @@ class E:
 	var moj := 0.0            # mojada
 	var fase := 0             # de los jefes: 0, 1 y 2
 	var atr := []             # atributos de veterana
+	var prisa := 0.0          # tótems: corre más, aguanta más
+	var prot := 0.0
 	var cupo := 1e12          # daño que aún puede recibir este segundo (jefes)
 
 const Marcha := preload("res://scripts/marcha.gd")
@@ -203,6 +205,8 @@ const Cifras := preload("res://scripts/cifras.gd")
 const Reto := preload("res://scripts/reto.gd")
 var ret := Reto.new(self)
 var _en_eco := false
+const Obst := preload("res://scripts/obstaculos.gd")
+var obs: Node3D
 const Auto := preload("res://scripts/auto.gd")
 var au := Auto.new(self)
 var vuelve := {}           # noche guardada que hay que poner al empezar
@@ -328,6 +332,7 @@ func _ready() -> void:
 		pel = Peligros.new()
 		pel.g = self
 		add_child(pel)
+		obs = Obst.new(); obs.g = self; add_child(obs)
 		sfx.ambiente(zona)
 	if modo in ["ruina", "mina", "refugio", "final"] and not demo:
 		pel.tipo = ""; pel.nube.emitting = false; pel.nube.visible = false
@@ -462,6 +467,7 @@ func _process(d: float) -> void:
 	fte = "entorno"
 	pel.paso(d)
 	pel.efectos(d)
+	obs.paso(d)
 	_recoger(d)
 	_dibujar(d)
 	if not demo: ret.tick(d); au.tick(d)
@@ -534,7 +540,7 @@ func _heroe(d: float) -> void:
 	empuje = empuje.lerp(Vector2.ZERO, minf(1, d * 5))
 	var vue: bool = mt and mon.rasgo("vuela")
 	var np: Vector2 = pos + (v + empuje + pel.viento) * d
-	if not vue: np = world.push_out(np, 0.4)
+	if not vue: np = world.push_out(np, 0.4); np = obs.fuera(np, 0.35)
 	var y0: float = maxf(0.0, world.y(pos)); var y1: float = maxf(0.0, world.y(np))
 	if not vue and not (mt and mon.rasgo("trepa")) and y1 > y0 + alto + 0.35:                       # un escalón: se salta, o se sube empujando un momento
 		trepa += d
@@ -631,6 +637,7 @@ func fulgor() -> void:
 	var ex := bono("ulti_t") + (2.0 if maes >= 15 else 0.0)      # maestría 15: definitiva mayor
 	if maes >= 15: x *= 1.35
 	ult_c = 0.0; ult_n = 0
+	obs.golpea(pos, 7.0, x); obs.tala(pos, 4.5, mira)
 	for i in 2: fx(0, pos, 11.0 - i * 2.5, 0.8 + i * 0.15, Color(Color(Clases.C[cl]["col"]), 0.42))
 	match cl:
 		"vigia":
@@ -671,6 +678,7 @@ func poder_fin() -> void:
 	hero.lanza_clip(Heroe.Golpes.PODER.get(cl, "poderoso1"), dir, 0.8, cl in ["cazadora", "ballestero"], 0.85)
 	sac = maxf(sac, 0.15 + 0.15 * k)
 	ef.poder.call_deferred(cl, dir)
+	obs.golpea(pos, 4.2, x, dir, -0.1); obs.tala(pos + dir * 1.8, 1.7, dir)
 	match cl:
 		"vigia":
 			sfx.play("tajo")
@@ -808,6 +816,7 @@ func _estalla(p: Vector2, r: float, x: float, arma := false, tipo_e := "") -> vo
 	sfx.play("estallido", 0.08)
 	fx(0, p, r * 1.15, 0.35, Color("ff9a50") if tipo_e == "" else {"hielo": Color("9fd8ff"), "veneno": Color("a8e070"), "luz": Color("ffe8b0")}[tipo_e], 0.0, 0.5)
 	ef.estallido(p, r, tipo_e)
+	obs.golpea(p, r, x)
 	for e in cerca(p, r):
 		if arma: _toque(e, x, (e.p - p).normalized() * 4.0, "arma")
 		else: herir(e, x, (e.p - p).normalized() * 5.0, "fuego")
@@ -1231,12 +1240,13 @@ func _criaturas(d: float) -> void:
 		e.rot += giro * d
 		if e.est == 0 and not b.has("vuela"): v *= clampf(cos(falta), 0.3, 1.0)
 		if e.lento > 0.0: v *= 0.75 if b.has("jefe") else 0.45
-		if not gordo: v *= vn
+		if not gordo: v *= vn * (1.45 if e.prisa > 0.0 else 1.0)
+		e.prisa = maxf(0.0, e.prisa - d); e.prot = maxf(0.0, e.prot - d)
 		if b.has("huye") and dist < 14.0: v = -dir.rotated(sin(t * 1.3) * 0.7) * e.vel * (0.5 if e.lento > 0.0 else 1.0); e.est = 0; e.g = 0.0
 		if e.rai > 0.0 and e.est not in [2, 3]: v *= 0.4 if gordo else 0.0
 		if (i + par) % 4 == 0: e.yt = 0.0 if b.has("vuela") else world.y(e.p)
 		e.y = move_toward(e.y, e.yt, d * 7.0)
-		if e.yt < -0.3:
+		if e.yt < -0.3 and zona != "quemada":
 			if e.moj < 1.0: e.moj = 3.0
 			if not gordo: v *= 0.65
 		if (i + par) % 12 == 0 and pel.hay_charco(e.p) and not b.has("vuela"): e.moj = 3.0
@@ -1568,6 +1578,7 @@ func _pega(dir: Vector2, rad: float, n: int, x: float, fin: bool, fam: String) -
 		fx(1, pos, rad, 0.26, Color("fff0c8") if fin else Color("ffc067"), atan2(-dir.x, -dir.y), 0.42)
 	if w["kb"] > 10.0:
 		fx(0, pos + dir * 1.4, rad * 0.8, 0.35, Color("ffe0a0")); sac = maxf(sac, 0.12)
+	obs.golpea(pos, rad, x, dir, arco)
 	for e in cerca(pos, rad):
 		if (e.p - pos).normalized().dot(dir) > arco:
 			_toque(e, x, (e.p - pos).normalized() * w["kb"], "arma")
@@ -1869,6 +1880,7 @@ func _proyectiles(d: float) -> void:
 			if ob != null:
 				q["v"] = (q["v"] as Vector2).lerp((ob.p - q["p"]).normalized() * 13.0, minf(1, d * 9))
 		q["p"] += q["v"] * d
+		if q["vida"] > 0.0 and obs.toca(q["p"], q["d"]) and q["pasa"] <= 0: q["vida"] = 0.0
 		for e in cerca(q["p"], 0.25):
 			if not q["hit"].has(e):
 				q["hit"][e] = 1

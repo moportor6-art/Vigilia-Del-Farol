@@ -7,6 +7,8 @@ const L := {
 	"bajas": ["Cazador de noches", "Vence a %d criaturas", [100, 1000, 5000, 20000, 60000], "Azote de la noche"],
 	"veteranas": ["Contra lo grande", "Vence a %d veteranas", [5, 25, 100, 400], "Domador de veteranas"],
 	"gigantes": ["Tala de gigantes", "Vence a %d gigantes", [5, 40, 200, 800], "Tumbagigantes"],
+	"rotos": ["Manos quietas", "Rompe %d objetos", [25, 200, 1000, 5000], "Rompelotodo"],
+	"talados": ["Leña fresca", "Tira %d árboles o rocas", [10, 100, 500], "Tormenta en el bosque"],
 	"legendarias": ["Cacería mayor", "Vence a %d bestias legendarias", [1, 5, 20, 60], "Sigue huellas"],
 	"amuletos": ["Al cuello", "Consigue %d amuletos", [1, 4, 8, 12], "Coleccionista de reglas"],
 	"atributos": ["Ni veloz ni blindada", "Vence a %d criaturas con atributo", [5, 40, 200, 800], "Contra todas"],

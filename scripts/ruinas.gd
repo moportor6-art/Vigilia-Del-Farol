@@ -36,6 +36,7 @@ var _mue := 0.0
 var nat := false            # suelo de roca en vez de losas
 var _sol := []              # círculos macizos
 var semilla := 0
+var fosos := []             # lava: [centro, radio]
 
 static func datos_de(d: Dictionary) -> Dictionary:
 	if not d.get("ruinas") is Dictionary: d["ruinas"] = {}
@@ -133,6 +134,13 @@ func _pon(id: String, p: Vector2, s := 1.0, rad := 0.0, rot := -1.0) -> MeshInst
 	if rad > 0.0: _sol.append([p, rad])
 	return n
 
+## Foso de lava en el suelo de una sala
+func foso(p: Vector2, r: float) -> void:
+	fosos.append([p, r])
+	var n: Node3D = g.pel._poza(r)
+	n.position = Vector3(p.x, 0.0, p.y)
+	add_child(n)
+
 func _luz(p: Vector2, col: Color, e := 2.2, r := 10.0) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.light_color = col; l.light_energy = e; l.omni_range = r; l.position = Vector3(p.x, 2.4, p.y)
@@ -148,7 +156,8 @@ func _amuebla(i: int) -> void:
 		"inicio": _pon("portal", c, 0.8); for q: Vector2 in esq: _pon("tumba1", c + q * 6.4, 1.6, 0.6, PI)
 		"lucha":
 			for q: Vector2 in esq: _pon("pilar1", c + q * 4.4, 1.0, 0.75, 0.0)
-			for k in 5: _pon(["barril", "caja_g", "hueso2"].pick_random(), c + Vector2(randf_range(-7, 7), [-7.4, 7.4].pick_random()), 1.0, 0.0)
+			for k in 6: g.obs.pon(["barril", "caja", "cajon", "vasija", "polvora"].pick_random(), c + Vector2(randf_range(-7, 7), [-7.2, 7.2].pick_random()))
+			if g.zona == "quemada": for q: Vector2 in [Vector2(-3.2, 0), Vector2(3.2, 0)]: foso(c + q, 1.5)
 		"trampa":
 			for x in range(-3, 4): for y in range(-3, 4):
 				var p := c + Vector2(x, y) * 2.2

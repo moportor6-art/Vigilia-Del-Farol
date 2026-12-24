@@ -50,6 +50,7 @@ func _piso() -> void:
 
 func _piso_b() -> void:
 	for n in get_children(): n.queue_free()
+	g.obs.limpia(); fosos.clear()
 	_sol.clear(); F.clear(); cen.clear(); campo.clear()
 	vista_t = false; tramp = Vector2.INF; elev = Vector2.INF; guar = null; _nt = null
 	_baja = 0.0; _gota = 5.0; bajas0 = g.bajas
@@ -121,11 +122,19 @@ func _rocas() -> void:
 		hecho += 1
 		if not fondo() and tramp == Vector2.INF and i > 0 and k > n and raro != "nido": tramp = p; g.con_b.vetas[-1]["tapa"] = true
 	if not fondo() and tramp == Vector2.INF and raro != "nido": tramp = _hueco(cen.size() - 1, 2.0)
+	if tramo(g.piso) == 3 and not fondo():         # La Fragua: fosos de lava
+		for k in cen.size() * 2:
+			var i := 1 + randi() % maxi(1, cen.size() - 1)
+			var p: Vector2 = cen[mini(i, cen.size() - 1)] + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 4.0)
+			if fuera(p, 1.3).distance_to(p) < 0.01 and p.distance_to(cen[0]) > 6.0 and (raro != "nido" or p.distance_to(cen[-1]) > 7.5) and (tramp == Vector2.INF or p.distance_to(tramp) > 3.4) and fosos.size() < 5 and not fosos.any(func(q): return q[0].distance_to(p) < 4.0) and not g.con_b.vetas.any(func(v): return v["p"].distance_to(p) < 2.0): foso(p, randf_range(1.1, 1.7))
 	for k in 12:
 		var i := randi() % cen.size()
 		var a := randf() * TAU
 		var p := fuera(cen[i] + Vector2.from_angle(a) * 14.0, 0.7)
-		if p.distance_to(cen[0]) > 3.0 and p.distance_to(tramp) > 2.0: _pon(["caja_g", "barril", "hueso2", "gema1", "veta1", "hueso1"].pick_random(), p, 0.9)
+		if p.distance_to(cen[0]) > 3.0 and p.distance_to(tramp) > 2.0:
+			var que: String = ["caja", "barril", "cajon", "polvora", "hueso2", "gema1", "veta1", "hueso1"].pick_random()
+			if que in g.obs.TIPO: g.obs.pon(que, p)
+			else: _pon(que, p, 0.9)
 
 func _guardian() -> void:
 	if g.piso % 10 == 0:

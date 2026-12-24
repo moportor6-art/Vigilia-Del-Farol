@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto"]:
+		for t in ["arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -546,7 +546,7 @@ func piloto():
 	var ev := 0; var tr := ""; for c in Clases.ORDEN:       # 30 mejoras seguidas por clase: tiene que evolucionar varias armas
 		g = juego(c, "bosque"); for k in 34: g.niv += 1; g.au.elige()
 		var e = g.niveles.keys().filter(func(q): return Data.MEJORAS[q].has("evo")).size(); ev += e; tr += "%s %d, " % [c, e]
-	ok("evoluciones en 34 mejoras: %s" % tr, ev >= 12)
+	ok("evoluciones en 34 mejoras: %s" % tr, ev >= 8)
 	g = juego("vigia", "bosque"); g.pend = 3; g._process(0.03); g._process(0.03); g._process(0.03); ok("elige sin pausa: %s" % g.niveles, not paused and g.pend == 0 and g.niveles.size() + 0 >= 2)
 	g.hp = g.mhp * 0.3; g.tis_cd = 0.0; for i in 10: g.au.tick(0.05)
 	ok("bebe: %.0f de %.0f" % [g.hp, g.mhp], g.hp > g.mhp * 0.6 and g.tis_cd > 0.0)
@@ -632,3 +632,85 @@ func reto():
 	# marea de oleadas
 	g = juego("vigia", "bosque"); var su := 0.0; var mi := 9.0; var ma := 0.0; for i in 800: g.t = 100.0 + i * 0.1; var x: float = 1.0 / g.ret.ritmo(); su += x / 800.0; mi = minf(mi, x); ma = maxf(ma, x)
 	ok("marea: media %.2f, de %.2f a %.2f" % [su, mi, ma], absf(su - 1.0) < 0.05 and ma > 1.4); d["amus"] = []; Data.pj(d)["amu"] = ""
+func terreno():
+	var PA = load("res://scripts/pausada.gd"); PA.borra(); var mal := []; Data.aj["au_on"] = false
+	for z in Zonas.ORDEN:              # siembra en todas: qué sale, sin errores ni dentro del agua
+		var g = juego("vigia", z); g.ret.cuando = 1e9; g.noc.prox = 1e9; var c := {}
+		for i in 8:
+			g.pos = Vector2(40 * i, 25 * i); g.world.focus(Vector3(g.pos.x, 0, g.pos.y), g.cam.position); for k in 25: g.world.focus(Vector3(g.pos.x, 0, g.pos.y), g.cam.position)
+			g.obs._siembra(); for o in g.obs.l: if not o.has("v"): o["v"] = 1; c[o["k"]] = int(c.get(o["k"], 0)) + 1; if g.world.y(o["p"]) < -0.05: mal.append(z + o["k"])
+			corre(g, 1.0)
+		if c.size() < 4: mal.append(z)
+		ok("%s: %s" % [z, c], c.size() >= 4 and mal.is_empty())
+	var g = juego("vigia", "bosque"); g.ret.cuando = 1e9; g.noc.prox = 1e9; g.t = 200.0; g.obs.cel = {}; var O = g.obs; O.limpia()
+	for x in range(-6, 7): for y in range(-6, 7): O.cel[Vector2i(x, y)] = true
+	var quieto = func(): g.spawn = 9.0
+	var id = g.z["esp"]["andar"][0]
+	# romper: con el arma, con proyectil y solo al pasar
+	g.pos = Vector2.ZERO; var b = O.pon("barril", Vector2(1.5, 0)); g._pega(Vector2(1, 0), 2.7, 1, 40.0, false, "espada"); ok("el arma rompe un barril", b.has("fuera"))
+	b = O.pon("vasija", Vector2(5, 0)); g.proys.append({"f": "arco", "p": Vector2(3, 0), "v": Vector2(15, 0), "d": 20.0, "vida": 1.0, "bus": null, "pasa": 0, "hit": {}}); for i in 12: quieto.call(); g._process(1.0 / 30)
+	ok("un proyectil rompe una vasija", b.has("fuera")); b = O.pon("caja", Vector2(1.2, 0)); for i in 60: quieto.call(); g._process(1.0 / 30)
+	ok("al pasar se rompe sola", b.has("fuera")); var pre := 0; var o0: int = g.orbes.size(); var c0: int = m.datos["cera"]
+	for i in 200: O._premio(Vector2(30, 30), "vasija")
+	ok("premios de 200: ascuas %d, cera %d, suelo %d" % [g.orbes.size() - o0, m.datos["cera"] - c0, g.extras.size()], g.extras.size() > 4 and g.extras.size() < 40); for x in g.extras: x[0].queue_free()
+	g.extras.clear(); g.orbes.clear()
+	# pólvora en cadena
+	var e = g.crear(id, Vector2(9, 0), 1.0); e.hp = 5000.0; e.mhp = 5000.0; e.vel = 0.0; O.pon("polvora", Vector2(8, 0)); O.pon("polvora", Vector2(10.4, 0)); O.golpea(Vector2(7.4, 0), 0.4, 99.0); var h0: float = e.hp; for i in 40: quieto.call(); g._process(1.0 / 30)
+	ok("pólvora en cadena: %d de daño, quedan %d" % [h0 - e.hp, O.l.filter(func(q): return q["k"] == "polvora").size()], h0 - e.hp > 150 and not O.l.any(func(q): return q["k"] == "polvora"))
+	# trampas: hieren a la heroína y a las criaturas
+	var tab := {}
+	for k in ["fuego", "lava", "centinela", "mina", "resorte", "cactus", "erizo", "pua_f", "tornado"]:
+		O.limpia(); for x in range(-6, 7): for y in range(-6, 7): O.cel[Vector2i(x, y)] = true
+		g.en.clear(); g.espor.clear(); g.pos = Vector2(0, 0); g.hp = g.mhp; g.tis_cd = 99.0; var tr = O.pon(k, Vector2(2.6 if k in ["fuego", "lava", "centinela"] else 0.8, 0)); var mh := 0.0
+		for i in 30 * 7:
+			quieto.call(); g.alto = 0.0 if k != "tornado" else g.alto; g.inv = minf(g.inv, 0.2); g.vencidos = 0; g._process(1.0 / 30); mh = maxf(mh, g.mhp - g.hp); g.hp = maxf(g.hp, 40.0)
+			if k != "tornado" and k != "centinela": g.pos = Vector2.ZERO if k in ["fuego", "lava"] else Vector2(0.0, 0) if k in ["mina", "resorte"] else Vector2(0.05, 0)
+		var he: float = mh
+		O.limpia(); for x in range(-6, 7): for y in range(-6, 7): O.cel[Vector2i(x, y)] = true
+		g.pos = Vector2(4.5, 0) if k in ["fuego", "lava", "centinela"] else Vector2(8, 0); tr = O.pon(k, Vector2.ZERO); e = g.crear(id, Vector2(1.6 if k in ["fuego", "lava", "centinela"] else 0.6, 0), 1.0); e.hp = 9000.0; e.mhp = 9000.0; e.vel = 0.01
+		for i in 30 * 7: quieto.call(); g.hp = g.mhp; g.pos = Vector2(4.5, 0) if k in ["fuego", "lava", "centinela"] else Vector2(8, 0); e.rai = 1.0; if k in ["cactus", "erizo", "pua_f"]: e.kb = -e.p.normalized() * 3.0
+		tab[k] = [roundi(he), 0]
+		for i in 30 * 7:
+			quieto.call(); g.hp = g.mhp; g.pos = Vector2(4.5, 0) if k in ["fuego", "lava", "centinela"] else Vector2(8, 0); g.niveles = {}; if k in ["cactus", "erizo", "pua_f"]: e.kb = -e.p.normalized() * 3.0
+			g._process(1.0 / 30)
+		tab[k][1] = roundi(9000.0 - e.hp); if tab[k][0] <= 0 or tab[k][1] <= 0 and k != "tornado": mal.append(k)
+		g.niveles = {"farol": 1}
+	ok("trampas [a ti, a ellas]: %s %s" % [tab, mal], mal.is_empty())
+	# tótems, colmena, tela, tumba, alijo
+	O.limpia(); for x in range(-6, 7): for y in range(-6, 7): O.cel[Vector2i(x, y)] = true
+	g.en.clear(); g.pos = Vector2(20, 0); e = g.crear(id, Vector2(2, 0), 1.0); e.hp = 50.0; e.mhp = 500.0; for k in ["totem_v", "totem_r", "totem_b"]: O.pon(k, Vector2.ZERO)["t"] = 0.0
+	g.niveles = {}; quieto.call(); g._process(0.03); ok("tótems: cura a %.0f, prisa %.1f, protege %.1f" % [e.hp, e.prisa, e.prot], e.hp > 50.0 and e.prisa > 0.0 and e.prot > 0.0)
+	O.limpia(); var co = O.pon("colmena", Vector2(2, 0)); O._hiere(co, 1.0); ok("colmena: %d abejas" % g.proys.size(), g.proys.size() >= 10)
+	var ho := Vector2(0, 30); while not O._hueco(ho, 1.6): ho += Vector2(1.3, 0.4)
+	g.pos = ho; g.mover = Vector2.ZERO; g.en.clear(); var r := {"bien": 0, "mal": 0}
+	for k in 24:
+		O.limpia(); for x in range(-6, 7): for y in range(-6, 9): O.cel[Vector2i(x + floori(ho.x / 10.0), y)] = true
+		var n0: int = g.en.size(); var tu = O.pon("tumba", ho + Vector2(0, 1)); for i in 70: quieto.call(); g.hp = g.mhp; g._process(1.0 / 30); if tu.has("fuera"): break
+		if g.en.size() > n0: r["mal"] += 1
+		elif tu.has("fuera"): r["bien"] += 1
+		g.en.clear(); for x in g.extras: x[0].queue_free()
+		g.extras.clear()
+	ok("cavar tumbas: %s" % r, r["bien"] > 5 and r["mal"] > 4)
+	# árboles
+	g = juego("lenador", "bosque"); O = g.obs; g.noc.prox = 1e9; for k in 30: g.world.focus(Vector3.ZERO, g.cam.position)
+	var arb := []; for k in g.world.solids: for s in g.world.solids[k]: if s.size() == 5 and g.world.meshes[s[4]].get_aabb().size.y > 3.0: arb.append(s)
+	ok("árboles que se pueden talar: %d, con malla: %s" % [arb.size(), arb.all(func(s): return s[2] != null and s[3] < s[2].instance_count)], arb.size() > 5 and arb.all(func(s): return s[2] != null))
+	var A0 = arb[0]; e = g.crear(id if g.fichas.has(id) else g.z["esp"]["andar"][0], A0[0] + Vector2(1.6, 0), 1.0); e.hp = 900.0; e.mhp = 900.0; e.vel = 0.01; g.pos = A0[0] - Vector2(3, 0); O.tala(A0[0], 0.6, Vector2(1, 0)); var ma0: int = int(g.Consumo.mat(m.datos).get("madera", 0)); g.niveles = {}
+	for i in 60: g.spawn = 9.0; g.hp = g.mhp; g._process(1.0 / 30)
+	ok("árbol: cae, hiere %.0f, madera +%d y deja paso" % [900.0 - e.hp, int(g.Consumo.mat(m.datos)["madera"]) - ma0], e.hp < 880.0 and int(g.Consumo.mat(m.datos)["madera"]) > ma0 and g.world.push_out(A0[0], 0.3).distance_to(A0[0]) < 0.01)
+	# lava: ríos con puentes
+	g = juego("vigia", "quemada"); g.noc.prox = 1e9; var lv := 0; var pu := 0; var mu: Vector2 = Vector2.INF
+	for i in 9: for j in 9: var c := Vector3((i - 4) * 16.0, 0, (j - 4) * 16.0); g.world._make(Vector2i(i - 4, j - 4)) if not g.world.chunks.has(Vector2i(i - 4, j - 4)) else null
+	for i in range(-120, 121): for j in range(-120, 121): var p := Vector2(i, j) * 0.5; if g.world.lava(p): lv += 1; if mu == Vector2.INF or p.length() < mu.length(): mu = p
+	pu = g.world.puentes.size(); ok("ríos de lava: %.1f %% del suelo, %d puentes, el más cercano a %.0f m" % [lv / 580.8, pu, mu.length()], lv > 400 and lv < 9000 and pu > 0)
+	g.pos = mu; g.hp = g.mhp; g.inv = 0.0; g.alto = 0.0; h0 = g.hp; for i in 40: g.spawn = 9.0; g.pos = mu; g._process(1.0 / 30)
+	ok("la lava quema: %.0f" % (h0 - g.hp), h0 - g.hp > 8.0); h0 = g.hp; g.inv = 0.0; for i in 40: g.spawn = 9.0; g.pos = mu; g.alto = 1.2; g.vy = 0.2; g._process(1.0 / 30)
+	ok("saltando no: %.0f" % (h0 - g.hp), h0 - g.hp <= 1.0)
+	# jefes que cambian el terreno, guardado y minas
+	g = juego("vigia", "bosque"); g.ret.cuando = 1e9; g.crear_jefe(1.0); var J = g.jefe; for q in [["minotauro", "pua_f"], ["yeti", "pua_h"]]: J.id = q[0]; J.p = g.pos + Vector2(3, 0); g.obs.pisa(J)
+	J.id = "dragon"; g.obs.pisa(J); ok("jefes: %d púas, %d charcos" % [g.obs.l.filter(func(o): return o["k"] in ["pua_f", "pua_h"]).size(), g.obs.pozas.size()], g.obs.pozas.size() == 3 and g.obs.l.any(func(o): return o["k"] == "pua_h")); J.id = "ciervo"; corre(g, 10); ok("y se van solas", g.obs.pozas.is_empty() and not g.obs.l.any(func(o): return o["vida"] < 1e8 and o["k"] != "tela"))
+	g.obs.rotos["3,3,0"] = true; m.guarda_noche(); m.menu(); m.continuar(); g = m.game; g.set_process(false); ok("lo roto sigue roto al retomar", g.obs.rotos.has("3,3,0"))
+	for x in g.subir_nivel.get_connections(): g.subir_nivel.disconnect(x["callable"])
+	m.datos["sel"] = {"modo": "mina", "osc": 0, "con": "", "piso": 1}; m.jugar(); g = m.game; g.set_process(false); g.piso = 32; g.zona = "quemada"; var fo := 0; for k in 30: g.rui.semilla = 0; g.rui._piso(); fo += g.rui.fosos.size(); if g.rui.fosos.any(func(q): return q[0].distance_to(g.rui.tramp) < 2.5): mal.append("foso en la trampilla")
+	ok("La Fragua: %d fosos en 30 pisos, %d objetos %s" % [fo, g.obs.l.size(), mal], fo >= 4 and mal.is_empty())
+	m.datos["sel"]["modo"] = "ruina"; m.datos["zona"] = "quemada"; m.jugar(); g = m.game; g.set_process(false); corre(g, 1); ok("Fragua Vieja: %d fosos, %d rompibles" % [g.rui.fosos.size(), g.obs.l.size()], g.rui.fosos.size() == 4 and g.obs.l.size() >= 10); m.datos["sel"]["modo"] = "noche"

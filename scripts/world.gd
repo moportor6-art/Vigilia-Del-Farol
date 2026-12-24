@@ -22,7 +22,29 @@ var alts := {}       # trozo -> altura de cada casilla de medio metro (agua: -0.
 var puentes := {}    # trozo -> [centro, dirección, media longitud]
 var mat_r: ShaderMaterial
 const CAUCE := 0.055
-const RIOS := {"bosque": "3a7a9a", "marjal": "3a6a58", "cumbre": "a8d8f0", "galerias": "5a6ae0", "costa": "3a90a8", "selva": "2f8a7a"}
+var cauce := CAUCE
+var obs = null       # obstáculos de la partida
+const RIOS := {"bosque": "3a7a9a", "marjal": "3a6a58", "cumbre": "a8d8f0", "galerias": "5a6ae0", "costa": "3a90a8", "selva": "2f8a7a", "quemada": "ff5a10"}
+const SH_LAVA := """shader_type spatial;
+render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled, shadows_disabled;
+varying vec3 wp; varying float ori;
+float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float ru(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+void vertex(){ wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; ori = COLOR.r; VERTEX.y += 0.03 * sin(TIME * 0.9 + wp.x * 0.7 + wp.z); }
+void fragment(){
+	vec2 c = floor(wp.xz * 4.0) / 4.0; float t = TIME * 0.14;
+	float fl = ru(c * 0.55 + vec2(t, t * 0.6)) * 1.4;
+	float n = ru(c * 1.5 + vec2(fl - t * 0.8, fl)); float m = ru(c * 3.4 - vec2(t * 0.7, fl)); float gr = h2(c * 4.0);
+	float cos_ = smoothstep(0.4, 0.54, ru(c * 0.8 + vec2(fl * 0.6 + t * 0.5, -t * 0.3)));              // costra que flota
+	vec3 a = mix(vec3(0.3, 0.012, 0.004), vec3(0.62, 0.06, 0.004), smoothstep(0.25, 0.7, n));
+	a = mix(a, vec3(0.8, 0.17, 0.008), smoothstep(0.62, 0.95, n * 0.7 + m * 0.4));
+	a = mix(a, vec3(0.9, 0.36, 0.03), step(0.93, gr) * step(0.45, n));                              // motas amarillas del bloque de fuego
+	float gri = 1.0 - smoothstep(0.0, 0.07, abs(m - 0.5));                                          // grietas al rojo entre la costra
+	vec3 cr = mix(vec3(0.05, 0.02, 0.02) * (0.7 + 0.6 * gr), vec3(0.75, 0.1, 0.01), gri * 0.8);
+	a = mix(a, cr, cos_ * (1.0 - ori * 0.6)); a = mix(a, vec3(0.75, 0.15, 0.008), ori * (0.5 + 0.2 * sin(TIME * 2.0 + c.x + c.y)));
+	float br = max(a.r - a.g * 0.2, 0.0);
+	ALBEDO = a; EMISSION = a * (0.35 + 0.75 * br); ALPHA = 1.0;
+}"""
 const SH_RIO := """shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 uniform vec3 col : source_color;
@@ -74,9 +96,10 @@ func _ready() -> void:
 	n3.seed = seed_ + 19; n3.frequency = 0.0095
 	n4.seed = seed_ + 31; n4.frequency = 0.045
 	if RIOS.has(zona):
-		var sh := Shader.new(); sh.code = SH_RIO
+		var sh := Shader.new(); sh.code = SH_LAVA if zona == "quemada" else SH_RIO
+		if zona == "quemada": cauce = 0.034            # ríos más estrechos: se saltan planeando
 		mat_r = ShaderMaterial.new(); mat_r.shader = sh
-		mat_r.set_shader_parameter("col", Color(RIOS[zona])); mat_r.set_shader_parameter("hielo", zona == "cumbre")
+		if zona != "quemada": mat_r.set_shader_parameter("col", Color(RIOS[zona])); mat_r.set_shader_parameter("hielo", zona == "cumbre")
 	mat_s = Art.mat(Art.SH_PROP, {"fijo": true})
 	z = Zonas.Z[zona]
 	for h: String in z["suelo"]: cs.append(Art.rgb(h))
@@ -131,8 +154,8 @@ func _make(k: Vector2i) -> void:
 			if rad > 0.0:
 				if w.length() < 5.0 or list.any(func(o): return o[0].distance_to(w) < 2.6):
 					continue
-				if y(w) < -0.1 or absf(n3.get_noise_2dv(w)) < CAUCE + 0.02 and RIOS.has(zona): continue
-				list.append([w, rad])
+				if y(w) < -0.1 or absf(n3.get_noise_2dv(w)) < cauce + 0.02 and RIOS.has(zona): continue
+				list.append([w, rad, null, xs.size(), id])        # malla e índice, por si se tala
 			elif y(w) < -0.1: continue
 			xs.append(Transform3D(Basis(Vector3.UP, r.randf() * TAU if id != "hito" else PI).scaled(Vector3.ONE * s), Vector3(p.x, -0.12 + maxf(0.0, y(w)), p.y)))
 		if xs.is_empty():
@@ -141,6 +164,7 @@ func _make(k: Vector2i) -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = meshes[id]
 		mm.instance_count = xs.size()
+		for li: Array in list: if li[4] == id: li[2] = mm
 		for i in xs.size():
 			mm.set_instance_transform(i, xs[i])
 		var mi := MultiMeshInstance3D.new()
@@ -157,8 +181,8 @@ func _nivel(x: int, z_: int) -> float:
 	var r := 1.0
 	if RIOS.has(zona):
 		r = absf(n3.get_noise_2dv(p))
-		if r < CAUCE: return -0.5
-	if r < CAUCE * 1.9: return 0.0
+		if r < cauce: return -0.5
+	if r < cauce * 1.9: return 0.0
 	var m := n4.get_noise_2d(floorf(p.x) + 0.5, floorf(p.y) + 0.5)
 	return 2.0 if m > 0.74 else 1.0 if m > 0.56 else 0.0
 
@@ -166,14 +190,19 @@ func _nivel(x: int, z_: int) -> float:
 func y(p: Vector2) -> float:
 	if rui != null: return 0.0
 	var k := Vector2i(floori(p.x / SZ), floori(p.y / SZ))
-	var h: float = alts[k][floori(p.y * 2.0 - k.y * 32.0) * 32 + floori(p.x * 2.0 - k.x * 32.0)] if alts.has(k) else _nivel(floori(p.x * 2.0), floori(p.y * 2.0))
+	var h: float = alts[k][clampi(floori(p.y * 2.0 - k.y * 32.0), 0, 31) * 32 + clampi(floori(p.x * 2.0 - k.x * 32.0), 0, 31)] if alts.has(k) else _nivel(floori(p.x * 2.0), floori(p.y * 2.0))
 	if h < 0.0:
 		if zona == "cumbre": return -0.12
 		if en_puente(p): return 0.16
 	return h
 ## Para discos y marcas: nunca bajo el agua
 func ras(p: Vector2) -> float: return maxf(-0.12, y(p))
-func agua(p: Vector2) -> bool: return zona != "cumbre" and y(p) < -0.3
+func agua(p: Vector2) -> bool: return zona not in ["cumbre", "quemada"] and y(p) < -0.3
+## Lava bajo un punto (ríos de la Tierra Quemada y fosos de ruinas y minas)
+func lava(p: Vector2) -> bool:
+	if rui != null: return rui.fosos.any(func(q): return q[0].distance_to(p) < q[1] * 0.9) if "fosos" in rui else false
+	return zona == "quemada" and y(p) < -0.3
+func hay_lava() -> bool: return zona == "quemada" or rui != null and "fosos" in rui and not rui.fosos.is_empty()
 func hielo(p: Vector2) -> bool: return zona == "cumbre" and rui == null and y(p) < -0.1
 
 func en_puente(p: Vector2) -> bool:
@@ -184,14 +213,14 @@ func en_puente(p: Vector2) -> bool:
 
 ## Un puente de tablas donde el río cruza por el medio del trozo
 func _puente(k: Vector2i, node: Node3D) -> void:
-	if not RIOS.has(zona) or zona == "cumbre" or hash(Vector3i(k.x, 5, k.y)) % 5 > 2: return
+	if not RIOS.has(zona) or zona == "cumbre" or hash(Vector3i(k.x, 5, k.y)) % 5 > (4 if zona == "quemada" else 2): return
 	for i in 36:
 		var p := Vector2(k) * SZ + Vector2(3.0 + (i % 6) * 2.0, 3.0 + (i / 6) * 2.0)
 		if absf(n3.get_noise_2dv(p)) > 0.012: continue
 		var u := Vector2(n3.get_noise_2d(p.x + 1.0, p.y) - n3.get_noise_2d(p.x - 1.0, p.y), n3.get_noise_2d(p.x, p.y + 1.0) - n3.get_noise_2d(p.x, p.y - 1.0)).normalized()
 		var a := 0.0; var b := 0.0
-		while a < 9.0 and absf(n3.get_noise_2dv(p + u * a)) < CAUCE: a += 0.5
-		while b < 9.0 and absf(n3.get_noise_2dv(p - u * b)) < CAUCE: b += 0.5
+		while a < 9.0 and absf(n3.get_noise_2dv(p + u * a)) < cauce: a += 0.5
+		while b < 9.0 and absf(n3.get_noise_2dv(p - u * b)) < cauce: b += 0.5
 		if a >= 9.0 or b >= 9.0: continue
 		var c := p + u * (a - b) * 0.5
 		var l := (a + b) * 0.5 + 0.9
@@ -199,7 +228,7 @@ func _puente(k: Vector2i, node: Node3D) -> void:
 		var ar := Art.new()
 		var n := int(l * 2.0 / 0.5)
 		for t in n:
-			var co := Art.rgb("8a6238") * (0.8 + 0.25 * float(hash(Vector2i(t, k.x)) % 100) / 100.0); co.a = 0.0
+			var co := Art.rgb("8a6238" if zona != "quemada" else "4a4248") * (0.8 + 0.25 * float(hash(Vector2i(t, k.x)) % 100) / 100.0); co.a = 0.0
 			for d: Vector3i in Art.DIRS: ar.cara(Vector3(-l + t * 0.5, 0.0, -1.5), d, Vector3(0.44, 0.16, 3.0), co)
 		for e in 2:
 			var z0 := -1.62 if e == 0 else 1.5

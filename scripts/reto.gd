@@ -111,6 +111,7 @@ func aro(e) -> void:
 func filtra(e, x: float, ti: String) -> float:
 	if x >= 1e6: return x
 	if e.b.has("eterna"): return 0.0
+	if e.prot > 0.0: x *= 0.55
 	if "blindada" in e.atr and not g.cargado and ti != "impacto": x *= 0.4
 	if e.b.has("jefe") or e.b.has("menor"):        # un jefe no cae en segundos: por mucho que pegues, hay un límite por segundo
 		x = minf(x, e.cupo)
@@ -142,7 +143,7 @@ func tick(d: float) -> void:
 		for q: Array in aros:
 			var e = q[0]
 			if "gelida" in e.atr and e.p.distance_to(g.pos) < 3.6: g.frenada = maxf(g.frenada, 0.35)
-			if "vampirica" in e.atr: for o in g.cerca(e.p, 4.0): if not o.b.has("eterna"): o.hp = minf(o.mhp, o.hp + minf(o.mhp * 0.01, e.mhp * 0.01))
+			if "vampirica" in e.atr: for o in g.cerca(e.p, 4.0): if not o.b.has("eterna") and not o.b.has("jefe") and not o.b.has("menor"): o.hp = minf(o.mhp, o.hp + minf(o.mhp * 0.01, e.mhp * 0.01))
 	if amu == "sanguijuela" and not g.acabado: g.hp = maxf(1.0, g.hp - g.mhp * 0.008 * d)
 	if amu == "arena": for i in 3: g.acd[i] = maxf(0.0, g.acd[i] - d)
 	if amu == "ojo" and g.noc != null and g.noc.roja_c > g.t + 300.0 and g.noc.roja <= 0.0: g.noc.roja_c = g.t + 300.0

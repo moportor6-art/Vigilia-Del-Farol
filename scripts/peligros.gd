@@ -74,7 +74,7 @@ func hay_charco(p: Vector2) -> bool:
 func freno() -> float:
 	if tipo == "charcos" and hay_charco(g.pos): return 0.62
 	if tipo == "frio" and frio >= 1.0: return 0.75
-	if tipo == "lava" and _en_celda(g.pos): return 0.8
+	if g.obs.en_lava(g.pos) or tipo == "lava" and _en_celda(g.pos): return 0.6
 	return 1.0
 
 func paso(d: float) -> void:
@@ -154,7 +154,8 @@ func _sembrar(cel: float, prob: float, _d: float) -> void:
 			if celdas[k]["n"] != null: celdas[k]["n"].queue_free()
 			celdas.erase(k)
 
-func _charco(rad: float) -> Node3D:
+func _charco(rad: float, lava := false) -> Node3D:
+	if lava or tipo == "lava": return _poza(rad)
 	var pl := PlaneMesh.new()
 	pl.size = Vector2.ONE * rad * 2.1
 	var s := Shader.new()
@@ -172,7 +173,6 @@ void fragment(){
 	EMISSION = ALBEDO * 0.35;
 	ALPHA = 0.86;
 }"""
-	if tipo == "lava": s.code = s.code.replace("mix(vec3(0.03, 0.10, 0.09), vec3(0.10, 0.24, 0.20), 0.5 + 0.5 * o)", "mix(vec3(0.42, 0.035, 0.0), vec3(0.9, 0.22, 0.015), 0.5 + 0.5 * o)").replace("ALBEDO * 0.35", "ALBEDO * 0.55").replace("0.86", "0.97")
 	var m := ShaderMaterial.new()
 	m.shader = s
 	var i: MeshInstance3D = g._mi(pl, m)
@@ -180,6 +180,23 @@ void fragment(){
 	var n := Node3D.new()
 	i.position.y = 0.05
 	n.add_child(i)
+	return n
+
+## Poza de lava redonda, con el mismo dibujo que los ríos
+static var _sh_poza: Shader
+func _poza(rad: float) -> Node3D:
+	if _sh_poza == null:
+		_sh_poza = Shader.new()
+		var c: String = g.world.SH_LAVA
+		c = c.replace("varying vec3 wp; varying float ori;", "varying vec3 wp;").replace("ori = COLOR.r; VERTEX.y += 0.03 * sin(TIME * 0.9 + wp.x * 0.7 + wp.z);", "")
+		c = c.replace("void fragment(){", "void fragment(){ vec2 q = (floor(UV * 20.0) + 0.5) / 10.0 - 1.0; float rr = length(q) + 0.07 * sin(atan(q.y, q.x) * 5.0); if (rr > 0.95) discard; float ori = smoothstep(0.72, 0.9, rr);")
+		_sh_poza.code = c
+	var pl := PlaneMesh.new(); pl.size = Vector2.ONE * rad * 2.1
+	var m := ShaderMaterial.new(); m.shader = _sh_poza
+	var i: MeshInstance3D = g._mi(pl, m)
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	i.position.y = 0.05
+	var n := Node3D.new(); n.add_child(i)
 	return n
 
 func _hoguera() -> Node3D:
@@ -376,11 +393,12 @@ func jefe(e, d: float, dir: Vector2, dist: float) -> Vector2:
 				e.est = 0; e.cd = desc
 				if furia and e.b.has("jefe"):
 					for k in 10: _espora(e.p, Vector2.from_angle(TAU * k / 10.0) * 6.5, e.dmg * 0.55)
+			g.obs.arrolla(e)
 			return e.dir * 15.0
 		3:
 			if e.t <= 0.0:
 				g.sfx.play("pisoton"); g.sac = 0.5 * grande; e.at = 1.0
-				g.fx(0, e.p, 6.0 * grande, 0.5, Color("ffb05a"))
+				g.fx(0, e.p, 6.0 * grande, 0.5, Color("ffb05a")); g.obs.pisa(e)
 				if dist < 5.2 * grande: g.dano_suelo(e.dmg)
 				e.est = 0; e.cd = desc
 		5: _canaliza(e, d, dir, desc)
@@ -390,7 +408,7 @@ func jefe(e, d: float, dir: Vector2, dist: float) -> Vector2:
 				e.p = e.dir                    # aquí dir guarda el punto de salida
 				e.dir = dir
 				g.sfx.play("pisoton"); g.sac = 0.5
-				g.fx(0, e.p, 5.0 * grande, 0.5, Color("ffb05a"))
+				g.fx(0, e.p, 5.0 * grande, 0.5, Color("ffb05a")); g.obs.pisa(e)
 				if e.p.distance_to(g.pos) < 3.6 * grande: g.dano_suelo(e.dmg)
 	return Vector2.ZERO
 
@@ -463,6 +481,7 @@ func _canaliza(e, d: float, dir: Vector2, desc: float) -> void:
 				e.sub = 9.0
 				for k in 7:
 					caer(g.pos + (Vector2.ZERO if k == 0 else Vector2.from_angle(TAU * k / 6.0 + randf()) * randf_range(2.5, 5.5)), 1.9, 1.0 + k * 0.1, e.dmg * 0.8, true)
+				if e.id in g.obs.LAVA: for k in 3: g.obs.charco(g.pos + Vector2.from_angle(randf() * TAU) * randf_range(2.8, 5.0), 1.3, 6.0)
 			"barrido":                 # una fila de estallidos que avanza hacia ti
 				e.sub = 0.5
 				var lat: Vector2 = dir.orthogonal()
@@ -475,7 +494,7 @@ func _canaliza(e, d: float, dir: Vector2, desc: float) -> void:
 					var n: MeshInstance3D = g._disco(2, Color("dfe4ff"), 2.0)
 					n.position = Vector3(p.x, 0.1 + g.world.ras(p), p.y)
 					add_child(n)
-					redes.append({"p": p, "t": 6.0, "n": n})
+					redes.append({"p": p, "t": 6.0, "n": n}); g.obs.red(p)
 	if e.t <= 0.0:
 		e.est = 0; e.cd = desc
 

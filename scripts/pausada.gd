@@ -53,6 +53,7 @@ static func guarda(main) -> bool:
 		bi.append(q)
 	d["bichos"] = bi
 	d["reto"] = g.ret.estado()
+	d["rotos"] = g.obs.rotos
 	d["orbes"] = g.orbes.map(func(o): return [o[0], o[1], 0.0])
 	d["extras"] = g.extras.map(func(x): return x.slice(1))
 	if g.con_b != null:
@@ -115,6 +116,8 @@ static func pon(g, d: Dictionary) -> void:
 		g.noc.tiempo = "claro"
 		if ti != "claro": g.noc.pon_tiempo(ti)
 		g._bonos()
+	g.obs.rotos = d.get("rotos", {})
+	if g.world.rui == null: g.obs.limpia()
 	for e in g.en: g.cnts[e.id] = int(g.cnts.get(e.id, 1)) - 1
 	g.en.clear(); g.jefe = null; g.menor = null
 	for x: Array in g.extras: x[0].queue_free()

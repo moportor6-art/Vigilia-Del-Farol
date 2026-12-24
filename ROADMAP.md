@@ -8,18 +8,19 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **1.6**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **1.7**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.7 | ❌ **Mundo vivo:** lava, trampas, pueblos pequeños, encargos durante la noche, objetos que se rompen, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Magicraft, Brechas, Hytale |
-| 3 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
-| 4 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
-| 5 | 2.0 | ❌ **Modo Aventura:** el Veloren clásico a nuestra medida: explorar sin reloj, aldeas, encargos y mazmorras | Veloren |
-| 6 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
-| 7 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
+| 2 | 1.72 | ❌ **Pueblos pequeños:** duendes, gnarling, gnolls, vampiros y más, en bandas con jefe, arqueros y chamán | Veloren |
+| 3 | 1.74 | ❌ **Mundo vivo:** encargos durante la noche, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Veloren, Brechas, Hytale |
+| 4 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
+| 5 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
+| 6 | 2.0 | ❌ **Modo Aventura:** el Veloren clásico a nuestra medida: explorar sin reloj, aldeas, encargos y mazmorras | Veloren |
+| 7 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
+| 8 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
 
 El detalle de cada una está en «Ideas de los otros juegos».
 
@@ -33,6 +34,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 1.7 | Terreno vivo: ríos de lava, 14 trampas, objetos que se rompen, pólvora, árboles que caen y tumbas que se cavan |
 | ✅ 1.6 | Veteranas con atributo, 12 amuletos, 10 bestias legendarias, cofres malditos, jefes que duran y armas flojas al día |
 | ✅ 1.5 | Botón AUTO, equipar lo mejor, fundir sobras y marcar piezas |
 | ✅ 1.4 | Guardar y salir, barajar, saltar y desterrar, minimapa, daño por fuente y actualizador que se repara solo |
@@ -203,19 +205,25 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Zonas 1 a 10 medidas** con un bot; el pico del minuto 4 en las zonas altas, suavizado
 - ❌ Ajuste fino con tus partidas de verdad
 
-## 1.7 — Mundo vivo
-- ❌ **Lava de verdad** (idea tuya): ríos de lava con puentes en la Tierra Quemada, con el mismo sistema de los ríos de agua. Mejor dibujo: corriente, costra oscura, borde al rojo y luz propia
-- ❌ **Lava como obstáculo en otros sitios:** grietas en las Galerías, un foso en la veta «La Fragua» de la mina y en la ruina Fragua Vieja. Se salta o se rodea; quema también a las criaturas
-- ❌ **Obstáculos de Veloren** (idea tuya), con modelos que la app ya trae. Todos hieren también a las criaturas:
-  - Lanzafuegos y lanzalava fijos, que avisan antes del chorro *(Tierra Quemada, mina, Fragua Vieja)*
-  - Centinela de barro que dispara flechas en ráfaga *(Dunas, Cuartel de Barro)*
-  - Minas que pitan y estallan al pisarlas *(Dunas, Galerías)*
-  - Tótems que ayudan a las criaturas cercanas hasta que los rompes *(Bosque, Marjal, Selva)*
-  - Colmenas: si las golpeas, sale un enjambre contra lo que haya cerca *(Bosque, Selva)*
-  - Cactus y erizos de mar que pinchan al rozarlos *(Dunas, Costa, Fondo)*
-  - Cristales que estallan en cadena *(Galerías)*; barricadas que cortan el paso y se rompen *(Bosque, ruinas)*
-  - Tornados que levantan y arrastran *(Islas del Cielo, Dunas)*
-- ❌ **Objetos que se rompen** con premio: barriles, cajas, vasijas, cristales *(Magicraft)*
+## ✅ 1.7 — Terreno vivo
+- ✅ **Ríos de lava con puentes** en la Tierra Quemada: corriente, costra oscura, grietas al rojo y luz propia. La paleta sale del bloque de fuego de Veloren. Quema a las criaturas también; se salta o se planea
+- ✅ **Fosos de lava** en La Fragua (mina, pisos 31 a 39) y en la ruina Fragua Vieja
+- ✅ **Trampas,** todas con aviso y todas hieren también a las criaturas: lanzafuegos, lanzalava, centinela de barro, minas, púas que saltan, cactus, erizos, púas de hielo, telarañas, enredaderas y tornados
+- ✅ **Tres tótems** que curan, aceleran o protegen a las criaturas hasta que los rompes, y **colmenas** que sueltan un enjambre
+- ✅ **Objetos que se rompen** con golpes, flechas, poderes o al pasar: barriles, cajas, vasijas, jarras, cestos, sacos y calabazas. Dan ascuas, cera, materiales, vida y a veces equipo *(Magicraft)*
+- ✅ **Pólvora y cristales** que estallan en cadena
+- ✅ **Árboles y rocas que se tiran** con el golpe cargado, la definitiva, explosiones y embestidas de jefe. El árbol aplasta y deja madera
+- ✅ **Cofres encerrados** entre barricadas y **tumbas** que se cavan: tesoro o susto
+- ✅ **Jefes que cambian el suelo,** como en Veloren: púas de hierro, púas de hielo, charcos de lava y telarañas
+- ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
+- ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
+
+## 1.72 — Pueblos pequeños
+- ❌ Más de 25 criaturas a dos patas con arma, con las animaciones de Veloren
+- ❌ Bandas: jefe, escudos delante, arqueros detrás y un chamán que cura
+- ❌ Campamentos con botín que se asaltan
+
+## 1.74 — Mundo vivo
 - ❌ **Invasión:** si dejas abierta una grieta, su zona entra en la tuya con sus criaturas *(Brechas)*
 - ❌ **Eco del caído:** tu última derrota vuelve como señor menor, con tu clase y tus mejoras *(Brechas)*
 - ❌ **Ladrona de cera** que huye con tu botín, y lluvia de meteoros *(Hytale)*
@@ -223,7 +231,7 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ❌ Caída del cuerpo al morir y ataque propio del dragón
 - ❌ Lluvia, viento y trueno grabados; cursor propio en PC; riendas al montar
 
-### Encargos durante la noche (1.7)
+### Encargos durante la noche (1.74)
 - ❌ Un vecino o viajero te pide algo a mitad de partida: **escoltarlo** hasta su campamento, **traerle** algo perdido, **llevar un recado** o **cazar** a una criatura con nombre. Veloren tiene escoltas, cacerías, recados y entregas *(Veloren)*
 - ❌ Aceptar es acercarse; pasar de largo no cuesta nada. Premio según lo lejos y lo peligroso
 - ❌ Cadenas de tres encargos seguidos con premio mayor
@@ -259,9 +267,9 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 
 ## Lo que queda por aprovechar de Veloren
 Inventario del 23 de diciembre de 2026, comparando sus archivos con lo que usa el juego.
-- ❌ **Los pueblos pequeños** (más de 25, ninguno usado): duendes, gnarling, gnolls, gnomos, soldados haniwa, kappas, jiangshi, sahagin, vampiros y arlequín, enanos de hierro, limos legoom, momias, adlets… Andan a dos patas y llevan arma: serían bandas con jefe, arqueros y chamán. Hay que grabar sus animaciones. *Propuesta: 1.7*
+- ❌ **Los pueblos pequeños** (más de 25, ninguno usado): duendes, gnarling, gnolls, gnomos, soldados haniwa, kappas, jiangshi, sahagin, vampiros y arlequín, enanos de hierro, limos legoom, momias, adlets… Andan a dos patas y llevan arma: serían bandas con jefe, arqueros y chamán. Hay que grabar sus animaciones. *Va en la 1.72*
 - ❌ **Razas para tu personaje:** humano, elfo, enano, orco, danari y draugr, con sus cabezas, pelos y barbas. *Propuesta: 1.8*
-- ❌ **Más trampas suyas:** telaraña y enredadera que atrapan, bloque de fuego, púas de hielo. *Propuesta: 1.7, con las demás*
+- ✅ **Más trampas suyas:** telaraña y enredadera que atrapan, bloque de fuego, púas de hielo (hechas en la 1.7)
 - ❌ **Cinco posturas de espada** (ágil, amplia, pesada, defensiva, incapacitante) y decenas de técnicas de hacha, mazo y arco. *Propuesta: 1.8, con la segunda clase*
 - ❌ **Rayo que roba vida y aura curativa** del cetro. *Propuesta: 1.8*
 - ❌ **Aldeas:** puertas, ventanas, ruecas, telares y muebles para casas que se vean por fuera. *Propuesta: 1.9*
