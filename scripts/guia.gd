@@ -24,7 +24,7 @@ func _ready() -> void:
 		for v: Vector3 in l: st.add_vertex(v)
 	var me := st.commit()
 	for i in 3:
-		var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.no_depth_test = true; m.disable_fog = true
+		var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.disable_fog = true
 		var n: MeshInstance3D = g._mi(me, m); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n); _fl.append(n)
 		var so: MeshInstance3D = g._mi(me, m.duplicate()); so.material_override.render_priority = -1; so.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; so.scale = Vector3(1.32, 1, 1.32); so.position = Vector3(0, -0.01, 0.0); n.add_child(so)      # filo oscuro: se ve también sobre nieve
 	var c := CylinderMesh.new(); c.top_radius = 0.9; c.bottom_radius = 1.1; c.height = 9.0; c.cap_top = false; c.cap_bottom = false; c.radial_segments = 20; c.rings = 1
@@ -146,10 +146,10 @@ func tick(d: float) -> void:
 	var c: Color = Color(COL[q.get("c", "meta")]) if hay else _aro.material_override.get_shader_parameter("tint")
 	if hay and (ir - g.pos).length() > 0.3: _di = Vector2.from_angle(lerp_angle(_di.angle(), (ir - g.pos).angle(), 1.0 - exp(-d * 9.0)))
 	var y: float = maxf(0.0, g.world.y(g.pos)) if g.world.mapa == null and g.rui == null else 0.0
-	_aro.visible = _al > 0.01; _aro.position = Vector3(g.pos.x, y + 0.09, g.pos.y); _aro.scale = Vector3(1.15, 1, 1.15) * (1.0 + 0.05 * sin(g.t * 4.0)); _aro.material_override.set_shader_parameter("tint", Color(c, 0.75 * _al))
+	_aro.visible = _al > 0.01; _aro.position = Vector3(g.pos.x, y + 0.09, g.pos.y); _aro.scale = Vector3(2.7, 1, 2.7) * (1.0 + 0.02 * sin(g.t * 3.0)); _aro.material_override.set_shader_parameter("tint", Color(c, 0.22 * _al))
 	for i in 3:
-		var p: Vector2 = g.pos + _di * (1.65 + 0.62 * i); var n: MeshInstance3D = _fl[i]; n.visible = _al > 0.01
-		n.position = Vector3(p.x, y + 0.14, p.y); n.rotation.y = atan2(-_di.x, -_di.y); n.scale = Vector3.ONE * (0.95 - 0.14 * i)
+		var p: Vector2 = g.pos + _di * (3.1 + 0.6 * i); var n: MeshInstance3D = _fl[i]; n.visible = _al > 0.01
+		n.position = Vector3(p.x, (maxf(0.0, g.world.y(p)) if g.world.mapa == null and g.rui == null else 0.0) + 0.16, p.y); n.rotation.y = atan2(-_di.x, -_di.y); n.scale = Vector3.ONE * (0.95 - 0.14 * i)
 		var f: float = _al * (0.45 + 0.55 * maxf(0.0, sin(g.t * 5.0 - i * 0.9)))
 		n.material_override.albedo_color = Color(c, f); n.get_child(0).material_override.albedo_color = Color(0.05, 0.05, 0.1, f * 0.75)
 	_haz.visible = hay and di < 60.0 and q.get("c", "") != "jefe"

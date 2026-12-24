@@ -8,7 +8,7 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **2.21**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **2.22**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
@@ -29,6 +29,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 2.22 | Las flechas de guía, lejos del personaje |
 | ✅ 2.21 | Halo que guía al objetivo, marca en el mapa y golpe a mano sin espera |
 | ✅ 2.2 | Construcción libre y temporadas |
 | ✅ 2.1 | Cooperativo de dos: misma pantalla, por wifi y por código (publicado junto con la 2.2) |
@@ -225,6 +226,9 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Jefes que cambian el suelo,** como en Veloren: púas de hierro, púas de hielo, charcos de lava y telarañas
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
+
+## ✅ 2.22 — Halo más discreto
+- ✅ **Flechas de guía a tres metros** del personaje y siempre por detrás de él, y el aro más ancho y tenue
 
 ## ✅ 2.21 — Halo de guía y golpe a mano
 - ✅ **Halo de guía:** aro de luz a tus pies, tres flechas hacia el objetivo y una columna de luz donde está. Rodea árboles, casas y muros
