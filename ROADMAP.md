@@ -14,11 +14,12 @@ Versión publicada: **1.6**. Ahora toca: **tus pruebas y los arreglos que salgan
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 1.7 | ❌ **Mundo vivo:** objetos que se rompen, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Magicraft, Brechas, Hytale |
+| 2 | 1.7 | ❌ **Mundo vivo:** lava, trampas, pueblos pequeños, encargos durante la noche, objetos que se rompen, invasiones, eco del caído, nadar, trepar, caída al morir, dragón, sonido y cursor | Magicraft, Brechas, Hytale |
 | 3 | 1.8 | ❌ **Largo plazo:** segunda clase, renacer, desafío diario, jefe del día, historial | Lineage 2, Ragnarok, One Piece |
 | 4 | 1.9 | ❌ **Refugio que crece:** diez niveles, compañeros, expediciones, corral, consejos | Ragnarok, Brechas |
-| 5 | 2.0 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
-| 6 | 2.1 | ❌ Inglés, construcción libre y temporadas | — |
+| 5 | 2.0 | ❌ **Modo Aventura:** el Veloren clásico a nuestra medida: explorar sin reloj, aldeas, encargos y mazmorras | Veloren |
+| 6 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
+| 7 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
 
 El detalle de cada una está en «Ideas de los otros juegos».
 
@@ -222,6 +223,11 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ❌ Caída del cuerpo al morir y ataque propio del dragón
 - ❌ Lluvia, viento y trueno grabados; cursor propio en PC; riendas al montar
 
+### Encargos durante la noche (1.7)
+- ❌ Un vecino o viajero te pide algo a mitad de partida: **escoltarlo** hasta su campamento, **traerle** algo perdido, **llevar un recado** o **cazar** a una criatura con nombre. Veloren tiene escoltas, cacerías, recados y entregas *(Veloren)*
+- ❌ Aceptar es acercarse; pasar de largo no cuesta nada. Premio según lo lejos y lo peligroso
+- ❌ Cadenas de tres encargos seguidos con premio mayor
+
 ## 1.8 — Largo plazo
 - ❌ **Segunda clase:** al llegar a maestría alta eliges otra y heredas parte de sus talentos *(Lineage 2)*
 - ❌ **Renacer:** volver a empezar una clase a cambio de un bono para siempre, hasta tres veces *(Ragnarok)*
@@ -237,7 +243,15 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ❌ Corral para criaturas mansas y vecinos que pasean *(Ragnarok)*
 - ❌ **Consejos** cortos la primera vez que pasa cada cosa *(Brechas)*
 
-## 2.0 — Cooperativo
+## 2.0 — Modo Aventura
+- ❌ **Sin reloj ni oleadas:** las criaturas viven en el mapa, solas o en grupo, y puedes huir de ellas
+- ❌ **Las diez zonas unidas** en un mapa que se va descubriendo, con día y noche
+- ❌ **Aldeas** con vecinos que comercian y dan encargos; campamentos enemigos; entradas a ruinas y a la mina
+- ❌ **Ataque a mano:** golpe y combo con botón, en vez de automático (con opción de dejarlo automático)
+- ❌ Tu clase, equipo, mascotas, monturas y Refugio son los mismos en los dos modos
+- No será el Veloren completo: ni su mundo gigante con economía simulada ni su servidor con cientos de jugadores
+
+## 2.1 — Cooperativo
 - ❌ **Primero en la misma pantalla**, con dos mandos: no depende de la red *(Brechas)*
 - ❌ **Por wifi:** quien crea la sala la anuncia y los demás la ven *(PokéIsaac)*
 - ❌ **Por código de cinco letras**, con internet *(Pokesurvivor)*. Hace falta un servidor que presente a los jugadores; hay uno sencillo para dos en Invocador
