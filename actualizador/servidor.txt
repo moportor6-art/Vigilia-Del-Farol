@@ -1,0 +1,1 @@
+# Escribe aquí la dirección del servidor de salas (wss://...). Pasos en servidor/README.md

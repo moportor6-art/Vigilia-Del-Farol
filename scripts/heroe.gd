@@ -198,7 +198,10 @@ func disparar(dir: Vector2) -> void:
 	t_aim = wrapf(atan2(-dir.x, -dir.y) - yaw, -PI, PI)
 
 ## d: segundos, vel: velocidad en metros por segundo, rumbo: ángulo al que mira
+var u_vel := 0.0
+var u_rum := 0.0
 func paso(d: float, vel: float, rumbo: float) -> void:
+	u_vel = vel; u_rum = rumbo
 	t += d
 	if clip != "":
 		cx += d / maxf(0.01, ct[mini(2, int(cx))])

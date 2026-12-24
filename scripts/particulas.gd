@@ -29,9 +29,11 @@ func tick(d: float) -> void:
 	mat.set_shader_parameter("reloj", reloj)
 
 ## n partículas repartidas en un disco (rad) de altura alto; dir = hacia dónde; abre = cuánto se dispersa (1 = esfera)
+var reg = null               # cooperativo por red
 func echa(que: String, p: Vector3, n: int, vida: float, rad := 0.0, dir := Vector3.ZERO, abre := 0.0, alto := 0.0, borde := false) -> void:
 	var m: int = P.M.get(que, -1)
 	if m < 0: return
+	if reg != null: reg.apunta(["e", que, p, n, vida, rad, dir, abre, alto, borde])
 	var k := maxi(1, roundi(n * dens))
 	for j in k:
 		var a := randf() * TAU

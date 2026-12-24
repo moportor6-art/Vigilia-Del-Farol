@@ -36,6 +36,7 @@ class E:
 	var ult := ""
 	var p0 := Vector2.ZERO     # sitio fijo (muñecos)
 	var n := 0
+	var qui := 0              # a por quién va (cooperativo)
 	var sub := 0.0
 	var at := 0.0             # gesto de ataque
 	var marca: MeshInstance3D
@@ -235,10 +236,12 @@ func _bonos() -> void:
 		if m.has("b"):
 			for k: String in m["b"]: bo[k] = float(bo.get(k, 0.0)) + float(m["b"][k]) * niveles[id]
 	Items.Arsenal.suma(eq, bo)
+	if prest.has("mio"): Talentos.suma(prest if prest.has("maes") else datos, cl, bo)
 	if prest.is_empty():
 		Talentos.suma(datos, cl, bo)
 		Mascotas.suma(datos, bo)
 		Largo.suma(datos, cl, bo)
+		Temporada.suma(datos, bo)
 		Aldea.suma(datos, bo, deseo)
 	if noc != null: noc.suma(bo)
 	ret.suma(bo)
@@ -338,6 +341,7 @@ func _ready() -> void:
 		con_b = Consumo.new(self)
 		noc = Noche.new(self) if not modo in ["ruina", "mina", "refugio", "final"] else null
 		ban = Bandas.new(self)
+		tem = Temporada.new(self)
 		viv = Vivo.new(self); mal = Males.new(self); cons = preload("res://scripts/consejos.gd").new(self)
 		if modo != "refugio" and prest.is_empty() and datos.get("ref") is Dictionary:
 			if vuelve.is_empty() and previo.is_empty(): deseo = str(datos["ref"].get("deseo", ""))
@@ -360,6 +364,7 @@ func _ready() -> void:
 	halo = _disco(2, Color("ffb050"), 1.0)
 	halo.visible = false
 	add_child(halo)
+	if not duo_pj.is_empty() and not demo and modo in ["noche", "sinfin", "jefes", "calma"] and esp == "": duo = Duo.new(self, duo_pj, duo_red != null); duo.red = duo_red
 	if modo == "aventura" and not demo: av = Aventura.new(); av.g = self; world.av_n = av; add_child(av)
 	if not previo.is_empty():
 		for k: String in ["niveles", "niv", "pend", "xp", "bajas", "ful", "etapa", "rutas", "t_ant", "sin_tis", "vencidos", "barajas", "saltos", "destierros", "vetadas", "hecho", "golpes", "criticos", "deseo"]: if previo.has(k): set(k, previo[k])
@@ -467,6 +472,7 @@ func _disco(modo: int, col: Color, rad: float) -> MeshInstance3D:
 	return i
 
 func fx(modo: int, p: Vector2, rad: float, dur: float, col: Color, rot := 0.0, y := 0.12) -> MeshInstance3D:
+	if reg != null: reg.apunta(["f", modo, p, rad, dur, col, rot, y])
 	var i := _disco(modo, col, rad)
 	i.position = Vector3(p.x, y + world.ras(p) + randf() * 0.03, p.y)
 	i.rotation.y = rot
@@ -485,6 +491,11 @@ func xp_sig() -> int: return int((1 + niv * 4 + int(niv * niv * 0.42)) * (1.15 i
 
 # ---------- Bucle ----------
 func _process(d: float) -> void:
+	if cli != null: cli.dibuja(d); return
+	_paso(d)
+	if reg != null and duo != null: reg.tick(d)
+
+func _paso(d: float) -> void:
 	if acabado:
 		_dibujar(d)
 		return
@@ -492,12 +503,21 @@ func _process(d: float) -> void:
 	t += d
 	par += 1
 	fte = "entorno"
-	_heroe(d)
-	_aparecer(d)
-	_criaturas(d)
-	_armas(d)
-	_artefactos(d)
-	_clase(d)
+	if duo != null:
+		duo.reparte(d)
+		if duo.en_pie(0): _heroe(d); _aparecer(d)
+		else: duo._tirada(d); _aparecer(d)
+		_criaturas(d)
+		duo.cambia(); _criaturas(d); duo.cambia()
+		if duo.en_pie(0): _armas(d); _artefactos(d); _clase(d)
+		duo.paso(d)
+	else:
+		_heroe(d)
+		_aparecer(d)
+		_criaturas(d)
+		_armas(d)
+		_artefactos(d)
+		_clase(d)
 	_proyectiles(d)
 	fte = "entorno"
 	pel.paso(d)
@@ -510,6 +530,7 @@ func _process(d: float) -> void:
 		pend -= 1
 		if au.activo("au_mej"): au.elige()
 		else: subir_nivel.emit()
+	elif duo != null and int(duo.B["pend"]) > 0 and not acabado: duo.elige()
 	rev -= d
 	if rev <= 0.0:
 		rev = 2.0
@@ -532,10 +553,11 @@ func _process(d: float) -> void:
 		else: _acabar(true)
 
 func _logros() -> void:
-	for q: Array in Logros.revisa(datos): logro.emit(q[0], q[1])
+	for q: Array in Logros.revisa(datos) + Temporada.revisa(datos): logro.emit(q[0], q[1])
 
 func _acabar(g: bool) -> void:
 	if not g and con_b != null and con_b.revive(): return
+	if duo != null and not g and duo.cae(): return
 	if av != null: if not g: av.despierta()
 	if av != null: return
 	acabado = true
@@ -616,6 +638,7 @@ func _heroe(d: float) -> void:
 	luz.light_energy = 3.0 + 0.25 * sin(t * 9.0) + 0.15 * sin(t * 23.0)
 
 func esquivar() -> void:
+	if cli != null: cli.boton("esquiva"); return
 	if esq_cd > 0.0 or acabado or alto > 0.0:
 		return
 	if agu < 15.0:
@@ -635,6 +658,7 @@ func _gasta(x: float) -> void:
 
 ## Salto; en el aire abre o cierra la capa
 func saltar() -> void:
+	if cli != null: cli.boton("salto"); return
 	if acabado or esq > 0.0 or mon != null and not mon.rodeo.is_empty(): return
 	if alto > 0.0:
 		planea = not planea and agu > 5.0
@@ -648,11 +672,13 @@ func saltar() -> void:
 
 func _par() -> float: return 0.42 if cl == "guardian" else 0.28
 func cubrir(si: bool) -> void:
+	if cli != null: cli.boton("guardia", si); return
 	if si and not guardia and rota <= 0.0 and alto <= 0.0 and esq <= 0.0 and not acabado and agu > 3.0:
 		guardia = true; g_t = 0.0; corre = false; carga = -1.0
 	elif not si: guardia = false
 
 func tisana() -> void:
+	if cli != null: cli.boton("tisana"); return
 	if tis_cd > 0.0 or acabado or hp >= mhp or con == "seco" or ret.amu == "arena":
 		return
 	cuenta("tisanas"); sin_tis = false
@@ -671,6 +697,7 @@ func curar(x: float) -> void:
 
 ## Definitiva: cada clase tiene la suya
 func fulgor() -> void:
+	if cli != null: cli.boton("fulgor"); return
 	if ful < 1.0 or acabado or con == "apagado":
 		return
 	ful = 0.0; fte = "ulti"
@@ -707,11 +734,13 @@ func fulgor_eco() -> void:
 
 # ---------- Golpe cargado ----------
 func poder_ini() -> void:
+	if cli != null: cli.boton("poder"); return
 	if pcd > 0.0 or acabado or carga >= 0.0 or esq > 0.0 or con == "cerca": return
 	guardia = false
 	carga = 0.0
 
 func poder_fin() -> void:
+	if cli != null: cli.boton("poder", false); return
 	if carga < 0.0 or acabado: return
 	var k := 0.6 + 0.9 * minf(1.0, carga)       # más carga, más fuerza
 	carga = -1.0; fte = "poder"
@@ -778,6 +807,14 @@ var viv
 const Largo := preload("res://scripts/largo.gd")
 const Males := preload("res://scripts/males.gd")
 var mal
+const Duo := preload("res://scripts/duo.gd")
+var duo                    # cooperativo de dos
+var duo_pj := {}
+var duo_red = null
+const Temporada := preload("res://scripts/temporada.gd")
+var tem
+var reg = null             # manda la partida por la red
+var cli = null             # solo la dibuja: la lleva otra persona
 const Aventura := preload("res://scripts/aventura.gd")
 var av                     # modo Aventura
 var av_vuelta := false     # sala a la que se entró desde la Aventura
@@ -931,23 +968,25 @@ func _clase(d: float) -> void:
 	cargado = false
 	fte = "torres"; ofi.paso(d)
 	fte = "bolsa"
-	if con_b != null and not acabado: con_b.tick(d)
+	var ll: bool = duo == null or duo.yo() == (0 if duo.en_pie(0) else 1)       # lo que es de la noche pasa una vez, no una por cada una
+	if ll and con_b != null and not acabado: con_b.tick(d)
 	fte = "arma"
 	if not pegas.is_empty(): _pegas(d)
 	fte = "mascota"
 	if masc != null: masc.tick(d)
 	fte = "montura"
 	if mon != null: mon.tick(d)
-	if ef != null: ef.tick(d)
+	if ef != null: ef.tick(d, ll)
 	fte = "entorno"
-	if noc != null and not acabado: noc.tick(d)
-	if ban != null and not acabado: ban.tick(d)
-	if viv != null and not acabado: viv.tick(d)
+	if ll and noc != null and not acabado: noc.tick(d)
+	if ll and ban != null and not acabado: ban.tick(d)
+	if ll and tem != null and not acabado: tem.tick(d)
+	if ll and viv != null and not acabado: viv.tick(d)
 	if mal != null: mal.tick(d)
 	if comp != null: comp.tick(d)
 	if av != null: av.tick(d)
-	if cons != null and modo != "refugio": cons.tick(d)
-	if not demo and modo != "calma" and float(datos.get("largo", {}).get("desc", 0.0)) > 0.0:
+	if ll and cons != null and modo != "refugio": cons.tick(d)
+	if ll and not demo and modo != "calma" and float(datos.get("largo", {}).get("desc", 0.0)) > 0.0:
 		datos["largo"]["desc"] = float(datos["largo"]["desc"]) - d
 		if datos["largo"]["desc"] <= 0.0: datos["largo"]["desc"] = 0.0; _bonos()
 	var pe := expl
@@ -1178,6 +1217,7 @@ func crear(id: String, p: Vector2, mul: float) -> E:
 		e.esc = 1.6; e.hp *= 7.0; e.r *= 1.5; e.dmg *= 1.4; e.xp *= 8
 	if b.has("jefe"):
 		e.esc = 1.0 + 0.12 * mini(4, jefe_i)
+	if duo != null: e.hp *= 1.5          # dos pegan casi el doble
 	if osc >= 1: e.hp *= 1.2
 	if osc >= 2: e.dmg *= 1.15
 	if osc >= 4: e.vel *= 1.1
@@ -1214,15 +1254,16 @@ func mas_cerca(p: Vector2, r: float, no := {}) -> E:
 
 func _criaturas(d: float) -> void:
 	var vn: float = noc.vel_en() if noc != null else 1.0
-	grid.clear()
-	for e in en:
+	var fase: int = duo.yo() if duo != null else 0
+	if fase == 0: grid.clear()
+	for e in (en if fase == 0 else []):
 		var k := Vector2i(floori(e.p.x / 3.0), floori(e.p.y / 3.0))
 		if grid.has(k): grid[k].append(e)
 		else: grid[k] = [e]
 	var i := 0
 	for e in en:
 		i += 1
-		if e.hp <= 0.0:
+		if e.hp <= 0.0 or duo != null and e.qui != fase:
 			continue
 		var b: Dictionary = e.b
 		e.at = maxf(0.0, e.at - d * 3.5)
@@ -1366,7 +1407,7 @@ func _criaturas(d: float) -> void:
 		e.lad = lerpf(e.lad, clampf(giro * (0.12 if b.has("vuela") else 0.035) * e.cam, -0.45, 0.45), minf(1.0, d * 6.0))
 		if not dor and dist < e.r + (0.4 if gordo or e.est == 3 else 0.1) and e.est != 1 and e.est != 6 and not b.has("bum"):
 			_alcanza(e, 1.0 if gordo or e.est == 3 else 0.7)       # chocar con ellas también duele
-	if en.any(func(x: E): return x.hp <= 0.0):
+	if (duo == null or fase == 1) and en.any(func(x: E): return x.hp <= 0.0):
 		en = en.filter(func(x: E): return x.hp > 0.0)
 
 func _alcanza(e: E, k: float) -> void:
@@ -1478,6 +1519,7 @@ func _muere(e: E) -> void:
 		if e.b["papel"] in ["mole", "jefe"]: lat = e.kb.normalized() if e.kb.length() > 0.1 else (e.p - pos).normalized()
 		var grande: bool = e.b["papel"] in ["mole", "jefe"] or e.esc > 1.3
 		caidos.append({"id": e.id, "p": e.p, "v": e.kb, "rot": e.rot, "esc": e.esc, "ph": e.ph, "t": 0.0, "dur": 0.75 if grande else 0.32, "eje": Vector3(lat.y, 0, -lat.x).normalized() if lat.length_squared() > 0.0001 else Vector3.RIGHT, "r": e.r, "vuela": e.b.has("vuela")})
+		if reg != null: reg.apunta(["c", caidos[-1].duplicate()])
 	fx(0, e.p, 1.1 * e.esc, 0.3, Color("ffa860"), 0.0, 0.3); ef.muerte(e)
 	orbes.append([e.p, e.xp, 0.0])
 	if orbes.size() > 390:
@@ -1856,6 +1898,7 @@ func _toque(e: E, x: float, kb: Vector2, ran: String) -> void:
 
 # ---------- Artefactos ----------
 func artefacto(i: int) -> void:
+	if cli != null: cli.boton("art%d" % (i + 1)); return
 	var it = eq.get("art%d" % (i + 1))
 	if it == null or acd[i] > 0.0 or acabado or con == "manos": return
 	cuenta("artefactos")
@@ -2031,15 +2074,20 @@ func _proyectiles(d: float) -> void:
 			causa = "disparos"; dano(q["d"])
 			if q.get("frena", false): frenada = 1.2
 			q["vida"] = 0.0
+	if duo != null and duo.en_pie(1):
+		for q: Dictionary in espor:
+			if q["vida"] > 0.0 and (q["p"] as Vector2).distance_squared_to(duo.B["pos"]) < 0.36 and duo.B["esq"] <= 0.0 and duo.B["alto"] < 0.9:
+				q["vida"] = 0.0; duo.con(1, func(): causa = "disparos"; dano(q["d"]))
 	espor = espor.filter(func(q): return q["vida"] > 0.0)
 
 func _recoger(d: float) -> void:
 	var im := iman()
 	for o: Array in orbes:
-		var dist: float = o[0].distance_to(pos)
+		var pp: Vector2 = pos if duo == null else duo.p(duo.cerca_de(o[0]))
+		var dist: float = o[0].distance_to(pp)
 		if dist < im or o[2] > 0.0:
 			o[2] += d * 40.0
-			o[0] = o[0].move_toward(pos, (4.0 + o[2]) * d)
+			o[0] = o[0].move_toward(pp, (4.0 + o[2]) * d)
 			if dist < 0.5:
 				if enc("armadura", "reparacion") > 0 and not acabado: hp = minf(mhp, hp + 0.1 * enc("armadura", "reparacion"))
 				xp += int(float(o[1]) * (1.0 + bono("xp")) + (randf() if bono("xp") > 0.0 else 0.0))
@@ -2053,15 +2101,18 @@ func _recoger(d: float) -> void:
 		cuenta("niveles")
 		if niv % 4 == 0: datos["chispas"] = int(datos["chispas"]) + 1
 		pend += 1
+		if duo != null: duo.B["pend"] += 1
 	for x: Array in extras:
 		x[0].rotation.y += d * 1.5
 		x[0].position.y = world.ras(x[1]) + 0.15 + 0.12 * sin(t * 3.0)
-		if x[1].distance_to(pos) < 1.2:
-			if x[2] == "frasco": curar(mhp * 0.3); cuenta("frascos")
+		if x[1].distance_to(pos if duo == null else duo.p(duo.cerca_de(x[1]))) < 1.2:
+			if x[2] == "frasco" and duo != null: for i in 2: if duo.en_pie(i): duo.con(i, func(): curar(mhp * 0.3))
+			if x[2] == "frasco": curar(mhp * 0.3) if duo == null else null; cuenta("frascos")
 			elif x[2] == "equipo": _guardar_botin(x[3])
 			else:
 				cuenta("cofres")
 				pend += 2 if ret.amu == "avaro" else 1
+				if duo != null: duo.B["pend"] += 1
 				for o: Array in orbes: o[2] = 1.0
 			sfx.play("nivel")
 			x[0].queue_free()
@@ -2112,15 +2163,19 @@ func _ya_propia(m: Dictionary) -> bool:
 
 ## Tira las tres cartas y saca otras (sin repetir si hay de sobra)
 func baraja(viejas: Array) -> Array:
+	if cli != null: cli.red.dice(["baraja"]); return viejas
 	barajas -= 1
 	return opciones(viejas)
 ## La mejora no vuelve a salir esta noche. Las que ya tienes se quedan en su nivel
 func destierra(id: String) -> void:
+	if cli != null: cli.red.dice(["destierra", id]); return
 	destierros -= 1; vetadas.append(id)
 func salta_mejora() -> void:
+	if cli != null: cli.red.dice(["salta"]); return
 	saltos -= 1; curar(mhp * 0.15); ful = minf(1.0, ful + 0.15)
 
 func elegir(id: String) -> void:
+	if cli != null: cli.red.dice(["elige", id]); return
 	niveles[id] = mini(maxi(int(Data.MEJORAS[id]["max"]), lv(id) + 1), lv(id) + (2 if ret.amu == "llamas" and Data.MEJORAS[id].has("arma") else 1))
 	if Data.MEJORAS[id].has("evo"):
 		cuenta("evos")
@@ -2214,7 +2269,7 @@ func _dibujar(d: float) -> void:
 			var ta := ca.size * e.esc * 1.06
 			mm_hie.set_instance_transform(nf, Transform3D(Basis(Vector3.UP, e.rot) * Basis.from_scale(ta), Vector3(e.p.x, ta.y * 0.5 + e.y, e.p.y))); nf += 1
 	mm_hie.visible_instance_count = nf
-	for q: Vector2 in _luc():
+	for q: Vector2 in _luc() + (duo.luces if duo != null else []):
 		mm_proy.set_instance_transform(n, Transform3D(Basis(Vector3.UP, t * 5.0).scaled(Vector3(1.3, 1.3, 0.8)), Vector3(q.x, 0.9 + base_y + 0.15 * sin(t * 6.0 + n), q.y)))
 		n += 1
 	mm_proy.visible_instance_count = n
@@ -2230,6 +2285,7 @@ func _dibujar(d: float) -> void:
 	if acabado:
 		hero.final = -1 if hp <= 0.0 else 1
 		hero.paso(d, 0.0, hero.yaw)
+		if duo != null: duo.B["hero"].final = -1 if duo.B["hp"] <= 0.0 else 1; duo.B["hero"].paso(d, 0.0, duo.B["hero"].yaw)
 	if acabado and hp <= 0.0:
 		luz.light_energy = move_toward(luz.light_energy, 0.3, d * 2.0)
 	sac = maxf(0, sac - d * 1.6)
@@ -2245,13 +2301,16 @@ func _dibujar(d: float) -> void:
 		nieb = move_toward(nieb, noc.cerrada() if noc != null else 0.0, d * 0.3)
 		env.fog_depth_begin = lerpf(19.0, 13.0, nieb) + fog_x
 		env.fog_depth_end = lerpf(40.0, 29.0, nieb) + fog_x
-	var foco := Vector3(pos.x, 0.6 + base_y, pos.y)
+	var ojo: Vector2 = pos if duo == null or duo.remoto else duo.medio()
+	var foco := Vector3(ojo.x, 0.6 + base_y, ojo.y)
+	if duo != null and not duo.remoto and vi < 4: o *= 1.0 + 0.035 * maxf(0.0, duo.p(0).distance_to(duo.p(1)) - 5.0)
 	cam.position = cam.position.lerp(foco + o, minf(1, d * 9)) if cam.position.distance_to(foco + o) < 8.0 else foco + o
 	cam.look_at(cam.position - o if vi < 4 else cam.position - o + (Vector3(0, 0.2, -2.6) if vi == 4 else Vector3(0, 0.95, -3.4)).rotated(Vector3.UP, giro_c))
 	cam.fov = lerpf(cam.fov, 42.0 + float(Data.aj["fov"]) + (18.0 if vi == 5 else 0.0), minf(1.0, d * 8.0))
 	cam.h_offset = randf_range(-1, 1) * sac * 0.4
 	cam.v_offset = randf_range(-1, 1) * sac * 0.4
-	world.focus(Vector3(pos.x, 0, pos.y), cam.position)
+	if duo != null and cli == null: ojo = duo.medio()
+	world.focus(Vector3(ojo.x, 0, ojo.y), cam.position)
 	# La noche se cierra y al final amanece
 	var x := t / dur if modo in ["noche", "calma"] else 1.0 if modo == "refugio" else minf(0.9, t / Data.DURACION) if modo == "sinfin" else 0.45
 	var alba := smoothstep(0.93, 1.0, x)

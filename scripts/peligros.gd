@@ -123,7 +123,8 @@ func _impacto(c: Dictionary) -> void:
 	g.fx(0, c["p"], c["r"] * 1.25, 0.35, Color("ffa860"))
 	g.sfx.play("estallido", 0.12)
 	g.sac = maxf(g.sac, 0.12)
-	if c["p"].distance_to(g.pos) < c["r"]: g.causa = "terreno"; g.dano_suelo(c["d"])
+	if g.duo != null: g.duo.tambien(c["p"], c["r"], c["d"])
+	if c["p"].distance_to(g.pos) < c["r"] and (g.duo == null or g.duo.en_pie(g.duo.yo())): g.causa = "terreno"; g.dano_suelo(c["d"])
 	for e in g.cerca(c["p"], c["r"]):
 		if not (e.b.has("jefe") or e.b.has("menor")): g.herir(e, c["d"] * 2.5)
 	if c["n"] != null: c["n"].queue_free()
@@ -489,6 +490,7 @@ func jefe(e, d: float, dir: Vector2, dist: float) -> Vector2:
 			if e.t <= 0.0:
 				g.sfx.play("pisoton"); g.sac = 0.5 * grande; e.at = 1.0
 				g.fx(0, e.p, 6.0 * grande, 0.5, Color("ffb05a")); g.obs.pisa(e)
+				if g.duo != null: g.duo.tambien(e.p, 5.2 * grande, e.dmg)
 				if dist < 5.2 * grande: g.causa = "Ataques de " + e.titulo; g.dano_suelo(e.dmg)
 				e.est = 0; e.cd = desc
 		5: _canaliza(e, d, dir, desc)
@@ -503,6 +505,7 @@ func jefe(e, d: float, dir: Vector2, dist: float) -> Vector2:
 				e.dir = dir
 				g.sfx.play("pisoton"); g.sac = 0.5
 				g.fx(0, e.p, 5.0 * grande, 0.5, Color("ffb05a")); g.obs.pisa(e)
+				if g.duo != null: g.duo.tambien(e.p, 3.6 * grande, e.dmg)
 				if e.p.distance_to(g.pos) < 3.6 * grande: g.causa = "Ataques de " + e.titulo; g.dano_suelo(e.dmg)
 	return Vector2.ZERO
 

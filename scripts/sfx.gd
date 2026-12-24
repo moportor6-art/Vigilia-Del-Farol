@@ -48,17 +48,21 @@ func volumen() -> void:
 func pista(n: String) -> void:
 	if n == actual: return
 	actual = n
+	if reg != null: reg.apunta(["m", n])
 	var sonaba := mus.playing
 	var s: AudioStreamOggVorbis = load("res://audio/%s.ogg" % n)
 	s.loop = true
 	mus.stream = s
 	if sonaba: mus.play()
 
+var reg = null               # cooperativo por red
 func play(n: String, sep := 0.03) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
-	if not on or now - float(ult.get(n, -9.0)) < sep:
+	if now - float(ult.get(n, -9.0)) < sep:
 		return
 	ult[n] = now
+	if reg != null and n != "boton": reg.apunta(["s", n])
+	if not on: return
 	var p := voces[i]
 	i = (i + 1) % voces.size()
 	p.stream = cache[n].pick_random() if cache[n] is Array else cache[n]

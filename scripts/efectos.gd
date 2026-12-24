@@ -29,16 +29,16 @@ func d3(d: Vector2, y := 0.0) -> Vector3: return Vector3(d.x, y, d.y)
 func echa(que: String, q: Vector2, n: int, vida: float, rad := 0.0, h := 0.6, dir := Vector3.ZERO, abre := 0.0, alto := 0.0, borde := false) -> void:
 	p.echa(que, v(q, h), n, vida, rad, dir, abre, alto, borde)
 
-func tick(d: float) -> void:
-	p.tick(d)
-	for q: Array in AIRE.get(g.zona, []) if g.rui == null else [["CAVE_DUST", 0.2, 4.0, 2.0, 9.0]]:
+func tick(d: float, todo := true) -> void:
+	if todo: p.tick(d)
+	for q: Array in [] if not todo else AIRE.get(g.zona, []) if g.rui == null else [["CAVE_DUST", 0.2, 4.0, 2.0, 9.0]]:
 		_a[q[0]] = float(_a.get(q[0], randf())) - d
 		if _a[q[0]] <= 0.0:
 			_a[q[0]] = q[1]
 			echa(q[0], g.pos + g.mira * 2.0, 1, q[2], q[4], q[3], Vector3(0, 0.6, 0), 0.3, 1.0)
-	_t -= d
-	if _t > 0.0: return
-	_t = 0.11
+	_t -= d if todo else 0.0
+	if _t > 0.0 and todo or not todo and randf() > d * 9.0: return
+	if todo: _t = 0.11
 	# lo que llevan encima
 	var k := 0
 	for e in g.en:

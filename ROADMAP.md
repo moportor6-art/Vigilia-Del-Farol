@@ -8,14 +8,14 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **2.0**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **2.2**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
 |---|---|---|---|
 | 1 | ahora | ❌ Arreglos de tus pruebas en el teléfono y el PC, con FPS reales | — |
-| 2 | 2.1 | ❌ **Cooperativo:** por código, por wifi y en la misma pantalla | Pokesurvivor, PokéIsaac, Brechas, Invocador |
-| 3 | 2.2 | ❌ Inglés, construcción libre y temporadas | — |
+| 2 | cuando quieras | ❌ Poner en marcha el servidor de salas para jugar por código (pasos en `servidor/README.md`) | — |
+| 3 | aparcado | ❌ Inglés | — |
 
 El detalle de cada una está en «Ideas de los otros juegos».
 
@@ -29,6 +29,8 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 2.2 | Construcción libre y temporadas |
+| ✅ 2.1 | Cooperativo de dos: misma pantalla, por wifi y por código (publicado junto con la 2.2) |
 | ✅ 2.0 | Modo Aventura: las diez tierras unidas, aldeas, encargos, señores, campamentos y golpe a mano |
 | ✅ 1.9 | Refugio que crece: diez niveles, compañeros a sueldo, expediciones, corral, pozo y consejos |
 | ✅ 1.8 | Largo plazo: segunda clase, renacer, posturas, desafío y señor del día, rango, descanso, historial y males nuevos |
@@ -223,6 +225,23 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
 
+## ✅ 2.2 — Construcción libre y temporadas
+- ✅ **Construcción libre:** solar de 20 × 20 metros, 36 materiales y 47 adornos, todo abierto desde el principio. Poner, quitar, pintar, caja, espejo, deshacer y rehacer
+- ✅ **Pasear por dentro** de la obra con tu personaje, y seis obras guardadas
+- ✅ **Casa, faro y puente** para no empezar de cero, y un código para copiar y pegar obras entre jugadores
+- ✅ **La maqueta de tu obra en el Refugio**, y desde ella se entra
+- ✅ **Doce temporadas**, una por mes: veinte tramos con premio, ocho encargos, una visitante, una ventaja pequeña y una estela propia. Se repiten cada año y lo que no recojas se entrega solo
+- ❌ Construir dentro de la Aventura
+
+## ✅ 2.1 — Cooperativo de dos
+- ✅ **En la misma pantalla:** mando para la segunda, o flechas y bloque de números. Cada una con su clase, equipo, vida y cartas
+- ✅ **Por wifi:** una abre la sala y la otra la ve en la lista o escribe su número
+- ✅ **Por código de cinco letras:** hecho y probado con el servidor en la misma máquina. ❌ Falta ponerlo en marcha en internet
+- ✅ Si una cae, la otra la levanta quedándose tres segundos a su lado. Si caen las dos, se acaba
+- ✅ Las criaturas aguantan un 50 % más y se reparten entre las dos. Si se corta la conexión, quien abrió la sala sigue sola
+- ✅ Vale para Noche, Sin fin, Solo jefes y En calma. ❌ Aventura, minas y ruinas siguen siendo para una
+- ❌ Por probar en teléfonos y redes de verdad
+
 ## ✅ 2.0 — Modo Aventura
 - ✅ **Las diez tierras unidas** en un solo mundo que recorres sin cargas, con sendas entre aldeas, mapa que se va descubriendo, día y noche
 - ✅ **Sin reloj ni oleadas:** las criaturas viven en el mapa, solas o en grupo. Si no te ven, no te siguen; si te alejas, lo dejan. El primer golpe por sorpresa vale el doble
@@ -322,12 +341,6 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Nido de la Viuda** (nuestro): túneles con telarañas y huevos que eclosionan, en la 1.717
 - ✅ Techos que se quitan al entrar, puertas ensanchadas, criaturas que rodean los muros y plano en el minimapa
 - ❌ Por probar: aldeas, ciudad del desierto, mina enana, poblado gnarling y escondite pirata
-
-## 2.1 — Cooperativo
-- ❌ **Primero en la misma pantalla**, con dos mandos: no depende de la red *(Brechas)*
-- ❌ **Por wifi:** quien crea la sala la anuncia y los demás la ven *(PokéIsaac)*
-- ❌ **Por código de cinco letras**, con internet *(Pokesurvivor)*. Hace falta un servidor que presente a los jugadores; hay uno sencillo para dos en Invocador
-- Es la más grande y la de más riesgo: el juego se escribió para una sola heroína
 
 ## Lo que queda por aprovechar de Veloren
 Inventario del 23 de diciembre de 2026, comparando sus archivos con lo que usa el juego.

@@ -159,6 +159,27 @@ func _x(id: String, p: Vector2, s := 1.0, rad := 0.0, rot := 0.0, y := 0.0) -> M
 	if rad > 0.0: _sol.append([p, rad])
 	return n
 
+## 2.2: la maqueta de tu obra, encima de una mesa de piedra
+const Obra := preload("res://scripts/obra.gd")
+const MAQ := Vector2(20.0, -2.6)
+var maq := false
+func _maqueta() -> void:
+	var i := int(d.get("maqueta", -1))
+	if i < 0 or i > 5 or not Obra.de(d)[i].has("c"): return
+	var r: Array = Obra.de_texto(str(d["obras"][i]["c"]))
+	if r.is_empty(): return
+	var su := {}
+	for k: Vector3i in r[0]: su[k] = r[0][k]
+	var no := Node3D.new(); no.position = Vector3(MAQ.x, 0.55, MAQ.y); no.scale = Vector3.ONE * 0.13; add_child(no)
+	var ba := MeshInstance3D.new(); var bo := BoxMesh.new(); bo.size = Vector3(21.5, 4.2, 21.5); ba.mesh = bo; ba.position.y = -2.1
+	var mt := StandardMaterial3D.new(); mt.albedo_color = Color("6a6470"); ba.material_override = mt; no.add_child(ba)
+	var m := Obra.malla(su)
+	if m != null: no.add_child(g._mi(m, Art.mat(Art.SH_BODY)))
+	for q: Array in r[1]:
+		var a: MeshInstance3D = g._mi(Art.archivo(q[0]), Art.mat(Art.SH_BODY)); a.position = Obra.pos(q[1]) + Vector3(0.25, 0, 0.25); a.rotation.y = q[2] * PI / 2; no.add_child(a)
+	_sol.append([MAQ, 1.5]); maq = true
+	ptos.append({"p": MAQ + Vector2(0, 1.6), "r": 1.6, "t": "Entrar en tu obra", "fn": func(): _guarda(); main.construir.call_deferred(i, true)})
+
 func _cosas() -> void:
 	_x("x_b_campfire_lit", Vector2.ZERO, 1.3, 0.8); _luz(Vector2.ZERO, Color("ff9a4a"), 2.6, 9.0)
 	for i in 3: _x("x_o_furniture_logs_wood_bark_middle", Vector2.from_angle(0.6 + i * 2.1) * 2.3, 1.1, 0.0, -0.6 - i * 2.1)
@@ -173,6 +194,7 @@ func _cosas() -> void:
 	for q: Vector2 in [Vector2(-2.4, -4.8), Vector2(6.6, -3.6), Vector2(-7.0, 1.0), Vector2(7.0, 3.4), Vector2(2.0, 14.6)]:
 		_x("x_o_furniture_street_lamp_0", q, 1.0, 0.3); _luz(q, Color("ffc47a"), 1.2, 6.0)
 	_x("x_o_sign_basic", Vector2(1.6, 15.4), 1.2, 0.3)
+	_maqueta()
 	ptos.append({"p": Vector2(0, 15.0), "r": 2.4, "t": "Salir a la noche", "fn": _salir})
 	ptos.append({"p": Vector2(-3.2, 10.6), "r": 1.9, "t": "Coger manzanas", "fn": _coge.bind("manz", "manzana")})
 	ptos.append({"p": Vector2(-5.2, 13.0), "r": 1.7, "t": "Coger miel", "fn": _coge.bind("miel", "miel")})

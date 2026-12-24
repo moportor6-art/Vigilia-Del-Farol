@@ -32,7 +32,7 @@ static func resumen(d: Dictionary) -> String:
 	return "%s, nivel %d, %d:%02d" % [que, s["niv"], x / 60, x % 60]
 
 static func se_puede(g) -> bool:
-	return g != null and is_instance_valid(g) and not g.demo and not g.acabado and g.modo != "refugio" and g.av == null and g.hp > 0.0 and g.t > 0.5
+	return g != null and is_instance_valid(g) and not g.demo and not g.acabado and g.modo != "refugio" and g.av == null and g.duo == null and g.hp > 0.0 and g.t > 0.5
 
 static func guarda(main) -> bool:
 	var g = main.game

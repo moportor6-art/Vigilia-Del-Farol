@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot", "duo", "obra", "temp"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -1060,3 +1060,103 @@ func av():
 	var h1: float = e2.hp; g.av.pide = true; anda(g, 2.0)
 	ok("a mano: quieta %.0f, golpeando %.0f" % [h0 - h1, h1 - e2.hp], (h0 - h1) * 2.0 < h1 - e2.hp)
 	var ti := Time.get_ticks_msec(); g.av._img = null; g.av.imagen(); ok("mapa en %d ms" % (Time.get_ticks_msec() - ti), true)
+
+func duo():
+	for c in Clases.ORDEN:
+		m._limpiar("bosque"); var g = m.game; g.modo = "noche"; g.duo_pj = Clases.nuevo(c, "Dos"); m._empieza(); g.set_process(false); quieto(g); g.t = 120.0; g.niveles.clear(); g.w = Items.BASES["daga"]
+		var ar := ["farol"]; for x in Data.MEJORAS: if Data.MEJORAS[x].get("cl", "") == c and Data.MEJORAS[x].has("arma"): g.duo.B["niveles"][x] = 4; ar.append(x)
+		g.duo.B["pos"] = g.pos + Vector2(8, 0); for i in 10: g.crear(g.z["esp"]["andar"][0], g.duo.B["pos"] + Vector2.from_angle(i) * 3.0, 60.0)
+		var h1: float = g.hp; var h2: float = g.duo.B["hp"]; for i in 30 * 8:
+			g.duo.B["hp"] = maxf(g.duo.B["hp"], 20.0); g.spawn = 9.0; g.xp = -9999; if i == 60: g.duo.boton("poder"); 
+			if i == 90: g.duo.boton("poder", false); g.duo.B["ful"] = 1.0; g.duo.boton("fulgor")
+			g.duo.remoto = true; g.duo.mueve(Vector2.from_angle(i * 0.05), false); g._process(1.0 / 30)
+		var su := 0.0; for k in g.duo.B["hecho"]: su += g.duo.B["hecho"][k]
+		if su < 100.0 or g.duo.dentro or g.cl == c and c != "vigia": ok("%s de segunda: daño %.0f %s" % [c, su, g.duo.B["hecho"]], false)
+	ok("doce clases de segunda jugadora", true)
+	m._limpiar("bosque"); var gn = m.game; gn.modo = "noche"; gn.duo_pj = Clases.nuevo("vigia", "Dos"); m._empieza(); gn.set_process(false); var c0: float = gn.noc.cam_t; for i in 30: gn._process(1.0 / 30)
+	ok("la noche pasa una vez: %.2f s en 1 s" % (c0 - gn.noc.cam_t), absf(c0 - gn.noc.cam_t - 1.0) < 0.1)
+	m._limpiar("bosque"); var g = m.game; g.modo = "noche"; g.duo_pj = Clases.nuevo("cazadora", "Dos"); m._empieza(); g.set_process(false); quieto(g); g.t = 120.0
+	g.duo.B["pos"] = g.pos + Vector2(10, 0); for i in 8: g.crear(g.z["esp"]["andar"][0], g.pos + Vector2(-3, i), 500.0); g.crear(g.z["esp"]["andar"][0], g.duo.B["pos"] + Vector2(3, i), 500.0)
+	g.duo.remoto = true; anda(g, 1.0); var a: int = g.en.filter(func(e): return e.qui == 0).size(); ok("se reparten: %d y %d" % [a, g.en.size() - a], a >= 5 and g.en.size() - a >= 5)
+	g.duo.con(1, func(): g.inv = 0.0; g.dano(9999.0)); ok("cae la segunda y sigue: caída %s, acabado %s" % [g.duo.caida, g.acabado], not g.duo.en_pie(1) and not g.acabado)
+	g.en.clear(); g.pos = g.duo.B["pos"] + Vector2(1, 0); anda(g, 3.4); ok("la levantas: vida %.0f" % g.duo.B["hp"], g.duo.en_pie(1) and g.duo.B["hp"] > 10.0)
+	g.inv = 0.0; g.dano(9999.0); var c1: bool = not g.acabado and not g.duo.en_pie(0); g.duo.con(1, func(): g.inv = 0.0; g.dano(9999.0)); ok("si caen las dos, se acaba", c1 and g.acabado)
+	m._limpiar("bosque"); g = m.game; g.modo = "noche"; g.duo_pj = Clases.nuevo("farolero", "Dos"); m._empieza(); g.set_process(false); quieto(g); g.duo.remoto = false; g.duo.B["pend"] = 0; g.pend = 0; g.xp = g.xp_sig(); g._process(1.0 / 30)
+	var p1: bool = m.get_tree().paused and not g.duo.dentro; if g.eligiendo: g.elegir("iman"); m.hud._elegida()
+	g._process(1.0 / 30); var p2: bool = m.get_tree().paused and g.duo.dentro; if g.eligiendo: g.elegir("mecha"); m.hud._elegida()
+	ok("cada una elige: %s %s; primera %s segunda %s" % [p1, p2, g.niveles, g.duo.B["niveles"]], p1 and p2 and g.niveles.has("iman") and g.duo.B["niveles"].has("mecha") and not g.duo.dentro)
+	var t0 := Time.get_ticks_usec(); for i in 200: g.duo.cambia()
+	ok("cambio de papeles %.0f µs" % ((Time.get_ticks_usec() - t0) / 200.0), true)
+	for z in ["quemada", "cielo", "costa", "castillo", "brasa"]:
+		if not Zonas.hay(z): continue
+		m._limpiar(z); g = m.game; g.modo = "noche"; g.duo_pj = Clases.nuevo("lancera", "Dos"); m._empieza(); g.set_process(false); g.t = 470.0; g.duo.remoto = true
+		for i in 30 * 25: g.hp = g.mhp; g.duo.B["hp"] = g.duo.B["mhp"]; g.xp = -9999; g.pend = 0; g.duo.B["pend"] = 0; g.duo.mueve(Vector2.from_angle(i * 0.02), false); g.mover = Vector2.from_angle(-i * 0.02); g._process(1.0 / 30)
+		if g.duo.dentro or g.duo.B["pos"].distance_to(g.pos) > 20.0: ok("%s a dos: %.0f m" % [z, g.duo.B["pos"].distance_to(g.pos)], false)
+	ok("cinco tierras a dos con jefe", true)
+	var R = load("res://scripts/red.gd"); var mal2 := 0; var bas := [null, 3, -1e300, NAN, INF, "", "x", "../../x", [], {}, [1], {"b": "zzz"}, {"b": "espada", "r": "a", "p": [], "e": {"filo": 1e9, 3: 4}, "u": "no", "id": -9}, true, Vector2.ZERO]
+	for i in 3000:
+		var p: Dictionary = Clases.nuevo(Clases.ORDEN.pick_random()).duplicate(true); p["maes"] = {}
+		for _j in 4:
+			var d = [p, p["asp"], p["equipo"]].pick_random()
+			if d is Dictionary and not d.is_empty(): var be2 = bas.pick_random(); d[d.keys().pick_random()] = be2.duplicate(true) if be2 is Dictionary or be2 is Array else be2
+			if not p.get("asp") is Dictionary or not p.get("equipo") is Dictionary: break
+		var q: Dictionary = R.limpio(p)
+		if not q.is_empty() and (not Clases.C.has(q["clase"]) or not Items.BASES.has(q["equipo"]["arma"]["b"])): mal2 += 1
+		if not q.is_empty() and i % 60 == 0: m._limpiar("bosque"); m.game.modo = "noche"; q["maes"] = R.maestria({q["clase"]: {"t": {"a": "b", 3: 4, "zz": 9e9}}}, q["clase"]); m.game.duo_pj = q; m._empieza(); m.game.set_process(false); m.game._process(0.03)
+	ok("personajes estropeados que llegan de fuera: %d malos" % mal2, mal2 == 0)
+
+func obra():
+	var O = load("res://scripts/obra.gd"); m.datos["obras"] = []
+	m.construir(); var o = m.obra; ok("abre el solar", o != null and o.ui != null)
+	for q in ["casa", "faro", "puente"]:
+		var c: Dictionary = O.muestra(q); var fu: int = c.keys().filter(func(k): return not O.dentro(k)).size(); var t0 := Time.get_ticks_usec(); var tx: String = O.a_texto(c, [["d_fogata", Vector3i(3, 0, 3), 2]]); var r: Array = O.de_texto(tx)
+		var f: ArrayMesh = O.malla(c); ok("%s: %d cubos, %d fuera, código de %d letras, ida y vuelta %.0f ms, %d triángulos" % [q, c.size(), fu, tx.length(), (Time.get_ticks_usec() - t0) / 1000.0, f.get_faces().size() / 3], fu == 0 and r[0] == c and r[1].size() == 1)
+	var ma := 0
+	for x in ["", "VF1:", "VF1:zzzz", "hola", "VF1:" + Marshalls.raw_to_base64(PackedByteArray([1, 2, 3, 4]).compress(FileAccess.COMPRESSION_DEFLATE)), "VF1:" + "A".repeat(5000)]: if not O.de_texto(x).is_empty(): ma += 1
+	ok("códigos rotos aceptados: %d" % ma, ma == 0)
+	# poner, quitar, pintar, caja, espejo, deshacer
+	var arr: Vector3 = Vector3(0.2, 20, 0.2); var r = o.rayo(arr, Vector3.DOWN); ok("rayo al suelo %s" % [r], r.size() == 2 and r[0].y == -1)
+	o.mat = 5; o.usa([r[0], r[0] + r[1]]); var k: Vector3i = r[0] + r[1]; var p1: bool = o.C.get(k) == 5
+	r = o.rayo(arr, Vector3.DOWN); o.usa([r[0], r[0] + r[1]]); var p2: bool = o.C.has(k + Vector3i.UP); o.her = "quita"; o.usa([k + Vector3i.UP, k]); var p3: bool = not o.C.has(k + Vector3i.UP)
+	o.her = "pinta"; o.mat = 9; o.usa([k, k]); var p4: bool = o.C[k] == 9; o.deshaz(); var p5: bool = o.C[k] == 5; o.deshaz(); var p6: bool = o.C.has(k + Vector3i.UP); o.deshaz(true); o.deshaz(true); var p7: bool = o.C[k] == 9 and o.C.size() == 1
+	ok("poner %s apilar %s quitar %s pintar %s deshacer %s %s rehacer %s" % [p1, p2, p3, p4, p5, p6, p7], p1 and p2 and p3 and p4 and p5 and p6 and p7)
+	o.her = "caja"; o.espejo = true; o.usa([Vector3i(0, 0, 0), Vector3i(2, 0, 2)]); o.usa([Vector3i(0, 0, 0), Vector3i(4, 3, 4)]); ok("caja con espejo: %d" % o.C.size(), o.C.size() == 1 + 3 * 4 * 3 * 2)
+	o.espejo = false; o.her = "ado"; o.usa([Vector3i(10, -1, 10), Vector3i(10, 0, 10)]); var a1: int = o.A.size(); o.deshaz(); var a2: int = o.A.size(); o.deshaz(true); o.her = "quita"; o.usa([Vector3i(10, -1, 10), Vector3i(10, 0, 10)]); ok("adornos %d %d %d" % [a1, a2, o.A.size()], a1 == 1 and a2 == 0 and o.A.size() == 0)
+	var falta: Array = O.ADO.keys().filter(func(q): return not q in O.ado_hay()); ok("adornos que no existen: %s" % [falta], falta.is_empty())
+	# pasear: subir una escalera de medio metro, no atravesar un muro
+	o._todo({}, []); for i in 6: for y in i + 1: for z in range(18, 23): o.C[Vector3i(24 + i, y, z)] = 4
+	for y in 8: for z in range(16, 25): o.C[Vector3i(14, y, z)] = 4
+	o.pasea(true); o._p = Vector3(0.2, 0, 0.2); o.yaw = 0.0; for i in 90: o.mueve(Vector2.RIGHT, 1.0 / 30)
+	var al: float = o._p.y; var mx := al; o._p = Vector3(0.2, 0, 0.2); for i in 90: o.mueve(Vector2.LEFT, 1.0 / 30)
+	ok("sube escalones: x llega y baja %.1f; el muro para en %.2f" % [mx, o._p.x], o._p.x > -2.6 and o._p.x < -2.0)
+	o._p = Vector3(3.9, 3.02, 0.2); for i in 10: o.mueve(Vector2.ZERO, 1.0 / 30)
+	ok("de pie encima: %.2f" % o._p.y, absf(o._p.y - 2.5) < 0.06 or absf(o._p.y - 2.0) < 0.06 or absf(o._p.y - 3.0) < 0.06)
+	o._todo(O.muestra("casa"), [["d_fogata", Vector3i(3, 0, 3), 2]]); o.guarda(); m.datos["maqueta"] = 0; m.menu(); ok("al salir vuelve el menú", m.obra == null and m.world.visible)
+	m.construir(0); ok("se guarda: %d cubos, %d adornos, %d bytes" % [m.obra.C.size(), m.obra.A.size(), str(m.datos["obras"][0]).length()], m.obra.C == O.muestra("casa") and m.obra.A.size() == 1)
+	m.menu(); m.refugio(); var ru = m.game.rui; ok("maqueta en el Refugio", ru.maq)
+	var ch: Array = ru._sol.filter(func(q): return q[0] != ru.MAQ and (q[0] as Vector2).distance_to(ru.MAQ) < q[1] + 1.5); var pt: Array = ru.ptos.filter(func(q): return (q["p"] as Vector2).distance_to(ru.MAQ + Vector2(0, 1.6)) < 1.5 + q["r"] and q["t"] != "Entrar en tu obra")
+	ok("sitio libre: choca con %d, puntos cerca %s; se pisa %s" % [ch.size(), pt.map(func(q): return q["t"]), ru.F.has(Vector2i(ru.MAQ + Vector2(0, 2.4)))], ch.is_empty() and ru.F.has(Vector2i(ru.MAQ + Vector2(0, 2.4))))
+	m.datos["maqueta"] = -1; m.menu()
+
+func temp():
+	var Te = load("res://scripts/temporada.gd"); var mal := []
+	for q in Te.T:
+		if not Zonas.ESP.has(q[4]) or not FileAccess.file_exists("res://modelos/%s.malla.res.bin" % q[4]): mal.append(q[4])
+		for p in [q[2], q[8]]: if not load("res://scripts/particulas_sh.gd").M.has(p): mal.append(p)
+	ok("doce lunas: fallos %s; estelas distintas %d" % [mal, Te.T.map(func(q): return q[2]).reduce(func(a, b): return a if b in a else a + [b], []).size()], mal.is_empty())
+	var d: Dictionary = m.datos; d["temp"] = null; var t: Dictionary = Te.de(d, 24000); ok("ocho encargos %s" % [t["mis"].map(func(q): return Logros.texto(q))], t["mis"].size() == 8)
+	for i in 21: if i > 0: printerr("   ", i, " ", Te.premio(24011, i)[0])
+	d["mochila"].clear(); t["p"] = 1250; var ce: int = d["cera"]; var mo: int = d["mochila"].size(); Te.de(d, 24001); ok("al cambiar de mes se entrega: cera +%d, piezas +%d, estelas %s, avisos %s, puntos %d" % [int(d["cera"]) - ce, d["mochila"].size() - mo, t["ests"], t["avisos"], t["p"]], int(d["cera"]) > ce and t["ests"].size() == 1 and t["p"] == 0 and t["c"] == 0)
+	d["temp"] = null; t = Te.de(d); for q in t["mis"]: d["cont"][q["k"]] = int(d["cont"].get(q["k"], 0)) + int(q["meta"])
+	var av: Array = Te.revisa(d); ok("encargos cumplidos %d, puntos %d, repite %d" % [av.size(), t["p"], Te.revisa(d).size()], av.size() == 8 and t["p"] == 800)
+	while d["mochila"].size() < Items.TOPE: d["mochila"].append(Items.crear("daga", 0, 1))
+	t["p"] = 99999; Te.puntos(d, 5); var l: Array = Te.recoge(d); ok("tope y mochila llena: %d premios, puntos %d; otra vez %d" % [l.size(), t["p"], Te.recoge(d).size()], l.size() == 20 and t["p"] == 2000 and d["mochila"].size() == Items.TOPE)
+	d["mochila"].clear()
+	for i in 12:
+		var id: String = Te.T[i][4]; var g = juego("vigia"); quieto(g); g.tem.cuando = 1e9; anda(g, 0.2); g.carga_especie(id, "duro"); var e = g.crear(id, g.pos + Vector2(6, 0), 1.0); anda(g, 1.0)
+	var g = juego("lenador"); quieto(g); t["p"] = 0; g.t = 300.0; g.jefe = null; g.tem.cuando = 300.0; anda(g, 0.2); var v = g.tem.vis; var hp0: float = v.hp if v != null else 0.0; anda(g, 2.0)
+	if v != null: g.herir(v, 1e9, Vector2.ZERO)
+	anda(g, 0.3); ok("visitante %s con %.0f de vida; al caer: puntos %d, cofres %d" % [v.id if v else "-", hp0, t["p"], g.extras.filter(func(x): return x[2] == "cofre").size()], v != null and t["p"] == 40)
+	g.t = 1800.0; g.bajas = 1500; g.vencidos = 3; ok("una noche entera: %s" % [Te.noche(d, g, true)], t["p"] > 150 and t["p"] < 400)
+	m.menu(); for s in ["ver_temp", "ver_hoy", "ver_duo"]: m.hud.call(s)
+	ok("pantallas", true)

@@ -71,6 +71,7 @@ func _ready() -> void:
 	add_child(hud)
 	aplicar()
 	menu()
+	red = preload("res://scripts/red.gd").new(); red.main = self; add_child(red)
 	Updater.check()
 	paq.mira()
 
@@ -173,11 +174,53 @@ func sala(que: String, z: String) -> void:
 	game.previo = {"niveles": (a["niveles"] as Dictionary).duplicate(), "niv": int(a["niv"]), "hp": 999.0}
 	_empieza()
 
+var red
+var _duo_ult := {}
+## 2.1: a dos en la misma pantalla
+func jugar_duo(p: Dictionary) -> void:
+	_duo_ult = p; _duo_monta(datos["sel"]); game.duo_pj = p
+	_empieza()
+func _duo_monta(sel: Dictionary) -> void:
+	_limpiar()
+	game.modo = sel["modo"] if sel["modo"] in ["noche", "sinfin", "jefes", "calma"] else "noche"
+	game.osc = 0 if game.modo == "calma" else int(sel["osc"])
+	game.con = "" if game.modo == "calma" else sel["con"]
+## La que abre la sala lleva la partida
+func jugar_red(r) -> void:
+	semilla = randi() % 100000; var se := semilla
+	_duo_monta(datos["sel"]); semilla = -1; game.duo_pj = r.otro; game.duo_red = r
+	r.dice(["empieza", {"zona": game.zona, "modo": game.modo, "osc": game.osc, "con": game.con, "seed": se, "pj": r.limpio(Data.pj(datos))}])
+	_empieza()
+	r.esp = r.Espejo.new(game, r, 0); game.reg = r.esp; r.esp.conecta()
+	game.fin.connect(func(gano: bool):
+		if r.esp == null: return
+		r.dice(["fin", gano]); await get_tree().create_timer(1.0).timeout
+		if game != null and game.acabado: r.corta())
+## La que entra solo la dibuja
+func entra_red(r, q: Dictionary) -> void:
+	semilla = int(q["seed"]); _limpiar(q["zona"]); semilla = -1
+	game.modo = q["modo"]; game.osc = clampi(int(q["osc"]), 0, 20); game.con = str(q["con"]); game.duo_pj = r.otro; game.duo_red = r
+	_empieza()
+	r.esp = r.Espejo.new(game, r, 1); game.cli = r.esp; r.esp.limpia(); r.dice(["lista"])
+
 func repite() -> void:
+	if game != null and game.duo_red != null: hud.ver_duo(); return
+	if game != null and not game.duo_pj.is_empty(): jugar_duo(game.duo_pj); return
 	if game != null and game.esp != "": jugar_dia(game.esp)
 	else: jugar()
 
+var obra
+## 2.2: construcción libre
+func construir(i := 0, pasear := false) -> void:
+	menu()
+	if is_instance_valid(hud.panel): hud.panel.queue_free()
+	hud.en_menu = false
+	obra = preload("res://scripts/obra.gd").new(); obra.main = self; obra.ranura = i; add_child(obra)
+	if pasear: obra.pasea(true)
+
 func menu() -> void:
+	if is_instance_valid(obra): remove_child(obra); obra.queue_free(); obra = null
+	if red != null: red.corta()
 	Largo.abre(datos)
 	if paq != null and is_inside_tree(): paq.mira()
 	_limpiar()
@@ -293,7 +336,9 @@ func guardar_partida(gano: bool) -> Dictionary:
 		ex = Largo.cierra(datos, g, gano)
 	if g.modo != "calma" and g.prest.is_empty():
 		var nm: int = g.Talentos.gana(datos, g.cl, (g.t + g.t_ant) / 60.0, g.bajas, gano, g.osc)
+		if g.duo != null and not g.duo.remoto and g.duo.B["cl"] != g.cl: g.Talentos.gana(datos, g.duo.B["cl"], (g.t + g.t_ant) / 60.0, g.bajas, gano, g.osc)
 		if nm > 0: li.append("%s sube a maestría %d: %d punto%s para talentos" % [Clases.C[g.cl]["n"], g.Talentos.nivel(datos, g.cl)[0], nm, "" if nm == 1 else "s"])
+	if g.duo != null and g.t > 180.0: Logros.suma(datos, "duos", 1)
 	if g.modo != "calma":
 		datos["mejor"] = maxf(float(datos["mejor"]), g.t + g.t_ant)
 		for q: Array in [["max_min", mi], ["max_bajas", g.bajas], ["max_niv", g.niv]]: Logros.maximo(datos, q[0], q[1])
@@ -349,7 +394,8 @@ func guardar_partida(gano: bool) -> Dictionary:
 			if not datos.has("vistas"): datos["vistas"] = []
 			datos["vistas"].append(c)
 			li.append("Clase nueva: %s. Elígela en Personajes" % Clases.C[c]["n"])
-	for q: Array in Logros.revisa(datos): li.append("%s. %s" % q)
+	li.append_array(Game.Temporada.noche(datos, g, gano))
+	for q: Array in Logros.revisa(datos) + Game.Temporada.revisa(datos): li.append("%s. %s" % q)
 	Data.save_store(datos)
 	return {"cera": int(cera), "lineas": li.slice(0, 5)}
 
@@ -380,7 +426,7 @@ func _process(d: float) -> void:
 	if game != null and not game.demo and not get_tree().paused:
 		_aut += d
 		if _aut > 20.0: _aut = 0.0; guarda_noche()
-	if game and game.demo:
+	if game and game.demo and not is_instance_valid(obra):
 		giro += d * 0.12
 		game.quieta = 0.0 if vista_pj > 0 else game.quieta + d      # en la portada se entretiene
 		if game.hero.final <= 0: game.hero.hace = "" if game.quieta < 7.0 or fmod(game.quieta, 12.0) < 4.0 else ["laud", "sienta", "habla", "flauta", "baila", "tambor"][int(game.quieta / 12.0) % 6]

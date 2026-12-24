@@ -1,6 +1,7 @@
 extends Control
 ## 1.8: lo que cambia cada día. Desafío, señor del día, rango de la semana y descanso
 const Largo := preload("res://scripts/largo.gd")
+const Tem := preload("res://scripts/temporada.gd")
 const Dific := preload("res://scripts/dificultad.gd")
 var hud
 var datos: Dictionary
@@ -13,7 +14,10 @@ func _ready() -> void:
 	v.add_theme_constant_override("separation", 14)
 	var h := HBoxContainer.new(); v.add_child(h)
 	var t: Label = hud._txt("Hoy en la vigilia", 44, Hud.LLAMA, true); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(t); h.add_child(hud._bot("Volver", hud.ver_mapa, 170))
+	h.add_child(t); h.add_theme_constant_override("separation", 12)
+	var te: Dictionary = Tem.de(datos); var bt: Button = hud._bot("%s, tramo %d" % [Tem.cual()[0], Tem.tramo(te)], hud.ver_temp, 360, 23); h.add_child(bt)
+	if int(te["c"]) < Tem.tramo(te): hud.encendido(bt)
+	h.add_child(hud._bot("Volver", hud.ver_mapa, 170))
 	var f := HBoxContainer.new(); f.add_theme_constant_override("separation", 26); f.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(f)
 	var q: Dictionary = Largo.desafio(); var s: Dictionary = Largo.senor()
 	var di: Dictionary = Largo.de(datos)["dia"]

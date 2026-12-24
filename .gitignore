@@ -1,3 +1,4 @@
 .godot/
 build/
 *.tmp
+servidor/node_modules/

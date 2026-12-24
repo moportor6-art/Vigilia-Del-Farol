@@ -215,7 +215,8 @@ func ver_menu() -> void:
 	var lo := _bot("Misiones y logros%s" % (" (%d hoy)" % li if li > 0 else ""), ver_registro, 330, 23)
 	var nt := _bot("Novedades de la %s" % Notas.ultima(), Notas.pinta.bind(self), 330, 23)
 	var avb := _bot("Modo Aventura", func(): _seguro(main.aventura), 330)
-	var bs := [j, avb, rf, pe, e, t, lo, a]
+	var cl_ := _bot("Construcción libre", main.construir, 330, 23)
+	var bs := [j, avb, rf, cl_, pe, e, t, lo, a]
 	if Notas.ultima() != "": bs.append(nt)
 	if Updater.pending != "":
 		bs.push_front(_bot("Actualizar a la %s" % Updater.pending, Updater.restart, 330))
@@ -233,7 +234,7 @@ func ver_menu() -> void:
 		bs.erase(j)
 		j.custom_minimum_size.y = 52
 		fi.add_child(j)
-	var de := bs.slice(-4)                         # lo de menos uso, en dos columnas: así cabe con el logo
+	var de := bs.slice(3) if me.is_empty() else bs.slice(2)                         # lo de menos uso, en dos columnas: así cabe con el logo
 	var gd := GridContainer.new(); gd.columns = 2
 	gd.add_theme_constant_override("h_separation", 12); gd.add_theme_constant_override("v_separation", 12)
 	for b: Button in bs:
@@ -332,6 +333,7 @@ func ver_mapa() -> void:
 	h.add_child(v)
 	var ht := HBoxContainer.new(); v.add_child(ht)
 	var tt := _txt("¿Adónde llevas la luz?", 46 if float(Data.aj["texto"]) <= 1.0 else 38, LLAMA, true); tt.size_flags_horizontal = Control.SIZE_EXPAND_FILL; ht.add_child(tt)
+	var bd2 := _bot("A dos", ver_duo, 140, 24); bd2.custom_minimum_size.y = 48; bd2.size_flags_vertical = Control.SIZE_SHRINK_CENTER; ht.add_child(bd2)
 	var bh2 := _bot("De hoy", ver_hoy, 170, 24); bh2.custom_minimum_size.y = 48; bh2.size_flags_vertical = Control.SIZE_SHRINK_CENTER; ht.add_child(bh2)
 	var gr := GridContainer.new()
 	gr.columns = 4
@@ -462,6 +464,30 @@ func ver_mapa() -> void:
 	ir.grab_focus.call_deferred()
 
 const Hoy := preload("res://scripts/hoy.gd")
+func ver_duo() -> void:
+	var h: Control = preload("res://scripts/a_dos.gd").new(); h.hud = self; h.datos = main.datos
+	_panel(0.86).add_child(h)
+
+var esperando := false
+func espera(t: String) -> void:
+	if g == null or g.acabado: return
+	esperando = true; get_tree().paused = true; soltar()
+	var v := _caja(_panel(0.45), true, 16)
+	v.add_child(_txt(t, 44, LLAMA, true))
+func fin_espera() -> void:
+	if not esperando and (g == null or g.cli == null or not g.eligiendo): return
+	esperando = false
+	if g != null: g.eligiendo = false
+	if is_instance_valid(panel): panel.queue_free()
+	get_tree().paused = false
+func cartas_red(ops: Array) -> void:
+	if g == null or g.acabado or ops.is_empty(): return
+	esperando = false; get_tree().paused = true; soltar(); main.sfx.play("nivel"); _cartas(ops)
+
+func ver_temp() -> void:
+	var h: Control = preload("res://scripts/ver_temp.gd").new(); h.hud = self; h.datos = main.datos
+	_panel(0.88).add_child(h)
+
 func ver_hoy() -> void:
 	var h: Control = Hoy.new(); h.hud = self; h.datos = main.datos
 	_panel(0.86).add_child(h)
@@ -574,6 +600,7 @@ func ver_nivel() -> void:
 
 func _elegida() -> void:
 	g.eligiendo = false
+	if g.duo != null and g.duo.dentro: g.duo.cambia()
 	panel.queue_free()
 	get_tree().paused = false
 
@@ -583,7 +610,7 @@ func _cartas(ops: Array) -> void:
 	var listo := Time.get_ticks_msec() + 350        # el dedo que venía jugando no elige sin querer
 	var est := {"quita": false, "va": null}
 	var v := _caja(_panel(0.62), true, 16)
-	var tt := _txt("Nivel %d" % g.niv, 56, LLAMA, true)
+	var tt := _txt("Nivel %d" % g.niv if g.duo == null else "Elige %s" % (g.duo.nombre if g.duo.dentro and g.cli == null else Data.pj(main.datos)["nombre"]), 56, LLAMA if g.duo == null or not g.duo.dentro else Color(g.duo.COL), true)
 	tt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(tt)
 	var h := HBoxContainer.new()
@@ -797,6 +824,7 @@ func botones() -> Array:
 	var l := []
 	for id: String in ["golpe", "esquiva", "tisana", "fulgor", "poder", "salto", "guardia", "art1", "art2", "art3", "bolsa", "cambia", "monta"]:
 		if id == "golpe" and (g == null or g.av == null or not g.av.manual): continue
+		if g != null and g.cli != null and id in ["bolsa", "cambia", "monta"]: continue
 		if g != null and id == "monta" and (g.mon == null or g.mon.id == "" or g.rui != null): continue
 		if g != null and g.con_b != null and (id == "bolsa" and g.con_b.elegido() == "" or id == "cambia" and g.con_b.hay().size() < 2): continue
 		var e := pieza(id)
@@ -821,15 +849,16 @@ func _usar(id: String) -> void:
 		"tisana": g.tisana()
 		"fulgor": g.fulgor()
 		"salto": g.saltar()
-		"bolsa": g.con_b.usa()
-		"monta": g.mon.usa()
-		"cambia": g.con_b.cambia()
+		"bolsa": if g.con_b != null: g.con_b.usa()
+		"monta": if g.mon != null: g.mon.usa()
+		"cambia": if g.con_b != null: g.con_b.cambia()
 		"art1": g.artefacto(0)
 		"art2": g.artefacto(1)
 		"art3": g.artefacto(2)
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if g == null or g.acabado or get_tree().paused: return
+	if g.duo != null and g.duo.entrada(ev): return
 	if ev is InputEventScreenTouch:
 		tactil = true
 		var p: Vector2 = ev.position
@@ -905,12 +934,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_SPACE: g.esquivar()
 			KEY_E: g.tisana()
 			KEY_F: g.saltar()
-			KEY_G: g.con_b.usa()
+			KEY_G: if g.con_b != null: g.con_b.usa()
 			KEY_V: otra_vista()
 			KEY_M: if g.av != null: ver_mundo()
 			KEY_B: otro_auto()
 			KEY_H: if g.mon != null: g.mon.usa()
-			KEY_T: g.con_b.cambia()
+			KEY_T: if g.con_b != null: g.con_b.cambia()
 			KEY_Q: g.fulgor()
 			KEY_1: g.artefacto(0)
 			KEY_2: g.artefacto(1)
@@ -923,7 +952,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			JOY_BUTTON_X: g.tisana()
 			JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_UP: g.saltar()
 			JOY_BUTTON_Y: g.fulgor()
-			JOY_BUTTON_DPAD_RIGHT: g.con_b.usa()
+			JOY_BUTTON_DPAD_RIGHT: if g.con_b != null: g.con_b.usa()
 			JOY_BUTTON_BACK: otra_vista()
 			JOY_BUTTON_LEFT_STICK: otro_auto()
 			JOY_BUTTON_DPAD_DOWN: if g.mon != null: g.mon.usa()
@@ -945,9 +974,12 @@ func _process(d: float) -> void:
 			m = (stick_p - stick_o) / (70.0 * float(Data.aj["palanca"]))
 			if m.length() < float(Data.aj["muerta"]): m = Vector2.ZERO
 		else:
-			m.x = float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
-			m.y = float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP))
-			var j := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+			var fle: bool = g.duo == null or g.duo.remoto          # a dos en la misma pantalla, las flechas son de la otra
+			m.x = float(Input.is_physical_key_pressed(KEY_D) or fle and Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or fle and Input.is_physical_key_pressed(KEY_LEFT))
+			m.y = float(Input.is_physical_key_pressed(KEY_S) or fle and Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or fle and Input.is_physical_key_pressed(KEY_UP))
+			var dv: int = 0
+			if not fle and g.duo.disp == 0: dv = 1
+			var j := Vector2(Input.get_joy_axis(dv, JOY_AXIS_LEFT_X), Input.get_joy_axis(dv, JOY_AXIS_LEFT_Y))
 			if j.length() > 0.2: m = j
 		if not main.has_meta("bot"):
 			if int(Data.aj["vista"]) >= 4:         # al hombro: ir de lado o la palanca derecha giran la cámara
@@ -956,7 +988,7 @@ func _process(d: float) -> void:
 				g.giro_c = wrapf(g.giro_c - gi * d, -PI, PI)
 			g.mover = m.limit_length(1.0).rotated(-g.giro_c)
 			# mantener Esquivar (o Mayús) = correr
-			var co := corre_id != -99 or Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
+			var co: bool = corre_id != -99 or Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_A) and (g.duo == null or g.duo.disp != 0)
 			g.corre = co and g.esq <= 0.0 and g.agu > (2.0 if g.corre else 15.0) and m.length() > 0.15
 		for x: Array in nums: x[3] += d
 		nums = nums.filter(func(x): return x[3] < 0.7)
@@ -1015,6 +1047,19 @@ func _marcadores(s: Vector2) -> void:
 		icono(lienzo, id, c, 15.0)
 		_t(c + Vector2(8, 20), str(g.niveles[id]), 16)
 		i += 1
+	if g.duo != null:
+		var q2: Dictionary = g.duo.B; var y2 := 216.0
+		_barra(Rect2(30, y2, 240, 18), q2["hp"] / q2["mhp"], Color(g.duo.COL))
+		_t(Vector2(36, y2 + 15), g.duo.nombre if g.duo.en_pie(1) else "En el suelo: ve con ella", 17)
+		_barra(Rect2(30, y2 + 22, 170, 5), q2["ful"], LLAMA)
+		var i2 := 0
+		for id: String in q2["niveles"]: icono(lienzo, id, Vector2(42 + i2 * 30, y2 + 46), 10.0); i2 += 1
+		var pd: Vector2 = g.duo.p(1); var p3 := Vector3(pd.x, 2.5 + g.duo.B["base_y"], pd.y)
+		if not main.cam.is_position_behind(p3):
+			var pe: Vector2 = main.cam.unproject_position(p3)
+			var fu2: bool = not Rect2(Vector2.ZERO, s).grow(-20).has_point(pe); pe = pe.clamp(Vector2(60, 60), s - Vector2(60, 60))
+			_t(pe - Vector2(90, 0), g.duo.nombre, 24 if fu2 else 18, Color(g.duo.COL), HORIZONTAL_ALIGNMENT_CENTER, 180)
+		if not g.duo.en_pie(0): _t(Vector2(s.x / 2 - 260, s.y * 0.62), "Has caído. Aguanta: te pueden levantar" if g.duo.ayuda[0] <= 0.0 else "Te están levantando", 26, Color("ffb0a0"), HORIZONTAL_ALIGNMENT_CENTER, 520)
 	if g.pel != null and g.pel.tipo in ["frio", "aire"]:
 		_barra(Rect2(30, 74, 300, 5), g.pel.frio if g.pel.tipo == "frio" else 1.0 - g.pel.frio, Color("8fd0ff"))
 	var pr := pieza("reloj")
