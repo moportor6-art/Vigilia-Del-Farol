@@ -8,7 +8,7 @@ func _process(_d):
 	f += 1
 	if f == 4:
 		m.datos["creado"] = true; m.datos["sel"] = {"modo": "noche", "osc": 0, "con": ""}
-		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot", "duo", "obra", "temp", "guia", "botones", "tec"]:
+		for t in ["mapas", "arsenal", "clases", "fabrica", "mascotas", "eventos", "zonas", "ruinas", "acabado", "rios", "monturas", "minas", "marcos", "combos", "refugio", "fauna", "final", "anuncios", "encantos", "comoda", "piloto", "reto", "terreno", "hechizos", "mareas", "bandas", "vivo", "largo", "aldea", "av", "paseo", "avbot", "duo", "obra", "temp", "guia", "botones", "tec", "cobro"]:
 			if has_method(t) and OS.get_environment("SOLO") in ["", t]: printerr("--- ", t); call(t)
 		if not minas_g: quit()
 	if f == 9: var g = m.game; ok("cambio de tramo real: %s piso %d zona %s, recogido %s, mejoras %d" % [g.modo, g.piso, g.zona, g.con_b.cogido, g.pend], g.modo == "mina" and g.piso == 11 and g.zona == "cumbre" and g.con_b.cogido.has("gema") and g.rui != null); quit()
@@ -1282,3 +1282,23 @@ func tec():
 	var R = load("res://scripts/red.gd"); ok("por la red solo pasa lo válido: %s" % [R.tecnicas({"c": {"lenador.hacha": "fiera", "x": "y", "lenador.mazo": 3}, "r": 5}, "lenador")], R.tecnicas({"c": {"lenador.hacha": "fiera", "lenador.mazo": 3}}, "lenador")["c"].size() == 1)
 	m._limpiar("bosque"); g = m.game; g.modo = "noche"; var p2 = Clases.nuevo("lenador", "Dos"); p2["equipo"]["arma"] = Items.crear("hacha", 0, 1); g.duo_pj = p2; m._empieza(); ok("la segunda, en la misma pantalla: '%s'" % g.duo.B["tec"].c, g.duo.B["tec"].c == "fiera" and g.tec.c == "")
 
+
+func cobro():
+	var Co = Logros.Cobro; var d: Dictionary = m.datos
+	d["temp"] = null; d["logros"] = {}; d["titulos"] = []; d["porc"] = []; d["mis"] = {}; Logros.renueva(d); d["cont"]["bajas"] = 0; Logros.revisa(d); Co.cobra(d); d["titulos"] = []
+	var ce: int = d["cera"]; var ch: int = d["chispas"]; ok("sin nada pendiente: %d" % Co.cuantos(d), Co.cuantos(d) == 0)
+	for x in d["mis"]["dia"]: d["cont"][x["k"]] = int(d["cont"].get(x["k"], 0)) + int(x["meta"])
+	d["cont"]["bajas"] = 1000000; d["temp"]["p"] = 350; var av: Array = Logros.revisa(d)
+	ok("al cumplir no paga aún: %s; avisa «%s»" % [Co.resumen(d), av[0][1]], int(d["cera"]) == ce and Co.cuantos(d) > 5 and d["titulos"].is_empty())
+	var su := 0; for q in d["porc"]: su += int(q["cera"])
+	var g2: Dictionary = JSON.parse_string(JSON.stringify(d)); ok("sobrevive a guardar y cargar: %d" % Co.cuantos(g2), Co.cuantos(g2) == Co.cuantos(d)); Co.cobra(g2)
+	var n0: int = Logros.revisa(d).size(); var t: String = Co.cobra(d); ok("cobra: %s" % t, int(d["cera"]) >= ce + su and int(d["chispas"]) > ch and not d["titulos"].is_empty() and Co.cuantos(d) == 0 and n0 == 0)
+	ce = d["cera"]; ok("dos veces no: '%s'" % Co.cobra(d), int(d["cera"]) == ce)
+	for gano in [true, false]:
+		for pen in [true, false]:
+			m.datos["porc"] = []; var g = juego("vigia"); quieto(g); g.t = 30.0; Logros.revisa(m.datos); Co.cobra(m.datos)
+			if pen: Co.apunta(m.datos, "x", 77, 2, "")
+			ce = m.datos["cera"]; g.acabado = true; m.hud._fin(gano, {"cera": 0, "lineas": ["a", "b", "c", "d", "e"]})
+			var bo: Array = m.hud.panel.find_children("*", "Button", true, false).filter(func(b): return b.text == "Cobrar todo"); if not bo.is_empty(): bo[0].pressed.emit(); bo[0].pressed.emit()
+			ok("%s, %s: botón %s, cera +%d" % ["gana" if gano else "pierde", "con premios" if pen else "sin premios", not bo.is_empty(), int(m.datos["cera"]) - ce], bo.is_empty() != pen and int(m.datos["cera"]) - ce == (77 if pen else 0))
+	m.menu(); m.hud.ver_registro(); ok("registro", true)

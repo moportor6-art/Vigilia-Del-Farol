@@ -101,23 +101,23 @@ static func premio(d: Dictionary, cera: int, chispas: int) -> void:
 	d["cera"] = int(d["cera"]) + cera
 	d["chispas"] = int(d["chispas"]) + chispas
 
-## Marca y paga lo que se acaba de cumplir. Devuelve avisos [título, texto]
+const Cobro := preload("res://scripts/cobro.gd")
+## Marca lo que se acaba de cumplir y lo deja por cobrar. Devuelve avisos [título, texto]
 static func revisa(d: Dictionary) -> Array:
 	var out := []
 	var c: Dictionary = d["cont"]
 	for q: Dictionary in todos():
 		if not d["logros"].has(q["id"]) and int(c.get(q["k"], 0)) >= int(q["meta"]):
 			d["logros"][q["id"]] = 1
-			premio(d, q["cera"], q["chispas"])
-			if q["titulo"] != "" and not q["titulo"] in d["titulos"]: d["titulos"].append(q["titulo"])
-			out.append(["Logro: " + q["n"], _pago(q["cera"], q["chispas"]) + (", título nuevo" if q["titulo"] != "" else "")])
+			Cobro.apunta(d, q["id"], q["cera"], q["chispas"], q["titulo"])
+			out.append(["Logro: " + q["n"], "Por cobrar: " + _pago(q["cera"], q["chispas"]) + (", título nuevo" if q["titulo"] != "" else "")])
 	renueva(d)
 	for g: String in ["dia", "sem"]:
 		for m: Dictionary in d["mis"][g]:
 			if not m["ok"] and int(c.get(m["k"], 0)) - int(m["ini"]) >= int(m["meta"]):
 				m["ok"] = true
-				premio(d, m["cera"], m["chispas"]); suma(d, "misiones")
-				out.append(["Misión cumplida", "%s. %s" % [texto(m), _pago(m["cera"], m["chispas"])]])
+				Cobro.apunta(d, "mis_%s_%d_%s" % [g, d["mis"]["n_" + g], m["k"]], m["cera"], m["chispas"]); suma(d, "misiones")
+				out.append(["Misión cumplida", "%s. Por cobrar: %s" % [texto(m), _pago(m["cera"], m["chispas"])]])
 	return out
 
 static func _pago(cera: int, ch: int) -> String: return "+%d de cera%s" % [cera, sing(" y %d chispas" % ch) if ch > 0 else ""]

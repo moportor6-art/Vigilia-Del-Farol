@@ -8,7 +8,7 @@ su mapa, sus mazmorras ni su historia.
 
 # Tablero
 
-Versión publicada: **2.3**. Ahora toca: **tus pruebas y los arreglos que salgan**.
+Versión publicada: **2.31**. Ahora toca: **tus pruebas y los arreglos que salgan**.
 
 ## ❌ Pendiente, en orden
 | # | Versión | Qué | Viene de |
@@ -29,6 +29,7 @@ El detalle de cada una está en «Ideas de los otros juegos».
 | ✅ 0.7 y 0.75 | 12 clases, talentos, recolectar y fabricar |
 | ✅ 0.8 y 0.85 | 22 mascotas, hora, lunas, clima y sucesos |
 | ✅ 0.9 y 0.95 | Diez zonas, jefes gigantes, ruinas e historia |
+| ✅ 2.31 | Botón «Cobrar todo» al acabar la partida |
 | ✅ 2.3 | 30 técnicas de hacha, mazo y arco, con dominio por arma |
 | ✅ 2.23 | 144 iconos nuevos que dicen lo que hace cada cosa, y nombres en objetos y botones |
 | ✅ 2.22 | Las flechas de guía, lejos del personaje |
@@ -228,6 +229,10 @@ Vigilia es original y sus repos son de otras franquicias. Se dejó fuera lo que 
 - ✅ **Jefes que cambian el suelo,** como en Veloren: púas de hierro, púas de hielo, charcos de lava y telarañas
 - ✅ Corregido: Vampíricas ya no curan a jefes ni señores menores
 - ❌ Grietas de lava en las Galerías: se queda fuera, ya tienen su río y sus cristales
+
+## ✅ 2.31 — Cobrar todo
+- ✅ **Botón «Cobrar todo»** al ganar o perder, solo si hay algo pendiente: logros, misiones y premios de temporada
+- ✅ También en Misiones y logros, y el menú dice cuántos hay. Lo que no cobres no se pierde
 
 ## ✅ 2.3 — Técnicas de arma
 - ✅ **Treinta técnicas:** diez de hacha, diez de mazo y diez de arco, con animaciones de Veloren que no se usaban

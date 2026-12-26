@@ -212,7 +212,8 @@ func ver_menu() -> void:
 	var e := _bot("Equipo", ver_equipo, 330)
 	var pe := _bot("Personajes", ver_personajes, 330)
 	var li: int = main.datos["mis"]["dia"].filter(func(x): return not x["ok"]).size()
-	var lo := _bot("Misiones y logros%s" % (" (%d hoy)" % li if li > 0 else ""), ver_registro, 330, 23)
+	var po: int = Logros.Cobro.cuantos(main.datos)
+	var lo := _bot("Misiones y logros%s" % (" (%d por cobrar)" % po if po > 0 else " (%d hoy)" % li if li > 0 else ""), ver_registro, 330, 23)
 	var nt := _bot("Novedades de la %s" % Notas.ultima(), Notas.pinta.bind(self), 330, 23)
 	var avb := _bot("Modo Aventura", func(): _seguro(main.aventura), 330)
 	var cl_ := _bot("Construcción libre", main.construir, 330, 23)
@@ -802,7 +803,12 @@ func _fin(gano: bool, q: Dictionary) -> void:
 	var tt := int(g.t + g.t_ant)
 	v.add_child(_txt("Aguantaste %d:%02d y venciste a %d criaturas." % [tt / 60, tt % 60, g.bajas], 24))
 	v.add_child(_txt("Cera ganada: %d" % q["cera"], 24))
-	for x: String in q["lineas"]: v.add_child(_txt(x, 21, Color("8df08a")))
+	var pc: bool = Logros.Cobro.cuantos(main.datos) > 0
+	for x: String in q["lineas"].slice(0, 3 if pc else 5): v.add_child(_txt(x, 21, Color("8df08a")))
+	if pc:
+		var otra := []
+		v.add_child(Logros.Cobro.boton(self, main.datos, func(): if not otra.is_empty(): otra[0].grab_focus()))
+		(func(): for b: Node in v.get_children(): if b is Button: otra.append(b); break).call_deferred()
 	if g.av_vuelta: v.add_child(_bot("Volver a la aventura", main.aventura))
 	else: v.add_child(_bot("Otra vigilia", main.repite))
 	v.add_child(_bot("Cambiar de zona o modo", func(): main.menu(); ver_mapa(), 300, 21))

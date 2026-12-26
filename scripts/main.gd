@@ -395,7 +395,8 @@ func guardar_partida(gano: bool) -> Dictionary:
 			datos["vistas"].append(c)
 			li.append("Clase nueva: %s. Elígela en Personajes" % Clases.C[c]["n"])
 	li.append_array(Game.Temporada.noche(datos, g, gano))
-	for q: Array in Logros.revisa(datos) + Game.Temporada.revisa(datos): li.append("%s. %s" % q)
+	Logros.revisa(datos)                # salen juntos en «Por cobrar»
+	for q: Array in Game.Temporada.revisa(datos): li.append("%s. %s" % q)
 	Data.save_store(datos)
 	return {"cera": int(cera), "lineas": li.slice(0, 5)}
 

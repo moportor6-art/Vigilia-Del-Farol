@@ -35,6 +35,7 @@ func pintar() -> void:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.add_theme_constant_override("separation", 8)
 	sc.add_child(l)
+	if tab in ["mis", "log"] and Logros.Cobro.cuantos(datos) > 0: l.add_child(Logros.Cobro.boton(hud, datos, func(): await get_tree().create_timer(1.6).timeout; pintar()))
 	call("_" + tab, l)
 
 func _barra(l: Control, t: String, d: String, k: float, pie: String, hecho: bool) -> void:
@@ -57,7 +58,7 @@ func _mis(l: Control) -> void:
 		for m: Dictionary in datos["mis"][q[0]]:
 			var n := mini(int(m["meta"]), int(datos["cont"].get(m["k"], 0)) - int(m["ini"]))
 			if m["ok"]: n = int(m["meta"])
-			_barra(l, Logros.texto(m), "Se paga sola al cumplirla." if not m["ok"] else "Cumplida", float(n) / float(m["meta"]), "%d de %d    %s" % [n, m["meta"], Logros._pago(m["cera"], m["chispas"])], m["ok"])
+			_barra(l, Logros.texto(m), "Al cumplirla queda por cobrar." if not m["ok"] else "Por cobrar" if Logros.Cobro.falta(datos, "mis_%s_%d_%s" % [q[0], datos["mis"]["n_" + q[0]], m["k"]]) else "Cobrada", float(n) / float(m["meta"]), "%d de %d    %s" % [n, m["meta"], Logros._pago(m["cera"], m["chispas"])], m["ok"])
 	l.add_child(hud._txt("Los contratos y los retos de cada zona están en Salir a la noche.", 19, Color("b9c3d6")))
 
 func _log(l: Control) -> void:
@@ -72,7 +73,7 @@ func _log(l: Control) -> void:
 		_barra(l, q["n"], q["d"] + (". Título: " + q["titulo"] if q["titulo"] != "" else ""), float(n) / float(q["meta"]), "%d de %d    %s" % [n, q["meta"], Logros._pago(q["cera"], q["chispas"])], false)
 	if not hechos.is_empty(): l.add_child(hud._txt("Conseguidos", 28, Hud.LLAMA, true))
 	hechos.reverse()
-	for q: Dictionary in hechos: _barra(l, q["n"], q["d"], 1.0, q["titulo"], true)
+	for q: Dictionary in hechos: _barra(l, q["n"], q["d"], 1.0, "Por cobrar: " + Logros._pago(q["cera"], q["chispas"]) if Logros.Cobro.falta(datos, q["id"]) else q["titulo"], true)
 
 const Mascotas := preload("res://scripts/mascotas.gd")
 func _mas(l: Control) -> void:
